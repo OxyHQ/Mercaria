@@ -9,6 +9,8 @@
   ],
   "packageManager": "bun@1.4.3",
   "scripts": {
+    "prepare": "node scripts/install-git-hooks.mjs",
+    "verify": "bun scripts/pre-push.mjs --all",
     "dev": "bun run --filter '*' dev",
     "dev:frontend": "bun run --filter @mercaria/frontend dev -- --clear --tunnel",
     "dev:dashboard": "bun run --filter @mercaria/dashboard dev",
