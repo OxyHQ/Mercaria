@@ -9,7 +9,7 @@
   ],
   "packageManager": "bun@1.4.3",
   "scripts": {
-    "prepare": "node scripts/install-git-hooks.mjs",
+    "prepare": "node scripts/install-git-hooks.mjs || true",
     "verify": "bun scripts/pre-push.mjs --all",
     "dev": "bun run --filter '*' dev",
     "dev:frontend": "bun run --filter @mercaria/frontend dev -- --clear --tunnel",
