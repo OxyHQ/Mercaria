@@ -60,7 +60,10 @@ export default function Root({ children }: PropsWithChildren) {
         <meta property="twitter:url" content="https://mercaria.co/" />
         <meta property="twitter:title" content="Mercaria" />
         <meta property="twitter:description" content={SITE_DESCRIPTION} />
-        <meta property="twitter:image" content="https://mercaria.co/social-cover.jpg?v=973e885c1a" />
+        <meta
+          property="twitter:image"
+          content="https://mercaria.co/social-cover.jpg?v=973e885c1a"
+        />
 
         {/* Theme color for mobile browsers */}
         <meta name="theme-color" content="#040711" />
