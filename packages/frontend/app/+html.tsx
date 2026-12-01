@@ -53,14 +53,17 @@ export default function Root({ children }: PropsWithChildren) {
         <meta property="og:url" content="https://mercaria.co/" />
         <meta property="og:title" content="Mercaria" />
         <meta property="og:description" content={SITE_DESCRIPTION} />
-        <meta property="og:image" content="/og-image.png" />
+        <meta property="og:image" content="https://mercaria.co/social-cover.jpg?v=973e885c1a" />
 
         {/* Twitter Card Meta Tags */}
         <meta property="twitter:card" content="summary_large_image" />
         <meta property="twitter:url" content="https://mercaria.co/" />
         <meta property="twitter:title" content="Mercaria" />
         <meta property="twitter:description" content={SITE_DESCRIPTION} />
-        <meta property="twitter:image" content="/og-image.png" />
+        <meta
+          property="twitter:image"
+          content="https://mercaria.co/social-cover.jpg?v=973e885c1a"
+        />
 
         {/* Theme color for mobile browsers */}
         <meta name="theme-color" content="#040711" />
