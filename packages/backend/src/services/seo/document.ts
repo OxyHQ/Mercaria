@@ -165,7 +165,9 @@ export function composeDocument(input: ComposeDocumentInput): SeoDocument {
   const indexable = indexability.outcome === 'indexable';
   const title = composeTitle(facts.title);
   const description = composeDescription(facts);
-  const imageUrl = facts.imageUrls[0];
+  const imageUrl =
+    facts.imageUrls[0] ??
+    (routeId === 'home' ? new URL('/social-cover.jpg?v=973e885c1a', origin).href : undefined);
 
   const sharing: SeoSharingMetadata = {
     title,
