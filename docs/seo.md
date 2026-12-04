@@ -422,11 +422,27 @@ happen.
 `/sitemaps/*` to the API, asks `/seo/resolve` about every document request, and
 splices the rendered head into the shell.
 
-**It fails open, everywhere.** No `SEO_API_ORIGIN`, a slow API, a non-200,
+**Every lookup fails open.** No `SEO_API_ORIGIN`, a slow API, a non-200,
 unparseable JSON, a shell with no `</head>` — every one serves the storefront as
-it would without the file. A redirect and a 404 are produced only from an
+it would without the lookup. A lookup produces a redirect or a 404 only from an
 explicit, successfully-parsed answer; the one thing that must never happen is
 either of them invented because a lookup failed.
+
+### Status, `noindex` and the home page, with no API
+
+`public/_seo.js` holds what the worker decides on its own, flag or no flag:
+
+- A path that no screen under `app/` claims answers **404** with the shell and
+  `X-Robots-Tag: noindex`. `lib/__tests__/web-routes.test.ts` fails when its
+  route table and `app/` differ, so **a new screen needs a row there**.
+- Screens that belong to one person or one purchase are sent `noindex`.
+- `/` carries a title, description, canonical, sharing tags, JSON-LD and
+  readable content inside `#root`, which the app replaces when it mounts. With
+  the API's `document` outcome, its head replaces this one and the content
+  stays. When that content changes, update `llms.txt` and the home `lastmod`.
+
+The web export is `output: "single"`, so the served shell is `public/index.html`;
+`app/+html.tsx` is not rendered into it.
 
 `SEO_API_ORIGIN` is a plain `var` in `wrangler.jsonc` and not a secret: it is a
 public API origin the browser already talks to, and nothing behind it needs a

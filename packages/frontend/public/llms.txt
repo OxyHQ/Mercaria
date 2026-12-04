@@ -1,0 +1,14 @@
+# Mercaria
+
+> Mercaria is a buy and sell marketplace by Oxy. New items come from shops, secondhand items come from people, and one commerce backend is behind all of it.
+
+Buy and sell new and secondhand items from shops and people — one page per product, every seller compared. A listing can be owned by a person or by a store, so a secondhand sale and a shop order run through the same catalogue, cart, checkout and refund paths. Listings can be browsed without signing in; there is no separate Mercaria account, and signing in uses an Oxy account.
+
+## Links
+
+- [Mercaria](https://mercaria.co/): the storefront, where you browse, search, fill a cart, check out and follow your orders
+- [Merchant dashboard](https://dashboard.mercaria.co): store admin for catalogue, inventory, discounts and reports
+- [Point of sale](https://pos.mercaria.co): in-person sales through draft orders
+- [Source code](https://github.com/OxyHQ/Mercaria)
+- [Privacy policy](https://oxy.so/company/transparency/policies/privacy)
+- [Terms of service](https://oxy.so/company/transparency/policies/terms-of-service)

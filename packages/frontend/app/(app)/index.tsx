@@ -173,7 +173,10 @@ export default function HomeScreen() {
     >
       <Head>
         <title>{t('home.title')}</title>
-        <meta name="description" content="Mercaria — buy and sell new and secondhand items." />
+        <meta
+          name="description"
+          content="Buy and sell new and secondhand items from shops and people — one page per product, every seller compared."
+        />
       </Head>
       <FeedBody
         onHeroVisibilityChange={setHeroVisible}
