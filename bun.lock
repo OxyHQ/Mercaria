@@ -28,7 +28,7 @@
         "@oxy.so/contracts": "7.5.0",
         "@oxy.so/core": "7.55.0",
         "@oxy.so/db": "^1.5.0",
-        "@oxy.so/mcp": "1.4.3",
+        "@oxy.so/mcp": "1.5.1",
         "@oxy.so/moovo-sdk": "0.3.0",
         "@oxy.so/telemetry": "2.2.0",
         "@peable.to/sdk": "6.2.1",
@@ -982,7 +982,7 @@
 
     "@oxy.so/expo-splash": ["@oxy.so/expo-splash@1.1.0", "", { "dependencies": { "@expo/image-utils": ">=0.7.0", "xml2js": "^0.6.2" }, "peerDependencies": { "expo": ">=51.0.0", "expo-splash-screen": ">=0.27.0", "react": ">=18.0.0", "react-native": ">=0.74.0" } }, "sha512-oLlRHLc0pzEIsujaPiOOAJqrAXo41pNxT4zN3WxkvwU0VNWj8AQ+h+KxPPvSmWqnck1F/pCUfFYAfftHtp4ATw=="],
 
-    "@oxy.so/mcp": ["@oxy.so/mcp@1.4.3", "", { "dependencies": { "@modelcontextprotocol/sdk": "^1.32.2", "@oxy.so/contracts": "^7.0.0", "zod": "^4.6.7" } }, "sha512-/ArztBwr2vfdZ18uYZZTnBZnWLnESY0dPe/QrShZClPM/MzZjPD5onCmt1I6DSJ52oLWtZPN43yBHbMDl9vEoQ=="],
+    "@oxy.so/mcp": ["@oxy.so/mcp@1.5.1", "", { "dependencies": { "@modelcontextprotocol/sdk": "^1.32.2", "@oxy.so/contracts": "^7.20.0", "zod": "^4.6.7" } }, "sha512-yZNLl0xZI7dFe9mpXLKGoBub8KlYQHemIA8Q7Z53UyhsKtyXI1gVaIM8jktT2se+wI/0271JWzUX3VRswHGrJA=="],
 
     "@oxy.so/moovo-sdk": ["@oxy.so/moovo-sdk@0.3.0", "", { "dependencies": { "zod": "^4.6.7" }, "peerDependencies": { "@oxy.so/core": ">=7.0.0 <8" } }, "sha512-WVeTd/se6SrUFg66MFQzLmzhiIuDEuLL8cYsXdEZgT1vzdicRQ4a4BGTs03X/wEHou7uJsEg5BMW3HoYIIg8HA=="],
 
