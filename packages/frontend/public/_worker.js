@@ -1,7 +1,7 @@
 /**
  * The Mercaria storefront's Cloudflare Worker (Static Assets, advanced mode).
  *
- * Two jobs:
+ * Three jobs:
  *
  *  1. **MIME correctness for the SPA shell.** Cloudflare's asset pipeline
  *     returns `index.html` for any path that does not match a static file,
@@ -19,14 +19,21 @@
  *     and drives it over the real shell so the no-JavaScript render is checked
  *     rather than assumed.
  *
- * ## It FAILS OPEN, everywhere
+ *  3. **Status and content without JavaScript.** A path that is not a screen of
+ *     the app answers 404 (with the shell, so the app still draws its own
+ *     not-found screen), private screens are sent `noindex`, and `/` carries
+ *     its head and readable content. The tables are in `_seo.js`.
+ *
+ * ## It FAILS OPEN on every lookup
  *
  * No `SEO_API_ORIGIN`, a slow API, a non-200, unparseable JSON, a shell with no
  * `</head>` — every one of them serves the storefront exactly as it would
  * without this file. The one thing that must never happen is a redirect or a
- * 404 invented because a lookup failed, so both are produced only from an
+ * 404 invented because a lookup failed, so a lookup produces one only from an
  * explicit, successfully-parsed answer.
  */
+
+import { HOME_HEAD, injectHomeBody, isAppRoute, isPrivatePath } from './_seo.js';
 
 const STATIC_EXTENSIONS = new Set([
   '.css',
@@ -277,7 +284,14 @@ const assetWorker = {
       }
     }
 
-    const assetResponse = await env.ASSETS.fetch(request);
+    // A page is rewritten per path, so the shell's validators must not answer it.
+    let assetRequest = request;
+    if (!STATIC_EXTENSIONS.has(extension)) {
+      assetRequest = new Request(request);
+      assetRequest.headers.delete('if-none-match');
+      assetRequest.headers.delete('if-modified-since');
+    }
+    const assetResponse = await env.ASSETS.fetch(assetRequest);
     const contentType = assetResponse.headers.get('content-type') || '';
 
     // The platform returned an HTML fallback for a static-asset URL, so the
@@ -296,35 +310,43 @@ const assetWorker = {
       });
     }
 
-    if (!resolution || !contentType.includes('text/html') || assetResponse.status !== 200) {
+    const isRead = request.method === 'GET' || request.method === 'HEAD';
+    if (!isRead || !contentType.includes('text/html') || assetResponse.status !== 200) {
       return assetResponse;
     }
+
+    const headers = new Headers(assetResponse.headers);
+    headers.delete('etag');
 
     /**
-     * A registered address naming something that does not exist. The SPA still
+     * Two ways to be a 404: no screen claims the path, or the API matched it
+     * against a live route and the thing it names does not exist. The SPA still
      * renders its own not-found screen; the STATUS is what stops a crawler
-     * collecting a soft 404, and it is set only for an address the API matched
-     * against a live route.
+     * collecting a soft 404.
      */
-    if (resolution.outcome === 'not_found') {
-      return new Response(assetResponse.body, {
-        status: 404,
-        headers: assetResponse.headers,
-      });
+    if (resolution?.outcome === 'not_found' || !isAppRoute(pathname)) {
+      headers.set('X-Robots-Tag', 'noindex');
+      return new Response(assetResponse.body, { status: 404, headers });
     }
 
-    if (resolution.outcome !== 'document' || typeof resolution.head !== 'string') {
-      return assetResponse;
+    if (isPrivatePath(pathname)) headers.set('X-Robots-Tag', 'noindex');
+
+    const head =
+      resolution?.outcome === 'document' && typeof resolution.head === 'string'
+        ? resolution.head
+        : '';
+    if (pathname !== '/' && head === '') {
+      return new Response(assetResponse.body, { status: 200, headers });
     }
 
-    const html = await assetResponse.text();
-    const headers = new Headers(assetResponse.headers);
+    let html = await assetResponse.text();
+    if (pathname === '/') html = injectHomeBody(injectSeoHead(html, HOME_HEAD));
     // The body is now per-URL rather than the shared shell, so it must not be
     // cached under the shell's key. The API's own metadata response is what is
     // cached; this document is composed per request from it.
     headers.set('Cache-Control', 'public, max-age=0, must-revalidate');
     headers.delete('content-length');
-    return new Response(injectSeoHead(html, resolution.head), {
+    return new Response(request.method === 'HEAD' ? null : injectSeoHead(html, head), {
       status: 200,
       headers,
     });

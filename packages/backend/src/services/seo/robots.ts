@@ -54,6 +54,21 @@ const REFUSED_USER_AGENTS: readonly string[] = [
 ];
 
 /**
+ * Crawlers that collect model training data. Search and user-triggered
+ * fetchers (Googlebot, ChatGPT-User, Claude-User, Perplexity-User) are not
+ * named, so they follow the `*` group.
+ */
+const TRAINING_USER_AGENTS: readonly string[] = [
+  'GPTBot',
+  'ClaudeBot',
+  'CCBot',
+  'Google-Extended',
+  'Applebot-Extended',
+  'Bytespider',
+  'meta-externalagent',
+];
+
+/**
  * Render `robots.txt`.
  *
  * `origin` is the public web origin — the `Sitemap:` line must be an absolute
@@ -68,6 +83,9 @@ export function renderRobotsTxt(origin: string): string {
   ];
 
   for (const agent of REFUSED_USER_AGENTS) lines.push(`User-agent: ${agent}`);
+  lines.push('Disallow: /', '');
+
+  for (const agent of TRAINING_USER_AGENTS) lines.push(`User-agent: ${agent}`);
   lines.push('Disallow: /', '');
 
   lines.push('User-agent: *');

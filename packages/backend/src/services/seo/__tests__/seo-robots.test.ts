@@ -65,6 +65,14 @@ describe('the two artefacts agree', () => {
     ]);
   });
 
+  it('both refuse the training crawlers outright', () => {
+    for (const source of [readFileSync(STATIC_ROBOTS, 'utf8'), renderRobotsTxt(ORIGIN)]) {
+      expect(source).toMatch(
+        /User-agent: GPTBot\nUser-agent: ClaudeBot\nUser-agent: CCBot\nUser-agent: Google-Extended\nUser-agent: Applebot-Extended\nUser-agent: Bytespider\nUser-agent: meta-externalagent\nDisallow: \/\n/u,
+      );
+    }
+  });
+
   it('the parser actually parses — the mutation self-test', () => {
     // A `Disallow` under another agent must NOT be read as a wildcard rule; a
     // parser that missed the grouping would report the scrapers' `/` here and

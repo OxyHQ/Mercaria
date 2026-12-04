@@ -62,9 +62,9 @@ test('storefront: a referral link is redirected to the API, which sets the carri
   expect(result.headers.get('cache-control')).toBe('no-store');
   expect(result.headers.get('referrer-policy')).toBe('no-referrer');
 
-  // Anything that is not a link token's shape is the app's to answer.
+  // Anything that is not a link token's shape is the app's to answer, and no screen is there.
   const other = await worker.fetch(new Request('https://example.com/r/not-a-token'), env, {
     waitUntil: () => {},
   });
-  expect(other.status).toBe(200);
+  expect(other.status).toBe(404);
 });
