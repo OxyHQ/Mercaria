@@ -155,7 +155,21 @@ function isReplacedLink(tag) {
 }
 
 /**
+ * Hide the prerendered content in JS-enabled browsers so the app shell paints
+ * directly — no flash of the SEO snapshot.  A `<noscript>` override keeps it
+ * visible for crawlers that run no JavaScript.
+ *
+ * Placed in `<head>` before `</head>` so the browser applies it on first paint.
+ */
+const PRERENDER_HIDE_STYLE =
+  '<style id="seo-prerender-hide">#seo-home{display:none!important}</style>' +
+  '<noscript><style>#seo-home{display:flex!important}</style></noscript>';
+
+/**
  * Splice a rendered `<head>` fragment into the shell.
+ *
+ * Idempotent: if the prerender-hide style is already in the document it is not
+ * re-injected, so a second call returns the same string.
  *
  * Returns the document UNCHANGED when there is no `</head>` to insert before —
  * a shell shaped differently from the one this was written against is a reason
@@ -169,7 +183,10 @@ export function injectSeoHead(html, head) {
   const stripped = stripReplacedTags(html);
   const closing = stripped.toLowerCase().lastIndexOf('</head>');
   if (closing === -1) return html;
-  return stripped.slice(0, closing) + head + stripped.slice(closing);
+  if (stripped.includes('id="seo-prerender-hide"')) {
+    return stripped.slice(0, closing) + head + stripped.slice(closing);
+  }
+  return stripped.slice(0, closing) + PRERENDER_HIDE_STYLE + head + stripped.slice(closing);
 }
 
 /** The API URL that answers what one storefront path is. */
