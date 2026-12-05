@@ -143,7 +143,22 @@ describe('the shell fixture is the real one — the vacuity floor', () => {
 describe('rendering one product page without JavaScript', () => {
   const rendered = injectSeoHead(shellDocument(), renderSeoHead(productDocument()));
 
-  it('carries the page’s own title, and only it', () => {
+  it('hides the prerender element in a <style> before <body>', () => {
+    // The prerender-hide style must be injected into <head> so the browser
+    // applies it on first paint — no flash of the SEO snapshot.
+    const headClose = rendered.toLowerCase().indexOf('</head>');
+    const bodyOpen = rendered.toLowerCase().indexOf('<body');
+    expect(headClose).toBeGreaterThan(0);
+    expect(bodyOpen).toBeGreaterThan(headClose);
+    const beforeBody = rendered.slice(0, bodyOpen);
+    expect(beforeBody).toContain('id="seo-prerender-hide"');
+    expect(beforeBody).toContain('#seo-home{display:none!important}');
+    expect(beforeBody).toContain('<noscript>');
+    expect(beforeBody).toContain('#seo-home{display:flex!important}');
+    expect(beforeBody).toContain('</style>');
+  });
+
+  it("carries the page's own title, and only it", () => {
     const titles = rendered.match(/<title>([\s\S]*?)<\/title>/gu) ?? [];
     expect(titles).toHaveLength(1);
     expect(titles[0]).toBe('<title>iPhone 16 Pro — Mercaria</title>');
