@@ -1734,6 +1734,7 @@
       "copyright": "© %{year} Oxy の Mercaria",
       "links": {
         "privacy": "プライバシー",
+        "healthPrivacy": "Consumer Health Data Privacy",
         "terms": "利用規約",
         "sourceCode": "ソースコード"
       },

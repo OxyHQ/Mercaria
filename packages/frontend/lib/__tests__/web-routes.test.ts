@@ -91,6 +91,7 @@ describe('what the Worker serves', () => {
     expect(footer).toContain('Mercaria is made by <a href="https://oxy.so/">Oxy</a>.');
     for (const href of [
       'https://oxy.so/transparency/legal/privacy/',
+      'https://oxy.so/transparency/legal/health-privacy/',
       'https://oxy.so/transparency/legal/terms/',
       'https://github.com/OxyHQ/Mercaria',
     ]) {
