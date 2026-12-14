@@ -14,12 +14,46 @@
     }
   },
   "home": {
-    "title": "Mercaria",
+    "title": "Mercaria: compre e venda itens novos e usados",
     "loadingProducts": "Carregando produtos",
     "loadError": "Não foi possível carregar os produtos. Puxe para atualizar ou tente de novo.",
     "keepShopping": "Continue comprando",
     "recentlyViewed": "Vistos recentemente",
-    "recentlyViewedEmpty": "Os produtos que você visualizar aparecerão aqui."
+    "recentlyViewedEmpty": "Os produtos que você visualizar aparecerão aqui.",
+    "about": {
+      "what": {
+        "question": "O que é a Mercaria?",
+        "answer": "A Mercaria é um marketplace de compra e venda da Oxy. Itens novos vêm de lojas, itens usados vêm de pessoas, e um único backend de comércio sustenta tudo. Cada produto tem uma página, onde os vendedores são comparados, para você avaliar no mesmo lugar um item novo de uma loja e um usado de uma pessoa."
+      },
+      "who": {
+        "question": "Para quem é a Mercaria?",
+        "answer": "A Mercaria é para quem quer comprar algo, para quem quer vender algo que é seu e para lojas que vendem produtos novos ou usados. Um anúncio pode pertencer a uma pessoa ou a uma loja, então vender não é um modo acoplado: uma venda de usado e um pedido de loja passam pelo mesmo catálogo, carrinho, pagamento e reembolso."
+      },
+      "buying": {
+        "question": "Como se compra na Mercaria?",
+        "answer": "Na loja virtual você navega, busca, monta o carrinho, paga e acompanha seus pedidos. Dá para ver anúncios e comparar vendedores sem entrar na conta. As categorias agrupam o que está à venda, a busca percorre o catálogo e a página de um produto mostra as ofertas com o preço e o estado de cada uma. Com a conta conectada, você também pode salvar itens, manter listas de acompanhamento e criar alertas de preço."
+      },
+      "selling": {
+        "question": "Como se vende algo na Mercaria?",
+        "answer": "Para vender algo seu, acesse mercaria.co/sell e entre na conta. Você pode começar por um produto que a Mercaria já conhece ou identificar o seu item uma única vez, sem redigitar marca, modelo ou especificações. Esses dados descrevem o produto. O estado do seu item, o que acompanha e o preço são respostas suas, e você anuncia pelo preço que escolher."
+      },
+      "merchants": {
+        "question": "Que ferramentas os lojistas têm?",
+        "answer": "As lojas usam mais dois aplicativos. O painel do lojista administra catálogo, estoque, descontos e relatórios. O ponto de venda cuida das vendas presenciais com pedidos em rascunho. Os dois usam a mesma API da loja virtual, então a loja conduz vendas online e presenciais em um só lugar."
+      },
+      "platforms": {
+        "question": "Em quais plataformas a Mercaria funciona?",
+        "answer": "A loja virtual, o painel do lojista e o ponto de venda são três aplicativos separados feitos com Expo. Os três funcionam no navegador, em mercaria.co, dashboard.mercaria.co e pos.mercaria.co. Versões Android assinadas da loja e do ponto de venda também são publicadas como arquivos APK na página de releases do GitHub."
+      },
+      "account": {
+        "question": "É preciso ter uma conta separada da Mercaria?",
+        "answer": "Não. Não existe conta separada da Mercaria: você entra com a sua conta Oxy, a mesma que usa nos aplicativos da Oxy. A Oxy cuida da sessão de login, e a Mercaria não guarda senhas próprias. Só é preciso entrar para fazer algo ligado a você, como vender ou acompanhar pedidos."
+      },
+      "source": {
+        "question": "Onde está o código-fonte da Mercaria?",
+        "answer": "O código é público no repositório OxyHQ/Mercaria no GitHub e tem o fonte disponível sob a Breathe License 1.0. Desenvolvedores podem ler produtos, lojas e coleções pela API pública de leitura da Mercaria, e o pacote @mercaria.co/sdk é o cliente com suporte."
+      }
+    }
   },
   "nav": {
     "home": "Início",
@@ -1717,8 +1751,10 @@
       "copyright": "© %{year} Mercaria da Oxy",
       "links": {
         "privacy": "Privacidade",
-        "terms": "Termos"
-      }
+        "terms": "Termos",
+        "sourceCode": "Código-fonte"
+      },
+      "madeBy": "Mercaria é um produto da %{maker}."
     },
     "errorBoundary": {
       "title": "Algo deu errado",

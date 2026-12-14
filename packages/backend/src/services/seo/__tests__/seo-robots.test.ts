@@ -65,10 +65,35 @@ describe('the two artefacts agree', () => {
     ]);
   });
 
-  it('both refuse the training crawlers outright', () => {
+  it('state the same rules, line for line', () => {
+    const rules = (source: string) =>
+      source.split('\n').filter((line) => line !== '' && !line.startsWith('#'));
+    const served = rules(renderRobotsTxt(ORIGIN));
+    expect(served.length).toBeGreaterThan(50);
+    expect(rules(readFileSync(STATIC_ROBOTS, 'utf8'))).toEqual(served);
+  });
+
+  it('refuse the training crawlers and allow Google-Extended, once', () => {
     for (const source of [readFileSync(STATIC_ROBOTS, 'utf8'), renderRobotsTxt(ORIGIN)]) {
-      expect(source).toMatch(
-        /User-agent: GPTBot\nUser-agent: ClaudeBot\nUser-agent: CCBot\nUser-agent: Google-Extended\nUser-agent: Applebot-Extended\nUser-agent: Bytespider\nUser-agent: meta-externalagent\nDisallow: \/\n/u,
+      for (const agent of ['GPTBot', 'ClaudeBot', 'CCBot', 'Applebot-Extended', 'Bytespider']) {
+        expect(source).toContain(`\nUser-agent: ${agent}\nDisallow: /\n`);
+      }
+      expect(source).toContain('\n\nUser-agent: Google-Extended\nAllow: /\n\n');
+      expect(source.match(/User-agent: Google-Extended/gu)).toHaveLength(1);
+    }
+  });
+
+  it('name neither Baidu nor Petal, so both follow the `*` group', () => {
+    for (const source of [readFileSync(STATIC_ROBOTS, 'utf8'), renderRobotsTxt(ORIGIN)]) {
+      expect(source).not.toMatch(/baiduspider|petalbot/iu);
+    }
+  });
+
+  it('state one `*` group, carrying the content signal', () => {
+    for (const source of [readFileSync(STATIC_ROBOTS, 'utf8'), renderRobotsTxt(ORIGIN)]) {
+      expect(source.match(/^User-agent: \*$/gmu)).toHaveLength(1);
+      expect(source).toContain(
+        'User-agent: *\nContent-Signal: search=yes,ai-train=no,use=reference\nAllow: /\n',
       );
     }
   });
@@ -94,10 +119,6 @@ describe('the rendered file', () => {
   it('names one absolute sitemap URL', () => {
     const sitemaps = [...rendered.matchAll(/^Sitemap:\s*(.+)$/gmu)].map((match) => match[1]);
     expect(sitemaps).toEqual(['https://mercaria.co/sitemap.xml']);
-  });
-
-  it('allows the catalogue', () => {
-    expect(rendered).toContain('User-agent: *\nAllow: /');
   });
 
   it('keeps the affiliate redirect and the operator surface out', () => {

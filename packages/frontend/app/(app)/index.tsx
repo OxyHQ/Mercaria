@@ -10,6 +10,7 @@ import * as Skeleton from '@oxy.so/bloom/skeleton';
 import type { CartGroup } from '@mercaria/shared-types';
 import { ScreenShell } from '@/components/shell/ScreenShell';
 import { HeroSearch } from '@/components/shell/HeroSearch';
+import { AboutMercaria } from '@/components/shell/AboutMercaria';
 import { Footer } from '@/components/shell/Footer';
 import { useTranslation } from '@/lib/i18n';
 import { useFeed } from '@/lib/hooks/use-feed';
@@ -154,6 +155,8 @@ function FeedBody({ data, isLoading, isError, refetch, onHeroVisibilityChange }:
         }
         return null;
       })}
+
+      <AboutMercaria />
 
       <Footer />
     </>

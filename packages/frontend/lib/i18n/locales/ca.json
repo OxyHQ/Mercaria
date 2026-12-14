@@ -14,12 +14,46 @@
     }
   },
   "home": {
-    "title": "Mercaria",
+    "title": "Mercaria: compra i ven articles nous i de segona mà",
     "loadingProducts": "Carregant productes",
     "loadError": "No s'han pogut carregar els productes. Llisca per actualitzar o torna-ho a provar.",
     "keepShopping": "Continua comprant",
     "recentlyViewed": "Vistos recentment",
-    "recentlyViewedEmpty": "Els productes que visitis apareixeran aquí."
+    "recentlyViewedEmpty": "Els productes que visitis apareixeran aquí.",
+    "about": {
+      "what": {
+        "question": "Què és Mercaria?",
+        "answer": "Mercaria és un mercat de compravenda d'Oxy. Els articles nous venen de botigues, els de segona mà venen de persones, i al darrere hi ha un sol backend de comerç. Cada producte té una única pàgina on es comparen els venedors, de manera que pots valorar al mateix lloc un article nou d'una botiga i un de segona mà d'una persona."
+      },
+      "who": {
+        "question": "Per a qui és Mercaria?",
+        "answer": "Mercaria és per a qui vol comprar alguna cosa, per a qui vol vendre alguna cosa seva i per a botigues que venen productes nous o de segona mà. Un anunci pot ser d'una persona o d'una botiga, així que vendre no és un mode afegit: una venda de segona mà i una comanda a una botiga passen pel mateix catàleg, cistella, pagament i reemborsaments."
+      },
+      "buying": {
+        "question": "Com es compra a Mercaria?",
+        "answer": "A la botiga web explores, cerques, omples la cistella, pagues i segueixes les comandes. Pots veure anuncis i comparar venedors sense iniciar la sessió. Les categories agrupen el que hi ha a la venda, la cerca recorre el catàleg i la pàgina d'un producte mostra les ofertes amb el preu i l'estat de cadascuna. Amb la sessió iniciada també pots desar articles, fer llistes de seguiment i activar alertes de preu."
+      },
+      "selling": {
+        "question": "Com es ven alguna cosa a Mercaria?",
+        "answer": "Per vendre alguna cosa teva, ves a mercaria.co/sell i inicia la sessió. Pots partir d'un producte que Mercaria ja coneix o identificar el teu article una sola vegada, sense tornar a escriure la marca, el model ni les especificacions. Aquestes dades descriuen el producte. L'estat del teu article, què inclou i el preu són les teves pròpies respostes, i pots publicar-lo al preu que triïs."
+      },
+      "merchants": {
+        "question": "Quines eines tenen els comerços?",
+        "answer": "Les botigues treballen amb dues aplicacions més. El tauler de comerç administra el catàleg, l'inventari, els descomptes i els informes. El punt de venda gestiona les vendes presencials amb comandes en esborrany. Tots dos fan servir la mateixa API que la botiga web, així que un comerç porta les vendes en línia i presencials des d'un sol lloc."
+      },
+      "platforms": {
+        "question": "En quines plataformes funciona Mercaria?",
+        "answer": "La botiga web, el tauler de comerç i el punt de venda són tres aplicacions separades fetes amb Expo. Totes tres funcionen al navegador, a mercaria.co, dashboard.mercaria.co i pos.mercaria.co. També es publiquen versions signades per a Android de la botiga i del punt de venda com a fitxers APK a la pàgina de versions de GitHub."
+      },
+      "account": {
+        "question": "Cal un compte de Mercaria a part?",
+        "answer": "No. No hi ha cap compte de Mercaria a part: inicies la sessió amb el teu compte d'Oxy, el mateix que fas servir a les aplicacions d'Oxy. Oxy gestiona la sessió, de manera que Mercaria no desa contrasenyes pròpies. Només has d'iniciar la sessió per fer alguna cosa lligada a tu, com vendre o seguir les comandes."
+      },
+      "source": {
+        "question": "On és el codi font de Mercaria?",
+        "answer": "El codi és públic al repositori OxyHQ/Mercaria de GitHub i està disponible sota la Breathe License 1.0. Els desenvolupadors poden llegir productes, botigues i col·leccions amb l'API pública de lectura de Mercaria, i el paquet @mercaria.co/sdk n'és el client oficial."
+      }
+    }
   },
   "nav": {
     "home": "Inici",
@@ -1717,8 +1751,10 @@
       "copyright": "© %{year} Mercaria d'Oxy",
       "links": {
         "privacy": "Privadesa",
-        "terms": "Termes"
-      }
+        "terms": "Termes",
+        "sourceCode": "Codi font"
+      },
+      "madeBy": "Mercaria és un producte de %{maker}."
     },
     "errorBoundary": {
       "title": "Alguna cosa ha anat malament",

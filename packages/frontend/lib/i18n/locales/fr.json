@@ -14,12 +14,46 @@
     }
   },
   "home": {
-    "title": "Mercaria",
+    "title": "Mercaria : achetez et vendez des articles neufs et d’occasion",
     "loadingProducts": "Chargement des produits",
     "loadError": "Impossible de charger les produits. Tirez pour actualiser ou réessayez.",
     "keepShopping": "Continuez vos achats",
     "recentlyViewed": "Vus récemment",
-    "recentlyViewedEmpty": "Les produits consultés apparaîtront ici."
+    "recentlyViewedEmpty": "Les produits consultés apparaîtront ici.",
+    "about": {
+      "what": {
+        "question": "Qu’est-ce que Mercaria ?",
+        "answer": "Mercaria est une place de marché d’achat et de vente proposée par Oxy. Les articles neufs viennent de boutiques, les articles d’occasion viennent de particuliers, et un seul backend commercial gère l’ensemble. Chaque produit a une page unique où ses vendeurs sont comparés : vous pouvez ainsi mettre en balance, au même endroit, un article neuf d’une boutique et un article d’occasion d’un particulier."
+      },
+      "who": {
+        "question": "À qui s’adresse Mercaria ?",
+        "answer": "Mercaria s’adresse aux personnes qui veulent acheter, à celles qui veulent vendre un objet qui leur appartient et aux boutiques qui vendent du neuf ou de l’occasion. Une annonce peut appartenir à une personne ou à une boutique : vendre n’est donc pas un mode ajouté après coup. Une vente d’occasion et une commande en boutique suivent le même catalogue, le même panier, le même paiement et les mêmes remboursements."
+      },
+      "buying": {
+        "question": "Comment acheter sur Mercaria ?",
+        "answer": "La boutique en ligne permet de parcourir, chercher, remplir un panier, payer et suivre ses commandes. Vous pouvez consulter les annonces et comparer les vendeurs sans vous connecter. Les catégories regroupent les articles en vente, la recherche porte sur tout le catalogue et la page d’un produit présente ses offres avec le prix et l’état de chacune. Une fois connecté, vous pouvez aussi enregistrer des articles, tenir des listes de suivi et créer des alertes de prix."
+      },
+      "selling": {
+        "question": "Comment vendre un objet sur Mercaria ?",
+        "answer": "Pour vendre un objet qui vous appartient, allez sur mercaria.co/sell et connectez-vous. Vous pouvez partir d’un produit déjà connu de Mercaria ou identifier votre objet une seule fois, sans ressaisir la marque, le modèle ni les caractéristiques. Ces informations décrivent le produit. L’état de votre objet, ce qui l’accompagne et le prix sont vos propres réponses, et vous choisissez librement le prix."
+      },
+      "merchants": {
+        "question": "Quels outils pour les commerçants ?",
+        "answer": "Les boutiques disposent de deux applications de plus. Le tableau de bord commerçant gère le catalogue, le stock, les remises et les rapports. Le point de vente traite les ventes en magasin au moyen de commandes brouillons. Les deux utilisent la même API que la boutique en ligne : un commerce pilote ses ventes en ligne et en magasin depuis un seul endroit."
+      },
+      "platforms": {
+        "question": "Sur quelles plateformes fonctionne Mercaria ?",
+        "answer": "La boutique en ligne, le tableau de bord commerçant et le point de vente sont trois applications distinctes construites avec Expo. Toutes trois fonctionnent dans un navigateur, sur mercaria.co, dashboard.mercaria.co et pos.mercaria.co. Des versions Android signées de la boutique et du point de vente sont aussi publiées en fichiers APK sur la page des versions GitHub."
+      },
+      "account": {
+        "question": "Faut-il un compte Mercaria distinct ?",
+        "answer": "Non. Il n’existe pas de compte Mercaria distinct : la connexion utilise votre compte Oxy, le même que pour les applications d’Oxy. Oxy gère la session de connexion, et Mercaria ne conserve donc aucun mot de passe. La connexion n’est nécessaire que pour les actions qui vous concernent, comme vendre ou suivre vos commandes."
+      },
+      "source": {
+        "question": "Où se trouve le code source de Mercaria ?",
+        "answer": "Le code est public dans le dépôt OxyHQ/Mercaria sur GitHub et son code source est disponible sous la Breathe License 1.0. Les développeurs peuvent lire produits, boutiques et collections via l’API publique de lecture de Mercaria, dont le paquet @mercaria.co/sdk est le client officiel."
+      }
+    }
   },
   "nav": {
     "home": "Accueil",
@@ -1717,8 +1751,10 @@
       "copyright": "© %{year} Mercaria par Oxy",
       "links": {
         "privacy": "Confidentialité",
-        "terms": "Conditions"
-      }
+        "terms": "Conditions",
+        "sourceCode": "Code source"
+      },
+      "madeBy": "Mercaria est un produit %{maker}."
     },
     "errorBoundary": {
       "title": "Une erreur est survenue",

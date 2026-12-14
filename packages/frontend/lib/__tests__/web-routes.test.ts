@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { APP_ROUTES, HOME_DESCRIPTION, isAppRoute, isPrivatePath } from '../../public/_seo.js';
 import worker from '../../public/_worker.js';
+import en from '../i18n/locales/en.json';
 
 const APP_DIR = join(dirname(fileURLToPath(import.meta.url)), '../../app');
 
@@ -52,7 +53,65 @@ describe('what the Worker serves', () => {
     const types = JSON.parse(block?.[1] ?? '{}')['@graph'].map(
       (node: { '@type': string }) => node['@type'],
     );
-    expect(types).toEqual(['Organization', 'WebSite', 'SoftwareApplication']);
+    expect(types).toEqual([
+      'Organization',
+      ['Organization', 'Brand'],
+      'WebSite',
+      'SoftwareApplication',
+    ]);
+  });
+
+  it('names Oxy once and refers to it by @id everywhere else', async () => {
+    const html = await (await get('/')).text();
+    const block = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(html);
+    const [oxy, brand, site, app] = JSON.parse(block?.[1] ?? '{}')['@graph'];
+    const oxyRef = { '@id': 'https://oxy.so/#organization' };
+    expect(oxy).toEqual({
+      '@type': 'Organization',
+      ...oxyRef,
+      name: 'Oxy',
+      legalName: 'Oxy Platforms, Inc.',
+      url: 'https://oxy.so/',
+    });
+    expect(brand['@id']).toBe('https://mercaria.co/#organization');
+    expect(brand.parentOrganization).toEqual(oxyRef);
+    expect(brand.sameAs).toEqual([
+      'https://github.com/OxyHQ/Mercaria',
+      'https://oxy.so/apps/mercaria/',
+    ]);
+    expect(site.publisher).toEqual({ '@id': brand['@id'] });
+    expect(app.publisher).toEqual(oxyRef);
+    expect(app.brand).toEqual({ '@id': brand['@id'] });
+    expect(app.offers).toBeUndefined();
+  });
+
+  it('closes the home page with a footer naming Oxy and the legal pages', async () => {
+    const html = await (await get('/')).text();
+    const footer = /<footer>([\s\S]*?)<\/footer>/.exec(html)?.[1] ?? '';
+    expect(footer).toContain('Mercaria is made by <a href="https://oxy.so/">Oxy</a>.');
+    for (const href of [
+      'https://oxy.so/transparency/legal/privacy/',
+      'https://oxy.so/transparency/legal/terms/',
+      'https://github.com/OxyHQ/Mercaria',
+    ]) {
+      expect(footer).toContain(`href="${href}"`);
+    }
+  });
+
+  it('answers the same questions before and after the app mounts', async () => {
+    const html = await (await get('/')).text();
+    // The served paragraphs carry inline links the app's sentences do not.
+    const unlinked = html.replace(/<\/?a\b[^>]*>/g, '');
+    const sections = Object.values(en.home.about);
+    expect(sections.length).toBeGreaterThanOrEqual(8);
+    for (const { question, answer } of sections) {
+      expect(html).toContain(`<h2>${question}</h2>`);
+      expect(unlinked).toContain(answer);
+    }
+    expect(html.match(/<h2>/g)).toHaveLength(sections.length);
+    expect(html).toContain(`<title>${en.home.title}</title>`);
+    const body = /<div id="seo-home"[^>]*>([\s\S]*?)<\/div>/.exec(html)?.[1] ?? '';
+    expect(body.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').length).toBeGreaterThanOrEqual(3000);
   });
 
   it('answers 404 with the shell for a path no screen claims', async () => {

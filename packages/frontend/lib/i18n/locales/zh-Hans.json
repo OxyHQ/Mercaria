@@ -14,12 +14,46 @@
     }
   },
   "home": {
-    "title": "Mercaria",
+    "title": "Mercaria：买卖全新和二手商品",
     "loadingProducts": "正在加载商品",
     "loadError": "无法加载商品。下拉刷新或重试。",
     "keepShopping": "继续购物",
     "recentlyViewed": "最近浏览",
-    "recentlyViewedEmpty": "你浏览过的商品会显示在这里。"
+    "recentlyViewedEmpty": "你浏览过的商品会显示在这里。",
+    "about": {
+      "what": {
+        "question": "什么是 Mercaria？",
+        "answer": "Mercaria 是 Oxy 推出的买卖市场。全新商品来自商店，二手商品来自个人，背后由同一套电商后端支撑。每件商品只有一个页面，并在页面上比较各个卖家，因此你可以在同一处权衡商店的全新品和个人的二手品。"
+      },
+      "who": {
+        "question": "Mercaria 适合谁？",
+        "answer": "适合想买东西的人、想出售自己物品的人，以及销售全新或二手货品的商店。一条商品信息可以属于个人，也可以属于商店，因此出售并不是事后拼上去的模式：二手交易和商店订单走同样的商品目录、购物车、结账和退款流程。"
+      },
+      "buying": {
+        "question": "如何在 Mercaria 购物？",
+        "answer": "在商城里，你可以浏览、搜索、加入购物车、结账并跟踪订单。无需登录即可浏览商品信息和比较卖家。分类归集了在售商品，搜索覆盖整个目录，商品页面列出各个报价及其价格和成色。登录后，你还可以收藏商品、建立关注清单并设置价格提醒。"
+      },
+      "selling": {
+        "question": "如何在 Mercaria 出售物品？",
+        "answer": "要出售自己的物品，请打开 mercaria.co/sell 并登录。你可以从 Mercaria 已经收录的商品开始，或者只需识别一次你的物品，无需重新输入品牌、型号或规格。这些信息描述的是商品本身。物品的成色、附带内容和价格由你自己填写，价格完全由你决定。"
+      },
+      "merchants": {
+        "question": "商家有哪些工具？",
+        "answer": "商店还可以使用另外两个应用。商家后台用于管理商品目录、库存、折扣和报表。收银端通过草稿订单处理当面销售。两者与商城使用同一套 API，因此商店可以在一处管理线上和线下销售。"
+      },
+      "platforms": {
+        "question": "Mercaria 支持哪些平台？",
+        "answer": "商城、商家后台和收银端是用 Expo 构建的三个独立应用。三者都可以在网页浏览器中使用，地址分别是 mercaria.co、dashboard.mercaria.co 和 pos.mercaria.co。商城和收银端的已签名 Android 版本也以 APK 文件形式发布在 GitHub 的发布页面上。"
+      },
+      "account": {
+        "question": "需要单独的 Mercaria 账户吗？",
+        "answer": "不需要。没有单独的 Mercaria 账户：登录使用你的 Oxy 账户，与使用 Oxy 各应用的账户相同。登录会话由 Oxy 处理，因此 Mercaria 不保存自己的密码。只有在出售物品或查看订单等与你本人相关的操作时才需要登录。"
+      },
+      "source": {
+        "question": "Mercaria 的源代码在哪里？",
+        "answer": "代码公开在 GitHub 的 OxyHQ/Mercaria 仓库中，并依据 Breathe License 1.0 提供源码（source-available）。开发者可以通过 Mercaria 的公开只读 API 读取商品、商店和合集，@mercaria.co/sdk 软件包是其受支持的客户端。"
+      }
+    }
   },
   "nav": {
     "home": "首页",
@@ -1699,8 +1733,10 @@
       "copyright": "© %{year} Mercaria，来自 Oxy",
       "links": {
         "privacy": "隐私",
-        "terms": "条款"
-      }
+        "terms": "条款",
+        "sourceCode": "源代码"
+      },
+      "madeBy": "Mercaria 由 %{maker} 打造。"
     },
     "errorBoundary": {
       "title": "出了点问题",

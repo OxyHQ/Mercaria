@@ -5,8 +5,11 @@
  *
  * The home copy is English and static, like every other server-composed
  * document string (`services/seo`), and says only what the README and the
- * app's own strings already say. `public/llms.txt` and the home page's
- * `lastmod` in `public/sitemap.xml` follow it.
+ * app's own strings already say. The app draws the same questions, answers and
+ * footer once it mounts (`components/shell/AboutMercaria.tsx`, `Footer.tsx`);
+ * `lib/__tests__/web-routes.test.ts` fails when the two English copies differ.
+ * `public/llms.txt` and the home page's `lastmod` in `public/sitemap.xml`
+ * follow it.
  */
 
 /**
@@ -114,26 +117,56 @@ const IMAGE = 'https://mercaria.co/social-cover.jpg?v=973e885c1a';
 const IMAGE_ALT =
   'A shopper browses food, electronics and a game controller around a blue shopping bag.';
 
-const ORGANIZATION_ID = 'https://oxy.so/#organization';
+/** The one-line definition `public/llms.txt` opens with. */
+const PRODUCT_DESCRIPTION =
+  'Mercaria is a buy and sell marketplace by Oxy. New items come from shops, secondhand items come from people, and one commerce backend is behind all of it.';
+
+/** Oxy's node, identical on every Oxy product; everything else only refers to its `@id`. */
+const OXY_ID = 'https://oxy.so/#organization';
+const ORGANIZATION_ID = `${URL_HOME}#organization`;
 const STRUCTURED_DATA = {
   '@context': 'https://schema.org',
   '@graph': [
-    { '@type': 'Organization', '@id': ORGANIZATION_ID, name: 'Oxy', url: 'https://oxy.so' },
+    {
+      '@type': 'Organization',
+      '@id': OXY_ID,
+      name: 'Oxy',
+      legalName: 'Oxy Platforms, Inc.',
+      url: 'https://oxy.so/',
+    },
+    {
+      '@type': ['Organization', 'Brand'],
+      '@id': ORGANIZATION_ID,
+      name: 'Mercaria',
+      alternateName: 'Mercaria by Oxy',
+      url: URL_HOME,
+      logo: {
+        '@type': 'ImageObject',
+        url: `${URL_HOME}icon-512.png`,
+        width: 512,
+        height: 512,
+      },
+      description: PRODUCT_DESCRIPTION,
+      parentOrganization: { '@id': OXY_ID },
+      sameAs: ['https://github.com/OxyHQ/Mercaria', 'https://oxy.so/apps/mercaria/'],
+    },
     {
       '@type': 'WebSite',
+      '@id': `${URL_HOME}#website`,
       name: 'Mercaria',
       url: URL_HOME,
-      description: HOME_DESCRIPTION,
+      inLanguage: 'en',
       publisher: { '@id': ORGANIZATION_ID },
     },
     {
       '@type': 'SoftwareApplication',
+      '@id': `${URL_HOME}#app`,
       name: 'Mercaria',
       url: URL_HOME,
-      description: HOME_DESCRIPTION,
       applicationCategory: 'ShoppingApplication',
       operatingSystem: 'Web',
-      publisher: { '@id': ORGANIZATION_ID },
+      publisher: { '@id': OXY_ID },
+      brand: { '@id': ORGANIZATION_ID },
     },
   ],
 };
@@ -166,18 +199,32 @@ export const HOME_HEAD = [
   `<script type="application/ld+json">${JSON.stringify(STRUCTURED_DATA)}</script>`,
 ].join('');
 
-const HOME_BODY = `<main id="seo-home" style="flex:1;overflow:auto;padding:24px;font-family:system-ui,sans-serif;line-height:1.5">
+const HOME_BODY = `<div id="seo-home" style="flex:1;flex-direction:column;overflow:auto;padding:24px;font-family:system-ui,sans-serif;line-height:1.5">
+<main>
 <h1>Mercaria: buy and sell new and secondhand items</h1>
-<p>Mercaria is a buy and sell marketplace by Oxy. New items come from shops, secondhand items come from people, and one commerce backend is behind all of it.</p>
-<h2>Shops and people in one place</h2>
-<p>${HOME_DESCRIPTION}</p>
-<p>Selling is not a bolted-on mode. A listing can be owned by a person or by a store, so a secondhand sale and a shop order run through the same catalogue, cart, checkout and refund paths.</p>
-<h2>Shopping on the storefront</h2>
-<p>The storefront is where you browse, search, fill a cart, check out and follow your orders. You can browse listings without signing in. There is no separate Mercaria account: signing in uses your Oxy account.</p>
-<h2>For merchants</h2>
-<p>The <a href="https://dashboard.mercaria.co">merchant dashboard</a> is the store admin for catalogue, inventory, discounts and reports. The <a href="https://pos.mercaria.co">point of sale</a> handles in-person sales through draft orders. The storefront, the dashboard and the point of sale are three separate apps that talk to the same API.</p>
-<p><a href="https://oxy.so/company/transparency/policies/privacy">Privacy</a> · <a href="https://oxy.so/company/transparency/policies/terms-of-service">Terms</a></p>
-</main>`;
+<p>${HOME_DESCRIPTION} Browse without an account, and sign in with Oxy when you want to sell or follow an order.</p>
+<h2>What is Mercaria?</h2>
+<p>${PRODUCT_DESCRIPTION} Each product has one page, and the sellers of that product are compared on it, so you can weigh a new item from a shop against a secondhand one from a person in the same place.</p>
+<h2>Who is Mercaria for?</h2>
+<p>Mercaria is for people who want to buy something, people who want to sell something they own, and stores that sell new or secondhand stock. A listing can be owned by a person or by a store, so selling is not a bolted-on mode: a secondhand sale and a shop order run through the same catalogue, cart, checkout and refund paths.</p>
+<h2>How does buying on Mercaria work?</h2>
+<p>The storefront is where you browse, search, fill a cart, check out and follow your orders. You can browse listings and compare sellers without signing in. Categories group what is on sale, search looks across the catalogue, and a product page shows the offers for that product with the price and condition of each one. Signed in, you can also save items, keep watchlists and set price alerts.</p>
+<h2>How do you sell something on Mercaria?</h2>
+<p>To sell something you own, go to mercaria.co/sell and sign in. You can start from a product Mercaria already knows, or identify your item once, so you do not have to retype the brand, model or specifications. Those details describe the product. The condition of your item, what comes with it and the price are your own answers, and you can list at whatever price you choose.</p>
+<h2>What tools do merchants get?</h2>
+<p>Stores work with two more apps. The <a href="https://dashboard.mercaria.co">merchant dashboard</a> is the store admin for catalogue, inventory, discounts and reports. The <a href="https://pos.mercaria.co">point of sale</a> handles in-person sales through draft orders. Both talk to the same API as the storefront, so a shop runs its online and in-person sales from one place.</p>
+<h2>Which platforms does Mercaria run on?</h2>
+<p>The storefront, the merchant dashboard and the point of sale are three separate apps built with Expo. All three run in a web browser, at mercaria.co, dashboard.mercaria.co and pos.mercaria.co. Signed Android builds of the storefront and the point of sale are also published as APK files on the <a href="https://github.com/OxyHQ/Mercaria/releases">GitHub releases page</a>.</p>
+<h2>Do you need a separate Mercaria account?</h2>
+<p>No. There is no separate Mercaria account: signing in uses your Oxy account, the same one you use across Oxy's apps. Oxy handles the sign-in session, so Mercaria keeps no passwords of its own. You only need to sign in to do something tied to you, such as selling or following your orders.</p>
+<h2>Where is the Mercaria source code?</h2>
+<p>The code is public in the <a href="https://github.com/OxyHQ/Mercaria">OxyHQ/Mercaria repository on GitHub</a> and is source-available under the Breathe License 1.0. Developers can read products, stores and collections through Mercaria's public read API, and the @mercaria.co/sdk package is the supported client for it.</p>
+</main>
+<footer>
+<p>Mercaria is made by <a href="https://oxy.so/">Oxy</a>.</p>
+<p><a href="https://oxy.so/transparency/legal/privacy/">Privacy</a> · <a href="https://oxy.so/transparency/legal/terms/">Terms</a> · <a href="https://github.com/OxyHQ/Mercaria">Source code</a></p>
+</footer>
+</div>`;
 
 /**
  * The service worker stores the response of `/` as the offline shell for every
