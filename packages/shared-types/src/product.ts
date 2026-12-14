@@ -248,10 +248,7 @@ export interface CategoryPillsFeedSection {
 
 /** A single home-feed section, discriminated by `kind`. */
 export type FeedSection =
-  | ProductFeedSection
-  | MerchantFeedSection
-  | CategoryFeedSection
-  | CategoryPillsFeedSection;
+  ProductFeedSection | MerchantFeedSection | CategoryFeedSection | CategoryPillsFeedSection;
 
 /** The home feed: an ordered list of sections rendered top-to-bottom. */
 export interface Feed {

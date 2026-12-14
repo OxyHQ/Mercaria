@@ -64,11 +64,7 @@ const MAX_TXT_RECORDS = 50;
 
 /** Why a site proof was not found. Never echoed verbatim to a client. */
 export type SiteVerificationFailure =
-  | 'not_found'
-  | 'unreachable'
-  | 'blocked_address'
-  | 'too_large'
-  | 'bad_status';
+  'not_found' | 'unreachable' | 'blocked_address' | 'too_large' | 'bad_status';
 
 /**
  * The outcome of one site check: `null` when the proof was found, a failure

@@ -334,11 +334,7 @@ export const MATCH_QUEUE_STATUSES: readonly MatchQueueStatus[] = [
  * different operational facts (#58 operations 5).
  */
 export type MatchQueueTrigger =
-  | 'catalog_write'
-  | 'source_observation'
-  | 'policy_activation'
-  | 'operator'
-  | 'bulk_sweep';
+  'catalog_write' | 'source_observation' | 'policy_activation' | 'operator' | 'bulk_sweep';
 
 export const MATCH_QUEUE_TRIGGERS: readonly MatchQueueTrigger[] = [
   'catalog_write',

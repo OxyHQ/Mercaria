@@ -140,8 +140,7 @@ export interface CreateDraftPayload {
  * `draft` — so a caller cannot render a saved draft it did not receive.
  */
 export type DraftSaveOutcome =
-  | { readonly outcome: 'saved'; readonly draft: AuthoringDraft }
-  | { readonly outcome: 'conflict' };
+  { readonly outcome: 'saved'; readonly draft: AuthoringDraft } | { readonly outcome: 'conflict' };
 
 /**
  * What a publish did. The refused branch carries no listing id.

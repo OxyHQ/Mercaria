@@ -82,8 +82,7 @@ export const UNTRANSLATED_NOTICE_KEY = 'products.wizard.untranslated.notice';
  * database id.
  */
 export type AuthoringLabelFallback =
-  | { readonly kind: 'key'; readonly key: string }
-  | { readonly kind: 'unidentifiable' };
+  { readonly kind: 'key'; readonly key: string } | { readonly kind: 'unidentifiable' };
 
 /**
  * A label, and whether it is really this merchant's language.

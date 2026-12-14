@@ -94,13 +94,7 @@ export type DiscoverySectionPageDepth =
 
 /** A card family. One member per card in the reference capture. */
 export type DiscoverySectionKind =
-  | 'hero'
-  | 'category-tiles'
-  | 'pills'
-  | 'products'
-  | 'stores'
-  | 'store-offer'
-  | 'card-group';
+  'hero' | 'category-tiles' | 'pills' | 'products' | 'stores' | 'store-offer' | 'card-group';
 
 /** {@link DiscoverySectionKind}. */
 export const DISCOVERY_SECTION_KINDS: readonly DiscoverySectionKind[] = [
@@ -115,9 +109,7 @@ export const DISCOVERY_SECTION_KINDS: readonly DiscoverySectionKind[] = [
 
 /** Which feed to build. */
 export type DiscoveryScope =
-  | { kind: 'root' }
-  | { kind: 'category'; handle: string }
-  | { kind: 'deals' };
+  { kind: 'root' } | { kind: 'category'; handle: string } | { kind: 'deals' };
 
 /** A 2.35:1 action card: image, title, subtitle, destination. */
 export interface HeroCard {

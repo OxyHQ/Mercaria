@@ -149,12 +149,7 @@ export const REFERRAL_PARTNER_DISCLOSURE_FLOOR = 10;
  * aggregation level.
  */
 export type ReferralPerformanceDimension =
-  | 'program'
-  | 'campaign'
-  | 'instrument'
-  | 'market'
-  | 'client_surface'
-  | 'date';
+  'program' | 'campaign' | 'instrument' | 'market' | 'client_surface' | 'date';
 
 /** Every dimension, in the order a dashboard offers them. */
 export const REFERRAL_PERFORMANCE_DIMENSIONS: readonly ReferralPerformanceDimension[] = [

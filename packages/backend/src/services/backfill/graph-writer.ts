@@ -72,11 +72,7 @@ export interface GraphWriteResult {
  * as evidence that a GTIN was successfully claimed.
  */
 export type IdentifierAssignmentOutcome =
-  | 'assigned'
-  | 'unchanged'
-  | 'disputed'
-  | 'invalid'
-  | 'not_written';
+  'assigned' | 'unchanged' | 'disputed' | 'invalid' | 'not_written';
 
 /** A dry-run id, recognisable at a glance and refused by any foreign key. */
 export function dryRunId(what: string): string {

@@ -246,8 +246,7 @@ export interface SubstitutionSubject {
 
 /** Permitted, or refused with every promise the replacement broke. */
 export type SubstitutionDecision =
-  | { permitted: true }
-  | { permitted: false; refusals: readonly SupplierSubstitutionRefusal[] };
+  { permitted: true } | { permitted: false; refusals: readonly SupplierSubstitutionRefusal[] };
 
 /**
  * Whether a failover source may replace the one that failed (#122 selection

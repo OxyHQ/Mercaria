@@ -188,9 +188,7 @@ export interface AssetVersionInspectJob {
 
 /** Job names enqueued onto the events queue. */
 export type MarketplaceEventJobName =
-  | 'recompute-aggregates'
-  | 'order-event-notification'
-  | 'low-inventory-alert';
+  'recompute-aggregates' | 'order-event-notification' | 'low-inventory-alert';
 
 /** Job names enqueued onto the maintenance (repeatable) queue. */
 export type MaintenanceJobName =
@@ -224,14 +222,11 @@ export type MarketplaceSyncJobData =
 
 /** Union of every event-queue job payload. */
 export type MarketplaceEventJobData =
-  | RecomputeAggregatesJob
-  | OrderEventNotificationJob
-  | LowInventoryAlertJob;
+  RecomputeAggregatesJob | OrderEventNotificationJob | LowInventoryAlertJob;
 
 /** Job names enqueued onto the digital-inspection queue (#1015 W4). */
 export type MarketplaceDigitalJobName =
-  | 'digital.asset-file-inspect'
-  | 'digital.asset-version-inspect';
+  'digital.asset-file-inspect' | 'digital.asset-version-inspect';
 
 /** Union of every digital-inspection-queue job payload. */
 export type MarketplaceDigitalJobData = AssetFileInspectJob | AssetVersionInspectJob;

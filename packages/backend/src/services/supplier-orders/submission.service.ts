@@ -244,8 +244,7 @@ export async function submitPurchaseOrderToSupplier(
 
 /** What a convergence lookup concluded. */
 type ConvergenceOutcome =
-  | { outcome: 'resolved'; result: SubmissionOutcome }
-  | { outcome: 'not_found' };
+  { outcome: 'resolved'; result: SubmissionOutcome } | { outcome: 'not_found' };
 
 /**
  * Ask the provider whether it already has an order under Mercaria's client

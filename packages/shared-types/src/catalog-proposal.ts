@@ -298,9 +298,7 @@ export const CATALOG_REVIEW_ACTOR_KINDS: readonly CatalogReviewActorKind[] = [
  * strong enough to refuse a submission; the third is evidence an operator reads.
  */
 export type CatalogProposalDuplicateDetector =
-  | 'exact_normalized'
-  | 'recorded_alias'
-  | 'trigram_similarity';
+  'exact_normalized' | 'recorded_alias' | 'trigram_similarity';
 
 export const CATALOG_PROPOSAL_DUPLICATE_DETECTORS: readonly CatalogProposalDuplicateDetector[] = [
   'exact_normalized',
@@ -481,10 +479,7 @@ export interface CatalogProposalSubmission {
  * does not own.
  */
 export type ResolvedEntityPublicationState =
-  | 'not_applicable'
-  | 'pending_publication'
-  | 'published'
-  | 'superseded';
+  'not_applicable' | 'pending_publication' | 'published' | 'superseded';
 
 /**
  * The publication facts, with no version on the branch that has none.

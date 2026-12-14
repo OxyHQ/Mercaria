@@ -37,10 +37,7 @@ import type { OrderSellerType } from './order';
 
 /** The four commercial modes an order can be placed under. See file docblock. */
 export type CommercialMode =
-  | 'connected_marketplace'
-  | 'external_referral'
-  | 'mercaria_retail'
-  | 'informational';
+  'connected_marketplace' | 'external_referral' | 'mercaria_retail' | 'informational';
 
 /** {@link CommercialMode} as the tuple the column types and CHECKs read. */
 export const COMMERCIAL_MODES: readonly CommercialMode[] = [
@@ -165,10 +162,7 @@ export const FEE_BASES: readonly FeeBasis[] = ['discounted_item_subtotal'];
  *    asked of the seller.
  */
 export type FeeSnapshotResult =
-  | 'calculated'
-  | 'no_active_schedule'
-  | 'not_applicable'
-  | 'faircoin_exempt';
+  'calculated' | 'no_active_schedule' | 'not_applicable' | 'faircoin_exempt';
 
 /** {@link FeeSnapshotResult} as the tuple the column types and CHECKs read. */
 export const FEE_SNAPSHOT_RESULTS: readonly FeeSnapshotResult[] = [

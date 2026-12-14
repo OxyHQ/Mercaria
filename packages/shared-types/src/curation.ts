@@ -628,12 +628,7 @@ export function nextSplitPhase(phase: CatalogSplitPhase): CatalogSplitPhase | nu
  * change — `db/curation/jobRepository.ts` is the only place that may be.
  */
 export type CatalogJobStatus =
-  | 'pending'
-  | 'processing'
-  | 'blocked'
-  | 'completed'
-  | 'dead_letter'
-  | 'cancelled';
+  'pending' | 'processing' | 'blocked' | 'completed' | 'dead_letter' | 'cancelled';
 
 export const CATALOG_JOB_STATUSES: readonly CatalogJobStatus[] = [
   'pending',

@@ -107,8 +107,7 @@ export function decimalConventionOf(locale: string): DecimalConvention {
 
 /** A number that was read, or a statement that it could not be. */
 export type LocalizedNumber =
-  | { readonly status: 'read'; readonly value: number }
-  | { readonly status: 'unreadable' };
+  { readonly status: 'read'; readonly value: number } | { readonly status: 'unreadable' };
 
 /**
  * Read one numeric token under a language's convention.

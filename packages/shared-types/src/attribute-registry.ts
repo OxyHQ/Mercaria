@@ -323,12 +323,7 @@ export const GARMENT_COMPONENT_AXES: readonly AttributeComponentAxis[] = [
  * {@link AttributeSelectionState}.
  */
 export type AttributeNormalizationState =
-  | 'normalized'
-  | 'unknown_unit'
-  | 'unparsed'
-  | 'out_of_range'
-  | 'implausible'
-  | 'marketing_claim';
+  'normalized' | 'unknown_unit' | 'unparsed' | 'out_of_range' | 'implausible' | 'marketing_claim';
 
 export const ATTRIBUTE_NORMALIZATION_STATES: readonly AttributeNormalizationState[] = [
   'normalized',
@@ -347,11 +342,7 @@ export const ATTRIBUTE_NORMALIZATION_STATES: readonly AttributeNormalizationStat
  * source facts are never erased because one value won a display slot.
  */
 export type AttributeSelectionState =
-  | 'selected'
-  | 'candidate'
-  | 'conflicting'
-  | 'superseded'
-  | 'rejected';
+  'selected' | 'candidate' | 'conflicting' | 'superseded' | 'rejected';
 
 export const ATTRIBUTE_SELECTION_STATES: readonly AttributeSelectionState[] = [
   'selected',
@@ -408,9 +399,7 @@ export const ATTRIBUTE_DISPLAY_POLICIES: readonly AttributeDisplayPolicy[] = [
  * `operator_attested`, so an ingested claim is recorded and never shown.
  */
 export type AttributeEvidencePolicy =
-  | 'source_required'
-  | 'corroboration_required'
-  | 'operator_attested';
+  'source_required' | 'corroboration_required' | 'operator_attested';
 
 export const ATTRIBUTE_EVIDENCE_POLICIES: readonly AttributeEvidencePolicy[] = [
   'source_required',

@@ -494,9 +494,7 @@ export const RETAIL_ADJUSTMENT_FINALITY_DISPOSITIONS: readonly RetailAdjustmentF
  *    invent a customer adjustment or hide one.
  */
 export type RetailSupplierCreditClassification =
-  | 'return_linked'
-  | 'cost_reduction'
-  | 'unattributable';
+  'return_linked' | 'cost_reduction' | 'unattributable';
 
 /** {@link RetailSupplierCreditClassification} as the tuple the columns and CHECKs read. */
 export const RETAIL_SUPPLIER_CREDIT_CLASSIFICATIONS: readonly RetailSupplierCreditClassification[] =
@@ -753,9 +751,7 @@ export const RETAIL_RECONCILIATION_FORBIDDEN_DTO_FIELDS: readonly string[] = [
  * way to move money.
  */
 export type RetailReconciliationOperatorAction =
-  | 'reconcile_order'
-  | 'retry_adjustment_refund'
-  | 'resolve_exception';
+  'reconcile_order' | 'retry_adjustment_refund' | 'resolve_exception';
 
 /** {@link RetailReconciliationOperatorAction} as the tuple the columns and CHECKs read. */
 export const RETAIL_RECONCILIATION_OPERATOR_ACTIONS: readonly RetailReconciliationOperatorAction[] =

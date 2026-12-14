@@ -335,9 +335,7 @@ export const RETAIL_QUOTE_SUPERSEDE_REASONS: readonly RetailQuoteSupersedeReason
  *    is no surcharge path, and none may be built.
  */
 export type RetailVarianceDisposition =
-  | 'within_rounding_tolerance'
-  | 'customer_adjustment_owed'
-  | 'mercaria_absorbed';
+  'within_rounding_tolerance' | 'customer_adjustment_owed' | 'mercaria_absorbed';
 
 /** {@link RetailVarianceDisposition} as the tuple the column types and CHECKs read. */
 export const RETAIL_VARIANCE_DISPOSITIONS: readonly RetailVarianceDisposition[] = [

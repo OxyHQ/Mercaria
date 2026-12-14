@@ -15,12 +15,7 @@ import { createHash } from 'node:crypto';
 
 /** JSON values the canonical serialization accepts. */
 export type JsonValue =
-  | string
-  | number
-  | boolean
-  | null
-  | JsonValue[]
-  | { [key: string]: JsonValue };
+  string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue };
 
 /**
  * Serialize with recursively sorted object keys, so two structurally equal

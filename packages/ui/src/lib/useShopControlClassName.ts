@@ -3,12 +3,7 @@ import { cn } from './cn';
 import { usePrefersReducedMotion } from '@oxy.so/bloom/hooks';
 
 type ShopControlAppearance =
-  | 'primary'
-  | 'secondary'
-  | 'primary-flat'
-  | 'secondary-flat'
-  | 'outline'
-  | 'tertiary';
+  'primary' | 'secondary' | 'primary-flat' | 'secondary-flat' | 'outline' | 'tertiary';
 
 const PAINT = {
   tertiary: ['shop-control-tertiary', 'shop-control-tertiary-dark'],

@@ -150,11 +150,7 @@ export const PAYMENT_ATTEMPT_STATUSES: readonly PaymentAttemptStatus[] = [
  * provider's finite redelivery schedule.
  */
 export type ProviderEventStatus =
-  | 'received'
-  | 'processing'
-  | 'processed'
-  | 'failed'
-  | 'dead_letter';
+  'received' | 'processing' | 'processed' | 'failed' | 'dead_letter';
 
 /** {@link ProviderEventStatus} as the tuple the column types and CHECKs read. */
 export const PROVIDER_EVENT_STATUSES: readonly ProviderEventStatus[] = [

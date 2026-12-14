@@ -236,10 +236,7 @@ export const SHOPPING_AGENT_PRICE_BASES: readonly ShoppingAgentPriceBasis[] = [
  * "only from here" quietly becomes "anywhere".
  */
 export type ShoppingAgentChannelPolicy =
-  | 'native_only'
-  | 'external_only'
-  | 'official_only'
-  | 'mixed';
+  'native_only' | 'external_only' | 'official_only' | 'mixed';
 
 export const SHOPPING_AGENT_CHANNEL_POLICIES: readonly ShoppingAgentChannelPolicy[] = [
   'native_only',
@@ -381,12 +378,7 @@ export const SHOPPING_AGENT_NOTIFICATION_CHANNELS: readonly ShoppingAgentNotific
 ];
 
 export type ShoppingAgentNotificationState =
-  | 'queued'
-  | 'delivering'
-  | 'delivered'
-  | 'failed'
-  | 'suppressed'
-  | 'dead_letter';
+  'queued' | 'delivering' | 'delivered' | 'failed' | 'suppressed' | 'dead_letter';
 
 export const SHOPPING_AGENT_NOTIFICATION_STATES: readonly ShoppingAgentNotificationState[] = [
   'queued',

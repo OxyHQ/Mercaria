@@ -69,14 +69,7 @@
  * another route.
  */
 export type SizeDomain =
-  | 'footwear'
-  | 'apparel'
-  | 'ring'
-  | 'headwear'
-  | 'glove'
-  | 'eyewear'
-  | 'bedding'
-  | 'watch_strap';
+  'footwear' | 'apparel' | 'ring' | 'headwear' | 'glove' | 'eyewear' | 'bedding' | 'watch_strap';
 
 export const SIZE_DOMAINS: readonly SizeDomain[] = [
   'footwear',
@@ -103,15 +96,7 @@ export const SIZE_DOMAINS: readonly SizeDomain[] = [
  * the one where a universal conversion table is most obviously a fiction.
  */
 export type SizeRegion =
-  | 'eu'
-  | 'uk'
-  | 'us'
-  | 'jp'
-  | 'cn'
-  | 'kr'
-  | 'au'
-  | 'international'
-  | 'brand_specific';
+  'eu' | 'uk' | 'us' | 'jp' | 'cn' | 'kr' | 'au' | 'international' | 'brand_specific';
 
 export const SIZE_REGIONS: readonly SizeRegion[] = [
   'eu',
@@ -135,13 +120,7 @@ export const SIZE_REGIONS: readonly SizeRegion[] = [
  * compared with itself, the second may be compared with nothing.
  */
 export type SizeAudience =
-  | 'mens'
-  | 'womens'
-  | 'unisex'
-  | 'juniors'
-  | 'kids'
-  | 'infants'
-  | 'unspecified';
+  'mens' | 'womens' | 'unisex' | 'juniors' | 'kids' | 'infants' | 'unspecified';
 
 export const SIZE_AUDIENCES: readonly SizeAudience[] = [
   'mens',

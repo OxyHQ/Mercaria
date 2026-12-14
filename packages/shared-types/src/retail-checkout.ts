@@ -152,11 +152,7 @@ export const RETAIL_FORBIDDEN_CHECKOUT_OUTCOMES: readonly RetailForbiddenCheckou
  *    ever turned into a purchase order.
  */
 export type RetailProcurementIntentStatus =
-  | 'recorded'
-  | 'requested'
-  | 'purchase_order_created'
-  | 'failed'
-  | 'cancelled';
+  'recorded' | 'requested' | 'purchase_order_created' | 'failed' | 'cancelled';
 
 /** {@link RetailProcurementIntentStatus} as the tuple the columns and CHECKs read. */
 export const RETAIL_PROCUREMENT_INTENT_STATUSES: readonly RetailProcurementIntentStatus[] = [

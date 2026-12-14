@@ -13,11 +13,20 @@ bun install
 bun run dev                                  # all packages; dev:backend / dev:frontend / dev:dashboard / dev:pos for one
 bun run build                                # shared-types + contracts + backend + frontend
 bun run build:shared-types                   # after any shared-types change, and before db:generate
-bun run --cwd packages/backend test          # vitest, including *.realdb.test.ts
-bun run --cwd packages/backend typecheck     # also: --filter @mercaria/{ui,frontend,dashboard,pos}
-bun run lint                                 # Biome + Expo ESLint; lint:fix and format write
-bun run validate:agents-md                   # AGENTS.md byte budget
+bun run --cwd packages/backend test          # one package: vitest, including *.realdb.test.ts
+bun run lint:fix                             # Biome write mode
 ```
+
+| Command | Does |
+|---|---|
+| `bun run lint` | Read-only style and lint checks. |
+| `bun run format` | Writes formatting. |
+| `bun run typecheck` | Type checks. |
+| `bun run test` | Tests. |
+| `bun run check` | What CI runs: lint, typecheck and test together, never modifying files. |
+
+`test` and `check` need Postgres, Redis and Playwright's Chromium; CI's `ci-scope`, reviewed-image and
+PR-only content-revert steps stay CI-only.
 
 ## Map
 
@@ -69,7 +78,7 @@ Ask first:
 
 - Backend change: `bun run --cwd packages/backend test` and `typecheck`. DB change: run the `*.realdb.test.ts` suites.
 - Client change: `typecheck` for each of `@mercaria/{ui,frontend,dashboard,pos}` it touches; a build is not a substitute.
-- Done means `bun run lint`, the relevant `validate:*` gate and the affected tests pass locally; CI runs the same.
+- Done means `bun run check` passes locally (or `lint`, the relevant `validate:*` gate and the affected tests); CI runs the same.
 - Write real-database tests that scope counts to ids the file owns; the test DB is shared across parallel files.
 
 ## PR and commit rules

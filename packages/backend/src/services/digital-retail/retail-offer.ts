@@ -56,10 +56,7 @@ export function projectDigitalRetailSourcingSeam(
 
 /** Why a public retail offer could not be composed. Closed, and all actionable. */
 export type RetailOfferRefusal =
-  | 'publication_disabled'
-  | 'no_eligible_supply'
-  | 'unmapped'
-  | 'not_priced';
+  'publication_disabled' | 'no_eligible_supply' | 'unmapped' | 'not_priced';
 
 /** A public offer, or the reason there is not one. */
 export type ComposeRetailOfferResult =

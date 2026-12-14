@@ -359,8 +359,7 @@ export interface AddressSnapshot {
  * carries a `Seller`, a store order carries a `StoreSummary`.
  */
 export type OrderSellerMini =
-  | { type: 'user'; seller: Seller }
-  | { type: 'store'; store: StoreSummary };
+  { type: 'user'; seller: Seller } | { type: 'store'; store: StoreSummary };
 
 /** A single entry in an order's status history (audit trail of transitions). */
 export interface OrderStatusEvent {

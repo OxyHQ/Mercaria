@@ -102,13 +102,7 @@ export const SUPPLIER_CONTACT_KINDS: readonly SupplierContactKind[] = [
 
 /** The append-only supplier history vocabulary (#118 supplier model 10). */
 export type SupplierEventKind =
-  | 'created'
-  | 'updated'
-  | 'activated'
-  | 'suspended'
-  | 'deactivated'
-  | 'merged'
-  | 'replaced';
+  'created' | 'updated' | 'activated' | 'suspended' | 'deactivated' | 'merged' | 'replaced';
 
 /** {@link SupplierEventKind} as the tuple the column types and CHECKs read. */
 export const SUPPLIER_EVENT_KINDS: readonly SupplierEventKind[] = [
@@ -187,12 +181,7 @@ export const SUPPLIER_API_CAPABILITIES: readonly SupplierApiCapability[] = [
  * offer may be eligible outside the active scope of an approved agreement").
  */
 export type AgreementApprovalState =
-  | 'draft'
-  | 'under_review'
-  | 'approved'
-  | 'rejected'
-  | 'superseded'
-  | 'terminated';
+  'draft' | 'under_review' | 'approved' | 'rejected' | 'superseded' | 'terminated';
 
 /** {@link AgreementApprovalState} as the tuple the column types and CHECKs read. */
 export const AGREEMENT_APPROVAL_STATES: readonly AgreementApprovalState[] = [
@@ -248,17 +237,7 @@ export const AGREEMENT_EVIDENCE_KINDS: readonly AgreementEvidenceKind[] = [
 
 /** The Incoterms 2020 rules — a genuinely closed international vocabulary. */
 export type Incoterm =
-  | 'EXW'
-  | 'FCA'
-  | 'CPT'
-  | 'CIP'
-  | 'DAP'
-  | 'DPU'
-  | 'DDP'
-  | 'FAS'
-  | 'FOB'
-  | 'CFR'
-  | 'CIF';
+  'EXW' | 'FCA' | 'CPT' | 'CIP' | 'DAP' | 'DPU' | 'DDP' | 'FAS' | 'FOB' | 'CFR' | 'CIF';
 
 /** {@link Incoterm} as the tuple the column types and CHECKs read. */
 export const INCOTERMS: readonly Incoterm[] = [
@@ -277,11 +256,7 @@ export const INCOTERMS: readonly Incoterm[] = [
 
 /** A procurement offer's stock/availability state as the source last reported it. */
 export type ProcurementAvailability =
-  | 'in_stock'
-  | 'out_of_stock'
-  | 'limited'
-  | 'discontinued'
-  | 'unknown';
+  'in_stock' | 'out_of_stock' | 'limited' | 'discontinued' | 'unknown';
 
 /** {@link ProcurementAvailability} as the tuple the column types and CHECKs read. */
 export const PROCUREMENT_AVAILABILITY_STATES: readonly ProcurementAvailability[] = [

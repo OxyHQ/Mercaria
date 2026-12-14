@@ -150,7 +150,7 @@ jobs:
           node-version: '24.20.0'
       - uses: oven-sh/setup-bun@v2
         with:
-          bun-version: '1.4.3'
+          bun-version-file: package.json
       - run: bun install --frozen-lockfile
       - name: Build app (Expo web export)
         run: bun run build:frontend
@@ -204,7 +204,7 @@ jobs:
           ref: ${{ needs.gate.outputs.target }}
       - uses: oven-sh/setup-bun@v2
         with:
-          bun-version: '1.4.3'
+          bun-version-file: package.json
       - uses: actions/download-artifact@v8
         with:
           name: frontend-dist

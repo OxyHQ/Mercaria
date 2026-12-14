@@ -188,11 +188,7 @@ export const CATEGORY_REDIRECT_SUBJECT_KINDS: readonly CategoryRedirectSubjectKi
  * that the taxonomy's own shape cannot explain.
  */
 export type CategoryRedirectReason =
-  | 'merged'
-  | 'deprecated'
-  | 'renamed'
-  | 'reparented'
-  | 'operator';
+  'merged' | 'deprecated' | 'renamed' | 'reparented' | 'operator';
 
 /** The tuple `category_redirects_reason_check` is rendered from. */
 export const CATEGORY_REDIRECT_REASONS: readonly CategoryRedirectReason[] = [

@@ -643,8 +643,7 @@ export async function findOrders(
  * compiler forces this function to switch.
  */
 export type CheckoutGroupOwner =
-  | { kind: 'oxy_user'; oxyUserId: string }
-  | { kind: 'guest_session'; guestSessionId: string };
+  { kind: 'oxy_user'; oxyUserId: string } | { kind: 'guest_session'; guestSessionId: string };
 
 /**
  * Every order of one checkout group belonging to one buyer — the replay read,

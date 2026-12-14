@@ -295,11 +295,7 @@ export const REFERRAL_APPLICATION_FORBIDDEN_DISCLOSURES: readonly string[] = [
  * reviewer asks of it is which order of magnitude.
  */
 export type ReferralAudienceBand =
-  | 'under_1k'
-  | 'from_1k_to_10k'
-  | 'from_10k_to_100k'
-  | 'over_100k'
-  | 'not_stated';
+  'under_1k' | 'from_1k_to_10k' | 'from_10k_to_100k' | 'over_100k' | 'not_stated';
 
 /** {@link ReferralAudienceBand} as the tuple the column and its CHECK read. */
 export const REFERRAL_AUDIENCE_BANDS: readonly ReferralAudienceBand[] = [

@@ -171,14 +171,7 @@ export const CANONICAL_IMAGE_STATUSES: readonly CanonicalImageStatus[] = ['activ
  *   an MPN meaningless without brand scope (#56 identifier rule 4).
  */
 export type IdentifierScheme =
-  | 'gtin8'
-  | 'upc'
-  | 'ean'
-  | 'gtin14'
-  | 'isbn10'
-  | 'isbn13'
-  | 'mpn'
-  | 'brand_model';
+  'gtin8' | 'upc' | 'ean' | 'gtin14' | 'isbn10' | 'isbn13' | 'mpn' | 'brand_model';
 
 export const IDENTIFIER_SCHEMES: readonly IdentifierScheme[] = [
   'gtin8',

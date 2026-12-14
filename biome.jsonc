@@ -1,18 +1,10 @@
 {
-  "$schema": "https://biomejs.dev/schemas/2.5.15/schema.json",
-  "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true, "defaultBranch": "main" },
+  "$schema": "https://biomejs.dev/schemas/2.6.11/schema.json",
+  "extends": ["@oxy.so/doctor/biome"],
   "files": {
-    "ignoreUnknown": true,
+    // Appended to the base's list (Biome 2.6 adds an extended config's
+    // `files.includes` first); restating its `**` would re-include everything.
     "includes": [
-      "**",
-      "!**/node_modules",
-      "!.worktrees",
-      "!**/dist",
-      "!**/coverage",
-      "!**/.expo",
-      "!**/.next",
-      "!**/drizzle/meta",
-      "!**/*.generated.*",
       // GENERATED from @mercaria/contracts and byte-compared by
       // `validate:openapi` (scripts/check-public-openapi.mjs): the committed
       // bytes must be exactly what `openapi:generate` renders.
@@ -30,30 +22,9 @@
       "!packages/ui/src/theme/global.css"
     ]
   },
-  "formatter": {
-    "enabled": true,
-    "indentStyle": "space",
-    "indentWidth": 2,
-    "lineWidth": 100,
-    "lineEnding": "lf"
-  },
-  "javascript": {
-    "formatter": {
-      "quoteStyle": "single",
-      "jsxQuoteStyle": "double",
-      "semicolons": "always",
-      "trailingCommas": "all",
-      "arrowParentheses": "always",
-      "bracketSpacing": true
-    }
-  },
-  "json": { "formatter": { "trailingCommas": "none" } },
   "css": { "parser": { "tailwindDirectives": true } },
-  "assist": { "enabled": true, "actions": { "source": { "organizeImports": "off" } } },
   "linter": {
-    "enabled": true,
     "rules": {
-      "preset": "recommended",
       // BASELINE (Biome adoption): every recommended rule below fired on the
       // existing code and was NOT an ESLint error before, so it is a warning
       // until a follow-up fixes its sites and tightens it. Counts at adoption
@@ -96,6 +67,12 @@
         "useIterableCallbackReturn": "warn"
       },
       "correctness": {
+        // New in Biome 2.6; baselined at the bump, tighten in a follow-up
+        // (4 hits: hook and component factories such as `createI18nStore`).
+        "noComponentHookFactories": "warn",
+        // New in Biome 2.6; baselined at the bump, tighten in a follow-up
+        // (3 hits: template literals inside Bloom `Button` and `Chip`).
+        "noReactNativeRawText": "warn",
         "noUnusedFunctionParameters": "warn",
         "noUnusedImports": "warn",
         // `ignoreRestSiblings` makes OMIT-BY-REST-DESTRUCTURE lintable, and this

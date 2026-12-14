@@ -88,8 +88,7 @@ export type ServiceLinkedDownloadUrl = Awaited<
 
 /** Who a stored file belongs to (ADR 0043 D1). */
 export type OxyFileOwner =
-  | { readonly kind: 'account'; readonly oxyUserId: string }
-  | { readonly kind: 'application' };
+  { readonly kind: 'account'; readonly oxyUserId: string } | { readonly kind: 'application' };
 
 /** What Oxy says it stored. Validated before it leaves this module. */
 export interface StoredOxyFile {

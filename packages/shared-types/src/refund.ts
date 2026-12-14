@@ -23,12 +23,7 @@ export type RefundType = 'refund' | 'return';
  * `refunded`; the other states exist for the return RMA workflow lifecycle.
  */
 export type RefundStatus =
-  | 'requested'
-  | 'approved'
-  | 'restocked'
-  | 'refunded'
-  | 'rejected'
-  | 'cancelled';
+  'requested' | 'approved' | 'restocked' | 'refunded' | 'rejected' | 'cancelled';
 
 /** One refunded line: the variant, quantity, computed amount and restock flag. */
 export interface RefundLineItem {

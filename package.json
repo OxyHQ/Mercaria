@@ -7,7 +7,7 @@
   "workspaces": [
     "packages/*"
   ],
-  "packageManager": "bun@1.4.3",
+  "packageManager": "bun@1.4.5",
   "scripts": {
     "prepare": "node scripts/install-git-hooks.mjs || true",
     "verify": "bun scripts/pre-push.mjs --all",
@@ -33,6 +33,9 @@
     "lint:expo": "bun run --filter @mercaria/frontend --filter @mercaria/dashboard --filter @mercaria/pos lint:expo",
     "lint:fix": "biome check --write .",
     "format": "biome format --write .",
+    "typecheck": "bun run --filter @mercaria/backend typecheck && bun run --filter @mercaria/ui typecheck && bun run --filter @mercaria/dashboard typecheck && bun run --filter @mercaria/frontend typecheck && bun run --filter @mercaria/pos typecheck && bun run --filter @mercaria.co/sdk typecheck && bun run --filter @mercaria/contracts typecheck",
+    "test": "bun run --filter @mercaria/dashboard test && bun run --filter @mercaria/frontend test && bun run --filter @mercaria/frontend test:commerce-browser && bun run --filter @mercaria/pos test && bun run --filter @mercaria/contracts test && bun run --filter @mercaria.co/sdk test && bun run --filter @mercaria/backend test && bun run test:commerce-backend-browser && bun run --cwd packages/backend test:bun",
+    "check": "bun run doctor:oxy && bun run i18n:check && bun run test:gates && bun run validate:no-content-revert-controls && bun run validate:agents-md && bun run validate:lint-coverage && bun run validate:lock-capacity && bun run validate:rtl-classes && bun run validate:bidi-isolation && bun run validate:i18n-strings && bun run validate:authoring-schema && bun run validate:money-formatting && bun run validate:storefront-catalog && bun run validate:facet-label-copy && bun run validate:route-targets && bun run validate:catalog-identity-contracts && bun run validate:openapi && bun run validate:contract-json-schemas && bun run lint && bun run typecheck && bun run smoke:sdk && bun run test",
     "validate:rtl-classes": "bun ./scripts/validate-rtl-logical-classes.mjs && bun ./scripts/test-validate-rtl-logical-classes.mjs && bun ./scripts/validate-rtl-direction.mjs && bun ./scripts/validate-rtl-upstream-premises.mjs && bun ./scripts/test-validate-rtl-upstream-premises.mjs",
     "validate:bidi-isolation": "bun ./scripts/validate-bidi-isolation.mjs",
     "validate:i18n-strings": "bun ./scripts/validate-i18n-strings.mjs && bun ./scripts/test-validate-i18n-strings.mjs",
@@ -59,7 +62,8 @@
     "postinstall": "bun run --filter @mercaria/shared-types build && bun run --filter @mercaria/contracts build && bun run --filter @mercaria.co/sdk build",
     "test:edge": "bun test scripts/asset-worker.test.ts",
     "test:storefront:browser": "playwright test --config scripts/e2e/storefront/playwright.config.ts",
-    "test:commerce-backend-browser": "bun --no-env-file scripts/e2e/commerce-backend/run.ts"
+    "test:commerce-backend-browser": "bun --no-env-file scripts/e2e/commerce-backend/run.ts",
+    "test:gates": "bash -n .github/scripts/smoke-api-image.sh .github/scripts/smoke-mcp.sh .github/scripts/test-smoke-mcp.sh .github/scripts/wait-for-ecs-deployment.sh .github/scripts/test-wait-for-ecs-deployment.sh .github/scripts/run-ecs-task.sh .github/scripts/test-run-ecs-task.sh && bash .github/scripts/test-smoke-mcp.sh && bash .github/scripts/test-wait-for-ecs-deployment.sh && bash .github/scripts/test-run-ecs-task.sh && bash -n .github/scripts/ci-scope.sh .github/scripts/test-ci-scope.sh && bash .github/scripts/test-ci-scope.sh"
   },
   "keywords": [
     "monorepo",
@@ -70,8 +74,8 @@
   ],
   "author": "",
   "devDependencies": {
-    "@biomejs/biome": "2.5.15",
-    "@oxy.so/doctor": "1.10.1",
+    "@biomejs/biome": "2.6.11",
+    "@oxy.so/doctor": "1.11.1",
     "@playwright/test": "1.64.0",
     "typescript": "^5.9.3"
   },

@@ -50,10 +50,7 @@
  *   catch-all member is how the review is skipped.
  */
 export type DigitalRetailProductClass =
-  | 'digital_game'
-  | 'game_expansion'
-  | 'software_licence'
-  | 'subscription_activation_code';
+  'digital_game' | 'game_expansion' | 'software_licence' | 'subscription_activation_code';
 
 /** {@link DigitalRetailProductClass} as the tuple the column types and CHECKs read. */
 export const DIGITAL_RETAIL_PRODUCT_CLASSES: readonly DigitalRetailProductClass[] = [
@@ -74,9 +71,7 @@ export const DIGITAL_RETAIL_PRODUCT_CLASSES: readonly DigitalRetailProductClass[
  * launch, and the lever that holds it is per deployment.
  */
 export type DigitalRetailTaxClass =
-  | 'electronically_supplied_service'
-  | 'software_licence_supply'
-  | 'content_licence_supply';
+  'electronically_supplied_service' | 'software_licence_supply' | 'content_licence_supply';
 
 /** {@link DigitalRetailTaxClass} as the tuple the column types and CHECKs read. */
 export const DIGITAL_RETAIL_TAX_CLASSES: readonly DigitalRetailTaxClass[] = [

@@ -104,9 +104,7 @@ export interface UnidentifiedAnalyticsIdentity {
  * `switch` at the one call site that writes those columns.
  */
 export type AnalyticsIdentity =
-  | OxyAnalyticsIdentity
-  | PseudonymousAnalyticsIdentity
-  | UnidentifiedAnalyticsIdentity;
+  OxyAnalyticsIdentity | PseudonymousAnalyticsIdentity | UnidentifiedAnalyticsIdentity;
 
 /** The actor kind an analytics row records, from the commerce actor. */
 export function analyticsActorKind(actor: CommerceActor): AnalyticsActorKind {

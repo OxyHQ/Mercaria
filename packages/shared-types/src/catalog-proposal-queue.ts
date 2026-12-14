@@ -165,8 +165,7 @@ export const CATALOG_PROPOSAL_WAIT_AGE_PERCENTILES: readonly number[] = [0.5, 0.
  * small sample and send whoever read it to wait for the queue to grow.
  */
 export type CatalogProposalWaitAgeUnmeasuredReason =
-  | 'population_below_floor'
-  | 'percentiles_unavailable';
+  'population_below_floor' | 'percentiles_unavailable';
 
 /**
  * The waiting-age percentiles over OPEN proposals, or the refusal to state them.

@@ -213,7 +213,7 @@ jobs:
           phase: check
       - uses: oven-sh/setup-bun@v2
         with:
-          bun-version: 1.4.3
+          bun-version-file: package.json
 
       - uses: actions/setup-node@v7
         with:
@@ -751,7 +751,7 @@ jobs:
 
       - uses: oven-sh/setup-bun@v2
         with:
-          bun-version: 1.4.3
+          bun-version-file: package.json
 
       - uses: actions/setup-node@v7
         with:
@@ -825,7 +825,7 @@ jobs:
 
       - uses: oven-sh/setup-bun@v2
         with:
-          bun-version: 1.4.3
+          bun-version-file: package.json
 
       - uses: actions/setup-node@v7
         with:
@@ -885,7 +885,7 @@ jobs:
 
       - uses: oven-sh/setup-bun@v2
         with:
-          bun-version: 1.4.3
+          bun-version-file: package.json
 
       - uses: actions/setup-node@v7
         with:
@@ -945,7 +945,7 @@ jobs:
 
       - uses: oven-sh/setup-bun@v2
         with:
-          bun-version: 1.4.3
+          bun-version-file: package.json
 
       - uses: actions/setup-node@v7
         with:

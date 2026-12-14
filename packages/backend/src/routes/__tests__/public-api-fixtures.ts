@@ -42,12 +42,7 @@ import { favorites } from '../../db/schema/buyers.js';
 /* -------------------------------------------------------------------------- */
 
 export type Shape =
-  | 'productSummary'
-  | 'product'
-  | 'store'
-  | 'collection'
-  | 'page:productSummary'
-  | 'page:collection';
+  'productSummary' | 'product' | 'store' | 'collection' | 'page:productSummary' | 'page:collection';
 
 export const KEYS = {
   money: ['amount', 'currency'],

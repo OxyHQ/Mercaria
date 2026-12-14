@@ -180,11 +180,7 @@ export const LISTING_SAVE_INTENTS: readonly ListingSaveIntent[] = ['listing_save
  * the buyer already saves, which is #80 acceptance 1 working.
  */
 export type ProductSaveMigrationOutcome =
-  | 'created'
-  | 'converged'
-  | 'unmatched'
-  | 'pin_preserved'
-  | 'already_migrated';
+  'created' | 'converged' | 'unmatched' | 'pin_preserved' | 'already_migrated';
 
 export const PRODUCT_SAVE_MIGRATION_OUTCOMES: readonly ProductSaveMigrationOutcome[] = [
   'created',
@@ -273,9 +269,7 @@ export type SavedProductPriceChange =
 
 /** Why a saved product has no offer a buyer could act on right now. */
 export type SavedProductNoOfferReason =
-  | 'no_offers_recorded'
-  | 'all_offers_retired'
-  | 'no_eligible_offer';
+  'no_offers_recorded' | 'all_offers_retired' | 'no_eligible_offer';
 
 /**
  * The current best offer for a saved product — or an explicit statement that

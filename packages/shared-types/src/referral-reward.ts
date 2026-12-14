@@ -70,10 +70,7 @@ import type { CurrencyCode } from './money';
  * is prevented by the refusing port rather than by the absent id.
  */
 export type ReferralFundingSourceId =
-  | 'connected_marketplace'
-  | 'affiliate'
-  | 'subscription'
-  | 'fixed_budget';
+  'connected_marketplace' | 'affiliate' | 'subscription' | 'fixed_budget';
 
 /** {@link ReferralFundingSourceId} as the tuple the column types and CHECKs read. */
 export const REFERRAL_FUNDING_SOURCE_IDS: readonly ReferralFundingSourceId[] = [
@@ -246,9 +243,7 @@ export const REFERRAL_REWARD_CAP_PERIODS: readonly ReferralRewardCapPeriod[] = [
  *   never funded it. Only a fraud finding reverses it.
  */
 export type ReferralRewardReversalPolicy =
-  | 'proportional_to_realized_base'
-  | 'void_on_funding_reversal'
-  | 'fraud_only';
+  'proportional_to_realized_base' | 'void_on_funding_reversal' | 'fraud_only';
 
 /** {@link ReferralRewardReversalPolicy} as a tuple. */
 export const REFERRAL_REWARD_REVERSAL_POLICIES: readonly ReferralRewardReversalPolicy[] = [
@@ -343,9 +338,7 @@ export const REFERRAL_REWARD_REVERSAL_CAUSES: readonly ReferralRewardReversalCau
  * moves no money.
  */
 export type ReferralRewardRecoveryState =
-  | 'not_applicable'
-  | 'offset_against_balance'
-  | 'partner_liability';
+  'not_applicable' | 'offset_against_balance' | 'partner_liability';
 
 /** {@link ReferralRewardRecoveryState} as a tuple. */
 export const REFERRAL_REWARD_RECOVERY_STATES: readonly ReferralRewardRecoveryState[] = [
@@ -408,10 +401,7 @@ export const REFERRAL_REWARD_REFUSAL_REASONS: readonly ReferralRewardRefusalReas
  * estimate gets paid as though it were realized.
  */
 export type ReferralFundingUnavailableReason =
-  | 'reader_not_registered'
-  | 'record_not_found'
-  | 'not_yet_reconciled'
-  | 'ambiguous_currency';
+  'reader_not_registered' | 'record_not_found' | 'not_yet_reconciled' | 'ambiguous_currency';
 
 /** {@link ReferralFundingUnavailableReason} as a tuple. */
 export const REFERRAL_FUNDING_UNAVAILABLE_REASONS: readonly ReferralFundingUnavailableReason[] = [

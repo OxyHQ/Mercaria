@@ -179,9 +179,7 @@ export type FulfilmentModeRequirement = (typeof FULFILMENT_MODE_REQUIREMENTS)[nu
 
 /** Any registry's key. The three tuples are disjoint, asserted by a test. */
 export type MerchantActivationRequirementKey =
-  | MerchantActivationRequirement
-  | GuestActivationRequirement
-  | FulfilmentModeRequirement;
+  MerchantActivationRequirement | GuestActivationRequirement | FulfilmentModeRequirement;
 
 /**
  * Every registry as one tuple, in native-then-guest-then-mode order.

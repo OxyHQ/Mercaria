@@ -93,11 +93,7 @@ export const ABUSE_REPORT_CATEGORIES: readonly AbuseReportCategory[] = [
  * different answers and neither can be re-derived from a missing outbox row.
  */
 export type AbuseReportLocalStatus =
-  | 'received'
-  | 'queued'
-  | 'delivered'
-  | 'delivery_failed'
-  | 'decided';
+  'received' | 'queued' | 'delivered' | 'delivery_failed' | 'decided';
 
 /**
  * What Mercaria can actually DO about a decision.
@@ -124,12 +120,7 @@ export type AbuseReportLocalStatus =
  * - `none` — a decision that warranted no action, written down as a decision.
  */
 export type ModerationEnforcementAction =
-  | 'restrict'
-  | 'request_changes'
-  | 'freeze_transaction'
-  | 'restore'
-  | 'manual_review'
-  | 'none';
+  'restrict' | 'request_changes' | 'freeze_transaction' | 'restore' | 'manual_review' | 'none';
 
 export const MODERATION_ENFORCEMENT_ACTIONS: readonly ModerationEnforcementAction[] = [
   'restrict',

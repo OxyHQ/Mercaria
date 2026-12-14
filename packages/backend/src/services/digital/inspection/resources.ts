@@ -46,10 +46,7 @@ const MAX_REPORTED_REFERENCE_CHARS = 120;
 
 /** Why a reference could not be matched. Absent when it was. */
 export type MissingResourceReason =
-  | 'remote_uri'
-  | 'absolute_path'
-  | 'escapes_package'
-  | 'not_in_version';
+  'remote_uri' | 'absolute_path' | 'escapes_package' | 'not_in_version';
 
 /** One reference, resolved. */
 export interface ResourceResolution {

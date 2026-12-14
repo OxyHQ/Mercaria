@@ -520,10 +520,7 @@ export const AUTHORING_VALUE_KINDS: readonly AuthoringValueKind[] = [
  * "which table does this id live in" a question the reader answers by guessing.
  */
 export type AuthoringCanonicalRefKind =
-  | 'canonical_product'
-  | 'canonical_variant'
-  | 'canonical_product_family'
-  | 'brand';
+  'canonical_product' | 'canonical_variant' | 'canonical_product_family' | 'brand';
 
 export const AUTHORING_CANONICAL_REF_KINDS: readonly AuthoringCanonicalRefKind[] = [
   'canonical_product',
