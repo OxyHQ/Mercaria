@@ -1,4 +1,5 @@
-import { Linking, View, Pressable } from 'react-native';
+import { View, Pressable } from 'react-native';
+import { Link } from 'expo-router';
 import { Text } from '@mercaria/ui';
 import { Logo } from '@/components/Logo';
 import { useTranslation } from '@/lib/i18n';
@@ -20,7 +21,11 @@ import { useTranslation } from '@/lib/i18n';
  *
  * Privacy and Terms survived because their destinations exist and are Oxy's
  * canonical ones, so each row opens a link Oxy already publishes rather than
- * making a new claim about where a policy lives.
+ * making a new claim about where a policy lives. Source code is this repository.
+ *
+ * Every link is a `Link`, so the web draws a real `<a href>` a crawler follows.
+ * The same three, and the sentence above them, are served before the app mounts
+ * (`public/_seo.js`).
  *
  * About and Help were REMOVED rather than pointed somewhere. The storefront has
  * no `/about` or `/help` route, and neither has an external destination that
@@ -35,13 +40,23 @@ import { useTranslation } from '@/lib/i18n';
 const FOOTER_LINKS = [
   {
     labelKey: 'shell.footer.links.privacy',
-    url: 'https://oxy.so/company/transparency/policies/privacy',
+    url: 'https://oxy.so/transparency/legal/privacy/',
   },
   {
     labelKey: 'shell.footer.links.terms',
-    url: 'https://oxy.so/company/transparency/policies/terms-of-service',
+    url: 'https://oxy.so/transparency/legal/terms/',
+  },
+  {
+    labelKey: 'shell.footer.links.sourceCode',
+    url: 'https://github.com/OxyHQ/Mercaria',
   },
 ] as const;
+
+/** A company name and its address, the same in every language. */
+const MAKER = { name: 'Oxy', url: 'https://oxy.so/' } as const;
+
+/** Stands where the maker's link goes, so the sentence keeps its own word order. */
+const MAKER_SLOT = '\u0001';
 
 /* ================================================================
    Footer — light footer for the home scroll
@@ -50,27 +65,36 @@ const FOOTER_LINKS = [
 export function Footer() {
   const { t } = useTranslation();
   const year = new Date().getFullYear();
+  const [beforeMaker, afterMaker] = t('shell.footer.madeBy', { maker: MAKER_SLOT }).split(
+    MAKER_SLOT,
+  );
 
   return (
-    <View className="mt-8 border-t border-border px-6 py-8">
+    <View role="contentinfo" className="mt-8 border-t border-border px-6 py-8">
       <View className="flex-row items-center gap-2">
         <Logo size={20} />
         <Text className="text-sm font-semibold text-foreground">{t('shell.footer.brand')}</Text>
       </View>
 
+      <Text className="mt-4 text-sm text-muted-foreground">
+        {beforeMaker}
+        <Link href={MAKER.url} className="underline">
+          {MAKER.name}
+        </Link>
+        {afterMaker}
+      </Text>
+
       <View className="mt-4 flex-row flex-wrap items-center gap-4">
         {FOOTER_LINKS.map((link) => (
-          <Pressable
-            key={link.labelKey}
-            accessibilityRole="link"
-            accessibilityLabel={t(link.labelKey)}
-            onPress={() => {
-              void Linking.openURL(link.url);
-            }}
-            className="active:opacity-70"
-          >
-            <Text className="text-sm text-muted-foreground">{t(link.labelKey)}</Text>
-          </Pressable>
+          <Link key={link.labelKey} href={link.url} asChild>
+            <Pressable
+              accessibilityRole="link"
+              accessibilityLabel={t(link.labelKey)}
+              className="active:opacity-70"
+            >
+              <Text className="text-sm text-muted-foreground">{t(link.labelKey)}</Text>
+            </Pressable>
+          </Link>
         ))}
       </View>
 

@@ -347,7 +347,13 @@ was asked. This domain owns no table and adds none.
 The API renders it from `SEO_ROBOTS_DISALLOWED_PATHS`; the storefront ships a
 static copy for the flag-off state, because that is what a crawler gets when the
 worker's proxy cannot answer. `seo-robots.test.ts` parses the static asset and
-fails the build when its `Disallow` set differs from the rendered one.
+fails the build when its rules differ from the rendered ones.
+
+Both carry the whole crawler policy, including the `Content-Signal` notice and
+the training-crawler blocks that Cloudflare's managed `robots.txt` used to
+prepend: the managed block cannot be edited per bot, so the `mercaria.co` zone's
+is turned off and the repository owns the text. `Google-Extended` is allowed, and
+Baiduspider and PetalBot are not named. A new training crawler is added by hand.
 
 `/out/` is disallowed: a crawler following #37's affiliate redirect spends
 Mercaria's crawl budget on somebody else's site and books a click nobody made.

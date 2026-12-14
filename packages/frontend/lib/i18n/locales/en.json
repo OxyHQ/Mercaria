@@ -14,12 +14,46 @@
     }
   },
   "home": {
-    "title": "Mercaria",
+    "title": "Mercaria — buy and sell new and secondhand items",
     "loadingProducts": "Loading products",
     "loadError": "Couldn't load products. Pull to refresh or try again.",
     "keepShopping": "Keep shopping",
     "recentlyViewed": "Recently viewed",
-    "recentlyViewedEmpty": "Products you view will appear here."
+    "recentlyViewedEmpty": "Products you view will appear here.",
+    "about": {
+      "what": {
+        "question": "What is Mercaria?",
+        "answer": "Mercaria is a buy and sell marketplace by Oxy. New items come from shops, secondhand items come from people, and one commerce backend is behind all of it. Each product has one page, and the sellers of that product are compared on it, so you can weigh a new item from a shop against a secondhand one from a person in the same place."
+      },
+      "who": {
+        "question": "Who is Mercaria for?",
+        "answer": "Mercaria is for people who want to buy something, people who want to sell something they own, and stores that sell new or secondhand stock. A listing can be owned by a person or by a store, so selling is not a bolted-on mode: a secondhand sale and a shop order run through the same catalogue, cart, checkout and refund paths."
+      },
+      "buying": {
+        "question": "How does buying on Mercaria work?",
+        "answer": "The storefront is where you browse, search, fill a cart, check out and follow your orders. You can browse listings and compare sellers without signing in. Categories group what is on sale, search looks across the catalogue, and a product page shows the offers for that product with the price and condition of each one. Signed in, you can also save items, keep watchlists and set price alerts."
+      },
+      "selling": {
+        "question": "How do you sell something on Mercaria?",
+        "answer": "To sell something you own, go to mercaria.co/sell and sign in. You can start from a product Mercaria already knows, or identify your item once, so you do not have to retype the brand, model or specifications. Those details describe the product. The condition of your item, what comes with it and the price are your own answers, and you can list at whatever price you choose."
+      },
+      "merchants": {
+        "question": "What tools do merchants get?",
+        "answer": "Stores work with two more apps. The merchant dashboard is the store admin for catalogue, inventory, discounts and reports. The point of sale handles in-person sales through draft orders. Both talk to the same API as the storefront, so a shop runs its online and in-person sales from one place."
+      },
+      "platforms": {
+        "question": "Which platforms does Mercaria run on?",
+        "answer": "The storefront, the merchant dashboard and the point of sale are three separate apps built with Expo. All three run in a web browser, at mercaria.co, dashboard.mercaria.co and pos.mercaria.co. Signed Android builds of the storefront and the point of sale are also published as APK files on the GitHub releases page."
+      },
+      "account": {
+        "question": "Do you need a separate Mercaria account?",
+        "answer": "No. There is no separate Mercaria account: signing in uses your Oxy account, the same one you use across Oxy's apps. Oxy handles the sign-in session, so Mercaria keeps no passwords of its own. You only need to sign in to do something tied to you, such as selling or following your orders."
+      },
+      "source": {
+        "question": "Where is the Mercaria source code?",
+        "answer": "The code is public in the OxyHQ/Mercaria repository on GitHub and is source-available under the Breathe License 1.0. Developers can read products, stores and collections through Mercaria's public read API, and the @mercaria.co/sdk package is the supported client for it."
+      }
+    }
   },
   "nav": {
     "home": "Home",
@@ -1700,8 +1734,10 @@
       "copyright": "© %{year} Mercaria by Oxy",
       "links": {
         "privacy": "Privacy",
-        "terms": "Terms"
-      }
+        "terms": "Terms",
+        "sourceCode": "Source code"
+      },
+      "madeBy": "Mercaria is made by %{maker}."
     },
     "errorBoundary": {
       "title": "Something went wrong",

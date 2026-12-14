@@ -14,12 +14,46 @@
     }
   },
   "home": {
-    "title": "Mercaria",
+    "title": "Mercaria: compra y vende artículos nuevos y de segunda mano",
     "loadingProducts": "Cargando productos",
     "loadError": "No se han podido cargar los productos. Desliza para actualizar o inténtalo de nuevo.",
     "keepShopping": "Sigue comprando",
     "recentlyViewed": "Vistos recientemente",
-    "recentlyViewedEmpty": "Los productos que visites aparecerán aquí."
+    "recentlyViewedEmpty": "Los productos que visites aparecerán aquí.",
+    "about": {
+      "what": {
+        "question": "¿Qué es Mercaria?",
+        "answer": "Mercaria es un mercado de compraventa de Oxy. Los artículos nuevos vienen de tiendas, los de segunda mano vienen de personas, y detrás de todo hay un único backend de comercio. Cada producto tiene una sola página donde se comparan sus vendedores, así que puedes valorar en el mismo sitio un artículo nuevo de una tienda frente a uno de segunda mano de una persona."
+      },
+      "who": {
+        "question": "¿Para quién es Mercaria?",
+        "answer": "Mercaria es para quien quiere comprar algo, para quien quiere vender algo suyo y para tiendas que venden productos nuevos o de segunda mano. Un anuncio puede pertenecer a una persona o a una tienda, así que vender no es un modo añadido: una venta de segunda mano y un pedido a una tienda pasan por el mismo catálogo, carrito, pago y reembolsos."
+      },
+      "buying": {
+        "question": "¿Cómo se compra en Mercaria?",
+        "answer": "En la tienda web exploras, buscas, llenas el carrito, pagas y sigues tus pedidos. Puedes ver anuncios y comparar vendedores sin iniciar sesión. Las categorías agrupan lo que está a la venta, la búsqueda recorre el catálogo y la página de un producto muestra sus ofertas con el precio y el estado de cada una. Con la sesión iniciada también puedes guardar artículos, crear listas de seguimiento y activar alertas de precio."
+      },
+      "selling": {
+        "question": "¿Cómo se vende algo en Mercaria?",
+        "answer": "Para vender algo tuyo, entra en mercaria.co/sell e inicia sesión. Puedes partir de un producto que Mercaria ya conoce o identificar tu artículo una sola vez, sin volver a escribir la marca, el modelo ni las especificaciones. Esos datos describen el producto. El estado de tu artículo, lo que incluye y el precio son tus propias respuestas, y puedes publicarlo al precio que elijas."
+      },
+      "merchants": {
+        "question": "¿Qué herramientas tienen los comercios?",
+        "answer": "Las tiendas trabajan con dos aplicaciones más. El panel de comercio administra el catálogo, el inventario, los descuentos y los informes. El punto de venta gestiona las ventas presenciales mediante pedidos en borrador. Ambos usan la misma API que la tienda web, así que un comercio lleva sus ventas en línea y en persona desde un solo lugar."
+      },
+      "platforms": {
+        "question": "¿En qué plataformas funciona Mercaria?",
+        "answer": "La tienda web, el panel de comercio y el punto de venta son tres aplicaciones separadas hechas con Expo. Las tres funcionan en el navegador, en mercaria.co, dashboard.mercaria.co y pos.mercaria.co. También se publican versiones firmadas para Android de la tienda y del punto de venta como archivos APK en la página de versiones de GitHub."
+      },
+      "account": {
+        "question": "¿Hace falta una cuenta de Mercaria aparte?",
+        "answer": "No. No existe una cuenta de Mercaria aparte: inicias sesión con tu cuenta de Oxy, la misma que usas en las aplicaciones de Oxy. Oxy gestiona la sesión, así que Mercaria no guarda contraseñas propias. Solo tienes que iniciar sesión para hacer algo ligado a ti, como vender o seguir tus pedidos."
+      },
+      "source": {
+        "question": "¿Dónde está el código fuente de Mercaria?",
+        "answer": "El código es público en el repositorio OxyHQ/Mercaria de GitHub y está disponible bajo la Breathe License 1.0. Los desarrolladores pueden leer productos, tiendas y colecciones mediante la API pública de lectura de Mercaria, y el paquete @mercaria.co/sdk es su cliente oficial."
+      }
+    }
   },
   "nav": {
     "home": "Inicio",
@@ -1717,8 +1751,10 @@
       "copyright": "© %{year} Mercaria de Oxy",
       "links": {
         "privacy": "Privacidad",
-        "terms": "Términos"
-      }
+        "terms": "Términos",
+        "sourceCode": "Código fuente"
+      },
+      "madeBy": "Mercaria es un producto de %{maker}."
     },
     "errorBoundary": {
       "title": "Algo ha salido mal",

@@ -10,5 +10,5 @@ Buy and sell new and secondhand items from shops and people — one page per pro
 - [Merchant dashboard](https://dashboard.mercaria.co): store admin for catalogue, inventory, discounts and reports
 - [Point of sale](https://pos.mercaria.co): in-person sales through draft orders
 - [Source code](https://github.com/OxyHQ/Mercaria)
-- [Privacy policy](https://oxy.so/company/transparency/policies/privacy)
-- [Terms of service](https://oxy.so/company/transparency/policies/terms-of-service)
+- [Privacy policy](https://oxy.so/transparency/legal/privacy/)
+- [Terms of service](https://oxy.so/transparency/legal/terms/)

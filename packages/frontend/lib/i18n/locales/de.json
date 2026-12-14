@@ -14,12 +14,46 @@
     }
   },
   "home": {
-    "title": "Mercaria",
+    "title": "Mercaria: Neues und Gebrauchtes kaufen und verkaufen",
     "loadingProducts": "Produkte werden geladen",
     "loadError": "Produkte konnten nicht geladen werden. Zum Aktualisieren ziehen oder es erneut versuchen.",
     "keepShopping": "Weiter einkaufen",
     "recentlyViewed": "Zuletzt angesehen",
-    "recentlyViewedEmpty": "Angesehene Produkte erscheinen hier."
+    "recentlyViewedEmpty": "Angesehene Produkte erscheinen hier.",
+    "about": {
+      "what": {
+        "question": "Was ist Mercaria?",
+        "answer": "Mercaria ist ein Marktplatz zum Kaufen und Verkaufen von Oxy. Neue Artikel kommen aus Shops, gebrauchte von Privatpersonen, und hinter allem steht ein gemeinsames Commerce-Backend. Jedes Produkt hat eine eigene Seite, auf der seine Anbieter verglichen werden. So kannst du einen neuen Artikel aus einem Shop und einen gebrauchten von einer Person an einem Ort abwägen."
+      },
+      "who": {
+        "question": "Für wen ist Mercaria?",
+        "answer": "Mercaria ist für Menschen, die etwas kaufen oder etwas Eigenes verkaufen möchten, und für Shops mit neuer oder gebrauchter Ware. Ein Angebot kann einer Person oder einem Shop gehören. Verkaufen ist deshalb kein nachträglich angefügter Modus: Ein Gebrauchtverkauf und eine Shop-Bestellung laufen über denselben Katalog, Warenkorb, Bezahlvorgang und Erstattungsweg."
+      },
+      "buying": {
+        "question": "Wie kauft man bei Mercaria?",
+        "answer": "Im Storefront stöberst und suchst du, füllst den Warenkorb, bezahlst und verfolgst deine Bestellungen. Angebote ansehen und Anbieter vergleichen geht ohne Anmeldung. Kategorien bündeln das Sortiment, die Suche durchsucht den ganzen Katalog, und eine Produktseite zeigt die Angebote mit Preis und Zustand. Angemeldet kannst du außerdem Artikel speichern, Merklisten führen und Preisalarme setzen."
+      },
+      "selling": {
+        "question": "Wie verkauft man etwas bei Mercaria?",
+        "answer": "Um etwas Eigenes zu verkaufen, öffne mercaria.co/sell und melde dich an. Du kannst von einem Produkt ausgehen, das Mercaria schon kennt, oder deinen Artikel einmal bestimmen, ohne Marke, Modell oder technische Daten erneut einzutippen. Diese Angaben beschreiben das Produkt. Zustand, Lieferumfang und Preis deines Artikels sind deine eigenen Antworten, und den Preis legst du frei fest."
+      },
+      "merchants": {
+        "question": "Welche Werkzeuge gibt es für Händler?",
+        "answer": "Shops nutzen zwei weitere Apps. Das Händler-Dashboard verwaltet Katalog, Bestand, Rabatte und Berichte. Die Kassen-App wickelt Verkäufe vor Ort über Bestellentwürfe ab. Beide sprechen dieselbe API wie das Storefront, sodass ein Shop Online- und Ladenverkäufe an einem Ort führt."
+      },
+      "platforms": {
+        "question": "Auf welchen Plattformen läuft Mercaria?",
+        "answer": "Storefront, Händler-Dashboard und Kassen-App sind drei getrennte, mit Expo gebaute Apps. Alle drei laufen im Webbrowser, unter mercaria.co, dashboard.mercaria.co und pos.mercaria.co. Signierte Android-Versionen des Storefronts und der Kassen-App erscheinen außerdem als APK-Dateien auf der GitHub-Release-Seite."
+      },
+      "account": {
+        "question": "Braucht man ein eigenes Mercaria-Konto?",
+        "answer": "Nein. Es gibt kein eigenes Mercaria-Konto: Du meldest dich mit deinem Oxy-Konto an, demselben wie bei den Apps von Oxy. Oxy verwaltet die Anmeldesitzung, Mercaria speichert also keine eigenen Passwörter. Anmelden musst du dich nur für Dinge, die dich betreffen, etwa zum Verkaufen oder um Bestellungen zu verfolgen."
+      },
+      "source": {
+        "question": "Wo liegt der Quellcode von Mercaria?",
+        "answer": "Der Code ist öffentlich im GitHub-Repository OxyHQ/Mercaria und unter der Breathe License 1.0 quelloffen einsehbar (source-available). Entwickler können Produkte, Shops und Kollektionen über die öffentliche Lese-API von Mercaria abrufen; das Paket @mercaria.co/sdk ist der unterstützte Client dafür."
+      }
+    }
   },
   "nav": {
     "home": "Start",
@@ -1700,8 +1734,10 @@
       "copyright": "© %{year} Mercaria von Oxy",
       "links": {
         "privacy": "Datenschutz",
-        "terms": "AGB"
-      }
+        "terms": "AGB",
+        "sourceCode": "Quellcode"
+      },
+      "madeBy": "Mercaria ist ein Produkt von %{maker}."
     },
     "errorBoundary": {
       "title": "Etwas ist schiefgelaufen",

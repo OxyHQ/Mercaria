@@ -11,6 +11,14 @@
  * asset and fails when its `Disallow` set differs from this module's, so they
  * cannot drift.
  *
+ * ## The crawler policy is stated here, not by Cloudflare
+ *
+ * This file carries the Content-Signal notice and the training-crawler groups
+ * that Cloudflare's managed `robots.txt` used to prepend on the `mercaria.co`
+ * zone. The managed block cannot be edited per bot, so the policy is owned here
+ * and the zone's managed `robots.txt` is turned off. The list no longer updates
+ * itself: a new training crawler is added by hand.
+ *
  * ## What is disallowed, and why each one
  *
  * The list itself is in `@mercaria/shared-types` with a reason beside every
@@ -38,6 +46,81 @@
 
 import { SEO_ROBOTS_DISALLOWED_PATHS } from '@mercaria/shared-types';
 
+/** The notice that gives the `Content-Signal` line its meaning (contentsignals.org). */
+const CONTENT_SIGNALS_NOTICE: readonly string[] = [
+  '# As a condition of accessing this website, you agree to abide by the following',
+  '# content signals:',
+  '',
+  '# (a)  If a Content-Signal = yes, you may collect content for the corresponding',
+  '#      use.',
+  '# (b)  If a Content-Signal = no, you may not collect content for the',
+  '#      corresponding use.',
+  '# (c)  If the website operator does not include a Content-Signal for a',
+  '#      corresponding use, the website operator neither grants nor restricts',
+  '#      permission via Content-Signal with respect to the corresponding use.',
+  '',
+  '# The content signals and their meanings are:',
+  '',
+  '# search:   building a search index and providing search results (e.g., returning',
+  "#           hyperlinks and short excerpts from your website's contents). Search does not",
+  '#           include providing AI-generated search summaries.',
+  '# ai-input: inputting content into one or more AI models (e.g., retrieval',
+  '#           augmented generation, grounding, or other real-time taking of content for',
+  '#           generative AI search answers).',
+  '# ai-train: training or fine-tuning AI models.',
+  '# use:      how AI systems may consume the content (immediate, reference, or full).',
+  '',
+  '# ANY RESTRICTIONS EXPRESSED VIA CONTENT SIGNALS ARE EXPRESS RESERVATIONS OF',
+  '# RIGHTS UNDER ARTICLE 4 OF THE EUROPEAN UNION DIRECTIVE 2019/790 ON COPYRIGHT',
+  '# AND RELATED RIGHTS IN THE DIGITAL SINGLE MARKET.',
+];
+
+const CONTENT_SIGNAL = 'search=yes,ai-train=no,use=reference';
+
+/**
+ * Crawlers that collect model training data, one inner list per group. Search
+ * and user-triggered fetchers (Googlebot, Baiduspider, PetalBot, ChatGPT-User,
+ * Claude-User, Perplexity-User) are not named, so they follow the `*` group.
+ */
+const TRAINING_CRAWLER_GROUPS: readonly (readonly string[])[] = [
+  ['Amazonbot'],
+  ['Applebot-Extended'],
+  ['Bytespider'],
+  ['CCBot'],
+  ['ClaudeBot'],
+  ['Diffbot'],
+  ['Google-Extended'],
+  ['GPTBot'],
+  ['omgili'],
+  ['anthropic-ai'],
+  ['Claude-Web'],
+  ['cohere-ai'],
+  ['MistralAI-Training'],
+  ['meta-externalagent'],
+  ['GoogleOther'],
+  ['AwarioSmartBot', 'AwarioRssBot'],
+  ['Google-CloudVertexBot'],
+  ['QualifiedBot'],
+  ['Cotoyogi'],
+  ['ICC-Crawler'],
+  ['atlassian-bot'],
+  ['FishBot'],
+  ['BorderxBot'],
+  ['NavuBot'],
+  ['SemrushBot-SWA'],
+  ['WARDBot'],
+  ['magpie-crawler'],
+  ['KimiBot'],
+  ['CitibotSiteCrawler'],
+];
+
+/**
+ * Training crawlers allowed by name (owner decision, 2026-12-14).
+ * `Google-Extended` is a token rather than a fetcher: it decides whether what
+ * Googlebot already crawled may ground and train Gemini.
+ */
+const ALLOWED_TRAINING_USER_AGENTS: ReadonlySet<string> = new Set(['Google-Extended']);
+
 /**
  * Crawlers Mercaria refuses outright.
  *
@@ -54,21 +137,6 @@ const REFUSED_USER_AGENTS: readonly string[] = [
 ];
 
 /**
- * Crawlers that collect model training data. Search and user-triggered
- * fetchers (Googlebot, ChatGPT-User, Claude-User, Perplexity-User) are not
- * named, so they follow the `*` group.
- */
-const TRAINING_USER_AGENTS: readonly string[] = [
-  'GPTBot',
-  'ClaudeBot',
-  'CCBot',
-  'Google-Extended',
-  'Applebot-Extended',
-  'Bytespider',
-  'meta-externalagent',
-];
-
-/**
  * Render `robots.txt`.
  *
  * `origin` is the public web origin — the `Sitemap:` line must be an absolute
@@ -76,22 +144,25 @@ const TRAINING_USER_AGENTS: readonly string[] = [
  */
 export function renderRobotsTxt(origin: string): string {
   const lines: string[] = [
-    '# Mercaria by Oxy',
-    '# Served by the API (#75). The storefront ships a static copy for the',
-    '# SEO_ROUTES_ENABLED=false state; a test keeps the two in step.',
+    ...CONTENT_SIGNALS_NOTICE,
     '',
+    'User-agent: *',
+    `Content-Signal: ${CONTENT_SIGNAL}`,
+    'Allow: /',
   ];
-
-  for (const agent of REFUSED_USER_AGENTS) lines.push(`User-agent: ${agent}`);
-  lines.push('Disallow: /', '');
-
-  for (const agent of TRAINING_USER_AGENTS) lines.push(`User-agent: ${agent}`);
-  lines.push('Disallow: /', '');
-
-  lines.push('User-agent: *');
-  lines.push('Allow: /');
   for (const path of SEO_ROBOTS_DISALLOWED_PATHS) lines.push(`Disallow: ${path}`);
   lines.push('');
+
+  lines.push('# Training crawlers');
+  for (const group of TRAINING_CRAWLER_GROUPS) {
+    for (const agent of group) lines.push(`User-agent: ${agent}`);
+    const allowed = group.every((agent) => ALLOWED_TRAINING_USER_AGENTS.has(agent));
+    lines.push(allowed ? 'Allow: /' : 'Disallow: /', '');
+  }
+
+  lines.push('# Commercial SEO scrapers');
+  for (const agent of REFUSED_USER_AGENTS) lines.push(`User-agent: ${agent}`);
+  lines.push('Disallow: /', '');
 
   lines.push(`Sitemap: ${new URL('/sitemap.xml', origin).toString()}`);
   lines.push('');
