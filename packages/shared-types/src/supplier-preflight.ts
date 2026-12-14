@@ -169,8 +169,7 @@ export const SUPPLIER_PREFLIGHT_EMULATED_COMMITMENTS: readonly SupplierPreflight
  * has to see both halves, or the order side gets none of it.
  */
 export type SupplierEmulatedCommitment =
-  | SupplierPreflightEmulatedCommitment
-  | SupplierOrderEmulatedCommitment;
+  SupplierPreflightEmulatedCommitment | SupplierOrderEmulatedCommitment;
 
 /** {@link SupplierEmulatedCommitment} as a tuple, for exhaustive iteration. */
 export const SUPPLIER_EMULATED_COMMITMENTS: readonly SupplierEmulatedCommitment[] = [
@@ -214,11 +213,7 @@ export const SUPPLIER_EMULATED_COMMITMENT_LABELS: Record<SupplierEmulatedCommitm
  * the one thing #122 acceptance 1 exists to prevent.
  */
 export type SupplierAvailabilityState =
-  | 'orderable'
-  | 'unavailable'
-  | 'restricted'
-  | 'backordered'
-  | 'unknown';
+  'orderable' | 'unavailable' | 'restricted' | 'backordered' | 'unknown';
 
 /** {@link SupplierAvailabilityState} as the tuple the columns and CHECKs read. */
 export const SUPPLIER_AVAILABILITY_STATES: readonly SupplierAvailabilityState[] = [
@@ -752,10 +747,7 @@ export const SUPPLIER_SOURCING_POLICY_STATUSES: readonly SupplierSourcingPolicyS
 
 /** What a preflight suppression covers (#122 operations 4 and 6). */
 export type SupplierSuppressionScope =
-  | 'supplier'
-  | 'supplier_account'
-  | 'market'
-  | 'supplier_account_market';
+  'supplier' | 'supplier_account' | 'market' | 'supplier_account_market';
 
 /** {@link SupplierSuppressionScope} as the tuple the columns and CHECKs read. */
 export const SUPPLIER_SUPPRESSION_SCOPES: readonly SupplierSuppressionScope[] = [
@@ -767,10 +759,7 @@ export const SUPPLIER_SUPPRESSION_SCOPES: readonly SupplierSuppressionScope[] = 
 
 /** Why a subject is suppressed. */
 export type SupplierSuppressionKind =
-  | 'kill_switch'
-  | 'health_degraded'
-  | 'quota_exhausted'
-  | 'capability_unavailable';
+  'kill_switch' | 'health_degraded' | 'quota_exhausted' | 'capability_unavailable';
 
 /** {@link SupplierSuppressionKind} as the tuple the columns and CHECKs read. */
 export const SUPPLIER_SUPPRESSION_KINDS: readonly SupplierSuppressionKind[] = [

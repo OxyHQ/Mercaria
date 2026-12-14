@@ -332,8 +332,7 @@ export const CATALOG_LOG_VALUE_REFUSAL_PATTERNS: readonly CatalogLogValuePattern
 
 /** The verdict on one string value. A STRING discriminant (`strict: false`). */
 export type CatalogLogValueVerdict =
-  | { readonly verdict: 'permitted' }
-  | { readonly verdict: 'refused'; readonly kind: string };
+  { readonly verdict: 'permitted' } | { readonly verdict: 'refused'; readonly kind: string };
 
 /**
  * Decide whether one string value may be emitted.

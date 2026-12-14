@@ -250,11 +250,7 @@ export interface GuestOrderStatusView {
  * precedent for a new local alias.
  */
 export type GuestCheckoutLifecycleRef =
-  | 'pending_payment'
-  | 'paid'
-  | 'cancelled'
-  | 'refunded'
-  | 'mixed';
+  'pending_payment' | 'paid' | 'cancelled' | 'refunded' | 'mixed';
 
 /** One sibling order, at the resolution an unverified session may read. */
 export interface GuestOrderStatusEntry {

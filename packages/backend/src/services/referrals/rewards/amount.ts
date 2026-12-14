@@ -104,11 +104,7 @@ export interface RewardCeilings {
 
 /** Which ceiling bound a reward, so a refusal or a receipt can say. */
 export type RewardCeilingApplied =
-  | 'none'
-  | 'realized_funding'
-  | 'per_conversion'
-  | 'partner_period'
-  | 'campaign';
+  'none' | 'realized_funding' | 'per_conversion' | 'partner_period' | 'campaign';
 
 /** The clamped amount and the ceiling that produced it. */
 export interface ClampedReward {

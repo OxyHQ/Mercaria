@@ -132,11 +132,7 @@ export const WATCHLIST_INDEPENDENT_MINIMA_LABEL = 'independent per-item minima';
  * than a guess.
  */
 export type WatchlistTemplateKey =
-  | 'pc_build'
-  | 'home_office'
-  | 'nursery'
-  | 'kitchen_restock'
-  | 'travel_kit';
+  'pc_build' | 'home_office' | 'nursery' | 'kitchen_restock' | 'travel_kit';
 
 export const WATCHLIST_TEMPLATE_KEYS: readonly WatchlistTemplateKey[] = [
   'pc_build',
@@ -722,10 +718,7 @@ export interface WatchlistSnapshotWriteResult {
  * is the honest answer and it names which axis differed.
  */
 export type WatchlistSnapshotDiffRefusal =
-  | 'currency_changed'
-  | 'basis_changed'
-  | 'policy_version_changed'
-  | 'no_prior_snapshot';
+  'currency_changed' | 'basis_changed' | 'policy_version_changed' | 'no_prior_snapshot';
 
 /** One item's contribution to a change between two snapshots. */
 export interface WatchlistSnapshotItemDelta {

@@ -134,9 +134,7 @@ function ScheduledExportsBody({ storeId }: { storeId: string }) {
 }
 
 type DialogState =
-  | { mode: 'closed' }
-  | { mode: 'create' }
-  | { mode: 'edit'; schedule: DataExportScheduleView };
+  { mode: 'closed' } | { mode: 'create' } | { mode: 'edit'; schedule: DataExportScheduleView };
 
 function ScheduledExportsTool({ storeId, view }: { storeId: string; view: StoreCapabilityView }) {
   const { t } = useTranslation();

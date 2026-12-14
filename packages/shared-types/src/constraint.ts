@@ -325,10 +325,7 @@ export const TEXT_PREFERENCE_FIELDS: readonly TextPreferenceField[] = [
 
 /** A leaf constraint — anything that is not a group. */
 export type LeafConstraint =
-  | AttributeConstraint
-  | TaxonomyConstraint
-  | CommerceConstraint
-  | TextPreference;
+  AttributeConstraint | TaxonomyConstraint | CommerceConstraint | TextPreference;
 
 /**
  * A bounded OR group (#94 constraint rule 12).

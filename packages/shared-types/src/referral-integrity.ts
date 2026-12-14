@@ -240,10 +240,7 @@ export const REFERRAL_RISK_SIGNAL_KINDS: readonly ReferralRiskSignalKind[] = [
  * fraud rule reaches for and it is not what #143's list is about.
  */
 export type ReferralIntegrityAdditionalForbiddenSignal =
-  | 'email_domain_match'
-  | 'surname_match'
-  | 'household_ip_match'
-  | 'cross_product_identity_graph';
+  'email_domain_match' | 'surname_match' | 'household_ip_match' | 'cross_product_identity_graph';
 
 /** {@link ReferralIntegrityAdditionalForbiddenSignal} as a tuple. */
 export const REFERRAL_INTEGRITY_ADDITIONAL_FORBIDDEN_SIGNALS: readonly ReferralIntegrityAdditionalForbiddenSignal[] =
@@ -251,8 +248,7 @@ export const REFERRAL_INTEGRITY_ADDITIONAL_FORBIDDEN_SIGNALS: readonly ReferralI
 
 /** Every signal a referral risk evaluation may never read. */
 export type ReferralForbiddenRiskSignal =
-  | ReferralForbiddenIdentitySignal
-  | ReferralIntegrityAdditionalForbiddenSignal;
+  ReferralForbiddenIdentitySignal | ReferralIntegrityAdditionalForbiddenSignal;
 
 /**
  * #143's fourteen plus #148's four, as ONE tuple.
@@ -710,12 +706,7 @@ export const REFERRAL_BASES_PERMITTING_FORFEITURE: readonly ReferralEnforcementB
  * `partner_termination` made structural rather than remembered.
  */
 export type ReferralEnforcementScope =
-  | 'partner'
-  | 'program_partner'
-  | 'instrument'
-  | 'attribution'
-  | 'conversion'
-  | 'reward';
+  'partner' | 'program_partner' | 'instrument' | 'attribution' | 'conversion' | 'reward';
 
 /** {@link ReferralEnforcementScope} as a tuple. */
 export const REFERRAL_ENFORCEMENT_SCOPES: readonly ReferralEnforcementScope[] = [
@@ -909,13 +900,7 @@ export const REFERRAL_ENFORCEMENT_PARTNER_FORBIDDEN_FIELDS: readonly string[] = 
  * and one blob of text serving both is one that fits neither.
  */
 export type ReferralDisclosureSurface =
-  | 'link'
-  | 'social_post'
-  | 'video'
-  | 'livestream'
-  | 'email'
-  | 'profile_bio'
-  | 'checkout';
+  'link' | 'social_post' | 'video' | 'livestream' | 'email' | 'profile_bio' | 'checkout';
 
 /** {@link ReferralDisclosureSurface} as a tuple. */
 export const REFERRAL_DISCLOSURE_SURFACES: readonly ReferralDisclosureSurface[] = [

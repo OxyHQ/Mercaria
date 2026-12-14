@@ -42,8 +42,7 @@ import type { CurrencyCode, Money } from '@mercaria/shared-types';
 
 /** Settle now, or wait until a stated instant. A union, so neither is optional. */
 export type HighValueHoldDecision =
-  | { readonly outcome: 'settle' }
-  | { readonly outcome: 'hold'; readonly releasableAt: Date };
+  { readonly outcome: 'settle' } | { readonly outcome: 'hold'; readonly releasableAt: Date };
 
 const SETTLE: HighValueHoldDecision = Object.freeze({ outcome: 'settle' });
 

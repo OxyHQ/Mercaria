@@ -158,11 +158,7 @@ export const NATIVE_CLAIM_QUEUED_RESOLUTIONS: readonly NativeClaimResolution[] =
  * hundred vehicles and stays ONE variant.
  */
 export type VariantAxisAttributeRefusal =
-  | 'unmapped'
-  | 'ambiguous'
-  | 'not_variant_defining'
-  | 'forbidden_as_axis'
-  | 'operator_refused';
+  'unmapped' | 'ambiguous' | 'not_variant_defining' | 'forbidden_as_axis' | 'operator_refused';
 
 export const VARIANT_AXIS_ATTRIBUTE_REFUSALS: readonly VariantAxisAttributeRefusal[] = [
   'unmapped',
@@ -186,11 +182,7 @@ export const VARIANT_AXIS_ATTRIBUTE_REFUSALS: readonly VariantAxisAttributeRefus
  * nobody knows which attribute it is a value OF.
  */
 export type VariantAxisValueRefusal =
-  | 'unmapped'
-  | 'ambiguous'
-  | 'not_controlled'
-  | 'attribute_unresolved'
-  | 'operator_refused';
+  'unmapped' | 'ambiguous' | 'not_controlled' | 'attribute_unresolved' | 'operator_refused';
 
 export const VARIANT_AXIS_VALUE_REFUSALS: readonly VariantAxisValueRefusal[] = [
   'unmapped',

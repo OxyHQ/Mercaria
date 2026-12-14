@@ -702,8 +702,7 @@ export const MINIMUM_NOTE_LENGTH = 24;
  * `docs/offer-freshness.md` records it being hit in #68 and #110.
  */
 export type NoteVerdict =
-  | { readonly outcome: 'ok' }
-  | { readonly outcome: 'refused'; readonly problem: string };
+  { readonly outcome: 'ok' } | { readonly outcome: 'refused'; readonly problem: string };
 
 /**
  * Whether a lossy posture's note says anything checkable.

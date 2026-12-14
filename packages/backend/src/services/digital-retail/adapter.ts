@@ -163,8 +163,7 @@ export interface PurchaseResponse {
  * a second key.
  */
 export type RecoveryResponse =
-  | { readonly found: true; readonly purchase: PurchaseResponse }
-  | { readonly found: false };
+  { readonly found: true; readonly purchase: PurchaseResponse } | { readonly found: false };
 
 /**
  * The artifact itself.

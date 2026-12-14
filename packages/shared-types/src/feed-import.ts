@@ -97,13 +97,7 @@ export const FEED_COMPRESSIONS: readonly FeedCompression[] = ['none', 'gzip'];
  * take, where "unsupported compression" is not.
  */
 export type FeedForbiddenContainer =
-  | 'zip'
-  | 'tar'
-  | 'tar_gz'
-  | 'rar'
-  | 'seven_zip'
-  | 'bzip2'
-  | 'xz';
+  'zip' | 'tar' | 'tar_gz' | 'rar' | 'seven_zip' | 'bzip2' | 'xz';
 
 export const FEED_FORBIDDEN_CONTAINERS: readonly FeedForbiddenContainer[] = [
   'zip',
@@ -627,11 +621,7 @@ export const FEED_UPLOAD_STATUSES: readonly FeedUploadStatus[] = [
  * - `failed` — terminal, with a {@link FeedUploadSessionFailure}.
  */
 export type FeedUploadSessionStatus =
-  | 'uploading'
-  | 'proof_required'
-  | 'verifying'
-  | 'completed'
-  | 'failed';
+  'uploading' | 'proof_required' | 'verifying' | 'completed' | 'failed';
 
 export const FEED_UPLOAD_SESSION_STATUSES: readonly FeedUploadSessionStatus[] = [
   'uploading',
@@ -694,11 +684,7 @@ export const FEED_UPLOAD_PROOF_MAX_BYTES = 64 * 1024;
  * failing.
  */
 export type FeedValidationJobStatus =
-  | 'pending'
-  | 'processing'
-  | 'completed'
-  | 'failed'
-  | 'dead_letter';
+  'pending' | 'processing' | 'completed' | 'failed' | 'dead_letter';
 
 export const FEED_VALIDATION_JOB_STATUSES: readonly FeedValidationJobStatus[] = [
   'pending',
@@ -861,10 +847,7 @@ export interface FeedMappingSuggestion {
 }
 
 export type FeedMappingSuggestionBasis =
-  | 'exact_role_name'
-  | 'google_merchant_alias'
-  | 'namespace_stripped'
-  | 'normalized_header';
+  'exact_role_name' | 'google_merchant_alias' | 'namespace_stripped' | 'normalized_header';
 
 export const FEED_MAPPING_SUGGESTION_BASES: readonly FeedMappingSuggestionBasis[] = [
   'exact_role_name',

@@ -295,10 +295,7 @@ export async function countSeededRegistry(db: Database): Promise<ReadonlyMap<str
 
 /** Which of line 138's four reads a shape belongs to. */
 export type CategoryReadKind =
-  | 'ancestry'
-  | 'descendants'
-  | 'breadcrumb'
-  | 'category_scoped_schema_resolution';
+  'ancestry' | 'descendants' | 'breadcrumb' | 'category_scoped_schema_resolution';
 
 /**
  * An index this shape's predicate must be SERVABLE by.

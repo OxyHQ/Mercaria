@@ -595,12 +595,7 @@ export const PRICE_ALERT_NOTIFICATION_CHANNELS: readonly PriceAlertNotificationC
  * is DERIVED from the linked notification row.
  */
 export type PriceAlertNotificationState =
-  | 'queued'
-  | 'delivering'
-  | 'delivered'
-  | 'failed'
-  | 'suppressed'
-  | 'dead_letter';
+  'queued' | 'delivering' | 'delivered' | 'failed' | 'suppressed' | 'dead_letter';
 
 export const PRICE_ALERT_NOTIFICATION_STATES: readonly PriceAlertNotificationState[] = [
   'queued',

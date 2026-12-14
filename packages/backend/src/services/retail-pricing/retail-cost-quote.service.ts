@@ -509,8 +509,7 @@ function fromComponentRow(
 
 /** Who took the checkout lock — an Oxy account or a #103 guest session. */
 export type RetailAcceptanceActor =
-  | { kind: 'oxy'; oxyUserId: string }
-  | { kind: 'guest'; guestSessionId: string };
+  { kind: 'oxy'; oxyUserId: string } | { kind: 'guest'; guestSessionId: string };
 
 /**
  * Take the checkout lock on a revalidated quote (#120 checkout lock steps 5–7).

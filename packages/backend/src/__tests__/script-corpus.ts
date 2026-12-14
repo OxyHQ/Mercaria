@@ -40,14 +40,7 @@
 
 /** A script family, spelled as its Unicode `Script=` property value. */
 export type ScriptFamily =
-  | 'Latin'
-  | 'Arabic'
-  | 'Bengali'
-  | 'Cyrillic'
-  | 'Devanagari'
-  | 'Han'
-  | 'Hiragana'
-  | 'Katakana';
+  'Latin' | 'Arabic' | 'Bengali' | 'Cyrillic' | 'Devanagari' | 'Han' | 'Hiragana' | 'Katakana';
 
 /**
  * A pair of REAL words that differ ONLY in a combining mark, in the script's own

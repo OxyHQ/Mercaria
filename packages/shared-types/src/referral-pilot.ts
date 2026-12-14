@@ -340,10 +340,7 @@ export const REFERRAL_PILOT_FORBIDDEN_MEASURE_SOURCES: readonly ReferralPilotFor
 
 /** How a pilot measure's window is drawn. */
 export type ReferralPilotMeasureWindow =
-  | 'pilot_to_date'
-  | 'rolling_7d'
-  | 'rolling_28d'
-  | 'reward_lifecycle';
+  'pilot_to_date' | 'rolling_7d' | 'rolling_28d' | 'reward_lifecycle';
 
 /** {@link ReferralPilotMeasureWindow} as a tuple. */
 export const REFERRAL_PILOT_MEASURE_WINDOWS: readonly ReferralPilotMeasureWindow[] = [
@@ -1059,10 +1056,7 @@ export type ReferralPilotThresholdVerdict = 'breached' | 'within' | 'unmeasured'
  * would make a permanent gap look like a transient one.
  */
 export type ReferralPilotUnmeasuredReason =
-  | 'no_producer'
-  | 'no_measurement'
-  | 'unit_mismatch'
-  | 'empty_sample';
+  'no_producer' | 'no_measurement' | 'unit_mismatch' | 'empty_sample';
 
 /** {@link ReferralPilotUnmeasuredReason} as a tuple. */
 export const REFERRAL_PILOT_UNMEASURED_REASONS: readonly ReferralPilotUnmeasuredReason[] = [

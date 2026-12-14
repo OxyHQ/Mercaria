@@ -44,8 +44,7 @@ interface NavItemBase {
  * and the compiler asks for it.
  */
 export type NavItem =
-  | (NavItemBase & { available: true; href: RoutePath })
-  | (NavItemBase & { available: false });
+  (NavItemBase & { available: true; href: RoutePath }) | (NavItemBase & { available: false });
 
 export const NAV_ITEMS: readonly NavItem[] = [
   {

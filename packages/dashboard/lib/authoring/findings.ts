@@ -64,12 +64,7 @@ export type VariantPart = 'row' | 'price' | 'inventory';
  * `inventory` land on one `pricing` step here.
  */
 export type WizardStepId =
-  | 'classification'
-  | 'details'
-  | 'variants'
-  | 'pricing'
-  | 'listing'
-  | 'review';
+  'classification' | 'details' | 'variants' | 'pricing' | 'listing' | 'review';
 
 /** In the order the wizard presents them. */
 export const WIZARD_STEPS: readonly WizardStepId[] = [

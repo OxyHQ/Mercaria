@@ -165,11 +165,7 @@ export const OFFER_RETIREMENT_REASONS: readonly OfferRetirementReason[] = [
  * starts sending buyers to pages that cannot sell them anything.
  */
 export type OfferAvailability =
-  | 'in_stock'
-  | 'out_of_stock'
-  | 'preorder'
-  | 'unavailable'
-  | 'unknown';
+  'in_stock' | 'out_of_stock' | 'preorder' | 'unavailable' | 'unknown';
 
 export const OFFER_AVAILABILITY_STATES: readonly OfferAvailability[] = [
   'in_stock',
@@ -220,11 +216,7 @@ export const OFFER_PICKUP_STATES: readonly OfferPickupState[] = [
  * the absence of a statement is recorded as an absence.
  */
 export type OfferCustomerEligibility =
-  | 'unknown'
-  | 'anyone'
-  | 'members_only'
-  | 'business_only'
-  | 'age_restricted';
+  'unknown' | 'anyone' | 'members_only' | 'business_only' | 'age_restricted';
 
 export const OFFER_CUSTOMER_ELIGIBILITIES: readonly OfferCustomerEligibility[] = [
   'unknown',

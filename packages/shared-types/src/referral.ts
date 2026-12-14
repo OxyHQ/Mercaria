@@ -47,12 +47,7 @@ export const REFERRAL_PROGRAM_FAMILIES: readonly ReferralProgramFamily[] = [
  * historical settlement continues (issue #142 rule 7, ADR 0005 D18).
  */
 export type ReferralProgramStatus =
-  | 'draft'
-  | 'scheduled'
-  | 'active'
-  | 'paused'
-  | 'ended'
-  | 'retired';
+  'draft' | 'scheduled' | 'active' | 'paused' | 'ended' | 'retired';
 
 /** {@link ReferralProgramStatus} as a tuple. */
 export const REFERRAL_PROGRAM_STATUSES: readonly ReferralProgramStatus[] = [
@@ -174,14 +169,7 @@ export const REFERRAL_APPEAL_STATES: readonly ReferralAppealState[] = [
 
 /** How a partner declares they will promote — bounded so it can never be free text. */
 export type ReferralPromotionMethod =
-  | 'website'
-  | 'blog'
-  | 'social_media'
-  | 'email'
-  | 'video'
-  | 'podcast'
-  | 'events'
-  | 'other';
+  'website' | 'blog' | 'social_media' | 'email' | 'video' | 'podcast' | 'events' | 'other';
 
 /** {@link ReferralPromotionMethod} as a tuple. */
 export const REFERRAL_PROMOTION_METHODS: readonly ReferralPromotionMethod[] = [
@@ -338,11 +326,7 @@ export const REFERRAL_SUBJECT_KINDS: readonly ReferralSubjectKind[] = [
  * and pinned versions never change (ADR 0005 D19).
  */
 export type ReferralAttributionState =
-  | 'active'
-  | 'superseded'
-  | 'conflicted'
-  | 'invalidated'
-  | 'corrected';
+  'active' | 'superseded' | 'conflicted' | 'invalidated' | 'corrected';
 
 /** {@link ReferralAttributionState} as a tuple. */
 export const REFERRAL_ATTRIBUTION_STATES: readonly ReferralAttributionState[] = [
@@ -440,10 +424,7 @@ export const REFERRAL_CONVERSION_TYPES: readonly ReferralConversionType[] = [
  * one.
  */
 export type ReferralConversionSource =
-  | 'order'
-  | 'merchant_activation'
-  | 'subscription'
-  | 'affiliate_commission';
+  'order' | 'merchant_activation' | 'subscription' | 'affiliate_commission';
 
 /** {@link ReferralConversionSource} as a tuple. */
 export const REFERRAL_CONVERSION_SOURCES: readonly ReferralConversionSource[] = [
@@ -455,11 +436,7 @@ export const REFERRAL_CONVERSION_SOURCES: readonly ReferralConversionSource[] = 
 
 /** A conversion's verification state. Never client-created: only durable source events move it. */
 export type ReferralConversionState =
-  | 'eligible'
-  | 'pending'
-  | 'rejected'
-  | 'reversed'
-  | 'corrected';
+  'eligible' | 'pending' | 'rejected' | 'reversed' | 'corrected';
 
 /** {@link ReferralConversionState} as a tuple. */
 export const REFERRAL_CONVERSION_STATES: readonly ReferralConversionState[] = [

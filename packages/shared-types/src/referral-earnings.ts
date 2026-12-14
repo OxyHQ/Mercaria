@@ -154,10 +154,7 @@ export const REFERRAL_FORBIDDEN_LEDGER_ACCOUNT_LABELS: Record<string, string> = 
  * than two that have to be kept in step.
  */
 export type ReferralLedgerPostingKind =
-  | 'reward_accrued'
-  | 'reward_reversed'
-  | 'payout_settled'
-  | 'recovery_received';
+  'reward_accrued' | 'reward_reversed' | 'payout_settled' | 'recovery_received';
 
 /** {@link ReferralLedgerPostingKind} as a tuple. */
 export const REFERRAL_LEDGER_POSTING_KINDS: readonly ReferralLedgerPostingKind[] = [
@@ -177,12 +174,7 @@ export const REFERRAL_LEDGER_POSTING_KINDS: readonly ReferralLedgerPostingKind[]
  * would let one batch's retry and the next batch both carry the same reward.
  */
 export type ReferralPayoutBatchStatus =
-  | 'draft'
-  | 'approved'
-  | 'processing'
-  | 'paid'
-  | 'failed'
-  | 'cancelled';
+  'draft' | 'approved' | 'processing' | 'paid' | 'failed' | 'cancelled';
 
 /** {@link ReferralPayoutBatchStatus} as a tuple. */
 export const REFERRAL_PAYOUT_BATCH_STATUSES: readonly ReferralPayoutBatchStatus[] = [

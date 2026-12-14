@@ -16,12 +16,7 @@ export type CollectionType = 'manual' | 'automated';
 
 /** The order products are returned in within a collection. */
 export type CollectionSortOrder =
-  | 'manual'
-  | 'best_selling'
-  | 'price_asc'
-  | 'price_desc'
-  | 'created_desc'
-  | 'title_asc';
+  'manual' | 'best_selling' | 'price_asc' | 'price_desc' | 'created_desc' | 'title_asc';
 
 /** A product field an automated collection rule can test. */
 export type CollectionRuleField =
@@ -36,15 +31,7 @@ export type CollectionRuleField =
 
 /** The comparison an automated collection rule applies. */
 export type CollectionRuleOperator =
-  | 'equals'
-  | 'not_equals'
-  | 'contains'
-  | 'starts_with'
-  | 'ends_with'
-  | 'gt'
-  | 'lt'
-  | 'gte'
-  | 'lte';
+  'equals' | 'not_equals' | 'contains' | 'starts_with' | 'ends_with' | 'gt' | 'lt' | 'gte' | 'lte';
 
 /** A single condition in an automated collection's rule set. */
 export interface CollectionRule {

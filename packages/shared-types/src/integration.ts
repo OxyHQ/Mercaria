@@ -445,10 +445,7 @@ export const SYNC_RECORD_SUBJECT_TYPES: readonly SyncRecordSubjectType[] = [
  *    the failing statement plus its bound parameters (#292).
  */
 export type SyncRecordFailureReason =
-  | 'refused_by_rule'
-  | 'duplicate_record'
-  | 'database_refused'
-  | 'unclassified';
+  'refused_by_rule' | 'duplicate_record' | 'database_refused' | 'unclassified';
 
 export const SYNC_RECORD_FAILURE_REASONS: readonly SyncRecordFailureReason[] = [
   'refused_by_rule',

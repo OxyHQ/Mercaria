@@ -592,9 +592,7 @@ export type ComparisonMoneyFact =
 
 /** Why a money fact is unknown. */
 export type ComparisonMoneyUnknownReason =
-  | 'not_published'
-  | 'not_convertible'
-  | 'component_missing';
+  'not_published' | 'not_convertible' | 'component_missing';
 
 export const COMPARISON_MONEY_UNKNOWN_REASONS: readonly ComparisonMoneyUnknownReason[] = [
   'not_published',
@@ -1089,9 +1087,7 @@ export type BasketOptimality =
 
 /** Why optimality could not be proven. */
 export type BasketApproximationReason =
-  | 'candidate_limit_reached'
-  | 'merchant_limit_reached'
-  | 'time_limit_reached';
+  'candidate_limit_reached' | 'merchant_limit_reached' | 'time_limit_reached';
 
 export const BASKET_APPROXIMATION_REASONS: readonly BasketApproximationReason[] = [
   'candidate_limit_reached',

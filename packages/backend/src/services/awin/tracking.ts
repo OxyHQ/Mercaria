@@ -172,10 +172,7 @@ export function destinationHost(value: string | undefined): string | null {
  * inferred cause. `columns_swapped` would assert an intent Mercaria cannot see.
  */
 export type AwinDestinationVerdict =
-  | 'unexamined'
-  | 'retailer_host'
-  | 'tracked_only'
-  | 'tracking_host';
+  'unexamined' | 'retailer_host' | 'tracked_only' | 'tracking_host';
 
 /**
  * The swapped-URL-columns detector: does this row's DESTINATION point at Awin's

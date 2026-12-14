@@ -80,12 +80,7 @@ export const PROVIDER_ACCOUNT_OWNER_TYPES: readonly ProviderAccountOwnerType[] =
  * round a hosted flow that cannot help them.
  */
 export type ProviderOnboardingState =
-  | 'not_connected'
-  | 'action_required'
-  | 'under_review'
-  | 'ready'
-  | 'restricted'
-  | 'disabled';
+  'not_connected' | 'action_required' | 'under_review' | 'ready' | 'restricted' | 'disabled';
 
 /** {@link ProviderOnboardingState} as the tuple the column types and CHECKs read. */
 export const PROVIDER_ONBOARDING_STATES: readonly ProviderOnboardingState[] = [

@@ -56,11 +56,7 @@ import type { OfferAvailability, OfferKind } from './offer';
  * `(market, locale, surface)`.
  */
 export type NavigationSurface =
-  | 'header_menu'
-  | 'footer_menu'
-  | 'homepage_sections'
-  | 'category_rail'
-  | 'campaign_banner';
+  'header_menu' | 'footer_menu' | 'homepage_sections' | 'category_rail' | 'campaign_banner';
 
 /** {@link NavigationSurface} — the tuple the column, its CHECK and zod all read. */
 export const NAVIGATION_SURFACES: readonly NavigationSurface[] = [
@@ -182,12 +178,7 @@ export const NAVIGATION_NODE_VISIBILITIES: readonly NavigationNodeVisibility[] =
  * so the swap is one edit plus one migration.
  */
 export type NavigationLocalizationStatus =
-  | 'missing'
-  | 'machine_translated'
-  | 'reviewed'
-  | 'approved'
-  | 'stale'
-  | 'deprecated';
+  'missing' | 'machine_translated' | 'reviewed' | 'approved' | 'stale' | 'deprecated';
 
 /** {@link NavigationLocalizationStatus}. */
 export const NAVIGATION_LOCALIZATION_STATUSES: readonly NavigationLocalizationStatus[] = [

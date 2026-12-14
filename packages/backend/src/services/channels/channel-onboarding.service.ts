@@ -296,8 +296,7 @@ export async function assertOnboardingSessionAcceptsConnect(input: {
  * whole union.
  */
 export type OnboardingConnectionLinkOutcome =
-  | { outcome: 'linked' }
-  | { outcome: 'skipped'; reason: 'session_not_found' | 'session_not_live' };
+  { outcome: 'linked' } | { outcome: 'skipped'; reason: 'session_not_found' | 'session_not_live' };
 
 export async function recordOAuthConnectionOnSession(input: {
   storeId: string;

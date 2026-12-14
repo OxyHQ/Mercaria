@@ -62,11 +62,7 @@ import { PEABLE_API_VERSION, PeableInvalidRequestError, type Peable } from '@pea
 
 /** The gateway's PaymentIntent statuses this fake can hold an intent in. */
 export type FakeIntentStatus =
-  | 'requires_payment_method'
-  | 'requires_action'
-  | 'processing'
-  | 'succeeded'
-  | 'canceled';
+  'requires_payment_method' | 'requires_action' | 'processing' | 'succeeded' | 'canceled';
 
 /** One card PaymentIntent, as the gateway's books hold it. */
 export interface FakeIntent {

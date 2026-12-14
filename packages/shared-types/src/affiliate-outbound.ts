@@ -425,11 +425,7 @@ export const AFFILIATE_UNMATCHED_REASONS: readonly AffiliateUnmatchedReason[] = 
  * depends on every seen transaction landing in exactly one bucket.
  */
 export type AffiliateObservationKind =
-  | 'first_observation'
-  | 'state_change'
-  | 'amount_change'
-  | 'restated'
-  | 'unchanged';
+  'first_observation' | 'state_change' | 'amount_change' | 'restated' | 'unchanged';
 
 /** {@link AffiliateObservationKind} as the tuple the columns and CHECKs read. */
 export const AFFILIATE_OBSERVATION_KINDS: readonly AffiliateObservationKind[] = [

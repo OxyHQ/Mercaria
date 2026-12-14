@@ -170,10 +170,7 @@ export const COMPATIBILITY_DIRECTIONS: readonly CompatibilityDirection[] = [
  * a NOT NULL column rather than as `fits boolean`.
  */
 export type CompatibilityApplicability =
-  | 'applies'
-  | 'partially_applies'
-  | 'does_not_apply'
-  | 'unknown';
+  'applies' | 'partially_applies' | 'does_not_apply' | 'unknown';
 
 export const COMPATIBILITY_APPLICABILITIES: readonly CompatibilityApplicability[] = [
   'applies',
@@ -278,12 +275,7 @@ export const COMPATIBILITY_CONDITION_KINDS: readonly CompatibilityConditionKind[
  * `unknown`, never a side.
  */
 export type CompatibilityVerificationState =
-  | 'candidate'
-  | 'verified'
-  | 'disputed'
-  | 'rejected'
-  | 'expired'
-  | 'revoked';
+  'candidate' | 'verified' | 'disputed' | 'rejected' | 'expired' | 'revoked';
 
 export const COMPATIBILITY_VERIFICATION_STATES: readonly CompatibilityVerificationState[] = [
   'candidate',
@@ -381,10 +373,7 @@ export const COMPATIBILITY_ASSERTED_BY_KINDS: readonly CompatibilityAssertedByKi
  * products would mint catalogue entities nobody sells.
  */
 export type CompatibilityTargetKind =
-  | 'canonical_family'
-  | 'canonical_product'
-  | 'canonical_variant'
-  | 'typed';
+  'canonical_family' | 'canonical_product' | 'canonical_variant' | 'typed';
 
 export const COMPATIBILITY_TARGET_KINDS: readonly CompatibilityTargetKind[] = [
   'canonical_family',
@@ -607,10 +596,7 @@ export const COMPATIBILITY_UNRESOLVED_REASONS: readonly CompatibilityUnresolvedR
  * that then rot independently.
  */
 export type FitmentTargetScope =
-  | 'vehicle_make'
-  | 'vehicle_model'
-  | 'vehicle_generation'
-  | 'vehicle_configuration';
+  'vehicle_make' | 'vehicle_model' | 'vehicle_generation' | 'vehicle_configuration';
 
 export const FITMENT_TARGET_SCOPES: readonly FitmentTargetScope[] = [
   'vehicle_make',

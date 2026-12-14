@@ -51,11 +51,7 @@ import type { Timestamps } from './common';
  *    this never duplicates it.
  */
 export type ReviewScope =
-  | 'product'
-  | 'merchant'
-  | 'native_transaction'
-  | 'p2p_listing'
-  | 'p2p_seller';
+  'product' | 'merchant' | 'native_transaction' | 'p2p_listing' | 'p2p_seller';
 
 /** {@link ReviewScope} as the tuple the column type and its CHECK both read. */
 export const REVIEW_SCOPES: readonly ReviewScope[] = [
@@ -99,12 +95,7 @@ export type ReviewForbiddenScope = (typeof REVIEW_FORBIDDEN_SCOPES)[number];
  * last three arrived with the scoped model.
  */
 export type ReviewTargetType =
-  | 'listing'
-  | 'store'
-  | 'seller'
-  | 'canonical_product'
-  | 'merchant'
-  | 'order_item';
+  'listing' | 'store' | 'seller' | 'canonical_product' | 'merchant' | 'order_item';
 
 /** {@link ReviewTargetType} as the tuple the column type and its CHECK both read. */
 export const REVIEW_TARGET_TYPES: readonly ReviewTargetType[] = [
@@ -243,11 +234,7 @@ export const REVIEW_ELIGIBILITY_POLICY_VERSION = '2026-08-09.1';
  * said no" are different facts.
  */
 export type ReviewIncentiveDisclosure =
-  | 'none'
-  | 'free_or_discounted_product'
-  | 'sweepstakes_entry'
-  | 'compensated'
-  | 'other';
+  'none' | 'free_or_discounted_product' | 'sweepstakes_entry' | 'compensated' | 'other';
 
 /** {@link ReviewIncentiveDisclosure} as a tuple. */
 export const REVIEW_INCENTIVE_DISCLOSURES: readonly ReviewIncentiveDisclosure[] = [
@@ -299,10 +286,7 @@ export const REVIEW_AMBIGUITY_REASONS: readonly ReviewAmbiguityReason[] = [
 
 /** What a `review_target_migrations` row records. */
 export type ReviewTargetMigrationAction =
-  | 'classify'
-  | 'refuse_ambiguous'
-  | 'rehome_merge'
-  | 'assign_split';
+  'classify' | 'refuse_ambiguous' | 'rehome_merge' | 'assign_split';
 
 /** {@link ReviewTargetMigrationAction} as a tuple. */
 export const REVIEW_TARGET_MIGRATION_ACTIONS: readonly ReviewTargetMigrationAction[] = [

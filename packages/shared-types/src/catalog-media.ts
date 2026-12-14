@@ -10,8 +10,7 @@ interface CatalogMediaFields {
   position: number;
 }
 export type ListingMedia =
-  | (CatalogMediaFields & { kind: 'image' })
-  | (CatalogMediaFields & { kind: 'video' });
+  (CatalogMediaFields & { kind: 'image' }) | (CatalogMediaFields & { kind: 'video' });
 
 /** A supplier reference consumed only by the backend import boundary. */
 export interface CatalogMediaSource {

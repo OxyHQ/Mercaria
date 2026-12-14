@@ -50,8 +50,7 @@ import { expectedEntryKind } from './answers';
  * would make a merchant's deliberate `MB` look like an unedited default.
  */
 export type UnitAffordance =
-  | { readonly present: false }
-  | { readonly present: true; readonly placeholder: string };
+  { readonly present: false } | { readonly present: true; readonly placeholder: string };
 
 const NO_UNIT: UnitAffordance = { present: false };
 

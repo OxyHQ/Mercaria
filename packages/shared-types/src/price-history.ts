@@ -131,9 +131,7 @@ export const PRICE_OBSERVATION_CHANGE_REASONS: readonly PriceObservationChangeRe
  * the next person as though one could.
  */
 export type PriceObservationAnomaly =
-  | 'currency_changed'
-  | 'price_scale_shift'
-  | 'compare_at_below_price';
+  'currency_changed' | 'price_scale_shift' | 'compare_at_below_price';
 
 export const PRICE_OBSERVATION_ANOMALIES: readonly PriceObservationAnomaly[] = [
   'currency_changed',
@@ -201,8 +199,7 @@ export interface ObservedMoney {
  * remain unknown rather than zero" is the union, not a convention.
  */
 export type ObservedDeliveryCost =
-  | { readonly known: false }
-  | { readonly known: true; readonly cost: ObservedMoney };
+  { readonly known: false } | { readonly known: true; readonly cost: ObservedMoney };
 
 /** One immutable observation of one offer's terms (issue §OfferPriceSnapshot). */
 export interface OfferPriceObservation {

@@ -121,8 +121,7 @@ export async function findPublicLocationById(
 
 /** Which published shop fronts a list read is about. */
 export type PublishedLocationScope =
-  | { readonly storeId: string }
-  | { readonly goWayPlaceId: string };
+  { readonly storeId: string } | { readonly goWayPlaceId: string };
 
 /**
  * One OFFSET slice of the published, unrestricted, active locations of a live

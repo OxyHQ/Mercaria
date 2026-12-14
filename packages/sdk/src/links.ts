@@ -41,21 +41,15 @@ export interface MercariaHandleSource {
 
 /** A product as {@link MercariaLinks.product} accepts it: an id, a ref, or any product DTO. */
 export type MercariaProductLinkTarget =
-  | string
-  | MercariaProductRef
-  | Pick<MercariaProductSummary, 'ref'>;
+  string | MercariaProductRef | Pick<MercariaProductSummary, 'ref'>;
 
 /** A collection as {@link MercariaLinks.collection} accepts it: an id, a ref, or a collection DTO. */
 export type MercariaCollectionLinkTarget =
-  | string
-  | MercariaCollectionRef
-  | Pick<MercariaCollection, 'ref'>;
+  string | MercariaCollectionRef | Pick<MercariaCollection, 'ref'>;
 
 /** A location as {@link MercariaLinks.location} accepts it: an id, a ref, or a location DTO. */
 export type MercariaLocationLinkTarget =
-  | string
-  | MercariaLocationRef
-  | Pick<MercariaLocation, 'ref'>;
+  string | MercariaLocationRef | Pick<MercariaLocation, 'ref'>;
 
 /**
  * An offer as {@link MercariaLinks.offer} accepts it: the offer, or its action.

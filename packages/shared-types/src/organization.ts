@@ -39,11 +39,7 @@ export const CANONICAL_ENTITY_STATUSES: readonly CanonicalEntityStatus[] = [
  * name is selected.
  */
 export type CanonicalAliasKind =
-  | 'name_variant'
-  | 'former_name'
-  | 'localized_name'
-  | 'marketing_name'
-  | 'misspelling';
+  'name_variant' | 'former_name' | 'localized_name' | 'marketing_name' | 'misspelling';
 
 export const CANONICAL_ALIAS_KINDS: readonly CanonicalAliasKind[] = [
   'name_variant',

@@ -94,11 +94,7 @@ export const PRODUCT_TYPE_FIELD_SCOPES: readonly ProductTypeFieldScope[] = [
  * assert is refused, not quietly dropped.
  */
 export type ProductTypeFieldRequirement =
-  | 'required'
-  | 'recommended'
-  | 'optional'
-  | 'hidden'
-  | 'forbidden';
+  'required' | 'recommended' | 'optional' | 'hidden' | 'forbidden';
 
 export const PRODUCT_TYPE_FIELD_REQUIREMENTS: readonly ProductTypeFieldRequirement[] = [
   'required',
@@ -119,11 +115,7 @@ export const PRODUCT_TYPE_FIELD_REQUIREMENTS: readonly ProductTypeFieldRequireme
  * supply.
  */
 export type ProductTypeAuthoringFlow =
-  | 'merchant'
-  | 'p2p'
-  | 'operator'
-  | 'connector'
-  | 'verified_brand';
+  'merchant' | 'p2p' | 'operator' | 'connector' | 'verified_brand';
 
 export const PRODUCT_TYPE_AUTHORING_FLOWS: readonly ProductTypeAuthoringFlow[] = [
   'merchant',
@@ -572,10 +564,7 @@ export interface ProductTypeVisibilityVerdict {
  * set it have said the same thing.
  */
 export type ProductTypeRuleFieldValue =
-  | ProductTypeRuleScalar
-  | readonly ProductTypeRuleScalar[]
-  | null
-  | undefined;
+  ProductTypeRuleScalar | readonly ProductTypeRuleScalar[] | null | undefined;
 
 /** The answers a rule is evaluated against, keyed by attribute key. */
 export type ProductTypeRuleValues = Readonly<Record<string, ProductTypeRuleFieldValue>>;

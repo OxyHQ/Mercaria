@@ -209,10 +209,7 @@ export const OFFER_REFRESH_REFUSALS: readonly OfferRefreshRefusal[] = [
  * deadline (see {@link nativeOfferFreshness}).
  */
 export type SourceFreshnessBasis =
-  | 'source_policy'
-  | 'source_configuration'
-  | 'offer_deadline'
-  | 'native_convergence';
+  'source_policy' | 'source_configuration' | 'offer_deadline' | 'native_convergence';
 
 export const SOURCE_FRESHNESS_BASES: readonly SourceFreshnessBasis[] = [
   'source_policy',
@@ -720,10 +717,7 @@ export function sourceHealthGrantsGrace(health: CatalogSourceHealthState): boole
  * one row at a time.
  */
 export type CatalogSourceAnomalyKind =
-  | 'feed_wide_zero_price'
-  | 'currency_change'
-  | 'price_scale_shift'
-  | 'mass_disappearance';
+  'feed_wide_zero_price' | 'currency_change' | 'price_scale_shift' | 'mass_disappearance';
 
 export const CATALOG_SOURCE_ANOMALY_KINDS: readonly CatalogSourceAnomalyKind[] = [
   'feed_wide_zero_price',

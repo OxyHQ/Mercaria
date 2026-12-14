@@ -53,8 +53,7 @@ import { actorAuditColumns, type BuyerRequestDecider } from './authorization.js'
 
 /** The request a refusal is about. Exactly one, as the table's CHECK demands. */
 export type RefusedAttemptSubject =
-  | { readonly cancellationRequestId: string }
-  | { readonly returnRequestId: string };
+  { readonly cancellationRequestId: string } | { readonly returnRequestId: string };
 
 /**
  * Record a refused decision, then throw the refusal.

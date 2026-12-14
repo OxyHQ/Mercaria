@@ -9,8 +9,7 @@ const STORE_TOOL_PERMISSIONS: Readonly<Record<string, StorePermission>> = {
 };
 
 export type MercariaAuthorizationDecision =
-  | Readonly<{ allowed: true }>
-  | Readonly<{ allowed: false; reason: string }>;
+  Readonly<{ allowed: true }> | Readonly<{ allowed: false; reason: string }>;
 
 function stringInput(input: Readonly<Record<string, unknown>>, key: string): string | undefined {
   const value = input[key];

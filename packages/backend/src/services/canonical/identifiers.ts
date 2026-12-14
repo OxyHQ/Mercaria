@@ -35,11 +35,7 @@ import {
 
 /** Why a value is not the identifier it claimed to be. */
 export type IdentifierRejection =
-  | 'empty'
-  | 'non_numeric'
-  | 'wrong_length'
-  | 'bad_check_digit'
-  | 'not_an_isbn_prefix';
+  'empty' | 'non_numeric' | 'wrong_length' | 'bad_check_digit' | 'not_an_isbn_prefix';
 
 /** A validated identifier, in the exact shape `product_identifiers` stores. */
 export interface NormalizedIdentifier {

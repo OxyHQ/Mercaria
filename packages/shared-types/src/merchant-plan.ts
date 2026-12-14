@@ -341,13 +341,7 @@ export const BILLING_PROVIDER_IDS: readonly BillingProviderId[] = ['peable'];
  * arrives as `expired`.
  */
 export type MerchantSubscriptionStatus =
-  | 'incomplete'
-  | 'trialing'
-  | 'active'
-  | 'past_due'
-  | 'paused'
-  | 'cancelled'
-  | 'expired';
+  'incomplete' | 'trialing' | 'active' | 'past_due' | 'paused' | 'cancelled' | 'expired';
 
 /** {@link MerchantSubscriptionStatus} as the tuple the CHECKs read. */
 export const MERCHANT_SUBSCRIPTION_STATUSES: readonly MerchantSubscriptionStatus[] = [

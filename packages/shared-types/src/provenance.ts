@@ -21,12 +21,7 @@
  * row with no "no source" special case (ADR 0002 D19).
  */
 export type CatalogSourceKind =
-  | 'connector'
-  | 'feed'
-  | 'marketplace_api'
-  | 'affiliate_network'
-  | 'operator'
-  | 'backfill';
+  'connector' | 'feed' | 'marketplace_api' | 'affiliate_network' | 'operator' | 'backfill';
 
 export const CATALOG_SOURCE_KINDS: readonly CatalogSourceKind[] = [
   'connector',
@@ -46,12 +41,7 @@ export const CATALOG_SOURCE_KINDS: readonly CatalogSourceKind[] = [
  * decides the source was describing the accountable actor.
  */
 export type SourceRecordExternalType =
-  | 'product'
-  | 'offer'
-  | 'merchant'
-  | 'brand'
-  | 'category'
-  | 'relationship';
+  'product' | 'offer' | 'merchant' | 'brand' | 'category' | 'relationship';
 
 export const SOURCE_RECORD_EXTERNAL_TYPES: readonly SourceRecordExternalType[] = [
   'product',
@@ -70,10 +60,7 @@ export const SOURCE_RECORD_EXTERNAL_TYPES: readonly SourceRecordExternalType[] =
  * confidence — a number appears only on heuristic/machine-matched links.
  */
 export type SourceLinkMethod =
-  | 'deterministic_identifier'
-  | 'connector_declared'
-  | 'operator'
-  | 'heuristic';
+  'deterministic_identifier' | 'connector_declared' | 'operator' | 'heuristic';
 
 export const SOURCE_LINK_METHODS: readonly SourceLinkMethod[] = [
   'deterministic_identifier',

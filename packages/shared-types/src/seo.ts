@@ -395,9 +395,7 @@ export type SeoOfferPrice =
  * facts about different subjects.
  */
 export type SeoSchemaAvailability =
-  | 'https://schema.org/InStock'
-  | 'https://schema.org/OutOfStock'
-  | 'https://schema.org/PreOrder';
+  'https://schema.org/InStock' | 'https://schema.org/OutOfStock' | 'https://schema.org/PreOrder';
 
 export const SEO_SCHEMA_AVAILABILITIES: readonly SeoSchemaAvailability[] = [
   'https://schema.org/InStock',
@@ -413,8 +411,7 @@ export const SEO_SCHEMA_AVAILABILITIES: readonly SeoSchemaAvailability[] = [
  * refuses one domain over, applied to stock.
  */
 export type SeoOfferAvailability =
-  | { readonly known: false }
-  | { readonly known: true; readonly schema: SeoSchemaAvailability };
+  { readonly known: false } | { readonly known: true; readonly schema: SeoSchemaAvailability };
 
 /** One offer, exactly as the page displays it. */
 export interface SeoVisibleOffer {

@@ -191,11 +191,7 @@ export const CATALOG_SOURCE_RETIRING_OUTCOMES: readonly CatalogSourceHealthState
  * framework's is what stops a provider module classifying a Mercaria decision.
  */
 export type CatalogSourceFetchFailureKind =
-  | 'auth_failure'
-  | 'rate_limit'
-  | 'source_outage'
-  | 'schema_drift'
-  | 'parse_failure';
+  'auth_failure' | 'rate_limit' | 'source_outage' | 'schema_drift' | 'parse_failure';
 
 export const CATALOG_SOURCE_FETCH_FAILURE_KINDS: readonly CatalogSourceFetchFailureKind[] = [
   'auth_failure',
@@ -368,10 +364,7 @@ export const CATALOG_SOURCE_RETIREMENT_KINDS: readonly CatalogSourceRetirementKi
 
 /** Why an object is being held out of the pipeline. */
 export type CatalogSourceQuarantineReason =
-  | 'schema_drift'
-  | 'parse_failure'
-  | 'rights_withheld'
-  | 'anomalous_change';
+  'schema_drift' | 'parse_failure' | 'rights_withheld' | 'anomalous_change';
 
 export const CATALOG_SOURCE_QUARANTINE_REASONS: readonly CatalogSourceQuarantineReason[] = [
   'schema_drift',

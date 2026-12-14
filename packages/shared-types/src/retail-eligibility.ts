@@ -73,10 +73,7 @@ export const RETAIL_ELIGIBILITY_VERDICTS: readonly RetailEligibilityVerdict[] = 
  * before any cost is quoted.
  */
 export type RetailFulfilmentMethod =
-  | 'standard_delivery'
-  | 'expedited_delivery'
-  | 'freight_delivery'
-  | 'collection_point';
+  'standard_delivery' | 'expedited_delivery' | 'freight_delivery' | 'collection_point';
 
 /** {@link RetailFulfilmentMethod} as the tuple the element CHECKs read. */
 export const RETAIL_FULFILMENT_METHODS: readonly RetailFulfilmentMethod[] = [
@@ -372,11 +369,7 @@ export const RETAIL_CATEGORY_ADMISSIBILITIES: readonly RetailCategoryAdmissibili
  * block; only one of them means somebody has already tried.
  */
 export type RetailVatTreatment =
-  | 'destination_vat_oss'
-  | 'domestic_vat'
-  | 'reverse_charge'
-  | 'zero_rated'
-  | 'not_determined';
+  'destination_vat_oss' | 'domestic_vat' | 'reverse_charge' | 'zero_rated' | 'not_determined';
 
 /** {@link RetailVatTreatment} as the tuple the column types and CHECKs read. */
 export const RETAIL_VAT_TREATMENTS: readonly RetailVatTreatment[] = [
@@ -393,11 +386,7 @@ export const RETAIL_VAT_TREATMENTS: readonly RetailVatTreatment[] = [
  * and it is a determination somebody recorded rather than an empty column.
  */
 export type RetailCrossBorderResponsibility =
-  | 'not_applicable'
-  | 'mercaria'
-  | 'customer'
-  | 'supplier'
-  | 'undetermined';
+  'not_applicable' | 'mercaria' | 'customer' | 'supplier' | 'undetermined';
 
 /** {@link RetailCrossBorderResponsibility} as the tuple the column types and CHECKs read. */
 export const RETAIL_CROSS_BORDER_RESPONSIBILITIES: readonly RetailCrossBorderResponsibility[] = [

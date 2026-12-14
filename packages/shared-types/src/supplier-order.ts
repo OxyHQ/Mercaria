@@ -314,11 +314,7 @@ export interface SupplierOrderDraft {
 
 /** One line's outcome, as the provider reported it. */
 export type SupplierOrderLineOutcomeKind =
-  | 'accepted'
-  | 'rejected'
-  | 'shipped'
-  | 'cancelled'
-  | 'returned';
+  'accepted' | 'rejected' | 'shipped' | 'cancelled' | 'returned';
 
 /** {@link SupplierOrderLineOutcomeKind} as the tuple the columns and CHECKs read. */
 export const SUPPLIER_ORDER_LINE_OUTCOME_KINDS: readonly SupplierOrderLineOutcomeKind[] = [
@@ -538,12 +534,7 @@ export interface SupplierCredit extends SupplierInvoice {
  *    order.
  */
 export type SupplierProviderErrorClass =
-  | 'retryable'
-  | 'terminal'
-  | 'auth'
-  | 'quota'
-  | 'validation'
-  | 'unknown';
+  'retryable' | 'terminal' | 'auth' | 'quota' | 'validation' | 'unknown';
 
 /** {@link SupplierProviderErrorClass} as the tuple the columns and CHECKs read. */
 export const SUPPLIER_PROVIDER_ERROR_CLASSES: readonly SupplierProviderErrorClass[] = [
@@ -635,12 +626,7 @@ export const SUPPLIER_ORDER_OPERATIONS: readonly SupplierOrderOperation[] = [
  * created something.
  */
 export type SupplierOrderAttemptOutcome =
-  | 'in_flight'
-  | 'succeeded'
-  | 'failed'
-  | 'ambiguous'
-  | 'converged'
-  | 'refused';
+  'in_flight' | 'succeeded' | 'failed' | 'ambiguous' | 'converged' | 'refused';
 
 /** {@link SupplierOrderAttemptOutcome} as the tuple the columns and CHECKs read. */
 export const SUPPLIER_ORDER_ATTEMPT_OUTCOMES: readonly SupplierOrderAttemptOutcome[] = [
@@ -701,10 +687,7 @@ export const SUPPLIER_EVENT_DELIVERIES: readonly SupplierEventDelivery[] = [
  * cannot verify rather than storing a stranger's opinion.
  */
 export type SupplierEventVerification =
-  | 'signature'
-  | 'shared_secret'
-  | 'mutual_tls'
-  | 'authenticated_poll';
+  'signature' | 'shared_secret' | 'mutual_tls' | 'authenticated_poll';
 
 /** {@link SupplierEventVerification} as the tuple the columns and CHECKs read. */
 export const SUPPLIER_EVENT_VERIFICATIONS: readonly SupplierEventVerification[] = [
@@ -716,11 +699,7 @@ export const SUPPLIER_EVENT_VERIFICATIONS: readonly SupplierEventVerification[] 
 
 /** Where one stored provider event stands in its processing. */
 export type SupplierEventStatus =
-  | 'received'
-  | 'processing'
-  | 'processed'
-  | 'failed'
-  | 'dead_letter';
+  'received' | 'processing' | 'processed' | 'failed' | 'dead_letter';
 
 /** {@link SupplierEventStatus} as the tuple the columns and CHECKs read. */
 export const SUPPLIER_EVENT_STATUSES: readonly SupplierEventStatus[] = [

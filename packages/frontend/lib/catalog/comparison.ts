@@ -33,9 +33,7 @@ import type { ComparisonCell, ComparisonInput, ComparisonTableRow } from '@merca
 
 /** How many distinct categories the subjects span. */
 export type ComparisonCategoryScope =
-  | 'single_category'
-  | 'multiple_categories'
-  | 'unknown_category';
+  'single_category' | 'multiple_categories' | 'unknown_category';
 
 /**
  * Whether these subjects can be compared, and on what.

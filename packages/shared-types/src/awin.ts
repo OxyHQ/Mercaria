@@ -53,12 +53,7 @@
  * pending stay distinguishable.
  */
 export type AwinMembershipStatus =
-  | 'not_joined'
-  | 'pending'
-  | 'joined'
-  | 'declined'
-  | 'suspended'
-  | 'left';
+  'not_joined' | 'pending' | 'joined' | 'declined' | 'suspended' | 'left';
 
 export const AWIN_MEMBERSHIP_STATUSES: readonly AwinMembershipStatus[] = [
   'not_joined',
@@ -153,10 +148,7 @@ export const AWIN_ACCOUNT_STATES: readonly AwinAccountState[] = [
  * relationship to re-establish. `operator` covers a deliberate pause.
  */
 export type AwinAccountStateReason =
-  | 'operator'
-  | 'credential_rejected'
-  | 'account_closed'
-  | 'network_unreachable';
+  'operator' | 'credential_rejected' | 'account_closed' | 'network_unreachable';
 
 export const AWIN_ACCOUNT_STATE_REASONS: readonly AwinAccountStateReason[] = [
   'operator',

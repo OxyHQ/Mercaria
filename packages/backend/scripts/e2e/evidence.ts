@@ -47,12 +47,7 @@ export type ScenarioStatus = 'PASSED' | 'FAILED' | 'NOT_RUN';
 
 /** A JSON-safe value. Evidence is serialized, so nothing else may enter. */
 export type JsonValue =
-  | string
-  | number
-  | boolean
-  | null
-  | JsonValue[]
-  | { [key: string]: JsonValue };
+  string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue };
 
 /** One scenario's recorded outcome. */
 export interface ScenarioObservation {

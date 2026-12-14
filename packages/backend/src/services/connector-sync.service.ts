@@ -870,11 +870,7 @@ function webhookRegistrationNextAttemptAt(attempts: number, now: Date): Date {
 
 /** What one re-registration run concluded, for the log and for the sweep's tally. */
 export type WebhookReregistrationOutcome =
-  | 'registered'
-  | 'retry_scheduled'
-  | 'dead_lettered'
-  | 'not_claimed'
-  | 'not_registerable';
+  'registered' | 'retry_scheduled' | 'dead_lettered' | 'not_claimed' | 'not_registerable';
 
 /**
  * Re-register ONE connection's webhooks (#262) — the whole of the missing trigger.

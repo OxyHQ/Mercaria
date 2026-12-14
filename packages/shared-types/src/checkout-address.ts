@@ -8,8 +8,7 @@ import {
 class CheckoutAddressValidationError extends Error {}
 
 export type CheckoutAddressValidation =
-  | { ok: true; address: NormalizedCheckoutAddress }
-  | { ok: false; message: string };
+  { ok: true; address: NormalizedCheckoutAddress } | { ok: false; message: string };
 
 /** Validation only: never saves an address or starts checkout. */
 export function validateCheckoutAddress(input: CheckoutAddressInput): CheckoutAddressValidation {
@@ -298,8 +297,7 @@ export interface NormalizedCheckoutContact {
 }
 
 export type CheckoutContactValidation =
-  | { ok: true; contact: NormalizedCheckoutContact }
-  | { ok: false; message: string };
+  { ok: true; contact: NormalizedCheckoutContact } | { ok: false; message: string };
 
 /** Receipt and pickup contact preflight; never sends or persists contact data. */
 export function validateCheckoutContact(input: CheckoutContactInput): CheckoutContactValidation {
