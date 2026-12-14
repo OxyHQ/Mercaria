@@ -83,7 +83,7 @@ const CI_YML =
  * reads JSONC through TypeScript's parser, and a fixture written as plain JSON
  * would never exercise that.
  */
-const EXCLUSIONS = [
+const BASE_EXCLUSIONS = [
   '!**/node_modules',
   '!.worktrees',
   '!**/dist',
@@ -92,15 +92,30 @@ const EXCLUSIONS = [
   '!**/.next',
   '!**/drizzle/meta',
   '!**/*.generated.*',
+];
+const OWN_EXCLUSIONS = [
   '!packages/contracts/openapi.json',
   '!docs/audits',
   '!.github/scripts/reviewed-images.json',
   '!packages/ui/src/theme/global.css',
 ];
+const EXCLUSIONS = [...BASE_EXCLUSIONS, ...OWN_EXCLUSIONS];
+
+/** `@oxy.so/doctor` as installed: the `./biome` export and the base's includes. */
+const BASE_PACKAGE = {
+  'node_modules/@oxy.so/doctor/package.json': {
+    name: '@oxy.so/doctor',
+    exports: { './biome': './biome-base.json' },
+  },
+  'node_modules/@oxy.so/doctor/biome-base.json': {
+    files: { ignoreUnknown: true, includes: ['**', ...BASE_EXCLUSIONS] },
+  },
+};
 
 function biomeConfig({
+  extendsBase = false,
   includes = ['**', ...EXCLUSIONS],
-  schema = '2.5.15',
+  schema = '2.6.11',
   linter = {},
   formatter = {},
   overrides = [],
@@ -109,6 +124,7 @@ function biomeConfig({
     '{\n' +
     `  "$schema": "https://biomejs.dev/schemas/${schema}/schema.json",\n` +
     '  // a comment, as the real file carries\n' +
+    (extendsBase ? '  "extends": ["@oxy.so/doctor/biome"],\n' : '') +
     `  "files": { "ignoreUnknown": true, "includes": ${JSON.stringify(includes)} },\n` +
     `  "formatter": ${JSON.stringify({ enabled: true, ...formatter })},\n` +
     `  "linter": ${JSON.stringify({ enabled: true, rules: { preset: 'recommended' }, ...linter })},\n` +
@@ -155,7 +171,7 @@ function tree(extra = {}) {
         'lint:expo':
           'bun run --filter @mercaria/frontend --filter @mercaria/dashboard --filter @mercaria/pos lint:expo',
       },
-      devDependencies: { '@biomejs/biome': '2.5.15', typescript: '^5.9.3' },
+      devDependencies: { '@biomejs/biome': '2.6.11', typescript: '^5.9.3' },
     },
     'biome.jsonc': biomeConfig(),
     'packages/backend/package.json': {
@@ -296,11 +312,11 @@ const cases = [
     files: tree({
       'package.json': {
         ...tree()['package.json'],
-        devDependencies: { '@biomejs/biome': '^2.5.15' },
+        devDependencies: { '@biomejs/biome': '^2.6.11' },
       },
     }),
     expectExit: 1,
-    expectOutput: 'declares @biomejs/biome ^2.5.15, expected EXACTLY 2.5.15',
+    expectOutput: 'declares @biomejs/biome ^2.6.11, expected EXACTLY 2.6.11',
   },
   {
     name: 'Biome missing from the root fails',
@@ -313,10 +329,10 @@ const cases = [
     files: withPackage('ui', {
       name: '@mercaria/ui',
       scripts: { lint: BIOME },
-      devDependencies: { '@biomejs/biome': '2.5.15' },
+      devDependencies: { '@biomejs/biome': '2.6.11' },
     }),
     expectExit: 1,
-    expectOutput: 'packages/ui declares its own @biomejs/biome 2.5.15',
+    expectOutput: 'packages/ui declares its own @biomejs/biome 2.6.11',
   },
 
   // ------------------------------------------------------- the Biome config ---
@@ -347,6 +363,42 @@ const cases = [
     expectOutput: 'does not start with "**"',
   },
   {
+    name: "the shared base extended, with only this repository's exclusions, passes",
+    files: tree({
+      'biome.jsonc': biomeConfig({ extendsBase: true, includes: OWN_EXCLUSIONS }),
+      ...BASE_PACKAGE,
+    }),
+    expectExit: 0,
+    expectOutput: 'lint coverage guard passed',
+  },
+  {
+    name: 'a "**" restated over the shared base fails',
+    files: tree({
+      'biome.jsonc': biomeConfig({ extendsBase: true, includes: ['**', ...OWN_EXCLUSIONS] }),
+      ...BASE_PACKAGE,
+    }),
+    expectExit: 1,
+    expectOutput: 'restates "**"',
+  },
+  {
+    name: 'an exclusion dropped from the shared base fails like one dropped here',
+    files: tree({
+      'biome.jsonc': biomeConfig({ extendsBase: true, includes: OWN_EXCLUSIONS }),
+      ...BASE_PACKAGE,
+      'node_modules/@oxy.so/doctor/biome-base.json': {
+        files: { includes: ['**', ...BASE_EXCLUSIONS.filter((entry) => entry !== '!**/dist')] },
+      },
+    }),
+    expectExit: 1,
+    expectOutput: 'biome.jsonc excludes [',
+  },
+  {
+    name: 'a shared base that does not resolve fails loudly',
+    files: tree({ 'biome.jsonc': biomeConfig({ extendsBase: true, includes: OWN_EXCLUSIONS }) }),
+    expectExit: 1,
+    expectOutput: 'does not resolve',
+  },
+  {
     name: 'the linter switched off fails',
     files: tree({ 'biome.jsonc': biomeConfig({ linter: { enabled: false } }) }),
     expectExit: 1,
@@ -373,7 +425,7 @@ const cases = [
     name: 'a $schema naming another Biome fails',
     files: tree({ 'biome.jsonc': biomeConfig({ schema: '2.4.0' }) }),
     expectExit: 1,
-    expectOutput: 'which does not name 2.5.15',
+    expectOutput: 'which does not name 2.6.11',
   },
   {
     name: 'an unparseable biome.jsonc fails loudly',

@@ -137,7 +137,14 @@ const EXPECTED_CI_EXPO_TARGETS = ['@mercaria/dashboard', '@mercaria/frontend', '
 const EXPECTED_ESLINT_RANGE = '^9.39.5';
 
 /** The one Biome version: EXACT, root devDependency, and the config's `$schema`. */
-const EXPECTED_BIOME_VERSION = '2.5.15';
+const EXPECTED_BIOME_VERSION = '2.6.11';
+
+/**
+ * The shared Oxy base `biome.jsonc` extends (oxy docs/engineering/lint-and-format.md).
+ * Biome 2.6 puts an extended config's `files.includes` first and this file's
+ * after it, so the exclusions below are measured over the two together.
+ */
+const BIOME_BASE = '@oxy.so/doctor/biome';
 
 /**
  * Every negated `files.includes` entry in `biome.jsonc`, EXACTLY. Each is a
@@ -460,7 +467,33 @@ if (biomeConfig !== null) {
         'the config and the pinned binary disagree about which Biome this is',
     );
   }
-  const includes = biomeConfig.files?.includes;
+  let baseIncludes = [];
+  if ([biomeConfig.extends ?? []].flat().includes(BIOME_BASE)) {
+    try {
+      // Read from the root's node_modules by hand: a runtime resolver may fall
+      // back to fetching the package, which would measure npm, not this tree.
+      const packageDirectory = join(repositoryRoot, 'node_modules', '@oxy.so', 'doctor');
+      const manifest = JSON.parse(readFileSync(join(packageDirectory, 'package.json'), 'utf8'));
+      const basePath = join(
+        packageDirectory,
+        manifest.exports?.['./biome'] ?? 'missing-biome-export',
+      );
+      baseIncludes = JSON.parse(readFileSync(basePath, 'utf8')).files?.includes ?? [];
+    } catch (error) {
+      failures.push(
+        `biome.jsonc extends ${BIOME_BASE}, which does not resolve from the repository root ` +
+          `(${error.message}); run \`bun install\``,
+      );
+    }
+  }
+  const ownIncludes = biomeConfig.files?.includes ?? [];
+  if (baseIncludes.length > 0 && Array.isArray(ownIncludes) && ownIncludes.includes('**')) {
+    failures.push(
+      `biome.jsonc restates "**" over ${BIOME_BASE}'s own — the second catch-all re-includes ` +
+        'everything the base excludes',
+    );
+  }
+  const includes = Array.isArray(ownIncludes) ? [...baseIncludes, ...ownIncludes] : ownIncludes;
   if (!Array.isArray(includes) || includes[0] !== '**') {
     failures.push(
       'biome.jsonc\'s `files.includes` does not start with "**" — Biome would no longer see the whole ' +
