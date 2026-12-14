@@ -22,11 +22,6 @@
       "!packages/ui/src/theme/global.css"
     ]
   },
-  // Biome 2.6 added Markdown and YAML formatters. Neither was ever formatted here:
-  // the YAML formatter re-quotes every workflow string and moves comments onto
-  // anchors, and the Markdown one re-pads tables.
-  "markdown": { "formatter": { "enabled": false } },
-  "yaml": { "formatter": { "enabled": false } },
   "css": { "parser": { "tailwindDirectives": true } },
   "linter": {
     "rules": {
