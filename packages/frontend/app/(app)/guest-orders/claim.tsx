@@ -108,7 +108,7 @@ function ClaimBody() {
   if (!checkoutGroupId) {
     return (
       <View className="px-4" accessibilityLiveRegion="polite">
-        <SectionHeader title={t('guestOrders.claim.missingTitle')} />
+        <SectionHeader level={1} title={t('guestOrders.claim.missingTitle')} />
         <Text className="text-sm text-muted-foreground">{t('guestOrders.claim.missingBody')}</Text>
       </View>
     );
@@ -121,7 +121,7 @@ function ClaimBody() {
     // way back.
     return (
       <View className="px-4 gap-4" accessibilityLiveRegion="polite">
-        <SectionHeader title={t('guestOrders.claim.signInTitle')} />
+        <SectionHeader level={1} title={t('guestOrders.claim.signInTitle')} />
         <Text className="text-sm text-muted-foreground">{t('guestOrders.claim.signInBody')}</Text>
         <Button tone="accent" onPress={() => openAccountDialog()}>
           {t('guestOrders.claim.signInAction')}
@@ -134,6 +134,7 @@ function ClaimBody() {
     return (
       <View className="px-4 gap-4" accessibilityLiveRegion="polite">
         <SectionHeader
+          level={1}
           title={
             claim.data.alreadyClaimed
               ? t('guestOrders.claim.alreadySavedTitle')
@@ -155,7 +156,7 @@ function ClaimBody() {
   if (preview.isPending) {
     return (
       <View className="px-4" accessibilityLiveRegion="polite">
-        <SectionHeader title={t('guestOrders.claim.checkingTitle')} />
+        <SectionHeader level={1} title={t('guestOrders.claim.checkingTitle')} />
         <Text className="text-sm text-muted-foreground">{t('guestOrders.oneMoment')}</Text>
       </View>
     );
@@ -164,7 +165,7 @@ function ClaimBody() {
   if (preview.isError || !preview.data) {
     return (
       <View className="px-4 gap-4" accessibilityLiveRegion="polite">
-        <SectionHeader title={t('guestOrders.claim.failedTitle')} />
+        <SectionHeader level={1} title={t('guestOrders.claim.failedTitle')} />
         <Text className="text-sm text-muted-foreground" accessibilityRole="alert">
           {t('guestOrders.claim.failedBody')}
         </Text>
@@ -184,6 +185,7 @@ function ClaimBody() {
   return (
     <View className="px-4 gap-6" accessibilityLiveRegion="polite">
       <SectionHeader
+        level={1}
         title={
           alreadyClaimedByYou
             ? t('guestOrders.claim.reviewAlreadyTitle')

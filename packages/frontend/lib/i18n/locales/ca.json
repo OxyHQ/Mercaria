@@ -53,7 +53,8 @@
         "question": "On és el codi font de Mercaria?",
         "answer": "El codi és públic al repositori OxyHQ/Mercaria de GitHub i està disponible sota la Breathe License 1.0. Els desenvolupadors poden llegir productes, botigues i col·leccions amb l'API pública de lectura de Mercaria, i el paquet @mercaria.co/sdk n'és el client oficial."
       }
-    }
+    },
+    "headingSuffix": ": compra i ven articles nous i de segona mà"
   },
   "nav": {
     "home": "Inici",

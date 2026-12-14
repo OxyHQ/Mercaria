@@ -132,7 +132,12 @@ function SellerHeader({ profile }: { profile: PublicSellerProfile }) {
 
         <View className="flex-1 gap-1">
           <View className="flex-row items-center gap-2">
-            <Text numberOfLines={1} className="text-2xl font-bold text-foreground">
+            <Text
+              role="heading"
+              aria-level={1}
+              numberOfLines={1}
+              className="text-2xl font-bold text-foreground"
+            >
               {identity.displayName}
             </Text>
             {profile.marketplace?.isVerified ? (

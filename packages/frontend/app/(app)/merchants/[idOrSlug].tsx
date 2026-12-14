@@ -238,7 +238,9 @@ export default function MerchantScreen() {
       {head}
 
       <View className="gap-2 px-4 pt-6">
-        <Text className="text-2xl font-bold text-foreground">{page.merchant.name}</Text>
+        <Text role="heading" aria-level={1} className="text-2xl font-bold text-foreground">
+          {page.merchant.name}
+        </Text>
         {page.aliases.length > 0 ? (
           <Text numberOfLines={2} className="text-sm text-muted-foreground">
             {t('merchants.alsoKnownAs', {

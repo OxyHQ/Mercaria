@@ -101,7 +101,9 @@ export default function ProductFamilyPageScreen() {
                 {family.brand.name}
               </Text>
             )}
-            <Text className="text-2xl font-semibold">{family.name}</Text>
+            <Text role="heading" aria-level={1} className="text-2xl font-semibold">
+              {family.name}
+            </Text>
             <Text className="text-xs text-muted-foreground">
               {t('families.productCount', { count: family.productCount })}
             </Text>

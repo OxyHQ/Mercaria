@@ -115,7 +115,7 @@ function PortalBody() {
   if (exchange.isPending || (session.isPending && !state)) {
     return (
       <View className="px-4" accessibilityLiveRegion="polite">
-        <SectionHeader title={t('guestOrders.portal.openingTitle')} />
+        <SectionHeader level={1} title={t('guestOrders.portal.openingTitle')} />
         <Text className="text-sm text-muted-foreground">{t('guestOrders.oneMoment')}</Text>
       </View>
     );
@@ -125,6 +125,7 @@ function PortalBody() {
     return (
       <View className="px-4" accessibilityLiveRegion="polite">
         <SectionHeader
+          level={1}
           title={
             linkRefused
               ? t('guestOrders.portal.linkRefusedTitle')
@@ -147,7 +148,7 @@ function PortalBody() {
 
   return (
     <View className="px-4 gap-6" accessibilityLiveRegion="polite">
-      <SectionHeader title={t('guestOrders.portal.title')} />
+      <SectionHeader level={1} title={t('guestOrders.portal.title')} />
 
       {canReadOrders ? (
         <FullView

@@ -16,6 +16,11 @@ export interface SectionHeaderProps {
   /** False when Bloom's Carousel header already owns the inset and spacing. */
   inset?: boolean;
   chevronPosition?: 'end' | 'after-title';
+  /**
+   * 2 for a shelf or section. 1 only where this is the title of the screen.
+   * Stated because the web draws a heading with no level as `<h1>`.
+   */
+  level?: 1 | 2;
 }
 
 /**
@@ -30,6 +35,7 @@ export function SectionHeader({
   showChevron = false,
   inset = true,
   chevronPosition = 'end',
+  level = 2,
 }: SectionHeaderProps) {
   const { colors } = useColorScheme();
 
@@ -38,6 +44,7 @@ export function SectionHeader({
     return (
       <Text
         accessibilityRole="header"
+        aria-level={level}
         className={`${inset ? 'px-4 pb-3 md:px-5' : ''} text-shop-subtitle text-foreground md:text-shop-sectionTitle`}
       >
         {title}
@@ -49,6 +56,7 @@ export function SectionHeader({
     <>
       <Text
         accessibilityRole="header"
+        aria-level={level}
         className={`${chevronPosition === 'end' ? 'flex-1' : 'shrink'} text-shop-subtitle text-foreground md:text-shop-sectionTitle`}
       >
         {title}

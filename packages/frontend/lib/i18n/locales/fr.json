@@ -53,7 +53,8 @@
         "question": "Où se trouve le code source de Mercaria ?",
         "answer": "Le code est public dans le dépôt OxyHQ/Mercaria sur GitHub et son code source est disponible sous la Breathe License 1.0. Les développeurs peuvent lire produits, boutiques et collections via l’API publique de lecture de Mercaria, dont le paquet @mercaria.co/sdk est le client officiel."
       }
-    }
+    },
+    "headingSuffix": " : achetez et vendez des articles neufs et d’occasion"
   },
   "nav": {
     "home": "Accueil",

@@ -52,6 +52,7 @@ export function CategoryTileGrid({
       {title ? (
         <Text
           accessibilityRole="header"
+          aria-level={2}
           className="mb-4 text-[22px] font-bold leading-[28px] text-foreground"
         >
           {title}

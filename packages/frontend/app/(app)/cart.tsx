@@ -361,7 +361,7 @@ function CartBody() {
 
   return (
     <>
-      <SectionHeader title={t('cart.title')} />
+      <SectionHeader level={1} title={t('cart.title')} />
       <CartPaymentRecovery />
 
       {/* Signing out of the cart is no longer a state this screen has: the cart

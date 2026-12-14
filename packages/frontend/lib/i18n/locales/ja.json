@@ -53,7 +53,8 @@
         "question": "Mercaria のソースコードはどこにありますか？",
         "answer": "コードは GitHub の OxyHQ/Mercaria リポジトリで公開されており、Breathe License 1.0 のもとでソースを閲覧できます（source-available）。開発者は Mercaria の公開読み取り API で商品、ストア、コレクションを取得でき、@mercaria.co/sdk パッケージがそのサポート対象クライアントです。"
       }
-    }
+    },
+    "headingSuffix": "：新品と中古品の売買"
   },
   "nav": {
     "home": "ホーム",
