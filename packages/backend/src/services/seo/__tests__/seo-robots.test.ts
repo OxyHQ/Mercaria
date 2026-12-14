@@ -18,7 +18,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SEO_ROBOTS_DISALLOWED_PATHS } from '@mercaria/shared-types';
-import { renderRobotsTxt } from '../robots.js';
+import { renderApiRobotsTxt, renderRobotsTxt } from '../robots.js';
 
 const SRC_ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const STATIC_ROBOTS = join(SRC_ROOT, '..', '..', 'frontend', 'public', 'robots.txt');
@@ -106,6 +106,30 @@ describe('the two artefacts agree', () => {
       disallowedForEveryone('User-agent: BadBot\nDisallow: /\n\nUser-agent: *\nDisallow: /cart\n'),
     ).toEqual(['/cart']);
     expect(disallowedForEveryone('User-agent: *\nAllow: /\n')).toEqual([]);
+  });
+});
+
+describe('the API host', () => {
+  const served = renderApiRobotsTxt();
+
+  it('states the storefront’s policy without the storefront’s paths', () => {
+    const storefront = renderRobotsTxt(ORIGIN);
+    const policy = storefront
+      .slice(0, storefront.indexOf('# Commercial SEO scrapers'))
+      .split('\n')
+      .filter((line) => !line.startsWith('Disallow: /') || line === 'Disallow: /');
+    expect(served).toBe(policy.slice(0, -1).join('\n'));
+    expect(disallowedForEveryone(served)).toEqual([]);
+    expect(served).not.toContain('Sitemap:');
+  });
+
+  it('allows Google-Extended, refuses GPTBot and names neither Baidu nor Petal', () => {
+    expect(served).toContain(
+      'User-agent: *\nContent-Signal: search=yes,ai-train=no,use=reference\nAllow: /\n',
+    );
+    expect(served).toContain('\nUser-agent: Google-Extended\nAllow: /\n');
+    expect(served).toContain('\nUser-agent: GPTBot\nDisallow: /\n');
+    expect(served).not.toMatch(/baiduspider|petalbot/iu);
   });
 });
 

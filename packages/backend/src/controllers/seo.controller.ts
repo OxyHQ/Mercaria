@@ -29,7 +29,7 @@
 import type { Request, Response } from 'express';
 import { config } from '../config/index.js';
 import { renderSeoHead } from '../services/seo/head.js';
-import { renderRobotsTxt } from '../services/seo/robots.js';
+import { renderApiRobotsTxt, renderRobotsTxt } from '../services/seo/robots.js';
 import { resolveSeoUrl } from '../services/seo/seo.service.js';
 import { readSitemapIndex, readSitemapPage } from '../services/seo/sitemap.service.js';
 import { isSitemapCollection, renderSitemapIndex, renderUrlset } from '../services/seo/sitemap.js';
@@ -121,6 +121,13 @@ export async function seoSitemapPageHandler(req: Request, res: Response): Promis
   } catch (error) {
     respondWithError(res, error, 'Failed to build the sitemap page');
   }
+}
+
+/** `GET /robots.txt` — the API host's own crawl rules. */
+export function apiRobotsHandler(_req: Request, res: Response): void {
+  res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+  res.setHeader('Cache-Control', sitemapCacheControl());
+  res.status(200).send(renderApiRobotsTxt());
 }
 
 /** `GET /seo/robots.txt` — rendered from the ONE disallow list. */
