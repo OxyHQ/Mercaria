@@ -100,16 +100,18 @@ describe('what the Worker serves', () => {
 
   it('answers the same questions before and after the app mounts', async () => {
     const html = await (await get('/')).text();
-    const text = html.replace(/<[^>]*>/g, '');
+    // The served paragraphs carry inline links the app's sentences do not.
+    const unlinked = html.replace(/<\/?a\b[^>]*>/g, '');
     const sections = Object.values(en.home.about);
     expect(sections.length).toBeGreaterThanOrEqual(8);
     for (const { question, answer } of sections) {
       expect(html).toContain(`<h2>${question}</h2>`);
-      expect(text).toContain(answer);
+      expect(unlinked).toContain(answer);
     }
     expect(html.match(/<h2>/g)).toHaveLength(sections.length);
     expect(html).toContain(`<title>${en.home.title}</title>`);
-    expect(text.replace(/\s+/g, ' ').length).toBeGreaterThanOrEqual(3000);
+    const body = /<div id="seo-home"[^>]*>([\s\S]*?)<\/div>/.exec(html)?.[1] ?? '';
+    expect(body.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').length).toBeGreaterThanOrEqual(3000);
   });
 
   it('answers 404 with the shell for a path no screen claims', async () => {
