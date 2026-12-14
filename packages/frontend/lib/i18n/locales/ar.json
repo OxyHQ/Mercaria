@@ -1739,6 +1739,7 @@
       "copyright": "© %{year} Mercaria من Oxy",
       "links": {
         "privacy": "الخصوصية",
+        "healthPrivacy": "Consumer Health Data Privacy",
         "terms": "الشروط",
         "sourceCode": "الشيفرة المصدرية"
       },

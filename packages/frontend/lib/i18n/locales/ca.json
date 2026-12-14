@@ -1752,6 +1752,7 @@
       "copyright": "© %{year} Mercaria d'Oxy",
       "links": {
         "privacy": "Privadesa",
+        "healthPrivacy": "Privacitat de dades de salut del consumidor",
         "terms": "Termes",
         "sourceCode": "Codi font"
       },

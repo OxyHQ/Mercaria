@@ -11,7 +11,7 @@ import { useTranslation } from '@/lib/i18n';
  * the locale store has not rehydrated — a sentence here would freeze whichever
  * language loaded first. Resolved with `t()` at the render site below.
  *
- * ## Why two entries and not the four that used to be here
+ * ## Why these entries and not the four that used to be here
  *
  * Every entry carries the URL it opens, because a control that cannot say where
  * it goes is the defect this list was just repaired for: all four rows rendered
@@ -19,13 +19,16 @@ import { useTranslation } from '@/lib/i18n';
  * live to a shopper and announced themselves as buttons to a screen reader
  * while doing nothing at all.
  *
- * Privacy and Terms survived because their destinations exist and are Oxy's
- * canonical ones, so each row opens a link Oxy already publishes rather than
- * making a new claim about where a policy lives. Source code is this repository.
+ * Privacy, Consumer Health Data Privacy and Terms survived because their
+ * destinations exist and are Oxy's canonical ones, so each row opens a link Oxy
+ * already publishes rather than making a new claim about where a policy lives.
+ * Source code is this repository.
  *
  * Every link is a `Link`, so the web draws a real `<a href>` a crawler follows.
- * The same three, and the sentence above them, are served before the app mounts
- * (`public/_seo.js`).
+ * Consumer Health Data Privacy is its own link beside Privacy, never merged into
+ * it: it is a separate policy (Washington My Health My Data Act, Nevada SB 370)
+ * that must be reachable on its own. The same four, and the sentence above them,
+ * are served before the app mounts (`public/_seo.js`).
  *
  * About and Help were REMOVED rather than pointed somewhere. The storefront has
  * no `/about` or `/help` route, and neither has an external destination that
@@ -41,6 +44,10 @@ const FOOTER_LINKS = [
   {
     labelKey: 'shell.footer.links.privacy',
     url: 'https://oxy.so/transparency/legal/privacy/',
+  },
+  {
+    labelKey: 'shell.footer.links.healthPrivacy',
+    url: 'https://oxy.so/transparency/legal/health-privacy/',
   },
   {
     labelKey: 'shell.footer.links.terms',

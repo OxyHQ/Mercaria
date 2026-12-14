@@ -1735,6 +1735,7 @@
       "copyright": "© %{year} Mercaria, Oxy द्वारा",
       "links": {
         "privacy": "गोपनीयता",
+        "healthPrivacy": "Consumer Health Data Privacy",
         "terms": "शर्तें",
         "sourceCode": "सोर्स कोड"
       },
