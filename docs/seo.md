@@ -355,6 +355,10 @@ prepend: the managed block cannot be edited per bot, so the `mercaria.co` zone's
 is turned off and the repository owns the text. `Google-Extended` is allowed, and
 Baiduspider and PetalBot are not named. A new training crawler is added by hand.
 
+`api.mercaria.co/robots.txt` is the same policy alone (`renderApiRobotsTxt`),
+mounted unconditionally at the top of `app.ts`: the storefront's paths, scraper
+list and sitemap describe pages the API does not serve.
+
 `/out/` is disallowed: a crawler following #37's affiliate redirect spends
 Mercaria's crawl budget on somebody else's site and books a click nobody made.
 The `rel="sponsored nofollow"` half of #75 sitemap rule 5 is #37's to add when

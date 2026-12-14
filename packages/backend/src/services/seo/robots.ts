@@ -137,12 +137,11 @@ const REFUSED_USER_AGENTS: readonly string[] = [
 ];
 
 /**
- * Render `robots.txt`.
- *
- * `origin` is the public web origin — the `Sitemap:` line must be an absolute
- * URL, and it is the only place in the file one appears.
+ * The crawler policy every Mercaria host states: the content signal, the `*`
+ * group and the training-crawler groups. One function, so the storefront and the
+ * API cannot say different things. Ends with a blank line.
  */
-export function renderRobotsTxt(origin: string): string {
+function crawlerPolicyLines(disallowedPaths: readonly string[]): string[] {
   const lines: string[] = [
     ...CONTENT_SIGNALS_NOTICE,
     '',
@@ -150,7 +149,7 @@ export function renderRobotsTxt(origin: string): string {
     `Content-Signal: ${CONTENT_SIGNAL}`,
     'Allow: /',
   ];
-  for (const path of SEO_ROBOTS_DISALLOWED_PATHS) lines.push(`Disallow: ${path}`);
+  for (const path of disallowedPaths) lines.push(`Disallow: ${path}`);
   lines.push('');
 
   lines.push('# Training crawlers');
@@ -160,6 +159,18 @@ export function renderRobotsTxt(origin: string): string {
     lines.push(allowed ? 'Allow: /' : 'Disallow: /', '');
   }
 
+  return lines;
+}
+
+/**
+ * Render the storefront's `robots.txt`.
+ *
+ * `origin` is the public web origin — the `Sitemap:` line must be an absolute
+ * URL, and it is the only place in the file one appears.
+ */
+export function renderRobotsTxt(origin: string): string {
+  const lines = crawlerPolicyLines(SEO_ROBOTS_DISALLOWED_PATHS);
+
   lines.push('# Commercial SEO scrapers');
   for (const agent of REFUSED_USER_AGENTS) lines.push(`User-agent: ${agent}`);
   lines.push('Disallow: /', '');
@@ -167,4 +178,12 @@ export function renderRobotsTxt(origin: string): string {
   lines.push(`Sitemap: ${new URL('/sitemap.xml', origin).toString()}`);
   lines.push('');
   return lines.join('\n');
+}
+
+/**
+ * Render `api.mercaria.co/robots.txt`: the crawler policy alone. The storefront's
+ * paths, scraper list and sitemap describe pages this host does not serve.
+ */
+export function renderApiRobotsTxt(): string {
+  return crawlerPolicyLines([]).join('\n');
 }

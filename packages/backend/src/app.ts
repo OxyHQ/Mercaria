@@ -82,6 +82,7 @@ import priceAlertsRouter from './routes/price-alerts.js';
 import shoppingAgentsRouter from './routes/shopping-agents.js';
 import seoRouter from './routes/seo.js';
 import internalSeoRouter from './routes/internal-seo.js';
+import { apiRobotsHandler } from './controllers/seo.controller.js';
 import internalPriceAlertsRouter from './routes/internal-price-alerts.js';
 import internalShoppingAgentsRouter from './routes/internal-shopping-agents.js';
 import priceSignalsRouter from './routes/price-signals.js';
@@ -183,6 +184,10 @@ export function createApp({ traffic }: { traffic?: EcosystemTraffic } = {}): exp
   // forged header is never believed.
   app.set('trust proxy', oxyTrustProxy);
   if (traffic) app.use(traffic.observeHttp);
+  // Public, above CORS, the rate limiter and every router: a crawler sends no
+  // credential and must never be refused its rules. Unconditional, unlike the
+  // storefront's `/seo/*` routes.
+  app.get('/robots.txt', apiRobotsHandler);
   const mercariaMcpHttpService = createMercariaMcpHttpService();
 
   // MCP owns its raw request body, exact protected-resource identity and OAuth
