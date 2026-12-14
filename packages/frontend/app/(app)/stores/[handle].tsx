@@ -443,13 +443,18 @@ function StoreBody({
         {/* Centered wordmark + rating. */}
         <View className="absolute inset-x-0 bottom-6 items-center px-6">
           {logoSource ? (
-            <Image
-              source={logoSource}
-              contentFit="contain"
-              style={{ height: WORDMARK_HEIGHT, width: '70%', maxWidth: 320 }}
-            />
+            <View role="heading" aria-level={1} className="w-full items-center">
+              <Image
+                source={logoSource}
+                accessibilityLabel={store.name}
+                contentFit="contain"
+                style={{ height: WORDMARK_HEIGHT, width: '70%', maxWidth: 320 }}
+              />
+            </View>
           ) : (
             <Text
+              role="heading"
+              aria-level={1}
               numberOfLines={2}
               className="text-center text-4xl font-bold"
               style={{ color: toneColor }}

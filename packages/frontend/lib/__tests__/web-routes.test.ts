@@ -114,6 +114,32 @@ describe('what the Worker serves', () => {
     expect(body.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').length).toBeGreaterThanOrEqual(3000);
   });
 
+  it('heads the home page the same way before and after the app mounts', async () => {
+    const html = await (await get('/')).text();
+    expect(html).toContain(`<h1>Mercaria${en.home.headingSuffix}</h1>`);
+  });
+
+  // react-native-web draws `accessibilityRole="header"` with no level as `<h1>`,
+  // so every heading the home page draws has to say which one it is, and only
+  // the hero wordmark may be the first.
+  it('draws one level-1 heading on the home page', () => {
+    const drawn = [
+      '../ui/src/components/marketplace/SectionHeader.tsx',
+      '../ui/src/components/marketplace/CategoryTileGrid.tsx',
+      'components/ui/mercaria-wordmark.tsx',
+      'components/shell/AboutMercaria.tsx',
+    ].map((file) => readFileSync(join(APP_DIR, '..', file), 'utf8'));
+    for (const source of drawn) {
+      const headings = source.match(/(?:accessibilityRole="header"|role="heading")/g) ?? [];
+      expect(headings.length).toBeGreaterThan(0);
+      expect(source.match(/aria-level=/g)).toHaveLength(headings.length);
+    }
+    expect(drawn.join('').match(/aria-level=\{1\}/g)).toHaveLength(1);
+    expect(drawn[0]).toContain('level = 2,');
+    const hero = readFileSync(join(APP_DIR, '../components/shell/HeroSearch.tsx'), 'utf8');
+    expect(hero.match(/<MercariaWordmark\b/g)).toHaveLength(1);
+  });
+
   it('answers 404 with the shell for a path no screen claims', async () => {
     const response = await get('/nope');
     expect(response.status).toBe(404);

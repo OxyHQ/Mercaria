@@ -1,4 +1,5 @@
 import { STOREFRONT_NAV_FROM } from '@/lib/layout';
+import { useTranslation } from '@/lib/i18n';
 import { CatalogImage, merchantImageSource } from '@mercaria/ui';
 import { useImageResolver } from '@oxy.so/bloom/image-resolver';
 import { type ComponentRef, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
@@ -21,6 +22,8 @@ import { ShoppingComposer } from './ShoppingComposer';
 import { usePrefersReducedMotion } from '@oxy.so/bloom/hooks';
 
 const CYCLE_MS = 7000;
+/** The `md` breakpoint: the wordmark's larger size starts here. */
+const WIDE_WORDMARK_FROM = 768;
 
 /** Shop's public hero: 7s staggered depth transitions, 4s alternating idle,
  * pointer tilt, and a stable central search. No per-frame React state updates. */
@@ -124,6 +127,7 @@ export function HeroSearch({
   onVisibilityChange: (visible: boolean) => void;
 }) {
   const resolveImage = useImageResolver();
+  const { t } = useTranslation();
   const { width: viewport, height: windowHeight } = useWindowDimensions();
   const [width, setWidth] = useState(viewport);
   const [cycle, setCycle] = useState(0);
@@ -323,11 +327,13 @@ export function HeroSearch({
           : null}
       </View>
       <View className="items-center px-4 pt-7 lg:-mt-16 lg:pt-0" pointerEvents="box-none">
-        <View className="md:hidden" pointerEvents="none">
-          <MercariaWordmark height={40} />
-        </View>
-        <View className="hidden md:flex" pointerEvents="none">
-          <MercariaWordmark height={72} />
+        {/* ONE wordmark, sized here: it is the page's heading, and a copy per
+            breakpoint would be two of them. */}
+        <View pointerEvents="none">
+          <MercariaWordmark
+            height={viewport >= WIDE_WORDMARK_FROM ? 72 : 40}
+            headingSuffix={t('home.headingSuffix')}
+          />
         </View>
         {Platform.OS === 'web' ? (
           <View

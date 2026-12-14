@@ -134,7 +134,7 @@ function CheckoutReturnBody() {
   if (!checkoutGroupId) {
     return (
       <View className="px-4">
-        <SectionHeader title={t('payment.title')} />
+        <SectionHeader level={1} title={t('payment.title')} />
         <View className="gap-4">
           <Text className="text-sm text-muted-foreground">{t('payment.return.missingGroup')}</Text>
           <Button appearance="outline" tone="neutral" onPress={leave}>
@@ -150,7 +150,7 @@ function CheckoutReturnBody() {
   if (status === 'succeeded') {
     return (
       <View className="px-4" accessibilityLiveRegion="polite">
-        <SectionHeader title={t('payment.received.title')} />
+        <SectionHeader level={1} title={t('payment.received.title')} />
         <View className="gap-4">
           <Text className="text-sm text-muted-foreground">{t('payment.received.body')}</Text>
           {/*
@@ -193,7 +193,7 @@ function CheckoutReturnBody() {
   if (status === 'canceled') {
     return (
       <View className="px-4" accessibilityLiveRegion="polite">
-        <SectionHeader title={t('payment.cancelled.title')} />
+        <SectionHeader level={1} title={t('payment.cancelled.title')} />
         <View className="gap-4">
           <Text className="text-sm text-muted-foreground">{t('payment.cancelled.body')}</Text>
           <Button appearance="outline" tone="neutral" onPress={leave}>
@@ -209,7 +209,7 @@ function CheckoutReturnBody() {
   if (status === 'failed' || (redirectOutcome === 'failed' && status !== 'processing')) {
     return (
       <View className="px-4" accessibilityRole="alert" accessibilityLiveRegion="assertive">
-        <SectionHeader title={t('payment.notCompleted.title')} />
+        <SectionHeader level={1} title={t('payment.notCompleted.title')} />
         <View className="gap-4">
           <Text className="text-sm text-muted-foreground">
             {isAuthenticated
@@ -227,7 +227,7 @@ function CheckoutReturnBody() {
   if (paymentStatus.isError) {
     return (
       <View className="px-4" accessibilityRole="alert" accessibilityLiveRegion="assertive">
-        <SectionHeader title={t('payment.unreadable.title')} />
+        <SectionHeader level={1} title={t('payment.unreadable.title')} />
         <View className="gap-4">
           <Text className="text-sm text-muted-foreground">{t('payment.unreadable.body')}</Text>
           <Button appearance="outline" tone="neutral" onPress={leave}>
@@ -240,7 +240,7 @@ function CheckoutReturnBody() {
 
   return (
     <View className="px-4" accessibilityLiveRegion="polite">
-      <SectionHeader title={t('payment.confirming.title')} />
+      <SectionHeader level={1} title={t('payment.confirming.title')} />
       <View className="gap-4">
         <Text className="text-sm text-muted-foreground">{t('payment.confirming.returnBody')}</Text>
         <Button appearance="outline" tone="neutral" onPress={leave}>

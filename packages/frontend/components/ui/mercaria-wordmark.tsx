@@ -1,5 +1,5 @@
-import { Text as RNText } from 'react-native';
-import { useColorScheme } from '@mercaria/ui';
+import { Platform, Text as RNText } from 'react-native';
+import { Text, useColorScheme } from '@mercaria/ui';
 
 import { useTranslation } from '@/lib/i18n';
 
@@ -7,6 +7,11 @@ export interface MercariaWordmarkProps {
   width?: number;
   height?: number;
   color?: string;
+  /**
+   * What the page is about, read after the name by crawlers and screen readers
+   * and not drawn. Web only: the home heading is then the served page's `<h1>`.
+   */
+  headingSuffix?: string;
 }
 
 /**
@@ -24,7 +29,12 @@ export interface MercariaWordmarkProps {
  * putting it in the bundle is what moves that decision to where a translator
  * can see it and make it, instead of leaving it unaskable in JSX.
  */
-export function MercariaWordmark({ width = 96, height, color }: MercariaWordmarkProps) {
+export function MercariaWordmark({
+  width = 96,
+  height,
+  color,
+  headingSuffix,
+}: MercariaWordmarkProps) {
   const { t } = useTranslation();
   const { colors } = useColorScheme();
   const fill = color ?? colors.foreground;
@@ -36,6 +46,7 @@ export function MercariaWordmark({ width = 96, height, color }: MercariaWordmark
   return (
     <RNText
       accessibilityRole="header"
+      aria-level={1}
       style={{
         fontFamily: 'Inter',
         fontWeight: '700',
@@ -46,6 +57,9 @@ export function MercariaWordmark({ width = 96, height, color }: MercariaWordmark
       }}
     >
       {t('brand.wordmark')}
+      {headingSuffix && Platform.OS === 'web' ? (
+        <Text className="sr-only">{headingSuffix}</Text>
+      ) : null}
     </RNText>
   );
 }

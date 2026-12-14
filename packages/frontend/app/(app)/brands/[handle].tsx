@@ -128,7 +128,9 @@ export default function BrandPageScreen() {
               />
             ) : null}
             <View className="flex flex-1 flex-col gap-1">
-              <Text className="text-2xl font-semibold">{brand.name}</Text>
+              <Text role="heading" aria-level={1} className="text-2xl font-semibold">
+                {brand.name}
+              </Text>
               {brand.owningOrganization === undefined ? null : (
                 // Shown ONLY from a verified `organization_owns_brand`
                 // relationship. Most brands in a crawled catalogue have none,

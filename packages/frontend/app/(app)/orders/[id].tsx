@@ -351,7 +351,7 @@ function OrderDetailBody({ orderId }: { orderId: string }) {
 
   return (
     <View className="px-4">
-      <SectionHeader title={t('orders.detail.title', { number: order.orderNumber })} />
+      <SectionHeader level={1} title={t('orders.detail.title', { number: order.orderNumber })} />
       <View className="gap-4">
         <View className="flex-row items-center justify-between">
           <StatusPill status={order.status} />

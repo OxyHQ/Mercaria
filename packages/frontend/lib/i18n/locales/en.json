@@ -53,7 +53,8 @@
         "question": "Where is the Mercaria source code?",
         "answer": "The code is public in the OxyHQ/Mercaria repository on GitHub and is source-available under the Breathe License 1.0. Developers can read products, stores and collections through Mercaria's public read API, and the @mercaria.co/sdk package is the supported client for it."
       }
-    }
+    },
+    "headingSuffix": ": buy and sell new and secondhand items"
   },
   "nav": {
     "home": "Home",

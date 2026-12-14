@@ -53,7 +53,8 @@
         "question": "Mercaria 的源代码在哪里？",
         "answer": "代码公开在 GitHub 的 OxyHQ/Mercaria 仓库中，并依据 Breathe License 1.0 提供源码（source-available）。开发者可以通过 Mercaria 的公开只读 API 读取商品、商店和合集，@mercaria.co/sdk 软件包是其受支持的客户端。"
       }
-    }
+    },
+    "headingSuffix": "：买卖全新和二手商品"
   },
   "nav": {
     "home": "首页",

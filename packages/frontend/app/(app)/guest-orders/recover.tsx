@@ -51,7 +51,7 @@ function RecoverBody() {
   if (request.isSuccess) {
     return (
       <View className="px-4 gap-4" accessibilityLiveRegion="polite">
-        <SectionHeader title={t('guestOrders.recover.sentTitle')} />
+        <SectionHeader level={1} title={t('guestOrders.recover.sentTitle')} />
         {/*
           The SERVER's sentence, rendered verbatim rather than reworded here:
           two places writing this message is two places for one of them to
@@ -65,7 +65,7 @@ function RecoverBody() {
 
   return (
     <View className="px-4 gap-4">
-      <SectionHeader title={t('guestOrders.recover.title')} />
+      <SectionHeader level={1} title={t('guestOrders.recover.title')} />
       <Text className="text-sm text-muted-foreground">{t('guestOrders.recover.body')}</Text>
 
       <TextFieldInput
