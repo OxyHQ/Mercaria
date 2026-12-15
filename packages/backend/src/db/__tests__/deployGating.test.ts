@@ -257,16 +257,25 @@ describe('the deploy gate demands the CI jobs that actually exist', () => {
    */
   it('no deploy workflow re-grows its own copy of the suite', () => {
     const RUNS_THE_API_SUITE = '--filter @mercaria/backend test';
+    /** The root scripts that run it: `test`, and `check`, which runs `test`. */
+    const RUNS_THE_ROOT_SUITE = /^\s*bun run (?:test|check)\s*$/mu;
 
-    // Positive control FIRST. Without it a rename of the script or the filter
+    // Positive controls FIRST. Without them a rename of the script or the filter
     // makes every assertion below pass by matching nothing, which is the exact
-    // shape of a guard that reads clean while measuring nothing.
+    // shape of a guard that reads clean while measuring nothing. CI runs the
+    // root `test` (oxy docs/engineering/standards.md), which runs the API suite.
+    const rootTest: string =
+      JSON.parse(readFileSync(join(REPO_ROOT, 'package.json'), 'utf8')).scripts?.test ?? '';
+    expect(
+      rootTest.includes(RUNS_THE_API_SUITE),
+      'the root `test` script no longer runs the API suite by this spelling — this guard is now vacuous',
+    ).toBe(true);
     const ciCommands = Object.values(readWorkflow(CI_WORKFLOW_FILE).jobs)
       .flatMap((job) => job.steps ?? [])
       .flatMap((step) => (step.run ? [step.run] : []));
     expect(
-      ciCommands.some((command) => command.includes(RUNS_THE_API_SUITE)),
-      'ci.yml no longer runs the API suite by this spelling — this guard is now vacuous',
+      ciCommands.some((command) => RUNS_THE_ROOT_SUITE.test(command)),
+      'ci.yml no longer runs the root `test` (or `check`) — this guard is now vacuous',
     ).toBe(true);
 
     for (const file of GATED_DEPLOY_WORKFLOWS) {
@@ -278,6 +287,10 @@ describe('the deploy gate demands the CI jobs that actually exist', () => {
           command,
           `${file} runs the API suite itself — that is the drifted second copy #518 removed`,
         ).not.toContain(RUNS_THE_API_SUITE);
+        expect(
+          RUNS_THE_ROOT_SUITE.test(command),
+          `${file} runs the root test suite itself — that is the drifted second copy #518 removed`,
+        ).toBe(false);
       }
     }
   });
