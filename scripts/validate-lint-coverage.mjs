@@ -16,17 +16,21 @@
  * findings appear — fewer findings exits 0.
  *
  * Biome now lints and format-checks the WHOLE tree from the repo root
- * (`biome check .`, `biome ci .` in CI), so coverage is no longer a sum of
- * per-package scripts. It is decided by three things this gate pins EXACTLY:
+ * (`biome check .`, read-only), so coverage is no longer a sum of per-package
+ * scripts. It is decided by four things this gate pins EXACTLY:
  *
  *   1. what the root `lint` script runs — `biome check .` over the whole tree,
  *      plus `lint:expo`;
- *   2. what `biome.jsonc` EXCLUDES — every negated `files.includes` entry is
+ *   2. what the root `lint:expo` script runs — each Expo app by NAME, one
+ *      single-filter invocation per app, chained with `&&`;
+ *   3. what `biome.jsonc` EXCLUDES — every negated `files.includes` entry is
  *      pinned, so a package (or its source) leaving Biome's view is a diff to
  *      this file, never a quiet config edit; a disabled linter or formatter,
  *      globally or in an override, fails;
- *   3. what `ci.yml` runs in the gating job — `biome ci .` and each Expo app's
- *      `lint:expo` by NAME.
+ *   4. that `ci.yml`'s gating job runs that root script — a `bun run lint` (or
+ *      `bun run check`, which runs it) step. CI and a person run the same
+ *      command (oxy docs/engineering/standards.md), so pinning the root
+ *      scripts pins CI's coverage too.
  *
  * The remaining ESLint is the three Expo apps' `lint:expo` — `eslint-plugin-expo`'s
  * env-var rules, which Biome lacks (`eslint.config.apps.mjs`). Its population is
@@ -37,9 +41,11 @@
  * MEASURED while writing this: `bun run --filter A --filter B --filter C
  * lint:expo` with one of the three lacking the script runs the other two and
  * exits 0 — the multi-filter skips in silence exactly as `--filter '*'` did. A
- * SINGLE named filter with a missing script exits 1. So the root `lint:expo`
- * can lose an app quietly, which is why the per-package sets below are exact,
- * and why `ci.yml` runs each app as its own single-filter step.
+ * SINGLE named filter with a missing script exits 1. So a multi-filter
+ * `lint:expo` could lose an app quietly, which is why the per-package sets
+ * below are exact, and why the root `lint:expo` runs each app as its own
+ * single-filter invocation (CI used to carry one step per app for the same
+ * reason; it now runs the root script).
  *
  * ## Per-package `lint` scripts
  *
@@ -95,14 +101,17 @@ const RUNS_ESLINT = /\beslint\b(?!-)/u;
 /** `biome check .` / `biome ci .` over the WHOLE tree — a narrower path is not. */
 const RUNS_BIOME_OVER_TREE = /\bbiome\s+(check|ci)\s+\.(?=\s|$|&|;)/u;
 
-/** A named single-filter lint step in the workflow: `--filter <pkg> lint:expo`. */
+/** A named single-filter lint invocation: `--filter <pkg> lint:expo`. */
 const FILTERED_EXPO_LINT_RUN = /--filter\s+(\S+)\s+lint:expo\b/gu;
+
+/** One `&&`-chained part of the root `lint:expo`: exactly one named filter. */
+const SINGLE_FILTER_EXPO_RUN = /^bun run --filter (\S+) lint:expo$/u;
 
 /** A named lint step of the OLD shape; any left must still name a real linter. */
 const FILTERED_LINT_RUN = /--filter\s+(\S+)\s+lint(?![:\w-])/gu;
 
-/** The workflow's Biome step, as a `run:` line. */
-const CI_BIOME_STEP = /^\s*(?:-\s+)?run:\s*bunx biome ci \.\s*$/mu;
+/** The workflow's lint step, as a `run:` line: the root `lint`, or `check`, which runs it. */
+const CI_LINT_STEP = /^\s*(?:-\s+)?run:\s*bun run (?:lint|check)\s*$/mu;
 
 /** The gating job, named rather than inferred (#482's reasoning). */
 const GATING_JOB = 'lint-and-test';
@@ -130,8 +139,8 @@ const EXPECTED_NO_SCRIPT = [];
 /** Packages whose `lint:expo` runs ESLint (the Expo env-var rules). */
 const EXPECTED_EXPO_ESLINT = ['dashboard', 'frontend', 'pos'];
 
-/** Workspace packages named by a `--filter <pkg> lint:expo` step in ci.yml. */
-const EXPECTED_CI_EXPO_TARGETS = ['@mercaria/dashboard', '@mercaria/frontend', '@mercaria/pos'];
+/** Workspace packages the root `lint:expo` names, one single-filter invocation each. */
+const EXPECTED_ROOT_EXPO_TARGETS = ['@mercaria/dashboard', '@mercaria/frontend', '@mercaria/pos'];
 
 /** The one eslint range every eslint-running package declares (#607). */
 const EXPECTED_ESLINT_RANGE = '^9.39.5';
@@ -554,6 +563,36 @@ if (rootManifest !== null && rootLint === undefined) {
   }
 }
 
+const rootExpoLint = rootManifest?.scripts?.['lint:expo'];
+let rootExpoTargets = [];
+if (rootManifest !== null && rootExpoLint === undefined) {
+  failures.push(
+    'the root package.json has no `lint:expo` script — the root `lint` runs it, and it is what ' +
+      'carries the Expo env-var rules into `bun run lint` and CI',
+  );
+} else if (rootExpoLint !== undefined) {
+  const parts = rootExpoLint.split('&&').map((part) => part.trim());
+  for (const part of parts) {
+    const match = SINGLE_FILTER_EXPO_RUN.exec(part);
+    if (match === null) {
+      failures.push(
+        `the root lint:expo script runs ${JSON.stringify(part)}, which is not one ` +
+          '`bun run --filter <app> lint:expo` — a multi-filter skips a package missing the script ' +
+          'in silence, so each app is its own single-filter invocation, chained with `&&`',
+      );
+    } else {
+      rootExpoTargets.push(match[1]);
+    }
+  }
+  rootExpoTargets = rootExpoTargets.sort();
+  if (!sameSet(rootExpoTargets, EXPECTED_ROOT_EXPO_TARGETS)) {
+    failures.push(
+      `the root lint:expo script runs lint:expo for [${rootExpoTargets.join(', ')}], expected ` +
+        `[${EXPECTED_ROOT_EXPO_TARGETS.join(', ')}]`,
+    );
+  }
+}
+
 // ------------------------------------------------------------ the workflow --
 
 const workflowPath = join(repositoryRoot, '.github', 'workflows', 'ci.yml');
@@ -570,25 +609,24 @@ if (workflow.length > 0 && !workflow.includes(`${GATING_JOB}:`)) {
       'only gated if the job carrying them is the one a merge waits on',
   );
 }
-if (workflow.length > 0 && !CI_BIOME_STEP.test(workflow)) {
+if (workflow.length > 0 && !CI_LINT_STEP.test(workflow)) {
   failures.push(
-    "no `run: bunx biome ci .` step was found in ci.yml — Biome's format and lint verdict over the " +
-      'whole tree is what a merge waits on, and without it nothing enforces either',
+    'no `run: bun run lint` (or `run: bun run check`) step was found in ci.yml — the root lint ' +
+      "script is Biome's format and lint verdict over the whole tree plus the Expo env-var rules, " +
+      'and a merge waits on it only if CI runs it',
   );
 }
 
-const ciExpoTargets = [...workflow.matchAll(FILTERED_EXPO_LINT_RUN)]
-  .map((match) => match[1])
-  .sort();
-if (!sameSet(ciExpoTargets, EXPECTED_CI_EXPO_TARGETS)) {
-  failures.push(
-    `ci.yml runs lint:expo for [${ciExpoTargets.join(', ')}], expected ` +
-      `[${EXPECTED_CI_EXPO_TARGETS.join(', ')}]. One single-filter step per app, because a ` +
-      'multi-filter skips a package missing the script in silence.',
-  );
-}
-
+const ciExpoTargets = [...workflow.matchAll(FILTERED_EXPO_LINT_RUN)].map((match) => match[1]);
 const expoNames = new Set(expoEslint.map((directory) => manifests.get(directory).name));
+for (const target of rootExpoTargets) {
+  if (!expoNames.has(target)) {
+    failures.push(
+      `the root lint:expo runs \`--filter ${target} lint:expo\` but that package has no \`lint:expo\` ` +
+        'running eslint. A NAMED filter with a missing script exits 1, so this breaks the build.',
+    );
+  }
+}
 for (const target of ciExpoTargets) {
   if (!expoNames.has(target)) {
     failures.push(
@@ -629,8 +667,8 @@ console.log(
     `EXACTLY at ${EXPECTED_BIOME_VERSION}. ${real.length} packages have a real \`lint\` script ` +
     `(${real.join(', ')}), ${placeholder.length} placeholders, ${noScript.length} with none. ` +
     `${expoEslint.length} Expo apps run eslint-plugin-expo through \`lint:expo\` (${expoEslint.join(', ')}), ` +
-    `all ${declaredRanges.size} declaring eslint ${EXPECTED_ESLINT_RANGE}. ci.yml runs \`biome ci .\` and ` +
-    `lint:expo for ${ciExpoTargets.join(', ')} in \`${GATING_JOB}\`. ` +
+    `all ${declaredRanges.size} declaring eslint ${EXPECTED_ESLINT_RANGE}. The root lint:expo runs ` +
+    `${rootExpoTargets.join(', ')} one filter each, and ci.yml runs the root lint in \`${GATING_JOB}\`. ` +
     `${LINTER_CONTROL_MUST_MATCH.length + ESLINT_CONTROL_MUST_MATCH.length + BIOME_TREE_CONTROL_MUST_MATCH.length} ` +
     'positive and ' +
     `${LINTER_CONTROL_MUST_NOT_MATCH.length + ESLINT_CONTROL_MUST_NOT_MATCH.length + BIOME_TREE_CONTROL_MUST_NOT_MATCH.length} ` +
