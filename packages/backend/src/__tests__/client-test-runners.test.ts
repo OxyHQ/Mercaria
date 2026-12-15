@@ -1,6 +1,15 @@
 /**
  * Every test runner in this repository is actually RUN by CI (#469).
  *
+ * ## How CI runs them
+ *
+ * CI's gating job runs the root `test` script (`bun run test`, the standard
+ * command of oxy docs/engineering/standards.md), so a runner is run by CI when
+ * the root `test` names it. This file checks both links: the gating job runs
+ * the root script, and the root script names every runner, each through one
+ * `bun run --filter <name> test` chained with `&&` so a failing suite fails
+ * the script. Until the standard commands, it read one CI step per package.
+ *
  * ## The failure this exists for
  *
  * A runner that nothing invokes is the worst of both outcomes: it looks like
@@ -18,18 +27,18 @@
  *
  * ## Why it is stated in both directions
  *
- * Forwards — a package declaring a `test` script must be named by a CI step —
- * is the zero-callers rule.
+ * Forwards — a package declaring a `test` script must be named by the root
+ * `test` that CI runs — is the zero-callers rule.
  *
- * Backwards — a step's `--filter` must name a package that HAS a real runner —
+ * Backwards — a `--filter` in it must name a package that HAS a real runner —
  * catches the case bun does not. Measured on bun 1.3.14: a filter matching no
  * workspace member, and a filter naming a package without that script, both
  * print "No packages matched the filter" and exit 1, so a plain typo fails the
  * step loudly and this assertion only restates it earlier and more legibly.
- * What bun cannot see is a step pointed at a package whose `test` is a
+ * What bun cannot see is an invocation pointed at a package whose `test` is a
  * PLACEHOLDER: `bun run --filter @mercaria/ui test` prints "No tests specified"
- * and exits 0, so a step called "Test UI" would sit in the pipeline reading as a
- * passing suite forever while running an `echo`. That is the same "no checks
+ * and exits 0, so it would sit in the pipeline reading as a passing suite
+ * forever while running an `echo`. That is the same "no checks
  * reported looks like success" failure the merge rules warn about, one layer
  * down, and it is the one this direction exists for.
  *
@@ -50,6 +59,7 @@ import { parse } from 'yaml';
 /** The repo root, from this file: `packages/backend/src/__tests__` is four deep. */
 const REPO_ROOT = join(import.meta.dirname, '..', '..', '..', '..');
 const CI_PATH = join(REPO_ROOT, '.github', 'workflows', 'ci.yml');
+const ROOT_MANIFEST_PATH = join(REPO_ROOT, 'package.json');
 
 /**
  * The job every check below must live in.
@@ -118,11 +128,20 @@ const placeholderPackages = declaresTestScript
 
 const gatingSteps = workflow.jobs[GATING_JOB]?.steps ?? [];
 
-/** `bun run --filter <name> test`, as every test step in this workflow spells it. */
+/** `bun run --filter <name> test`, as the root `test` script spells each runner. */
 const FILTERED_TEST_RUN = /--filter\s+(\S+)\s+test(?=$|[\s;&|])/u;
 
-const filteredTestTargets = gatingSteps
-  .map((step) => FILTERED_TEST_RUN.exec(step.run ?? ''))
+/** A gating step running the root `test`, or `check`, which runs it. */
+const RUNS_ROOT_TEST = /^bun run (?:test|check)$/u;
+
+const rootTestScript: string =
+  (JSON.parse(readFileSync(ROOT_MANIFEST_PATH, 'utf8')) as PackageManifest).scripts?.test ?? '';
+
+/** The root `test`'s invocations, in order. Only `&&` separates them (asserted below). */
+const rootTestParts = rootTestScript.split('&&').map((part) => part.trim());
+
+const filteredTestTargets = rootTestParts
+  .map((part) => FILTERED_TEST_RUN.exec(part))
   .filter((match) => match !== null)
   .map((match) => match[1]);
 
@@ -160,8 +179,30 @@ describe('the CI workflow is readable and non-vacuous', () => {
     );
   });
 
-  it('finds the test steps that run them', () => {
+  it('finds the root test invocations that run them', () => {
     expect(filteredTestTargets.length).toBeGreaterThanOrEqual(4);
+  });
+});
+
+describe('the gating job runs the root test script, and that script fails on any failure', () => {
+  it('has a step running `bun run test` (or `bun run check`)', () => {
+    expect(gatingSteps.filter((step) => RUNS_ROOT_TEST.test((step.run ?? '').trim()))).not.toEqual(
+      [],
+    );
+  });
+
+  it('chains its invocations with `&&` only, so a failing suite stops it', () => {
+    // `;` or `||` would let a red suite be followed by a green one and the
+    // script exit 0; a newline-separated script is not a package.json form.
+    expect(rootTestScript).not.toMatch(/;|\|\|/u);
+    expect(rootTestParts.every((part) => part.length > 0)).toBe(true);
+  });
+
+  it('names one package per filtered invocation', () => {
+    // A multi-filter skips a package that lacks the script in silence.
+    for (const part of rootTestParts) {
+      expect(part.match(/--filter\b/gu)?.length ?? 0).toBeLessThanOrEqual(1);
+    }
   });
 });
 
@@ -191,11 +232,11 @@ describe('the placeholder test scripts are exactly the two that have no tests', 
 });
 
 describe('every package that declares a test script is run by CI', () => {
-  it.each(packagesWithTests)('$directory is invoked by a step in the gating job', ({ name }) => {
+  it.each(packagesWithTests)('$directory is invoked by the root test script', ({ name }) => {
     expect(filteredTestTargets).toContain(name);
   });
 
-  it('names each of them exactly once, so a duplicate step cannot hide a missing one', () => {
+  it('names each of them exactly once, so a duplicate cannot hide a missing one', () => {
     const counted = new Map<string, number>();
     for (const target of filteredTestTargets) {
       counted.set(target, (counted.get(target) ?? 0) + 1);
@@ -204,7 +245,7 @@ describe('every package that declares a test script is run by CI', () => {
   });
 });
 
-describe('every CI test step names a package that exists and has a runner', () => {
+describe('every root test invocation names a package that exists and has a runner', () => {
   const withRunner = new Set(packagesWithTests.map((pkg) => pkg.name));
 
   it.each(filteredTestTargets)('%s is a real workspace member', (target) => {
@@ -212,8 +253,8 @@ describe('every CI test step names a package that exists and has a runner', () =
   });
 
   it.each(filteredTestTargets)('%s runs a framework, not an echo', (target) => {
-    // The half bun cannot answer: a placeholder `test` script exits 0, so a step
-    // aimed at one is a permanently green suite that runs nothing.
+    // The half bun cannot answer: a placeholder `test` script exits 0, so an
+    // invocation aimed at one is a permanently green suite that runs nothing.
     expect(withRunner).toContain(target);
   });
 });

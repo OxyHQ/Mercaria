@@ -458,135 +458,43 @@ jobs:
       - name: Guard the contract's JSON Schema surface
         run: bun run validate:contract-json-schemas
 
-      # Biome formats and lints EVERY package from the repo root — the house
-      # rule set, React's hooks rules, and the guards the SDK and the contracts
-      # carry (no Node built-ins and no `console` in their `src/`, no `any`).
-      # All of it is in `biome.jsonc`; `validate:lint-coverage` above pins what
-      # it covers. `biome ci` is the read-only check: it fails on any
-      # unformatted file as well as on any lint error.
-      - name: Biome (format and lint, every package)
-        run: bunx biome ci .
-
-      # The one rule family Biome lacks: eslint-plugin-expo's env-var rules. Metro
-      # inlines `process.env.EXPO_PUBLIC_*` only when read as a plain static
-      # member access, so a destructured or computed read typechecks, builds and
-      # ships `undefined`. One SINGLE-filter step per app on purpose: a named
-      # filter whose package lacks the script exits 1, where a multi-filter skips
-      # it in silence (`eslint.config.apps.mjs`).
-      - name: Expo env-var lint (Storefront)
-        run: bun run --filter @mercaria/frontend lint:expo
-      - name: Expo env-var lint (Dashboard)
-        run: bun run --filter @mercaria/dashboard lint:expo
-      - name: Expo env-var lint (POS)
-        run: bun run --filter @mercaria/pos lint:expo
-
-      - name: Typecheck API
-        run: bun run --filter @mercaria/backend typecheck
-
-      - name: Typecheck UI
-        run: bun run --filter @mercaria/ui typecheck
-
-      # The three Expo apps were BUILT but never typechecked, and a build does not
-      # substitute: Babel strips types, so `expo export` happily bundles code tsc
-      # rejects. A shared-types change that broke the dashboard's product screen
-      # passed all four existing jobs.
-      - name: Typecheck Dashboard
-        run: bun run --filter @mercaria/dashboard typecheck
-
-      # The dashboard's own runner (#469), the same narrow shape as the
-      # storefront's: `lib/**` only, node environment, no jsdom. It has to be
-      # this package's runner rather than a case in the API suite, and that is a
-      # correctness property rather than tidiness — a test importing across a
-      # package boundary compiles the imported source under the IMPORTING
-      # package's `strict` setting, and this package is `strict: true` where the
-      # API is `strict: false`. Exercised from there, a module written to rely on
-      # `strictNullChecks` would be measured without them and go green.
+      # The standard root scripts (oxy docs/engineering/standards.md): this job
+      # runs what `bun run check` runs, as one step per script so a failure
+      # names its part. The validators above are check's first half.
       #
-      # It seeded on a live defect nothing else here could see: `lib/permissions.ts`
-      # is a hand-kept mirror of the backend role matrix, its `ALL_PERMISSIONS` is
-      # typed `readonly StorePermission[]`, and a SUBSET is assignable to that —
-      # so `analytics:read` was missing from it with tsc, lint, all eight guards
-      # and the export green, hiding the affordance from the store OWNER.
-      - name: Test Dashboard
-        run: bun run --filter @mercaria/dashboard test
+      # `lint`: Biome formats and lints EVERY package from the repo root (the
+      # house rule set, React's hooks rules, and the guards the SDK and the
+      # contracts carry: no Node built-ins and no `console` in their `src/`, no
+      # `any`), read-only, then `lint:expo`, eslint-plugin-expo's env-var rules
+      # (Metro inlines `process.env.EXPO_PUBLIC_*` only when read as a plain
+      # static member access). `lint:expo` runs each app as its own
+      # single-filter invocation, because a multi-filter skips a package that
+      # lacks the script in silence; `validate:lint-coverage` above pins both
+      # root scripts and this step.
+      - name: Lint (Biome, and the Expo env-var rules of storefront, dashboard and POS)
+        run: bun run lint
 
-      - name: Typecheck App
-        run: bun run --filter @mercaria/frontend typecheck
+      # `typecheck`: API, UI, dashboard, storefront, POS, SDK and contracts. The
+      # three Expo apps need it as much as the API: Babel strips types, so
+      # `expo export` happily bundles code tsc rejects. The SDK's source
+      # compiles with no DOM lib and no Node types, so a global only one runtime
+      # has fails here rather than in a consumer's app.
+      - name: Typecheck every package
+        run: bun run typecheck
 
-      # The storefront's own runner (#367 workstream 9), narrow by design:
-      # `lib/**` only, node environment, no jsdom. It EXECUTES the pure catalog
-      # composition, where every other storefront check in this repository SCANS
-      # source as text from the backend suite — and executing is what catches a
-      # behavioural bug. `parseComparisonSubjects` trimmed a `?p=` entry as a
-      # whole instead of each half, so a handle kept a trailing space and would
-      # have 404'd, with tsc, lint, the export and all five walls of
-      # `validate:storefront-catalog` green on it.
-      #
-      # It cannot live in the backend suite: that package's `rootDir` is its own
-      # root, so a test there cannot import across packages, and excluding one
-      # file to get around it also stops `parserOptions.project` parsing it.
-      - name: Test App
-        run: bun run --filter @mercaria/frontend test
+      # The SDK's tests exercise `src/`; nothing a consumer installs is `src/`.
+      # `smoke:sdk` builds the contracts and the ESM/CJS bundles and bundled
+      # declarations, packs the tarball exactly as a release publishes it, and
+      # uses the INSTALLED tarball from Node ESM and CJS, Bun, an esbuild
+      # browser bundle, a React Native bundle and a no-DOM `nodenext`
+      # type-check. It also fails if any shipped file names the private
+      # contract package. Here so a change that breaks the artefact is red on
+      # its own pull request, not at release.
+      - name: Build and smoke-test SDK
+        run: bun run smoke:sdk
 
       - name: Install Chromium for commerce boundary tests
         run: bun x playwright install --with-deps chromium
-
-      - name: Test commerce credential storage in Chromium
-        run: bun run --filter @mercaria/frontend test:commerce-browser
-
-      - name: Typecheck POS
-        run: bun run --filter @mercaria/pos typecheck
-
-      # The POS's own runner (#469), same shape and same reasoning as the two
-      # above. `lib/permissions.ts` here is a byte-identical copy of the
-      # dashboard's, which is exactly why it gets its own cases: two copies drift
-      # one at a time, and the second one is the one nobody looks at.
-      #
-      # `client-test-runners.test.ts` in the API suite fails the build if a
-      # package declares a `test` script that no step here runs, so a runner
-      # cannot end up registered with zero callers.
-      - name: Test POS
-        run: bun run --filter @mercaria/pos test
-
-      # `@mercaria.co/sdk` (#1017), the one package this repository PUBLISHES.
-      # Its source compiles with no DOM lib and no Node types, so a global only
-      # one runtime has fails here rather than in a consumer's app; the second
-      # program type-checks the tests, which use the real `Response`.
-      - name: Typecheck SDK
-        run: bun run --filter @mercaria.co/sdk typecheck
-
-      # Strict, no DOM, no Node types — the modules ship inside the SDK. The
-      # second program type-checks the suite, which pins `MercariaPage<T>` to
-      # what `z.infer` makes of every page schema.
-      - name: Typecheck contracts
-        run: bun run --filter @mercaria/contracts typecheck
-
-      # The schemas' own behaviour (strip vs strict, closed sets, refinements),
-      # the shape-versus-value classifier both the backend and the SDK answer
-      # with, the route registry's invariants, and the identity-string wall over
-      # every published shape.
-      - name: Test contracts
-        run: bun run --filter @mercaria/contracts test
-
-      # No network: every request goes to a fetch double. Carries the parser
-      # walls (a leaked `sku` or supplier field never reaches a DTO), the error
-      # mapping a consumer branches on (404 vs 410 vs unavailable) and the
-      # guarantee that the access token appears in no error.
-      - name: Test SDK
-        run: bun run --filter @mercaria.co/sdk test
-
-      # The tests above exercise `src/`; nothing a consumer installs is `src/`.
-      # This builds the ESM/CJS bundles and bundled declarations, packs the
-      # tarball exactly as a release publishes it, and uses the
-      # INSTALLED tarball from Node ESM and CJS, Bun, an esbuild browser bundle,
-      # a React Native bundle and a no-DOM `nodenext` type-check. It also fails
-      # if any shipped file names the private contract package, which the
-      # build bundles and a consumer could never resolve. Here so a change that
-      # breaks the artefact is red on its own pull request, not at release.
-      - name: Build and smoke-test SDK
-        run: |
-          bun run --filter @mercaria.co/sdk build
-          bun run --filter @mercaria.co/sdk smoke
 
       # The same lock ceiling docker-compose.postgres.yml sets, by the only
       # mechanism a service container leaves open.
@@ -643,19 +551,27 @@ jobs:
           echo "max_locks_per_transaction = $applied"
           [ "$applied" = "512" ] || { echo "expected 512, got '$applied'"; exit 1; }
 
-      - name: Run API tests
-        # TEST_DATABASE_URL names the SERVER, never the database the tests use:
-        # the harness creates its own throwaway database on it per run and drops
-        # it afterwards, so `mercaria_ci` is never written to.
+      # `test`: every package's own runner and the browser and Bun suites, in
+      # the root script's order: the dashboard, storefront and POS runners
+      # (#469, `lib/**` only, each under its own package's `strict` setting),
+      # the storefront's commerce credential storage in Chromium, contracts,
+      # SDK (no network; every request goes to a fetch double), the Pages
+      # asset workers (`test:edge`), the API suite on Postgres and Redis, the
+      # real commerce CORS and legacy referral retirement in Chromium, and the
+      # API unit suite under Bun's runtime (production runs the API on Bun).
+      # `client-test-runners.test.ts` in the API suite fails the build if a
+      # package declares a `test` script the root `test` does not run.
+      #
+      # TEST_DATABASE_URL names the SERVER, never the database the tests use:
+      # the harnesses create their own throwaway database on it per run and
+      # drop it afterwards, so `mercaria_ci` is never written to. The
+      # *.realdb.test.ts files stay on vitest only; the image smoke in
+      # `Build API` covers Postgres under Bun against the real image.
+      - name: Test every package
         env:
           TEST_DATABASE_URL: postgres://mercaria:mercaria@127.0.0.1:5432/mercaria_ci
           TEST_REDIS_URL: redis://127.0.0.1:6379
-        run: bun run --filter @mercaria/backend test
-
-      - name: Test real commerce CORS and legacy referral retirement in Chromium
-        env:
-          TEST_DATABASE_URL: postgres://mercaria:mercaria@127.0.0.1:5432/mercaria_ci
-        run: bun run test:commerce-backend-browser
+        run: bun run test
 
       - name: Upload commerce browser evidence
         if: always()
@@ -667,19 +583,6 @@ jobs:
           # A raced job's twin or rescue uploads under the same name; the last
           # lane to finish replaces what a cancelled or failed lane left.
           overwrite: true
-
-      # Production runs the API on Bun (root Dockerfile), so the unit suite also
-      # runs under Bun's runtime and test runner, not only under vitest on Node.
-      # Same server, same harness: `scripts/test-bun.ts` creates its own
-      # throwaway database here through vitest.pg.globalSetup.ts and drops it.
-      # The *.realdb.test.ts files, and the files that script lists with the
-      # vitest API each one needs, stay on vitest only; the image smoke in
-      # `Build API` covers Postgres under Bun against the real image.
-      - name: Run API unit tests under Bun
-        env:
-          TEST_DATABASE_URL: postgres://mercaria:mercaria@127.0.0.1:5432/mercaria_ci
-          TEST_REDIS_URL: redis://127.0.0.1:6379
-        run: bun run --cwd packages/backend test:bun
 
   # lint-and-test's hosted twin in the Seldon race: the same name, services, outputs and steps.
   lint-and-test-hosted:

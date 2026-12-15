@@ -23,8 +23,8 @@
  *
  * `packages/ui` has no test runner — its `test` script is an `echo` — and it
  * owns `src/i18n/rtl-locales.ts`, the module asserted below. The three Expo apps
- * do each have one (`vitest run`, run by `ci.yml`'s `Test Dashboard`, `Test App`
- * and `Test POS` steps), so a test is not impossible in this repository; it is
+ * do each have one (`vitest run`, run by the root `test` script that `ci.yml`
+ * runs), so a test is not impossible in this repository; it is
  * impossible in the package that owns this code. Note what those runners cannot
  * do, since "the app has a runner" invites a conclusion they do not support:
  * all three collect from `lib` only under `environment: 'node'` with no

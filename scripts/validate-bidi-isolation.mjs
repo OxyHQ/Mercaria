@@ -25,8 +25,8 @@
  * `lib/region.ts` and `lib/bidi.ts`. That is the reason, and it is narrower than
  * the one this comment used to give.
  *
- * The three Expo apps each DO have one now (`vitest run`, run by `ci.yml`'s
- * `Test Dashboard`, `Test App` and `Test POS` steps). So a test is not
+ * The three Expo apps each DO have one now (`vitest run`, run by the root
+ * `test` script that `ci.yml` runs). So a test is not
  * impossible in this repository — it is impossible in the package that owns
  * this code, and bidi isolation is a property of all four packages rather than
  * of any one app.

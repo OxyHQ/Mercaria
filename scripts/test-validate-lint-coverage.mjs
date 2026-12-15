@@ -5,7 +5,7 @@
  *
  * That guard's subject is coverage that can leave QUIETLY — a package's `lint`
  * script becoming a placeholder, a path joining Biome's exclusions, the root
- * script narrowing, a CI step disappearing, an Expo app dropping out of the
+ * script narrowing, CI no longer running it, an Expo app dropping out of the
  * env-var ESLint — so it fails in the quiet direction by construction: a
  * `packages/` walk that returns nothing satisfies empty expected sets, a
  * `RUNS_A_LINTER` that matched nothing files every package as a placeholder,
@@ -59,7 +59,7 @@ async function runAgainst(files) {
   }
 }
 
-/** A workflow carrying the gating job, the Biome step and the three Expo steps. */
+/** A workflow carrying the gating job and its step running the root lint script. */
 const CI_YML =
   'name: CI\n' +
   'on: [push, pull_request]\n' +
@@ -67,16 +67,22 @@ const CI_YML =
   '  lint-and-test:\n' +
   '    runs-on: ubuntu-latest\n' +
   '    steps:\n' +
-  '      - name: Biome (format and lint, every package)\n' +
-  '        run: bunx biome ci .\n' +
-  '      - name: Expo env-var lint (Storefront)\n' +
-  '        run: bun run --filter @mercaria/frontend lint:expo\n' +
-  '      - name: Expo env-var lint (Dashboard)\n' +
-  '        run: bun run --filter @mercaria/dashboard lint:expo\n' +
-  '      - name: Expo env-var lint (POS)\n' +
-  '        run: bun run --filter @mercaria/pos lint:expo\n' +
-  '      - name: Test the backend\n' +
-  '        run: bun run --filter @mercaria/backend test\n';
+  '      - name: Lint (Biome over the tree, and the Expo env-var rules)\n' +
+  '        run: bun run lint\n' +
+  '      - name: Test\n' +
+  '        run: bun run test\n';
+
+/** The root `lint:expo` as it stands: one single-filter invocation per app. */
+const ROOT_EXPO_LINT =
+  'bun run --filter @mercaria/frontend lint:expo && ' +
+  'bun run --filter @mercaria/dashboard lint:expo && ' +
+  'bun run --filter @mercaria/pos lint:expo';
+
+/** The tree with the root `lint:expo` replaced. */
+function withRootExpoLint(script) {
+  const root = tree()['package.json'];
+  return tree({ 'package.json': { ...root, scripts: { ...root.scripts, 'lint:expo': script } } });
+}
 
 /**
  * The real config's shape, comments and a trailing comma INCLUDED: the guard
@@ -168,8 +174,7 @@ function tree(extra = {}) {
       name: 'mercaria',
       scripts: {
         lint: 'biome check . && bun run lint:expo',
-        'lint:expo':
-          'bun run --filter @mercaria/frontend --filter @mercaria/dashboard --filter @mercaria/pos lint:expo',
+        'lint:expo': ROOT_EXPO_LINT,
       },
       devDependencies: { '@biomejs/biome': '2.6.11', typescript: '^5.9.3' },
     },
@@ -285,7 +290,10 @@ const cases = [
     files: tree({
       'package.json': {
         ...tree()['package.json'],
-        scripts: { lint: 'biome check packages/backend && bun run lint:expo' },
+        scripts: {
+          lint: 'biome check packages/backend && bun run lint:expo',
+          'lint:expo': ROOT_EXPO_LINT,
+        },
       },
     }),
     expectExit: 1,
@@ -294,7 +302,10 @@ const cases = [
   {
     name: 'the root script dropping lint:expo fails',
     files: tree({
-      'package.json': { ...tree()['package.json'], scripts: { lint: 'biome check .' } },
+      'package.json': {
+        ...tree()['package.json'],
+        scripts: { lint: 'biome check .', 'lint:expo': ROOT_EXPO_LINT },
+      },
     }),
     expectExit: 1,
     expectOutput: 'which no longer runs `lint:expo`',
@@ -505,60 +516,86 @@ const cases = [
     rejectOutput: 'DECLARES no eslint',
   },
 
+  // -------------------------------------------------------- root lint:expo ---
+  {
+    name: 'the root lint:expo disappearing fails',
+    files: tree({
+      'package.json': {
+        ...tree()['package.json'],
+        scripts: { lint: 'biome check . && bun run lint:expo' },
+      },
+    }),
+    expectExit: 1,
+    expectOutput: 'the root package.json has no `lint:expo` script',
+  },
+  {
+    name: 'the root lint:expo losing one app fails',
+    files: withRootExpoLint(
+      'bun run --filter @mercaria/frontend lint:expo && bun run --filter @mercaria/dashboard lint:expo',
+    ),
+    expectExit: 1,
+    expectOutput:
+      'the root lint:expo script runs lint:expo for [@mercaria/dashboard, @mercaria/frontend], expected',
+  },
+  {
+    // The measured silent skip. It names all three, so the target SET would
+    // still match if the guard counted filters rather than invocations.
+    name: 'the root lint:expo folded into one multi-filter invocation fails',
+    files: withRootExpoLint(
+      'bun run --filter @mercaria/frontend --filter @mercaria/dashboard --filter @mercaria/pos lint:expo',
+    ),
+    expectExit: 1,
+    expectOutput: 'which is not one `bun run --filter <app> lint:expo`',
+  },
+  {
+    name: 'the root lint:expo chained with `;` (a failure would not stop it) fails',
+    files: withRootExpoLint(ROOT_EXPO_LINT.replace(' && ', '; ')),
+    expectExit: 1,
+    expectOutput: 'which is not one `bun run --filter <app> lint:expo`',
+  },
+  {
+    name: 'the root lint:expo naming a package without lint:expo fails',
+    files: withRootExpoLint(`${ROOT_EXPO_LINT} && bun run --filter @mercaria/ui lint:expo`),
+    expectExit: 1,
+    expectOutput:
+      'the root lint:expo runs `--filter @mercaria/ui lint:expo` but that package has no `lint:expo` running eslint',
+  },
+
   // ----------------------------------------------------------- the workflow ---
   {
-    name: 'CI losing its Biome step fails',
+    name: 'CI no longer running the root lint fails',
     files: tree({
       '.github/workflows/ci.yml': CI_YML.replace(
-        '        run: bunx biome ci .\n',
+        '        run: bun run lint\n',
         '        run: echo skipped\n',
       ),
     }),
     expectExit: 1,
-    expectOutput: 'no `run: bunx biome ci .` step was found in ci.yml',
+    expectOutput: 'no `run: bun run lint` (or `run: bun run check`) step was found in ci.yml',
   },
   {
-    name: "CI's Biome step narrowed to a path fails",
+    name: 'CI running only part of the root lint fails',
     files: tree({
-      '.github/workflows/ci.yml': CI_YML.replace(
-        'bunx biome ci .',
-        'bunx biome ci packages/backend',
-      ),
+      '.github/workflows/ci.yml': CI_YML.replace('run: bun run lint\n', 'run: bun run lint:expo\n'),
     }),
     expectExit: 1,
-    expectOutput: 'no `run: bunx biome ci .` step was found in ci.yml',
+    expectOutput: 'no `run: bun run lint` (or `run: bun run check`) step was found in ci.yml',
   },
   {
-    name: "CI losing one app's Expo step fails",
+    name: 'CI back on a bare `biome ci .` (not the root script) fails',
     files: tree({
-      '.github/workflows/ci.yml': CI_YML.replace(
-        '      - name: Expo env-var lint (POS)\n        run: bun run --filter @mercaria/pos lint:expo\n',
-        '',
-      ),
+      '.github/workflows/ci.yml': CI_YML.replace('run: bun run lint\n', 'run: bunx biome ci .\n'),
     }),
     expectExit: 1,
-    expectOutput: 'ci.yml runs lint:expo for [@mercaria/dashboard, @mercaria/frontend], expected',
+    expectOutput: 'no `run: bun run lint` (or `run: bun run check`) step was found in ci.yml',
   },
   {
-    // A multi-filter step: the measured silent skip. It names all three, so the
-    // target SET still matches — but the guard must not read it as three steps.
-    name: 'CI folding the three Expo steps into one multi-filter step fails',
+    name: 'CI running `bun run check`, which runs the root lint, passes',
     files: tree({
-      '.github/workflows/ci.yml': CI_YML.replace(
-        '      - name: Expo env-var lint (Storefront)\n        run: bun run --filter @mercaria/frontend lint:expo\n',
-        '',
-      )
-        .replace(
-          '      - name: Expo env-var lint (Dashboard)\n        run: bun run --filter @mercaria/dashboard lint:expo\n',
-          '',
-        )
-        .replace(
-          '--filter @mercaria/pos lint:expo',
-          '--filter @mercaria/frontend --filter @mercaria/dashboard --filter @mercaria/pos lint:expo',
-        ),
+      '.github/workflows/ci.yml': CI_YML.replace('run: bun run lint\n', 'run: bun run check\n'),
     }),
-    expectExit: 1,
-    expectOutput: 'ci.yml runs lint:expo for [@mercaria/pos], expected',
+    expectExit: 0,
+    expectOutput: 'lint coverage guard passed',
   },
   {
     // #1017. The published package's name is not `@mercaria/<directory>`.
