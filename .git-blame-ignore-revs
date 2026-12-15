@@ -1,2 +1,5 @@
 # Biome adoption: `style: format with Biome` (formatter output only).
 f835d80b38758be852cc7cd494fc19cca987fe91
+
+# Biome 2.6.11: the format pass (squashed into #1272 with the standard developer commands)
+ef3ed409c9722bf4f8674c7dc0b5cd81286319be
