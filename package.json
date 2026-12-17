@@ -10,7 +10,7 @@
   "packageManager": "bun@1.4.5",
   "scripts": {
     "prepare": "node scripts/install-git-hooks.mjs || true",
-    "verify": "bun scripts/pre-push.mjs --all",
+    "verify": "sh .githooks/pre-push --all",
     "dev": "bun run --filter '*' dev",
     "dev:frontend": "bun run --filter @mercaria/frontend dev -- --clear --tunnel",
     "dev:dashboard": "bun run --filter @mercaria/dashboard dev",
@@ -75,7 +75,7 @@
   "author": "",
   "devDependencies": {
     "@biomejs/biome": "2.6.11",
-    "@oxy.so/doctor": "1.11.1",
+    "@oxy.so/doctor": "1.12.0",
     "@playwright/test": "1.64.0",
     "typescript": "^5.9.3"
   },
