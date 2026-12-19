@@ -21,6 +21,8 @@ jobs:
     uses: OxyHQ/oxy/.github/workflows/android-release.yml@main
     with:
       app-dir: packages/frontend
+    secrets:
+      OXY_TEST_ACCOUNT_PASSWORD: ${{ secrets.OXY_TEST_ACCOUNT_PASSWORD }}
 
   pos:
     permissions:
@@ -29,3 +31,5 @@ jobs:
     with:
       app-dir: packages/pos
       tag-prefix: android-pos
+    secrets:
+      OXY_TEST_ACCOUNT_PASSWORD: ${{ secrets.OXY_TEST_ACCOUNT_PASSWORD }}
