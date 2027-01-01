@@ -92,3 +92,23 @@ describe('parseLegalDocument', () => {
     ]);
   });
 });
+
+describe('the Seller Terms fee clause (8.2)', () => {
+  const clause = (text: string) => text.split('\n').find((line) => line.startsWith('8.2 ')) ?? '';
+
+  it('states 2% of the charge with no fixed part, the direct-charge rate (ADR 0022 D5)', () => {
+    for (const language of ['en', 'es', 'ca']) {
+      const text = clause(LEGAL_DOCUMENTS['seller-terms'].texts[language] as string);
+      expect(text, language).toMatch(/2 ?%/);
+      expect(text, language).not.toMatch(/5 ?%|0[.,]30/);
+    }
+  });
+
+  it('keeps the statement that Oxy does not receive or hold the payment', () => {
+    for (const language of ['en', 'es', 'ca']) {
+      expect(clause(LEGAL_DOCUMENTS['seller-terms'].texts[language] as string), language).toMatch(
+        /9\.2/,
+      );
+    }
+  });
+});

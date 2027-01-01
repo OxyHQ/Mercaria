@@ -38,6 +38,7 @@ import {
   sitemapEntriesFor,
   sitemapPageCount,
   sitemapPagePath,
+  STATIC_LEGAL_PATHS,
 } from './sitemap.js';
 
 type CollectionReader = {
@@ -109,7 +110,8 @@ function readerFor(collection: SeoSitemapCollection): CollectionReader | null {
 
 /**
  * The static hubs a sitemap lists: the home page, `/explore`, `/brands`,
- * `/stores`, the second-hand hub and the price tracker.
+ * `/stores`, the second-hand hub and the price tracker, then the static legal pages
+ * (`STATIC_LEGAL_PATHS`).
  *
  * Each is judged by RESOLVING it — the document's own verdict — so a hub that is
  * `noindex` today (an empty directory, a tracker with nothing tracked yet) is
@@ -136,6 +138,11 @@ export async function readStaticEntries(origin: string): Promise<SeoSitemapEntry
     });
     if (resolution.outcome !== 'document' || !resolution.document.indexable) continue;
     entries.push({ loc: new URL(buildRoutePath(routeId), origin).toString() });
+  }
+  // The static legal pages are always listed: they are not judged by a resolver (see
+  // `STATIC_LEGAL_PATHS`), and their own `<head>` sets the same canonical.
+  for (const path of STATIC_LEGAL_PATHS) {
+    entries.push({ loc: new URL(path, origin).toString() });
   }
   return entries;
 }

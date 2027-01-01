@@ -59,13 +59,15 @@ const NON_PUBLIC_SCREENS: readonly string[] = [
   // files behind them, resolved from the credential. Account-private by
   // construction, the `shopping-agents.tsx` class exactly.
   'app/(app)/library.tsx',
-  // Static public legal and disclosure pages: the Price Tracker
-  // Notice and "How ranking works". They are public and unauthenticated, but
+  // Static public legal and disclosure pages: the Buyer Terms, Seller Terms, Price
+  // Tracker Notice and "How ranking works". They are public and unauthenticated, but
   // they carry no catalogue data for a resolver to compose a `SeoDocument` from, so
   // a registry row would claim a canonical the page already sets itself with a
   // `<link rel="canonical">` in its own head.
   'app/(app)/ranking.tsx',
+  'app/(app)/terms/buyers.tsx',
   'app/(app)/terms/price-tracker.tsx',
+  'app/(app)/terms/sellers.tsx',
   // A notifier's own outcome by an unguessable reference, and a seller's statements of reasons
   // (DSA Art. 16, 17, 20): read by reference or with the caller's credential, never indexed.
   'app/(app)/notices/[reference].tsx',

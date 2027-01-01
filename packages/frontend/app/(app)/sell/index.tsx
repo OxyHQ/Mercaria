@@ -10,6 +10,7 @@ import { useOxy } from '@oxy.so/services/ui/client';
 import { Text, formatDateTime } from '@mercaria/ui';
 import type { SellerDraftEntryPath } from '@mercaria/shared-types';
 import { ScreenShell } from '@/components/shell/ScreenShell';
+import { SellerTermsLink } from '@/components/legal/LegalLinks';
 import { SellerFeeTermsNotice } from '@/components/settings/seller-fee-terms';
 import { SellerDeclarationForm } from '@/components/seller-compliance/SellerDeclarationForm';
 import { useSellerCompliance } from '@/lib/hooks/use-seller-compliance';
@@ -141,6 +142,7 @@ export default function SellIndexScreen() {
 
         {/* The marketplace fee, before the first card sale (ADR 0018 D3). */}
         <SellerFeeTermsNotice />
+        <SellerTermsLink />
 
         {needsDeclaration && compliance.data ? (
           <SellerDeclarationForm

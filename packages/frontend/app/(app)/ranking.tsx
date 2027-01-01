@@ -1,5 +1,6 @@
 import { View } from 'react-native';
 import Head from 'expo-router/head';
+import { Link } from 'expo-router';
 import { Text } from '@mercaria/ui';
 import { Footer } from '@/components/shell/Footer';
 import { ScreenShell } from '@/components/shell/ScreenShell';
@@ -130,6 +131,12 @@ export default function RankingScreen() {
           ))}
         </View>
         <Text className="text-base leading-6 text-text">{t('ranking.paidBody')}</Text>
+
+        <View className="mt-6 border-t border-border pt-4">
+          <Link href="/terms/buyers" className="text-sm underline">
+            <Text className="text-sm text-muted-foreground">{t('ranking.termsLink')}</Text>
+          </Link>
+        </View>
       </View>
       <Footer />
     </ScreenShell>

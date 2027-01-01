@@ -1768,6 +1768,8 @@
         "removeStore": "Retirer ma boutique",
         "sourceCode": "Code source",
         "mention": "Mention",
+        "buyerTerms": "Conditions pour les acheteurs",
+        "sellerTerms": "Conditions pour les vendeurs",
         "priceTrackerNotice": "Avis sur le comparateur de prix"
       },
       "madeBy": "Mercaria est un produit %{maker}."
@@ -2167,6 +2169,7 @@
       "sensitiveAttributes": "Les attributs personnels sensibles"
     },
     "paidBody": "Si un résultat est un placement payant, il est signalé comme tel.",
+    "termsLink": "Lire les Conditions pour les acheteurs",
     "howItWorksLink": "Comment fonctionne le classement"
   },
   "sellerCompliance": {

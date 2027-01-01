@@ -388,6 +388,15 @@ describe('the static sitemap and the second-hand hub', () => {
     }
   });
 
+  it('lists the Buyer Terms and the Seller Terms at their canonical URLs, whatever the catalogue holds', async () => {
+    const locs = await sitemapLocs('static');
+    expect(locs.has(`${ORIGIN}/terms/buyers`)).toBe(true);
+    expect(locs.has(`${ORIGIN}/terms/sellers`)).toBe(true);
+    // A legal page is listed once, and nothing else under /terms is.
+    const terms = [...locs].filter((loc) => loc.startsWith(`${ORIGIN}/terms/`));
+    expect(terms.sort()).toEqual([`${ORIGIN}/terms/buyers`, `${ORIGIN}/terms/sellers`]);
+  });
+
   it('a second-hand category page is indexable from five eligible listings', async () => {
     const store = await mintStore('shcat');
     const [category] = await db
