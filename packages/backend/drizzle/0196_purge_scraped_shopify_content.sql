@@ -1,7 +1,8 @@
--- oxy:deploy-phase=post
--- oxy:rollback=accepted: canonical_product_localizations.description, canonical_products.description and source_records.payload (its media and description keys) are cleared, and canonical_images, canonical_source_media_imports and catalog_localization_revisions rows for scraped Shopify storefront content are deleted, on purpose (legal ruling) and NOT restorable, because restoring them is what the ruling forbids. Nothing needs the pre-image: name, price, availability and the link back to the store are untouched, and the store's own authorized feed or connector supplies photographs and descriptions again once the store joins
+-- oxy:deploy-phase=pre
+-- oxy:statement-timeout=900s
+-- oxy:rollback=accepted: canonical_product_localizations.description, canonical_products.description are cleared, and canonical_images, canonical_source_media_imports and catalog_localization_revisions rows for scraped Shopify storefront content are deleted, on purpose (legal ruling) and NOT restorable, because restoring them is what the ruling forbids. Nothing needs the pre-image: name, price, availability and the link back to the store are untouched, and the store's own authorized feed or connector supplies photographs and descriptions again once the store joins
 --
--- PURGE OF SCRAPED SHOPIFY STOREFRONT CONTENT
+-- PURGE OF SCRAPED SHOPIFY STOREFRONT CONTENT (descriptions and photographs)
 --
 -- The legal ruling on Shopify storefront crawling: Mercaria keeps ONLY a scraped
 -- store's product name, price, availability and the link back to the store. Its
@@ -9,11 +10,20 @@
 -- neither stored nor shown until the store joins or provides an authorized feed.
 --
 -- The provider (`shopify-storefront.ts`) and the ingestion boundary
--- (`ingest.service.ts`) no longer carry either. This migration removes what was
--- stored BEFORE they stopped. It is a `post` migration for exactly that reason:
--- it runs only once the new image is live, so no still-running previous task can
--- re-store the content after it is purged, and it is safe to re-run (every
--- statement is a no-op on a database it has already purged).
+-- (`ingest.service.ts`) no longer carry either, and that image is ALREADY LIVE
+-- (#1283 deployed it), so nothing can re-store the content after this runs. This
+-- migration removes what was stored before they stopped, and it is safe to
+-- re-run (every statement is a no-op on a database it has already purged). The
+-- payload `media`/`description` keys are stripped by 0198, the heaviest write,
+-- which must not be able to roll this one back.
+--
+-- WHY `pre`, and why it was first `post`: it was first marked `post` ("only once
+-- the new image is live"), and its first deploy failed on the statement timeout
+-- (below). Meanwhile 0197 (a `pre` migration) merged with a LATER journal
+-- timestamp. The migrator applies a migration only when its timestamp is newer
+-- than the newest recorded one, so a `post` migration older than a same-deploy
+-- `pre` one is applied second and is then unreachable. The image it waited for is
+-- live, so `pre` is now correct, and 0196 applies BEFORE 0197 in that deploy.
 --
 -- WHAT IT TARGETS, and what it cannot touch: rows are identified by
 -- `catalog_source_configs.provider = 'shopify_storefront'` — the open-data
@@ -24,22 +34,61 @@
 -- `scraped-content.test.ts` asserts this file names the same provider the code
 -- does.
 --
--- ORDER matters and is the reason this is one file:
---  1. localized copies of a description, and their append-only history,
---     BEFORE the product text they were translated from;
---  2. the product description;
---  3. the queue of image copies, then the images themselves (deleting a
---     `canonical_images` row releases its Oxy file through the reference trigger);
---  4. last, the stored payloads' `media` and `description`, because steps 1-2
---     still read them to recognise a description that was scraped.
---
 -- WHICH PRODUCTS' descriptions are scraped: those `reference_products` minted from
 -- a Shopify storefront object (the description was written once, at mint), plus
 -- any product whose description is exactly a linked Shopify record's stored
 -- description. A product a SELLER listed, whose description the seller wrote, is
--- in neither set.
+-- in neither set. That set is computed ONCE, into a temp table, and every
+-- statement below reads it.
+--
+-- WHY A TEMP TABLE, and why 900s: the first attempt at this migration (deploy
+-- 53129079743) was cancelled by the 120 s statement timeout. Its product update
+-- repeated the set as a subquery that referenced the OUTER row
+-- (`= p."description"`), which makes it CORRELATED: Postgres re-ran the whole
+-- union for every product. Nothing was recorded in the ledger and nothing
+-- changed (one transaction per migration). The set is now uncorrelated and
+-- materialised, and the migration declares the longer budget
+-- (`oxy:statement-timeout`) the migrator asks a large data purge to declare.
+--
+-- ORDER matters and is the reason this is one file:
+--  0. the scraped-product set;
+--  1. localized copies of a description, and their append-only history,
+--     BEFORE the product text they were translated from;
+--  2. the product description;
+--  3. the queue of image copies, then the images themselves (deleting a
+--     `canonical_images` row releases its Oxy file through the reference trigger).
 --
 -- oxy:handwritten-begin=purge_scraped_shopify_content
+-- 0. The scraped products. `ON COMMIT DROP` ends it with the migration's
+--    transaction; the DROP makes a second run in the SAME transaction (the test
+--    does) work.
+DO $$
+BEGIN
+  DROP TABLE IF EXISTS "scraped_shopify_products";
+  CREATE TEMP TABLE "scraped_shopify_products" ON COMMIT DROP AS
+    SELECT DISTINCT s."product_id"
+      FROM (
+        SELECT r."canonical_product_id" AS "product_id"
+          FROM "catalog_backfill_records" r
+          JOIN "catalog_source_objects" o ON r."subject_key" = 'source_object:' || o."id"
+          JOIN "catalog_source_configs" c ON c."source_id" = o."source_id"
+         WHERE r."stage" = 'reference_products' AND r."mode" = 'apply'
+           AND r."reason_code" = 'reference_product_minted'
+           AND r."canonical_product_id" IS NOT NULL
+           AND c."provider" = 'shopify_storefront'
+        UNION
+        SELECT pl."product_id"
+          FROM "canonical_product_source_links" pl
+          JOIN "source_records" sr ON sr."id" = pl."source_record_id"
+          JOIN "catalog_source_configs" c ON c."source_id" = sr."source_id"
+          JOIN "canonical_products" cp ON cp."id" = pl."product_id"
+         WHERE c."provider" = 'shopify_storefront'
+           AND cp."description" IS NOT NULL
+           AND btrim(sr."payload" ->> 'description') = cp."description"
+      ) s;
+  ANALYZE "scraped_shopify_products";
+END
+$$;--> statement-breakpoint
 -- 1a. A localized description of a scraped product. Every such row keeps its
 --     localized NAME and loses only the description. (The machine-write guard
 --     cannot fire here: the row keeps its provenance, and a machine-provenance
@@ -47,25 +96,7 @@
 UPDATE "canonical_product_localizations" l
    SET "description" = NULL, "updated_at" = date_trunc('milliseconds', now())
  WHERE l."description" IS NOT NULL
-   AND l."canonical_product_id" IN (
-     SELECT r."canonical_product_id"
-       FROM "catalog_backfill_records" r
-       JOIN "catalog_source_objects" o ON r."subject_key" = 'source_object:' || o."id"
-       JOIN "catalog_source_configs" c ON c."source_id" = o."source_id"
-      WHERE r."stage" = 'reference_products' AND r."mode" = 'apply'
-        AND r."reason_code" = 'reference_product_minted'
-        AND r."canonical_product_id" IS NOT NULL
-        AND c."provider" = 'shopify_storefront'
-     UNION
-     SELECT pl."product_id"
-       FROM "canonical_product_source_links" pl
-       JOIN "source_records" sr ON sr."id" = pl."source_record_id"
-       JOIN "catalog_source_configs" c ON c."source_id" = sr."source_id"
-       JOIN "canonical_products" cp ON cp."id" = pl."product_id"
-      WHERE c."provider" = 'shopify_storefront'
-        AND cp."description" IS NOT NULL
-        AND btrim(sr."payload" ->> 'description') = cp."description"
-   );--> statement-breakpoint
+   AND l."canonical_product_id" IN (SELECT "product_id" FROM "scraped_shopify_products");--> statement-breakpoint
 -- 1b. The append-only history of those localized descriptions still holds the
 --     text. It is append-only on purpose, so the guard is lifted for exactly the
 --     rows the ruling requires gone, and only when there are any (an empty
@@ -76,50 +107,14 @@ BEGIN
     SELECT 1 FROM "catalog_localization_revisions" v
      WHERE v."entity_kind" = 'canonical_product'
        AND v."field_key" = 'canonical_product.description'
-       AND v."entity_id" IN (
-         SELECT r."canonical_product_id"
-           FROM "catalog_backfill_records" r
-           JOIN "catalog_source_objects" o ON r."subject_key" = 'source_object:' || o."id"
-           JOIN "catalog_source_configs" c ON c."source_id" = o."source_id"
-          WHERE r."stage" = 'reference_products' AND r."mode" = 'apply'
-            AND r."reason_code" = 'reference_product_minted'
-            AND r."canonical_product_id" IS NOT NULL
-            AND c."provider" = 'shopify_storefront'
-         UNION
-         SELECT pl."product_id"
-           FROM "canonical_product_source_links" pl
-           JOIN "source_records" sr ON sr."id" = pl."source_record_id"
-           JOIN "catalog_source_configs" c ON c."source_id" = sr."source_id"
-           JOIN "canonical_products" cp ON cp."id" = pl."product_id"
-          WHERE c."provider" = 'shopify_storefront'
-            AND cp."description" IS NOT NULL
-            AND btrim(sr."payload" ->> 'description') = cp."description"
-       )
+       AND v."entity_id" IN (SELECT "product_id" FROM "scraped_shopify_products")
   ) THEN
     ALTER TABLE "catalog_localization_revisions"
       DISABLE TRIGGER "catalog_localization_revisions_append_only";
     DELETE FROM "catalog_localization_revisions" v
      WHERE v."entity_kind" = 'canonical_product'
        AND v."field_key" = 'canonical_product.description'
-       AND v."entity_id" IN (
-         SELECT r."canonical_product_id"
-           FROM "catalog_backfill_records" r
-           JOIN "catalog_source_objects" o ON r."subject_key" = 'source_object:' || o."id"
-           JOIN "catalog_source_configs" c ON c."source_id" = o."source_id"
-          WHERE r."stage" = 'reference_products' AND r."mode" = 'apply'
-            AND r."reason_code" = 'reference_product_minted'
-            AND r."canonical_product_id" IS NOT NULL
-            AND c."provider" = 'shopify_storefront'
-         UNION
-         SELECT pl."product_id"
-           FROM "canonical_product_source_links" pl
-           JOIN "source_records" sr ON sr."id" = pl."source_record_id"
-           JOIN "catalog_source_configs" c ON c."source_id" = sr."source_id"
-           JOIN "canonical_products" cp ON cp."id" = pl."product_id"
-          WHERE c."provider" = 'shopify_storefront'
-            AND cp."description" IS NOT NULL
-            AND btrim(sr."payload" ->> 'description') = cp."description"
-       );
+       AND v."entity_id" IN (SELECT "product_id" FROM "scraped_shopify_products");
     ALTER TABLE "catalog_localization_revisions"
       ENABLE TRIGGER "catalog_localization_revisions_append_only";
   END IF;
@@ -129,23 +124,7 @@ $$;--> statement-breakpoint
 UPDATE "canonical_products" p
    SET "description" = NULL, "updated_at" = date_trunc('milliseconds', now())
  WHERE p."description" IS NOT NULL
-   AND p."id" IN (
-     SELECT r."canonical_product_id"
-       FROM "catalog_backfill_records" r
-       JOIN "catalog_source_objects" o ON r."subject_key" = 'source_object:' || o."id"
-       JOIN "catalog_source_configs" c ON c."source_id" = o."source_id"
-      WHERE r."stage" = 'reference_products' AND r."mode" = 'apply'
-        AND r."reason_code" = 'reference_product_minted'
-        AND r."canonical_product_id" IS NOT NULL
-        AND c."provider" = 'shopify_storefront'
-     UNION
-     SELECT pl."product_id"
-       FROM "canonical_product_source_links" pl
-       JOIN "source_records" sr ON sr."id" = pl."source_record_id"
-       JOIN "catalog_source_configs" c ON c."source_id" = sr."source_id"
-      WHERE c."provider" = 'shopify_storefront'
-        AND btrim(sr."payload" ->> 'description') = p."description"
-   );--> statement-breakpoint
+   AND p."id" IN (SELECT "product_id" FROM "scraped_shopify_products");--> statement-breakpoint
 -- 3a. Owed image copies, so nothing is fetched into Oxy after this point.
 DELETE FROM "canonical_source_media_imports" q
  USING "source_records" sr, "catalog_source_configs" c
@@ -158,15 +137,5 @@ DELETE FROM "canonical_images" ci
  USING "source_records" sr, "catalog_source_configs" c
  WHERE ci."source_record_id" = sr."id"
    AND c."source_id" = sr."source_id"
-   AND c."provider" = 'shopify_storefront';--> statement-breakpoint
--- 4. The stored payloads. `content_hash` keeps hashing what was RECEIVED, so the
---    next pass writes one fresh, content-free observation per variant and the
---    objects read as "updated" once — harmless.
-UPDATE "source_records" sr
-   SET "payload" = sr."payload" - 'media' - 'description'
-  FROM "catalog_source_configs" c
- WHERE c."source_id" = sr."source_id"
-   AND c."provider" = 'shopify_storefront'
-   AND sr."payload" IS NOT NULL
-   AND ((sr."payload" -> 'media') IS NOT NULL OR (sr."payload" -> 'description') IS NOT NULL);
+   AND c."provider" = 'shopify_storefront';
 -- oxy:handwritten-end=purge_scraped_shopify_content

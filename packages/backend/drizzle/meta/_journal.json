@@ -1387,6 +1387,13 @@
       "when": 1798799890202,
       "tag": "0197_seo_demo_inventory_flag",
       "breakpoints": true
+    },
+    {
+      "idx": 198,
+      "version": "7",
+      "when": 1798802595084,
+      "tag": "0198_strip_scraped_shopify_payload",
+      "breakpoints": true
     }
   ]
 }
