@@ -14,7 +14,7 @@
     }
   },
   "home": {
-    "title": "Mercaria：买卖全新和二手商品",
+    "title": "Mercaria：比价，购买全新和二手商品",
     "loadingProducts": "正在加载商品",
     "loadError": "无法加载商品。下拉刷新或重试。",
     "keepShopping": "继续购物",
@@ -2265,5 +2265,16 @@
     "trackedNote": "自 %{since} 起共 %{count} 次观察",
     "categoriesTitle": "按类别浏览",
     "loadError": "无法加载价格追踪。"
+  },
+  "directory": {
+    "brandsTitle": "品牌",
+    "brandsDocumentTitle": "%{title} — Mercaria",
+    "brandsIntro": "Mercaria 上所有有商品可比价的品牌，每位卖家的价格都在同一页展示。",
+    "storesTitle": "店铺",
+    "storesIntro": "在 Mercaria 销售的店铺：来自店铺的全新商品，并显示各自当前的库存。",
+    "empty": "这里暂时还没有内容。",
+    "loadError": "无法加载此列表。",
+    "brandCount": "%{count} 件商品",
+    "storeCount": "%{count} 件"
   }
 }

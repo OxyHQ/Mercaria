@@ -54,6 +54,9 @@ import {
 } from '../schema/canonicalCatalog.js';
 import { categories, listings } from '../schema/catalog.js';
 import { listingIsDemoExpression } from '../catalog/demoInventoryRepository.js';
+import { countCategoryListings, countCategoryProducts, hasActiveOffer } from './hubRepository.js';
+import { nativeStoreLinks } from '../schema/merchants.js';
+import { stores } from '../schema/stores.js';
 import { offers } from '../schema/offers.js';
 import { catalogSourceConfigs, catalogSourcePolicies } from '../schema/ingestion.js';
 import { brands } from '../schema/organizations.js';
@@ -256,7 +259,16 @@ export async function listBrandSitemapPage(
       name: brands.name,
       status: brands.status,
       description: brands.description,
-      productCount: brands.productCount,
+      // The REAL count the brand page is judged by: active, non-demo products with
+      // something to buy — not the `product_count` rollup, which counts products
+      // nobody can buy and demo data.
+      productCount: sql<number>`(
+        select count(*)::int from ${canonicalProducts}
+        where ${qualified(canonicalProducts.brandId)} = ${qualified(brands.id)}
+          and ${qualified(canonicalProducts.status)} = 'active'
+          and ${qualified(canonicalProducts.isDemo)} = false
+          and ${hasActiveOffer()}
+      )`,
       logoFileId: brands.logoFileId,
       updatedAt: brands.updatedAt,
       lastReviewedAt: brands.lastReviewedAt,
@@ -281,7 +293,7 @@ export async function listBrandSitemapPage(
     descriptionLength: (row.description ?? '').trim().length,
     imageCount: row.logoFileId === null ? 0 : 1,
     identifierCount: 0,
-    catalogueEntryCount: row.productCount,
+    catalogueEntryCount: Number(row.productCount),
   }));
 }
 
@@ -304,7 +316,25 @@ export async function listMerchantSitemapPage(
       name: merchants.name,
       status: merchants.status,
       description: merchants.description,
-      offerCount: merchants.offerCount,
+      // The products the merchant has an active offer for — what its page lists.
+      offerCount: sql<number>`(
+        select count(distinct ${canonicalProducts.id})::int from ${canonicalProducts}
+        join ${canonicalVariants} on ${qualified(canonicalVariants.productId)} = ${qualified(canonicalProducts.id)}
+        join ${offers} on ${qualified(offers.canonicalVariantId)} = ${qualified(canonicalVariants.id)}
+        where ${qualified(offers.merchantId)} = ${qualified(merchants.id)}
+          and ${qualified(offers.status)} = 'active'
+          and ${qualified(canonicalProducts.status)} = 'active'
+          and ${qualified(canonicalProducts.isDemo)} = false
+      )`,
+      // A merchant that IS a native shop is served at `/stores/:handle` and this
+      // address 301s there, so it is not a sitemap URL (one URL per business).
+      isNativeShop: sql<boolean>`exists (
+        select 1 from ${nativeStoreLinks}
+        join ${stores} on ${qualified(stores.id)} = ${qualified(nativeStoreLinks.storeId)}
+        where ${qualified(nativeStoreLinks.merchantId)} = ${qualified(merchants.id)}
+          and ${qualified(nativeStoreLinks.status)} = 'active'
+          and ${qualified(stores.status)} = 'active'
+      )`,
       updatedAt: merchants.updatedAt,
       lastReviewedAt: merchants.lastReviewedAt,
     })
@@ -317,7 +347,7 @@ export async function listMerchantSitemapPage(
     id: row.id,
     slug: row.slug,
     name: row.name,
-    status: row.status,
+    status: row.isNativeShop ? 'merged' : row.status,
     categoryId: null,
     lastmod: row.lastReviewedAt ?? row.updatedAt,
     indexRightGranted: true,
@@ -325,7 +355,7 @@ export async function listMerchantSitemapPage(
     descriptionLength: (row.description ?? '').trim().length,
     imageCount: 0,
     identifierCount: 0,
-    catalogueEntryCount: row.offerCount,
+    catalogueEntryCount: Number(row.offerCount),
   }));
 }
 
@@ -635,10 +665,16 @@ export async function listCategorySitemapPage(
     .limit(limit)
     .offset(offset);
 
-  const counts = await countActiveListingsInCategories(
-    db,
-    rows.map((row) => row.slug),
-  );
+  // The same two counts the category page is judged by: canonical products with
+  // something to buy filed under it or a descendant, plus unattached listings.
+  const entryCounts = new Map<string, number>();
+  for (const row of rows) {
+    const [products, unattached] = await Promise.all([
+      countCategoryProducts(db, row.id),
+      countCategoryListings(db, row.slug),
+    ]);
+    entryCounts.set(row.id, products + unattached);
+  }
 
   return rows.map((row) => ({
     id: row.id,
@@ -660,6 +696,6 @@ export async function listCategorySitemapPage(
     descriptionLength: 0,
     imageCount: 0,
     identifierCount: 0,
-    catalogueEntryCount: counts.get(row.slug) ?? 0,
+    catalogueEntryCount: entryCounts.get(row.id) ?? 0,
   }));
 }

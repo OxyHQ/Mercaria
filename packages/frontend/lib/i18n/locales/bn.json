@@ -14,7 +14,7 @@
     }
   },
   "home": {
-    "title": "Mercaria: নতুন ও পুরোনো জিনিস কিনুন ও বিক্রি করুন",
+    "title": "Mercaria: দাম তুলনা করুন, নতুন ও পুরোনো কিনুন",
     "loadingProducts": "পণ্য লোড হচ্ছে",
     "loadError": "পণ্য লোড করা যায়নি। রিফ্রেশ করতে টানুন অথবা আবার চেষ্টা করুন।",
     "keepShopping": "কেনাকাটা চালিয়ে যান",
@@ -2266,5 +2266,16 @@
     "trackedNote": "%{since} থেকে %{count}টি পর্যবেক্ষণ",
     "categoriesTitle": "বিভাগ অনুযায়ী ব্রাউজ করুন",
     "loadError": "দাম ট্র্যাকার লোড করা যায়নি।"
+  },
+  "directory": {
+    "brandsTitle": "ব্র্যান্ড",
+    "brandsDocumentTitle": "%{title} — Mercaria",
+    "brandsIntro": "Mercaria-র সব ব্র্যান্ড, তুলনার জন্য পণ্যসহ — প্রতিটি বিক্রেতার দাম এক পেজে।",
+    "storesTitle": "দোকান",
+    "storesIntro": "Mercaria-তে যেসব দোকান বিক্রি করে: দোকানগুলোর নতুন পণ্য, প্রতিটির বর্তমান স্টকসহ।",
+    "empty": "এখানে এখনও কিছু তালিকাভুক্ত নেই।",
+    "loadError": "এই তালিকা লোড করা যায়নি।",
+    "brandCount": "%{count}টি পণ্য",
+    "storeCount": "%{count}টি আইটেম"
   }
 }

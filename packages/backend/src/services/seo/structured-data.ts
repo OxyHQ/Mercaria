@@ -234,6 +234,10 @@ export function organizationNode(
   const node: Record<string, SeoJsonLdValue> = {
     '@context': SCHEMA_CONTEXT,
     '@type': type,
+    // A stable identity other nodes can point at: the page's own address plus a
+    // fragment, so it survives a rename of the name and never collides with the
+    // product or collection nodes on the same page.
+    '@id': `${canonicalUrl}#organization`,
     name: facts.entityName,
     url: canonicalUrl,
   };
@@ -248,6 +252,42 @@ export function organizationNode(
       ratingValue: facts.rating.value,
       reviewCount: facts.rating.count,
     };
+  }
+  return node;
+}
+
+/**
+ * A `CollectionPage` whose `mainEntity` is an `ItemList` of URLs (SEO M4).
+ *
+ * The list carries `name` and `url` only. A hub points at the pages that own the
+ * offers; repeating an incomplete Product offer here would put a price on the
+ * wrong subject.
+ */
+export function collectionNode(
+  facts: SeoVisibleFacts,
+  canonicalUrl: string,
+  origin: string,
+): SeoJsonLdNode | undefined {
+  const items = facts.itemList ?? [];
+  if (items.length === 0) return undefined;
+  const node: Record<string, SeoJsonLdValue> = {
+    '@context': SCHEMA_CONTEXT,
+    '@type': 'CollectionPage',
+    name: facts.entityName,
+    url: canonicalUrl,
+    mainEntity: {
+      '@type': 'ItemList',
+      numberOfItems: items.length,
+      itemListElement: items.map((item, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        name: item.name,
+        url: new URL(item.path, origin).toString(),
+      })),
+    },
+  };
+  if (facts.description !== undefined && facts.description.trim() !== '') {
+    node.description = facts.description;
   }
   return node;
 }

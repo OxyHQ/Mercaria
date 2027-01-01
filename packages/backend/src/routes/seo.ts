@@ -23,7 +23,9 @@ import { validateQuery } from '../middleware/validate.js';
 import { seoResolveQuerySchema } from '../middleware/seo-schemas.js';
 import {
   resolveSeoDocumentHandler,
+  seoBrandDirectoryHandler,
   seoPriceTrackerHandler,
+  seoStoreDirectoryHandler,
   seoRobotsHandler,
   seoSitemapIndexHandler,
   seoSitemapPageHandler,
@@ -43,6 +45,12 @@ router.get('/resolve', validateQuery(seoResolveQuerySchema), resolveSeoDocumentH
 
 /** GET /seo/price-tracker — the price tracker hub's data. */
 router.get('/price-tracker', seoPriceTrackerHandler);
+
+/** GET /seo/directory/brands — the brand directory's data. */
+router.get('/directory/brands', seoBrandDirectoryHandler);
+
+/** GET /seo/directory/stores — the shop directory's data. */
+router.get('/directory/stores', seoStoreDirectoryHandler);
 
 /** GET /seo/robots.txt — the crawl rules, from the ONE disallow list. */
 router.get('/robots.txt', seoRobotsHandler);

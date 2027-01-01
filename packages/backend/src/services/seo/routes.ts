@@ -208,6 +208,22 @@ export const PUBLIC_ROUTES: readonly PublicRoute[] = Object.freeze([
     availability: 'live',
     screen: 'app/(app)/price-tracker.tsx',
   },
+  /** The brand directory (SEO M4). NO `sitemapCollection` — there is one of it. */
+  {
+    id: 'brand_index',
+    pattern: '/brands',
+    identity: 'none',
+    availability: 'live',
+    screen: 'app/(app)/brands/index.tsx',
+  },
+  /** The shop directory (SEO M4). NO `sitemapCollection` — there is one of it. */
+  {
+    id: 'store_index',
+    pattern: '/stores',
+    identity: 'none',
+    availability: 'live',
+    screen: 'app/(app)/stores/index.tsx',
+  },
 ] satisfies readonly PublicRoute[]);
 
 /** The registry, by id — built once, so a lookup is not a scan. */

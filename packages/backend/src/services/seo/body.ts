@@ -247,6 +247,14 @@ function renderSpecifications(
 export function renderSeoBody(facts: SeoVisibleFacts): string {
   const parts: string[] = [];
 
+  if (facts.sectionsOnly === true) {
+    for (const section of facts.sections ?? []) parts.push(renderSection(section));
+    return (
+      `<div id="${SEO_BODY_ELEMENT_ID}" style="flex:1;flex-direction:column;overflow:auto;` +
+      `padding:0 24px 24px;font-family:system-ui,sans-serif;line-height:1.5">${parts.join('')}</div>`
+    );
+  }
+
   if (facts.breadcrumbs.length > 0) {
     const crumbs = facts.breadcrumbs
       .map((crumb, index) =>

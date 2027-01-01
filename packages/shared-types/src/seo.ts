@@ -110,7 +110,18 @@ export type PublicRouteId =
    * combination. Personal alerts stay at the private `/price-alerts`. It has no
    * `sitemapCollection` because there is one of it.
    */
-  | 'price_tracker';
+  | 'price_tracker'
+  /**
+   * `/brands` — the brand directory (SEO M4). Lists only brands with enough real
+   * products to have a page of their own, so a crawler is never sent from the
+   * directory to a page the policy withheld. No `sitemapCollection`: one of it.
+   */
+  | 'brand_index'
+  /**
+   * `/stores` — the shop directory (SEO M4): active, real shops with stock. No
+   * `sitemapCollection`: one of it.
+   */
+  | 'store_index';
 
 export const PUBLIC_ROUTE_IDS: readonly PublicRouteId[] = [
   'home',
@@ -126,6 +137,8 @@ export const PUBLIC_ROUTE_IDS: readonly PublicRouteId[] = [
   'category_index',
   'deals',
   'price_tracker',
+  'brand_index',
+  'store_index',
 ];
 
 /**
@@ -560,6 +573,19 @@ export interface SeoVisibleFacts {
   readonly documentTitle?: string;
   /** The brand's hub page, when the brand has one. */
   readonly brandPath?: string;
+  /**
+   * The entries of the page's main list, for `ItemList` structured data on a hub
+   * (SEO M4). They are the SAME links the page renders, so the list a crawler is
+   * told about is the list a shopper sees — and it carries URLs only, never a
+   * duplicate of the incomplete Product offers those pages own.
+   */
+  readonly itemList?: readonly SeoBodyLink[];
+  /**
+   * Render only `sections`, without the H1, breadcrumbs, prose and offers. Used
+   * where the page already has its own heading and copy (the home page's static
+   * body) and this adds the crawlable links beside it.
+   */
+  readonly sectionsOnly?: boolean;
   /** A sentence for the meta description when it differs from the page's own prose. */
   readonly metaDescription?: string;
   /** The specifications the page displays, as label/value pairs. */
@@ -813,4 +839,17 @@ export interface PriceTrackerRead {
   readonly tracked: readonly PriceTrackerProduct[];
   /** The published top-level categories the page links to. */
   readonly categories: readonly { readonly slug: string; readonly name: string }[];
+}
+
+/** One entry of a hub directory (`/brands`, `/stores`). */
+export interface SeoDirectoryEntry {
+  readonly slug: string;
+  readonly name: string;
+  /** How many products (brands) or items (shops) it lists. */
+  readonly count: number;
+}
+
+/** What `/brands` and `/stores` show — the page and its API read the SAME value. */
+export interface SeoDirectoryRead {
+  readonly entries: readonly SeoDirectoryEntry[];
 }

@@ -172,12 +172,23 @@ export interface ProductFactsExtras {
    * so a demo price can never leak into a snippet.
    */
   readonly excludeOfferIds?: ReadonlySet<string>;
+  /** The native shop each linked merchant IS, by merchant id (one URL per business). */
+  readonly storeHandleByMerchantId?: ReadonlyMap<string, string>;
 }
 
 /** The seller's hub page, when the seller has one and the route is live. */
-function sellerPathOf(seller: ProductPageSeller): string | undefined {
-  if (seller.kind === 'merchant' && routeIsLive('merchant')) {
-    return buildRoutePath('merchant', seller.slug);
+function sellerPathOf(
+  seller: ProductPageSeller,
+  storeHandles: ReadonlyMap<string, string> | undefined,
+): string | undefined {
+  if (seller.kind === 'merchant') {
+    // ONE canonical URL per business (SEO M4): a merchant that is a native shop
+    // is linked at `/stores/:handle`, never at the duplicate `/merchants/:slug`.
+    const store = storeHandles?.get(seller.merchantId);
+    if (store !== undefined && routeIsLive('native_store')) {
+      return buildRoutePath('native_store', store);
+    }
+    if (routeIsLive('merchant')) return buildRoutePath('merchant', seller.slug);
   }
   if (seller.kind === 'native_store' && routeIsLive('native_store')) {
     return buildRoutePath('native_store', seller.handle);
@@ -237,7 +248,7 @@ export function productPageFacts(
       const checkout = checkoutOf(row, productPath);
       if (checkout === undefined) continue;
       const sellerName = sellerNameOf(row);
-      const sellerPath = sellerPathOf(row.seller);
+      const sellerPath = sellerPathOf(row.seller, extras.storeHandleByMerchantId);
       offers.push({
         offerId: row.offer.id,
         checkout,

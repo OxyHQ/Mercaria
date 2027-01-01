@@ -189,7 +189,14 @@ export const MIN_DESCRIPTION_CHARACTERS = 60;
  * product's page, which is #75 policy rule 8's concern arriving through a
  * different door.
  */
-export const MIN_CATALOGUE_ENTRIES = 2;
+export const MIN_CATALOGUE_ENTRIES = 3;
+
+/**
+ * How many real listings a SHOP needs before it is worth a search result
+ * (SEO M4). A shop with one item is that item's page with a logo on it; two is
+ * a storefront.
+ */
+export const MIN_SHOP_ENTRIES = 2;
 
 /**
  * Is what the page DISPLAYS enough to justify a result?
@@ -224,7 +231,8 @@ export function assessVisibleContent(facts: SeoVisibleFacts): SeoContentSufficie
 export function assessCatalogueContent(
   entityName: string,
   entryCount: number,
+  minimum: number = MIN_CATALOGUE_ENTRIES,
 ): SeoContentSufficiency {
   if (entityName.trim() === '') return 'thin';
-  return entryCount >= MIN_CATALOGUE_ENTRIES ? 'sufficient' : 'thin';
+  return entryCount >= minimum ? 'sufficient' : 'thin';
 }

@@ -35,6 +35,9 @@
 
 import type {
   Brand,
+  SeoBodyLink,
+  SeoBodySection,
+  SeoVisibleFacts,
   CurrencyCode,
   ProductFamily,
   PublicRouteId,
@@ -43,16 +46,32 @@ import type {
 } from '@mercaria/shared-types';
 import { config } from '../../config/index.js';
 import { getDb } from '../../db/postgres.js';
+import {
+  countBrandProducts,
+  countCategoryListings,
+  countCategoryProducts,
+  countMerchantProducts,
+  findNativeStoreHandlesForMerchants,
+  listAllPublishedCategories,
+  listBrandProducts,
+  listCategoryListings,
+  listCategoryProducts,
+  listChildCategories,
+  listFeaturedProducts,
+  listMerchantProducts,
+  listStoreCategories,
+  listStoreListings,
+} from '../../db/seo/hubRepository.js';
 import { findListingById } from '../../db/catalog/listingRepository.js';
 import { findDemoOfferIds, findListingIsDemo } from '../../db/catalog/demoInventoryRepository.js';
 import { findStoreByHandle } from '../../db/stores/storeRepository.js';
 import { findCanonicalProductIdForListing } from '../../db/reviews/reviewTargetResolver.js';
 import {
   countActiveListingsForStore,
-  countActiveListingsInCategories,
   findCategorySeoRow,
   findProductSeoFacts,
   listCategoryBreadcrumb,
+  listTopLevelCategories,
   listRelatedProductsForSeo,
 } from '../../db/seo/seoRepository.js';
 import { getPublicBrand } from '../canonical/brand.service.js';
@@ -65,7 +84,19 @@ import { resolveOfferComparisonMode } from '../backfill/read-mode.js';
 import { DEFAULT_PRESENTMENT_CURRENCY } from '../user-preference.service.js';
 import { composeDocument } from './document.js';
 import { readProductHistory } from './product-history.js';
+import { readBrandDirectory, readStoreDirectory } from './directory.js';
 import { priceTrackerFacts, readPriceTracker } from './price-tracker.js';
+import {
+  HUB_ENTRY_LIMIT,
+  MIN_HUB_ENTRIES as MIN_CATALOGUE_ENTRIES,
+  MIN_SHOP_ENTRIES,
+  brandHub,
+  categoryHub,
+  categoryLinks,
+  categoryTreeSections,
+  productLinks,
+  shopHub,
+} from './hubs.js';
 import { buildHistorySections, buildRelatedSection, firstRecordedDay } from './product-sections.js';
 import { readProductSpecifications } from './specifications.js';
 import {
@@ -272,6 +303,8 @@ const ROUTE_RESOLVERS: Readonly<Record<PublicRouteId, RouteResolver | null>> = O
   category_index: ({ origin }) => resolveCategoryIndex(origin),
   deals: ({ origin }) => resolveDealsPage(origin),
   price_tracker: ({ origin }) => resolvePriceTracker(origin),
+  brand_index: ({ origin }) => resolveBrandIndex(origin),
+  store_index: ({ origin }) => resolveStoreIndex(origin),
   /** Reserved patterns: `planned` and `redirect_only` are answered above. */
   native_store_legacy: null,
 });
@@ -289,9 +322,44 @@ export function routeServesDocument(routeId: PublicRouteId): boolean {
   return ROUTE_RESOLVERS[routeId] !== null;
 }
 
-/** The home page. Static facts, and indexable whenever indexing is on at all. */
-function resolveHome(origin: string): SeoDiagnosis {
-  const facts = homeFacts(HOME_TAGLINE);
+/**
+ * The home page (SEO M4): the static front page plus the crawlable links that
+ * make the catalogue reachable from it — every top-level category, the hubs, and
+ * a selection of real products.
+ *
+ * The HEAD and the prose stay the Worker's own (`public/_seo.js`: the richer
+ * Organization/WebSite/SoftwareApplication graph and the app's own copy); this
+ * supplies the `sectionsOnly` body it appends, so the front page carries plain
+ * `<a href>` to everything a crawler should reach within a click or two.
+ */
+async function resolveHome(origin: string): Promise<SeoDiagnosis> {
+  const db = getDb();
+  const [topLevel, featured] = await Promise.all([
+    listTopLevelCategories(db),
+    listFeaturedProducts(db, HOME_PRODUCT_LIMIT),
+  ]);
+  const hubLinks: SeoBodyLink[] = [
+    { name: 'Explore every category', path: buildRoutePath('category_index') },
+    { name: 'Brands', path: buildRoutePath('brand_index') },
+    { name: 'Shops', path: buildRoutePath('store_index') },
+    { name: 'Price tracker', path: buildRoutePath('price_tracker') },
+    { name: 'Deals', path: buildRoutePath('deals') },
+  ];
+  const sections: SeoBodySection[] = [
+    { id: 'browse', heading: 'Browse Mercaria', links: hubLinks },
+    ...(topLevel.length === 0
+      ? []
+      : [{ id: 'categories', heading: 'Categories', links: categoryLinks(topLevel) }]),
+    ...(featured.length === 0
+      ? []
+      : [{ id: 'featured', heading: 'Products to compare', links: productLinks(featured) }]),
+  ];
+  const facts: SeoVisibleFacts = {
+    ...homeFacts(HOME_TAGLINE),
+    documentTitle: HOME_TITLE,
+    sections,
+    sectionsOnly: true,
+  };
   const verdict = decideIndexability({
     routeAvailability: 'live',
     // The front page is always indexable. It is not catalogue inventory, the
@@ -324,6 +392,12 @@ function resolveHome(origin: string): SeoDiagnosis {
   };
 }
 
+/** How many products the front page links to. */
+const HOME_PRODUCT_LIMIT = 12;
+
+/** The home page's `<title>` (it includes price comparison; `WebSite.name` stays "Mercaria"). */
+const HOME_TITLE = 'Mercaria — compare prices, buy new and secondhand';
+
 /**
  * `/explore` — the taxonomy index hub.
  *
@@ -336,8 +410,13 @@ function resolveHome(origin: string): SeoDiagnosis {
  * `canary` withholds it, exactly as it withholds the front page. A canary that
  * published the whole taxonomy would not be a canary.
  */
-function resolveCategoryIndex(origin: string): SeoDiagnosis {
-  const facts = categoryIndexFacts(CATEGORY_INDEX_TITLE, CATEGORY_INDEX_DESCRIPTION);
+async function resolveCategoryIndex(origin: string): Promise<SeoDiagnosis> {
+  const tree = categoryTreeSections(await listAllPublishedCategories(getDb()));
+  const facts: SeoVisibleFacts = {
+    ...categoryIndexFacts(CATEGORY_INDEX_TITLE, CATEGORY_INDEX_DESCRIPTION),
+    sections: tree.sections,
+    itemList: tree.itemList,
+  };
   const verdict = decideIndexability({
     routeAvailability: 'live',
     indexingPermitted: indexingPermittedFor(null),
@@ -345,7 +424,7 @@ function resolveCategoryIndex(origin: string): SeoDiagnosis {
     moderation: 'clear',
     inventory: 'real',
     sourceIndexRight: 'granted',
-    content: 'sufficient',
+    content: assessCatalogueContent(CATEGORY_INDEX_TITLE, tree.itemList.length, 1),
     offerInformation: 'not_applicable',
     locale: 'complete',
     filterUniqueness: 'not_a_filter_page',
@@ -364,6 +443,105 @@ function resolveCategoryIndex(origin: string): SeoDiagnosis {
     indexability: verdict,
   };
 }
+
+/** The brand directory's title and description. */
+const BRAND_INDEX_TITLE = 'Brands';
+const BRAND_INDEX_DESCRIPTION =
+  'Every brand on Mercaria with products to compare, each with every seller’s price on one page.';
+
+/** The shop directory's title and description. */
+const STORE_INDEX_TITLE = 'Shops';
+const STORE_INDEX_DESCRIPTION =
+  'The shops selling on Mercaria: new items from shops, each with its current stock.';
+
+/** A directory page (SEO M4): a title, a sentence and a list of links, judged by its list. */
+function directoryDiagnosis(input: {
+  readonly routeId: 'brand_index' | 'store_index';
+  readonly title: string;
+  readonly description: string;
+  readonly heading: string;
+  readonly links: readonly SeoBodyLink[];
+  readonly origin: string;
+}): SeoDiagnosis {
+  const facts: SeoVisibleFacts = {
+    title: input.title,
+    description: input.description,
+    imageUrls: [],
+    breadcrumbs: [
+      { name: 'Home', path: buildRoutePath('home') },
+      { name: input.title, path: buildRoutePath(input.routeId) },
+    ],
+    entityName: input.title,
+    gtins: [],
+    offers: [],
+    variantNames: [],
+    sections:
+      input.links.length === 0
+        ? [{ id: 'list', heading: input.heading, paragraphs: ['Nothing is listed here yet.'] }]
+        : [{ id: 'list', heading: input.heading, links: input.links }],
+    itemList: input.links,
+  };
+  const verdict = decideIndexability({
+    routeAvailability: 'live',
+    indexingPermitted: indexingPermittedFor(null),
+    identity: 'canonical',
+    moderation: 'clear',
+    inventory: 'real',
+    sourceIndexRight: 'granted',
+    content: assessCatalogueContent(input.title, input.links.length, 1),
+    offerInformation: 'not_applicable',
+    locale: 'complete',
+    filterUniqueness: 'not_a_filter_page',
+  });
+  return {
+    resolution: {
+      outcome: 'document',
+      document: composeDocument({
+        routeId: input.routeId,
+        facts,
+        canonicalUrl: buildCanonicalUrl(input.origin, buildRoutePath(input.routeId)),
+        origin: input.origin,
+        indexability: verdict,
+      }),
+    },
+    indexability: verdict,
+  };
+}
+
+/** `/brands` — brands with enough real products to have a page of their own. */
+async function resolveBrandIndex(origin: string): Promise<SeoDiagnosis> {
+  const { entries } = await readBrandDirectory();
+  return directoryDiagnosis({
+    routeId: 'brand_index',
+    title: BRAND_INDEX_TITLE,
+    description: BRAND_INDEX_DESCRIPTION,
+    heading: 'All brands',
+    links: entries.map((entry) => ({
+      name: entry.name,
+      path: buildRoutePath('brand', entry.slug),
+      note: `${entry.count} products`,
+    })),
+    origin,
+  });
+}
+
+/** `/stores` — active, real shops with at least two real listings. */
+async function resolveStoreIndex(origin: string): Promise<SeoDiagnosis> {
+  const { entries } = await readStoreDirectory();
+  return directoryDiagnosis({
+    routeId: 'store_index',
+    title: STORE_INDEX_TITLE,
+    description: STORE_INDEX_DESCRIPTION,
+    heading: 'All shops',
+    links: entries.map((entry) => ({
+      name: entry.name,
+      path: buildRoutePath('native_store', entry.slug),
+      note: `${entry.count} items`,
+    })),
+    origin,
+  });
+}
+
 
 /**
  * `/deals` — one `store-offer` section per store with a live automatic
@@ -505,7 +683,12 @@ async function resolveCanonicalProduct(
       )
     : new Set<string>();
 
-  const [categoryTrail, specifications, history, related] = await Promise.all([
+  const merchantIds = page.offers.available
+    ? page.offers.rows.flatMap((row) =>
+        row.seller.kind === 'merchant' ? [row.seller.merchantId] : [],
+      )
+    : [];
+  const [categoryTrail, specifications, history, related, storeHandles] = await Promise.all([
     readCategoryTrail(product.categoryId),
     readProductSpecifications(product.id),
     readProductHistory(product.id, now),
@@ -516,6 +699,7 @@ async function resolveCanonicalProduct(
           categoryId: product.categoryId,
           limit: RELATED_PRODUCT_LIMIT,
         }),
+    findNativeStoreHandlesForMerchants(db, merchantIds),
   ]);
 
   const relatedSection = buildRelatedSection(
@@ -536,6 +720,7 @@ async function resolveCanonicalProduct(
     specifications,
     sections,
     excludeOfferIds: demoOfferIds,
+    storeHandleByMerchantId: storeHandles,
     ...(history === undefined || firstRecordedDay(history.groups) === undefined
       ? {}
       : { historySince: firstRecordedDay(history.groups) }),
@@ -675,21 +860,36 @@ async function resolveLegacyListing(id: string, origin: string): Promise<SeoDiag
 /** `/stores/:handle` — a native Mercaria store's own storefront. */
 async function resolveNativeStore(handle: string, origin: string): Promise<SeoDiagnosis> {
   const store = await findStoreByHandle(handle);
-  if (!store || !PUBLICLY_VIEWABLE_STORE_STATUSES.includes(store.status)) {
+  if (!store) return { resolution: { outcome: 'not_found' } };
+  // A CLOSED shop is permanently gone (410). A SUSPENDED one is excluded at once
+  // and answers as though it did not exist: a crawler is never told a suspended
+  // business is there, and never told why.
+  if (store.status === 'closed') return { resolution: { outcome: 'gone' } };
+  if (!PUBLICLY_VIEWABLE_STORE_STATUSES.includes(store.status)) {
     return { resolution: { outcome: 'not_found' } };
   }
 
   // A shop is judged on what it actually has for sale (SEO M2/M4), not on its
   // description and logo: a boilerplate-free storefront with stock is a result
   // and a well-dressed empty one is not.
-  const activeListings = await countActiveListingsForStore(getDb(), store.id);
+  const db = getDb();
+  const [activeListings, shopListings, shopCategories] = await Promise.all([
+    countActiveListingsForStore(db, store.id),
+    listStoreListings(db, { storeId: store.id, limit: HUB_ENTRY_LIMIT }),
+    listStoreCategories(db, store.id),
+  ]);
+  const hub = shopHub({ categories: shopCategories, listings: shopListings });
   const facts = withFallbackDescription(
-    nativeStoreFacts({
-      handle: store.handle,
-      name: store.name,
-      description: store.description,
-      logoFileId: store.logoFileId,
-    }),
+    {
+      ...nativeStoreFacts({
+        handle: store.handle,
+        name: store.name,
+        description: store.description,
+        logoFileId: store.logoFileId,
+      }),
+      sections: hub.sections,
+      itemList: hub.itemList,
+    },
     storeDescription(store.name, activeListings),
   );
 
@@ -702,7 +902,7 @@ async function resolveNativeStore(handle: string, origin: string): Promise<SeoDi
     sourceIndexRight: 'granted',
     // A storefront IS its catalogue: judged by its real, non-demo active
     // listings, exactly as a brand or a merchant is.
-    content: assessCatalogueContent(store.name, activeListings),
+    content: assessCatalogueContent(store.name, activeListings, MIN_SHOP_ENTRIES),
     offerInformation: 'not_applicable',
     locale: 'complete',
     filterUniqueness: 'not_a_filter_page',
@@ -772,15 +972,44 @@ async function resolveMerchant(
     };
   }
 
+  // ONE canonical URL per business (SEO M4): a merchant that IS a native Mercaria
+  // shop lives at `/stores/:handle`, and this address answers a 301 to it. The
+  // external-merchant page stays for merchants with no native shop.
+  const db = getDb();
+  const linkedStore = (await findNativeStoreHandlesForMerchants(db, [merchant.id])).get(
+    merchant.id,
+  );
+  if (linkedStore !== undefined) {
+    return {
+      resolution: {
+        outcome: 'redirect',
+        redirect: buildIdentityRedirect(
+          buildRoutePath('native_store', linkedStore),
+          carriedQuery,
+          'merged',
+        ),
+      },
+    };
+  }
+
+  const [merchantProducts, productTotal] = await Promise.all([
+    listMerchantProducts(db, { merchantId: merchant.id, limit: HUB_ENTRY_LIMIT }),
+    countMerchantProducts(db, merchant.id),
+  ]);
+  const merchantList = brandHub(merchantProducts);
   const facts = withFallbackDescription(
-    merchantPageFacts({
-      slug: merchant.slug,
-      name: merchant.name,
-      description: merchant.description,
-      rating: merchant.rating,
-      ratingCount: merchant.ratingCount,
-    }),
-    merchantDescription(merchant.name, merchant.offerCount),
+    {
+      ...merchantPageFacts({
+        slug: merchant.slug,
+        name: merchant.name,
+        description: merchant.description,
+        rating: merchant.rating,
+        ratingCount: merchant.ratingCount,
+      }),
+      sections: merchantList.sections,
+      itemList: merchantList.itemList,
+    },
+    merchantDescription(merchant.name, productTotal),
   );
 
   const verdict = decideIndexability({
@@ -794,7 +1023,7 @@ async function resolveMerchant(
     // A merchant is Mercaria's own canonical organisation record; the products
     // beneath it carry their sources' rights on their own pages.
     sourceIndexRight: 'granted',
-    content: assessCatalogueContent(merchant.name, merchant.offerCount),
+    content: assessCatalogueContent(merchant.name, productTotal),
     offerInformation: 'not_applicable',
     locale: 'complete',
     filterUniqueness: 'not_a_filter_page',
@@ -851,13 +1080,22 @@ async function resolveBrandPage(
   const redirect = catalogueRedirect('brand', handle, brand.id, brand.slug, request);
   if (redirect) return redirect;
 
+  const db = getDb();
+  const [brandProducts, brandTotal] = await Promise.all([
+    listBrandProducts(db, { brandId: brand.id, limit: HUB_ENTRY_LIMIT }),
+    countBrandProducts(db, brand.id),
+  ]);
+  const brandList = brandHub(brandProducts);
+
   return catalogueDiagnosis({
     routeId: 'brand',
     slug: brand.slug,
     name: brand.name,
     description: brand.description,
     logoFileId: brand.logoFileId,
-    entryCount: brand.productCount,
+    entryCount: brandTotal,
+    sections: brandList.sections,
+    itemList: brandList.itemList,
     // A brand belongs to no category, so `canary` withholds it — the
     // fail-closed answer every uncategorised entity gets.
     categoryId: null,
@@ -974,14 +1212,26 @@ async function resolveCategoryPage(
   }
 
   const ancestors = await listCategoryBreadcrumb(db, category.ancestorIds);
-  const counts = await countActiveListingsInCategories(db, [category.slug]);
+  const [children, shelfProducts, shelfListings, productTotal, listingTotal] = await Promise.all([
+    listChildCategories(db, category.id),
+    listCategoryProducts(db, { categoryId: category.id, limit: HUB_ENTRY_LIMIT }),
+    listCategoryListings(db, { categorySlug: category.slug, limit: HUB_ENTRY_LIMIT }),
+    countCategoryProducts(db, category.id),
+    countCategoryListings(db, category.slug),
+  ]);
+  const entryTotal = productTotal + listingTotal;
+  const hub = categoryHub({ children, products: shelfProducts, listings: shelfListings });
   const facts = withFallbackDescription(
-    categoryPageFacts({
-      slug: category.slug,
-      name: category.name,
-      ancestors: ancestors.map((step) => ({ slug: step.slug, name: step.name })),
-    }),
-    categoryDescription(category.name, counts.get(category.slug) ?? 0),
+    {
+      ...categoryPageFacts({
+        slug: category.slug,
+        name: category.name,
+        ancestors: ancestors.map((step) => ({ slug: step.slug, name: step.name })),
+      }),
+      sections: hub.sections,
+      itemList: hub.itemList,
+    },
+    categoryDescription(category.name, entryTotal),
   );
 
   const verdict = decideIndexability({
@@ -991,7 +1241,7 @@ async function resolveCategoryPage(
     moderation: 'clear',
     inventory: 'real',
     sourceIndexRight: 'granted',
-    content: assessCatalogueContent(category.name, counts.get(category.slug) ?? 0),
+    content: assessCatalogueContent(category.name, entryTotal),
     offerInformation: 'not_applicable',
     locale: 'complete',
     // A bare `/categories/:handle` is the shelf itself. #75's filter-uniqueness
@@ -1061,6 +1311,9 @@ interface CatalogueDiagnosisInput {
   readonly entryCount: number;
   readonly categoryId: string | null;
   readonly active: boolean;
+  /** The hub's listed entries, as crawlable links. */
+  readonly sections?: readonly SeoBodySection[];
+  readonly itemList?: readonly SeoBodyLink[];
   readonly request: ResolveSeoRequest;
   readonly origin: string;
 }
@@ -1075,13 +1328,17 @@ interface CatalogueDiagnosisInput {
  */
 function catalogueDiagnosis(input: CatalogueDiagnosisInput): SeoDiagnosis {
   const facts = withFallbackDescription(
-    catalogueEntityFacts({
-      routeId: input.routeId,
-      slug: input.slug,
-      name: input.name,
-      description: input.description,
-      logoFileId: input.logoFileId,
-    }),
+    {
+      ...catalogueEntityFacts({
+        routeId: input.routeId,
+        slug: input.slug,
+        name: input.name,
+        description: input.description,
+        logoFileId: input.logoFileId,
+      }),
+      ...(input.sections === undefined ? {} : { sections: input.sections }),
+      ...(input.itemList === undefined ? {} : { itemList: input.itemList }),
+    },
     input.routeId === 'brand'
       ? brandDescription(input.name, input.entryCount)
       : familyDescription(input.name, input.entryCount),
