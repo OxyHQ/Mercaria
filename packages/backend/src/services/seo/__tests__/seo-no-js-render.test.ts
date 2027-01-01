@@ -151,9 +151,9 @@ describe('rendering one product page without JavaScript', () => {
     expect(bodyOpen).toBeGreaterThan(headClose);
     const beforeBody = rendered.slice(0, bodyOpen);
     expect(beforeBody).toContain('id="seo-prerender-hide"');
-    expect(beforeBody).toContain('#seo-home{display:none!important}');
+    expect(beforeBody).toContain('#seo-home,#seo-content{display:none!important}');
     expect(beforeBody).toContain('<noscript>');
-    expect(beforeBody).toContain('#seo-home{display:flex!important}');
+    expect(beforeBody).toContain('#seo-home,#seo-content{display:flex!important}');
     expect(beforeBody).toContain('</style>');
   });
 
@@ -164,28 +164,36 @@ describe('rendering one product page without JavaScript', () => {
   });
 
   it('carries exactly one description, and it is the product’s', () => {
-    const descriptions = [...rendered.matchAll(/<meta name="description" content="([^"]*)"/gu)];
+    const descriptions = [
+      ...rendered.matchAll(/<meta data-rh="true" name="description" content="([^"]*)"/gu),
+    ];
     expect(descriptions).toHaveLength(1);
     expect(descriptions[0]?.[1]).toContain('The 2026 flagship');
   });
 
   it('carries exactly one canonical link, pointing at the product', () => {
-    const canonicals = [...rendered.matchAll(/<link rel="canonical" href="([^"]*)"/gu)];
+    const canonicals = [
+      ...rendered.matchAll(/<link data-rh="true" rel="canonical" href="([^"]*)"/gu),
+    ];
     expect(canonicals).toHaveLength(1);
     expect(canonicals[0]?.[1]).toBe('https://mercaria.co/p/iphone-16-pro');
   });
 
   it('carries the robots directive', () => {
     expect(rendered).toContain(
-      '<meta name="robots" content="index,follow,max-image-preview:large">',
+      '<meta data-rh="true" name="robots" content="index,follow,max-image-preview:large">',
     );
   });
 
   it('carries the page’s Open Graph facts and none of the shell’s', () => {
-    const ogTitles = [...rendered.matchAll(/<meta property="og:title" content="([^"]*)"/gu)];
+    const ogTitles = [
+      ...rendered.matchAll(/<meta data-rh="true" property="og:title" content="([^"]*)"/gu),
+    ];
     expect(ogTitles).toHaveLength(1);
     expect(ogTitles[0]?.[1]).toBe('iPhone 16 Pro — Mercaria');
-    const ogUrls = [...rendered.matchAll(/<meta property="og:url" content="([^"]*)"/gu)];
+    const ogUrls = [
+      ...rendered.matchAll(/<meta data-rh="true" property="og:url" content="([^"]*)"/gu),
+    ];
     expect(ogUrls).toHaveLength(1);
     expect(ogUrls[0]?.[1]).toBe('https://mercaria.co/p/iphone-16-pro');
     // The shell's generic sharing card must be gone, not merely outnumbered.
@@ -194,7 +202,9 @@ describe('rendering one product page without JavaScript', () => {
 
   it('carries exactly the structured data the document composed', () => {
     const blocks = [
-      ...rendered.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/gu),
+      ...rendered.matchAll(
+        /<script data-rh="true" type="application\/ld\+json">([\s\S]*?)<\/script>/gu,
+      ),
     ];
     expect(blocks).toHaveLength(productDocument().structuredData.length);
     const types = blocks.map((block) => JSON.parse(block[1] ?? '{}')['@type']);
@@ -204,7 +214,9 @@ describe('rendering one product page without JavaScript', () => {
   });
 
   it('the structured data parses and states the price', () => {
-    const block = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/u.exec(rendered);
+    const block = /<script data-rh="true" type="application\/ld\+json">([\s\S]*?)<\/script>/u.exec(
+      rendered,
+    );
     const product = JSON.parse(block?.[1] ?? '{}');
     expect(product.name).toBe('iPhone 16 Pro');
     expect(product.offers.price).toBe('1299.00');
@@ -251,7 +263,7 @@ describe('a noindex page renders without an indexing signal', () => {
       indexability: { outcome: 'refused', reason: 'thin_content' },
     });
     const rendered = injectSeoHead(shellDocument(), renderSeoHead(document));
-    expect(rendered).toContain('<meta name="robots" content="noindex,follow">');
+    expect(rendered).toContain('<meta data-rh="true" name="robots" content="noindex,follow">');
     expect(rendered).not.toContain('application/ld+json');
   });
 });

@@ -18,7 +18,7 @@ import { queryKeys } from '@/lib/hooks/query-keys';
  *
  * ## Off is not an error, and the page renders anyway
  *
- * `SEO_ROUTES_ENABLED` defaults false, so this 404s on most deployments. The
+ * `SEO_ROUTES_ENABLED` defaults true; switched off, this 404s. The
  * hook then answers `undefined`, and a page emits its own title and NO canonical
  * tag and NO alternates. That is the honest degradation: an absent `rel=canonical`
  * leaves the address as its own canonical, which is what it in fact is, while a

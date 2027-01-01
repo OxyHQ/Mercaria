@@ -37,6 +37,7 @@ import type {
   SeoSharingMetadata,
   SeoVisibleFacts,
 } from '@mercaria/shared-types';
+import { renderSeoBody } from './body.js';
 import { robotsDirectiveFor } from './indexability.js';
 import { breadcrumbNode, organizationNode, productNode, webSiteNode } from './structured-data.js';
 
@@ -191,5 +192,6 @@ export function composeDocument(input: ComposeDocumentInput): SeoDocument {
     breadcrumbs: facts.breadcrumbs,
     localeAlternates,
     structuredData: indexable ? structuredDataFor(routeId, facts, canonicalUrl, origin) : [],
+    bodyHtml: renderSeoBody(facts),
   };
 }
