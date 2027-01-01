@@ -703,6 +703,22 @@ The web export is `output: "single"`, so the served shell is `public/index.html`
 public API origin the browser already talks to, and nothing behind it needs a
 credential.
 
+## Deliberately not built yet (M1–M6 follow-ups)
+
+- **Hysteresis** ("index at 3, withdraw below 2"): needs the previous verdict
+  persisted and this domain owns no table. Until then each threshold is one
+  number (`MIN_CATALOGUE_ENTRIES` 3, `MIN_SHOP_ENTRIES` 2, `MIN_SECOND_HAND_ENTRIES` 5).
+- **Cache purge on sale/moderation**: no Cloudflare purge credential is held
+  here, so freshness is a short lifetime (documents 300 s, listing sitemap 300 s).
+- **IndexNow / Search Console resubmission**: post-deploy SEO actions, not code.
+- **City and pickup/shipping options on a second-hand listing**, and a
+  **"reserved"** listing state: the public listing read does not carry them.
+- **`shippingDetails` / `hasMerchantReturnPolicy` JSON-LD**, **`ProductGroup`**,
+  pagination rules (`?page=1` → 301, `?page=N` self-canonical, 404 past the end),
+  the Merchant Center feed (M8) and localization (M9).
+- **`/deals` in the static sitemap**: whether it has a real deal is a
+  discovery-feed read the sitemap does not make.
+
 ## Deliberately not built
 
 - **`rel="sponsored nofollow"` on affiliate links** — #37 owns the outbound
