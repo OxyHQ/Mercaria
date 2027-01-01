@@ -67,11 +67,9 @@ export async function resolveSeoDocumentHandler(req: Request, res: Response): Pr
 
     res.setHeader('Cache-Control', documentCacheControl());
     if (resolution.outcome === 'document') {
-      sendSuccess(res, {
-        ...resolution,
-        head: renderSeoHead(resolution.document),
-        body: resolution.document.bodyHtml,
-      });
+      // The body travels INSIDE the document (`bodyHtml`), so the client that
+      // asks this route for its own metadata does not download it twice.
+      sendSuccess(res, { ...resolution, head: renderSeoHead(resolution.document) });
       return;
     }
     sendSuccess(res, resolution);

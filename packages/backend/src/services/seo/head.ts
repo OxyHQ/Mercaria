@@ -50,12 +50,22 @@ export function escapeJsonLd(value: unknown): string {
   return JSON.stringify(value).replace(/</gu, '\\u003c');
 }
 
+/**
+ * Every tag carries `data-rh="true"`, the attribute `expo-router/head`
+ * (react-helmet-async) puts on the tags it manages. That is what makes client
+ * navigation CORRECT: once the app renders its own head (`CatalogHead`) the
+ * server's tags are replaced by the next page's, and removed when a page with
+ * no head of its own mounts, instead of the first page's canonical, robots and
+ * JSON-LD staying in `<head>` for the rest of the session.
+ */
+const MANAGED = ' data-rh="true"';
+
 function metaName(name: string, content: string): string {
-  return `<meta name="${escapeHtml(name)}" content="${escapeHtml(content)}">`;
+  return `<meta${MANAGED} name="${escapeHtml(name)}" content="${escapeHtml(content)}">`;
 }
 
 function metaProperty(property: string, content: string): string {
-  return `<meta property="${escapeHtml(property)}" content="${escapeHtml(content)}">`;
+  return `<meta${MANAGED} property="${escapeHtml(property)}" content="${escapeHtml(content)}">`;
 }
 
 /**
@@ -77,11 +87,11 @@ export function renderSeoHead(document: SeoDocument): string {
     parts.push(metaName('description', document.description));
   }
   parts.push(metaName('robots', document.robots));
-  parts.push(`<link rel="canonical" href="${escapeHtml(document.canonicalUrl)}">`);
+  parts.push(`<link${MANAGED} rel="canonical" href="${escapeHtml(document.canonicalUrl)}">`);
 
   for (const alternate of document.localeAlternates) {
     parts.push(
-      `<link rel="alternate" hreflang="${escapeHtml(alternate.hreflang)}" ` +
+      `<link${MANAGED} rel="alternate" hreflang="${escapeHtml(alternate.hreflang)}" ` +
         `href="${escapeHtml(alternate.href)}">`,
     );
   }
@@ -106,7 +116,7 @@ export function renderSeoHead(document: SeoDocument): string {
   if (sharing.imageUrl !== undefined) parts.push(metaName('twitter:image', sharing.imageUrl));
 
   for (const node of document.structuredData) {
-    parts.push(`<script type="application/ld+json">${escapeJsonLd(node)}</script>`);
+    parts.push(`<script${MANAGED} type="application/ld+json">${escapeJsonLd(node)}</script>`);
   }
 
   return parts.join('');

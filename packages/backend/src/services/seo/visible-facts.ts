@@ -502,3 +502,11 @@ export function dealsFacts(title: string, description: string): SeoVisibleFacts 
     variantNames: [],
   };
 }
+
+/**
+ * Set a description only when the entity has none; the entity's own prose
+ * always wins. The fallback texts are in `descriptions.ts`.
+ */
+export function withFallbackDescription(facts: SeoVisibleFacts, text: string): SeoVisibleFacts {
+  return facts.description === undefined ? { ...facts, description: text } : facts;
+}

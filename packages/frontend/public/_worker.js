@@ -483,8 +483,10 @@ const assetWorker = {
     let html = await assetResponse.text();
     if (pathname === '/') html = injectHomeBody(injectSeoHead(html, HOME_HEAD));
     const body =
-      pathname !== '/' && resolution?.outcome === 'document' && typeof resolution.body === 'string'
-        ? resolution.body
+      pathname !== '/' &&
+      resolution?.outcome === 'document' &&
+      typeof resolution.document?.bodyHtml === 'string'
+        ? resolution.document.bodyHtml
         : '';
     const page = injectSeoBody(injectSeoHead(html, head), body);
     // The body is now per-URL rather than the shared shell, so it must not be

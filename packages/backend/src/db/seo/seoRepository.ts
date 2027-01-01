@@ -516,6 +516,29 @@ export async function countActiveListingsInCategories(
   return totals;
 }
 
+/**
+ * How many active, real (not demo) listings one store has for sale.
+ *
+ * What a shop page is judged on: a shop with a logo and no stock is not a
+ * result, and a flagged store's listings are never counted.
+ */
+export async function countActiveListingsForStore(
+  db: DatabaseOrTransaction,
+  storeId: string,
+): Promise<number> {
+  const [row] = await db
+    .select({ total: count() })
+    .from(listings)
+    .where(
+      and(
+        eq(listings.storeId, storeId),
+        eq(listings.status, 'active'),
+        sql`not ${listingIsDemoExpression()}`,
+      ),
+    );
+  return row?.total ?? 0;
+}
+
 /** Every category the sitemap may consider. */
 export async function countCategoriesForSitemap(db: DatabaseOrTransaction): Promise<number> {
   const [row] = await db.select({ total: count() }).from(categories);

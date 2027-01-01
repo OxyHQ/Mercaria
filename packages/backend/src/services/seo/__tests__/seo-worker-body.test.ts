@@ -71,7 +71,6 @@ function documentPayload() {
     outcome: 'document',
     document,
     head: renderSeoHead(document),
-    body: document.bodyHtml,
   };
 }
 
@@ -146,7 +145,9 @@ describe('a catalog page without JavaScript', () => {
     expect(html).toContain('<h1>iPhone 16 Pro</h1>');
     expect(html).toContain('<a href="/p/iphone-16-pro?variant=cv-1">Buy on Mercaria</a>');
     expect(html).toContain('1299.00 EUR');
-    expect(html).toMatch(/<link rel="canonical" href="https:\/\/mercaria\.co\/p\/iphone-16-pro">/u);
+    expect(html).toMatch(
+      /<link data-rh="true" rel="canonical" href="https:\/\/mercaria\.co\/p\/iphone-16-pro">/u,
+    );
     // The hostile seller name is escaped, never executed.
     expect(html).not.toContain('<script>alert(1)</script>');
     expect(html).toContain('&lt;script&gt;alert(1)&lt;/script&gt;');
