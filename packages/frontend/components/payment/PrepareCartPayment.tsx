@@ -24,7 +24,6 @@ import {
   SellerTypeBadge,
   commercialSellerLabel,
 } from '@mercaria/ui';
-import { useRouter } from 'expo-router';
 import { DigitalSupplyConsent } from '@/components/checkout/CheckoutDestinationForm';
 import { fetchAddresses } from '@/lib/api/addresses';
 import { postCheckout } from '@/lib/api/checkout';
@@ -66,7 +65,6 @@ export function PrepareCartPayment({
   onRejectedBeforeCreation: () => void;
 }) {
   const { t, locale } = useTranslation();
-  const router = useRouter();
   const { user, isAuthenticated, canUsePrivateApi, oxyServices } = useOxy();
   const queryClient = useQueryClient();
   const mounted = useRef(true);
@@ -190,7 +188,7 @@ export function PrepareCartPayment({
             <CommercialDisclosure presentation={group.commercial} showExplanations />
             {group.commercial.mode === 'connected_marketplace' &&
             group.vendor.sellerType === 'private' ? (
-              <PrivateSellerNotice onPressTerms={() => router.push('/terms/buyers')} />
+              <PrivateSellerNotice />
             ) : null}
           </View>
         ))}

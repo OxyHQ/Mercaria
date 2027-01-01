@@ -160,11 +160,6 @@ export default function SellerComplianceScreen() {
               </>
             ) : null}
 
-            <Link href="/terms/sellers" accessibilityRole="link" className="self-start underline">
-              <Text className="text-sm text-muted-foreground">
-                {t('sellerCompliance.declaration.termsLink')}
-              </Text>
-            </Link>
           </>
         ) : null}
       </View>

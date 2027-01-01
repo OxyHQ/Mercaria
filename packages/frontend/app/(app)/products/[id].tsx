@@ -694,7 +694,7 @@ function ProductBody({ listing }: ProductBodyProps) {
             {/* A private seller's sale carries no consumer-law rights: said before the button. */}
             {listing.sellerType === 'private' &&
             selectedVariant?.commercial?.mode !== 'mercaria_retail' ? (
-              <PrivateSellerNotice onPressTerms={() => router.push('/terms/buyers')} />
+              <PrivateSellerNotice />
             ) : null}
 
             {/* Preview actions are isolated from the real commerce callbacks. */}

@@ -1,14 +1,17 @@
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
-import { Link } from 'expo-router';
 import { Button } from '@oxy.so/bloom/button';
 import { SELLER_LEGAL_TYPES, type SellerLegalType } from '@mercaria/shared-types';
 import { Text } from '@mercaria/ui';
 import { useTranslation } from '@/lib/i18n';
 import { useDeclareSellerType } from '@/lib/hooks/use-seller-compliance';
 
-/** The version of the Seller Terms the seller is shown when they declare (`/terms/sellers`). */
-export const SELLER_TERMS_VERSION = '0.1';
+/**
+ * The version of the declaration wording the seller is shown when they declare. It is
+ * recorded on every row of the declaration log so a later change to the wording can be
+ * told apart from the answer the seller gave under the earlier one.
+ */
+export const DECLARATION_WORDING_VERSION = 'declaration-1';
 
 /** Copy per choice, as KEYS: this map is evaluated at import, before the locale store rehydrates. */
 const CHOICE_KEYS: Readonly<Record<SellerLegalType, { title: string; body: string }>> = {
@@ -84,11 +87,6 @@ export function SellerDeclarationForm({
       <Text className="text-xs text-muted-foreground">
         {t('sellerCompliance.declaration.regularNote')}
       </Text>
-      <Link href="/terms/sellers" accessibilityRole="link" className="self-start underline">
-        <Text className="text-sm text-muted-foreground">
-          {t('sellerCompliance.declaration.termsLink')}
-        </Text>
-      </Link>
 
       {declare.isError ? (
         <Text accessibilityRole="alert" className="text-sm text-destructive">
@@ -102,7 +100,7 @@ export function SellerDeclarationForm({
         onPress={() => {
           if (choice === null) return;
           declare.mutate(
-            { sellerType: choice, termsVersion: SELLER_TERMS_VERSION },
+            { sellerType: choice, termsVersion: DECLARATION_WORDING_VERSION },
             { onSuccess: () => onDone?.() },
           );
         }}
