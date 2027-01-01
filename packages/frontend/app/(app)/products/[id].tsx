@@ -11,6 +11,7 @@ import { Platform, Pressable, StyleSheet, useWindowDimensions, View } from 'reac
 import { Image } from '@mercaria/ui';
 import { LinearGradient } from 'expo-linear-gradient';
 import Head from 'expo-router/head';
+import { CatalogHead } from '@/components/seo/CatalogHead';
 import { Link, type Href, useLocalSearchParams, useRouter } from 'expo-router';
 import { Button } from '@oxy.so/bloom/button';
 import { Rating } from '@oxy.so/bloom/rating';
@@ -1080,16 +1081,21 @@ export default function ProductScreen() {
   }, [listing, historyOwner, historyReady]);
 
   const head = (
-    <Head>
-      <title>
-        {listing?.title
-          ? t('product.documentTitle', { name: listing.title })
-          : t('product.appName')}
-      </title>
-      {listing?.description ? (
-        <meta name="description" content={listing.description.slice(0, 160)} />
-      ) : null}
-    </Head>
+    <>
+      <Head>
+        <title>
+          {listing?.title
+            ? t('product.documentTitle', { name: listing.title })
+            : t('product.appName')}
+        </title>
+        {listing?.description ? (
+          <meta name="description" content={listing.description.slice(0, 160)} />
+        ) : null}
+      </Head>
+      <CatalogHead
+        path={id === undefined || id === '' ? undefined : `/products/${encodeURIComponent(id)}`}
+      />
+    </>
   );
 
   if (isLoading && !listing) {

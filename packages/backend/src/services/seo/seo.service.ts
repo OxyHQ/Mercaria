@@ -48,6 +48,7 @@ import { findDemoOfferIds, findListingIsDemo } from '../../db/catalog/demoInvent
 import { findStoreByHandle } from '../../db/stores/storeRepository.js';
 import { findCanonicalProductIdForListing } from '../../db/reviews/reviewTargetResolver.js';
 import {
+  countActiveListingsForStore,
   countActiveListingsInCategories,
   findCategorySeoRow,
   findProductSeoFacts,
@@ -62,6 +63,13 @@ import { readCanonicalProductPage } from '../product-page/product-page.service.j
 import { resolveOfferComparisonMode } from '../backfill/read-mode.js';
 import { DEFAULT_PRESENTMENT_CURRENCY } from '../user-preference.service.js';
 import { composeDocument } from './document.js';
+import {
+  brandDescription,
+  categoryDescription,
+  familyDescription,
+  merchantDescription,
+  storeDescription,
+} from './descriptions.js';
 import {
   assessCatalogueContent,
   assessVisibleContent,
@@ -82,6 +90,7 @@ import {
   merchantPageFacts,
   nativeStoreFacts,
   productPageFacts,
+  withFallbackDescription,
 } from './visible-facts.js';
 
 /** The home page's one sentence. Also the storefront shell's own description. */
@@ -279,10 +288,12 @@ function resolveHome(origin: string): SeoDiagnosis {
   const facts = homeFacts(HOME_TAGLINE);
   const verdict = decideIndexability({
     routeAvailability: 'live',
-    // The home page belongs to no category, so `canary` withholds it — the same
-    // fail-closed answer every uncategorised entity gets. A canary that
-    // published the front page would not be a canary.
-    indexingPermitted: indexingPermittedFor(null),
+    // The front page is always indexable. It is not catalogue inventory, the
+    // static page the worker serves with no API is already `index`, and the
+    // rollout levers govern the CATALOGUE: switching a lever must never make
+    // the home page flip to `noindex` on the way to (or back from) the
+    // catalogue being published.
+    indexingPermitted: true,
     identity: 'canonical',
     moderation: 'clear',
     inventory: 'real',
@@ -567,12 +578,19 @@ async function resolveNativeStore(handle: string, origin: string): Promise<SeoDi
     return { resolution: { outcome: 'not_found' } };
   }
 
-  const facts = nativeStoreFacts({
-    handle: store.handle,
-    name: store.name,
-    description: store.description,
-    logoFileId: store.logoFileId,
-  });
+  // A shop is judged on what it actually has for sale (SEO M2/M4), not on its
+  // description and logo: a boilerplate-free storefront with stock is a result
+  // and a well-dressed empty one is not.
+  const activeListings = await countActiveListingsForStore(getDb(), store.id);
+  const facts = withFallbackDescription(
+    nativeStoreFacts({
+      handle: store.handle,
+      name: store.name,
+      description: store.description,
+      logoFileId: store.logoFileId,
+    }),
+    storeDescription(store.name, activeListings),
+  );
 
   const verdict = decideIndexability({
     routeAvailability: 'live',
@@ -581,11 +599,9 @@ async function resolveNativeStore(handle: string, origin: string): Promise<SeoDi
     moderation: 'clear',
     inventory: store.isDemo ? 'demo' : 'real',
     sourceIndexRight: 'granted',
-    // A storefront IS its catalogue, and this read does not count it — so the
-    // page is judged on its own description and logo, exactly as a brand page
-    // would be if it had one. A store with neither is thin, which is the right
-    // answer for an empty shop.
-    content: assessVisibleContent(facts),
+    // A storefront IS its catalogue: judged by its real, non-demo active
+    // listings, exactly as a brand or a merchant is.
+    content: assessCatalogueContent(store.name, activeListings),
     offerInformation: 'not_applicable',
     locale: 'complete',
     filterUniqueness: 'not_a_filter_page',
@@ -655,13 +671,16 @@ async function resolveMerchant(
     };
   }
 
-  const facts = merchantPageFacts({
-    slug: merchant.slug,
-    name: merchant.name,
-    description: merchant.description,
-    rating: merchant.rating,
-    ratingCount: merchant.ratingCount,
-  });
+  const facts = withFallbackDescription(
+    merchantPageFacts({
+      slug: merchant.slug,
+      name: merchant.name,
+      description: merchant.description,
+      rating: merchant.rating,
+      ratingCount: merchant.ratingCount,
+    }),
+    merchantDescription(merchant.name, merchant.offerCount),
+  );
 
   const verdict = decideIndexability({
     routeAvailability: 'live',
@@ -855,11 +874,14 @@ async function resolveCategoryPage(
 
   const ancestors = await listCategoryBreadcrumb(db, category.ancestorIds);
   const counts = await countActiveListingsInCategories(db, [category.slug]);
-  const facts = categoryPageFacts({
-    slug: category.slug,
-    name: category.name,
-    ancestors: ancestors.map((step) => ({ slug: step.slug, name: step.name })),
-  });
+  const facts = withFallbackDescription(
+    categoryPageFacts({
+      slug: category.slug,
+      name: category.name,
+      ancestors: ancestors.map((step) => ({ slug: step.slug, name: step.name })),
+    }),
+    categoryDescription(category.name, counts.get(category.slug) ?? 0),
+  );
 
   const verdict = decideIndexability({
     routeAvailability: 'live',
@@ -951,13 +973,18 @@ interface CatalogueDiagnosisInput {
  * door.
  */
 function catalogueDiagnosis(input: CatalogueDiagnosisInput): SeoDiagnosis {
-  const facts = catalogueEntityFacts({
-    routeId: input.routeId,
-    slug: input.slug,
-    name: input.name,
-    description: input.description,
-    logoFileId: input.logoFileId,
-  });
+  const facts = withFallbackDescription(
+    catalogueEntityFacts({
+      routeId: input.routeId,
+      slug: input.slug,
+      name: input.name,
+      description: input.description,
+      logoFileId: input.logoFileId,
+    }),
+    input.routeId === 'brand'
+      ? brandDescription(input.name, input.entryCount)
+      : familyDescription(input.name, input.entryCount),
+  );
 
   const verdict = decideIndexability({
     routeAvailability: 'live',

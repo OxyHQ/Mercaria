@@ -22,6 +22,7 @@ import { useOxy } from '@oxy.so/services/ui/client';
 import * as Skeleton from '@oxy.so/bloom/skeleton';
 import { Button } from '@oxy.so/bloom/button';
 import { ScreenShell } from '@/components/shell/ScreenShell';
+import { CatalogHead } from '@/components/seo/CatalogHead';
 import { Footer } from '@/components/shell/Footer';
 import { NearbyAvailability } from '@/components/nearby/NearbyAvailability';
 import { BrandChannels } from '@/components/product/BrandChannels';
@@ -215,16 +216,19 @@ export default function CanonicalProductPageScreen() {
   });
 
   const head = (
-    <Head>
-      <title>
-        {page?.product.name
-          ? t('product.documentTitle', { name: page.product.name })
-          : t('product.appName')}
-      </title>
-      {page?.product.description ? (
-        <meta name="description" content={page.product.description.slice(0, 160)} />
-      ) : null}
-    </Head>
+    <>
+      <Head>
+        <title>
+          {page?.product.name
+            ? t('product.documentTitle', { name: page.product.name })
+            : t('product.appName')}
+        </title>
+        {page?.product.description ? (
+          <meta name="description" content={page.product.description.slice(0, 160)} />
+        ) : null}
+      </Head>
+      <CatalogHead path={handle === '' ? undefined : `/p/${encodeURIComponent(handle)}`} />
+    </>
   );
 
   if (pageQuery.isLoading && page === undefined) {
