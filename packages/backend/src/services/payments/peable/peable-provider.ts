@@ -257,8 +257,9 @@ export class PeablePaymentProvider
    * seller's own account — Peable stores the account on the payment and applies it
    * to the charge, its refunds, disputes and settlement reads, so this request
    * carries no account header, no `on_behalf_of` and no fee (Peable computes its
-   * own and refuses a caller's). A FairCoin-only session may name several sellers,
-   * paid in one transaction. The caller groups a card cart by seller BEFORE asking.
+   * own and refuses a caller's). A session that offers no card may name several
+   * sellers, paid in one transaction. The caller groups a card cart by seller
+   * BEFORE asking.
    */
   async openCheckoutSession(request: OpenCheckoutSessionRequest): Promise<ProviderCheckoutSession> {
     const requested = request.currency;
