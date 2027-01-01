@@ -1,4 +1,4 @@
-import type { ApiResponse, SeoResolution } from '@mercaria/shared-types';
+import type { ApiResponse, PriceTrackerRead, SeoResolution } from '@mercaria/shared-types';
 import apiClient from './client';
 
 /**
@@ -27,6 +27,20 @@ export async function resolveSeoPath(path: string): Promise<SeoResolution> {
   });
   if (!data.success || !data.data) {
     throw new Error(data.error ?? data.message ?? 'Failed to resolve path');
+  }
+  return data.data;
+}
+
+/**
+ * `GET /seo/price-tracker` — the data behind `/price-tracker`: the products with
+ * recorded price history and the real recent drops. The SAME read the SEO
+ * document for the page is composed from, so the screen and a crawler's copy
+ * name the same products.
+ */
+export async function fetchPriceTracker(): Promise<PriceTrackerRead> {
+  const { data } = await apiClient.get<ApiResponse<PriceTrackerRead>>('/seo/price-tracker');
+  if (!data.success || !data.data) {
+    throw new Error(data.error ?? data.message ?? 'Failed to load the price tracker');
   }
   return data.data;
 }

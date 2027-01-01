@@ -32,6 +32,8 @@ import type {
   CanonicalProductPage,
   Listing,
   ProductPageOfferRow,
+  ProductPageSeller,
+  SeoBodySection,
   SeoBreadcrumb,
   SeoOfferAvailability,
   SeoOfferCheckout,
@@ -43,6 +45,11 @@ import type { OfferAvailability } from '@mercaria/shared-types';
 import { resolveMedia } from '../catalog-hydration.service.js';
 import { CURRENCY_PRECISION } from '@mercaria/shared-types';
 import type { CurrencyCode } from '@mercaria/shared-types';
+import {
+  productDocumentTitle,
+  productMetaDescription,
+  currentPricedOffers,
+} from './product-copy.js';
 import { buildRoutePath, routeIsLive } from './routes.js';
 
 /** Does Mercaria know this currency's minor-unit precision? */
@@ -149,6 +156,65 @@ function priceOf(row: ProductPageOfferRow): SeoOfferPrice {
   return { known: true, amount: itemPrice.amount.amount, currency: itemPrice.amount.currency };
 }
 
+/** What `productPageFacts` needs beyond the composed page itself. */
+export interface ProductFactsExtras {
+  /** The product's category trail, root first, INCLUDING its own category. */
+  readonly categoryTrail: readonly { readonly slug: string; readonly name: string }[];
+  /** The selected specifications, label/value. */
+  readonly specifications: readonly { readonly name: string; readonly value: string }[];
+  /** The first day a price was recorded, when any was (for the meta description). */
+  readonly historySince?: string;
+  /** Sections after the specifications: price history, related products. */
+  readonly sections: readonly SeoBodySection[];
+  /**
+   * Offers that must not be described at all (demo inventory, SEO M1). They are
+   * dropped BEFORE the title, the description and every aggregate are composed,
+   * so a demo price can never leak into a snippet.
+   */
+  readonly excludeOfferIds?: ReadonlySet<string>;
+}
+
+/** The seller's hub page, when the seller has one and the route is live. */
+function sellerPathOf(seller: ProductPageSeller): string | undefined {
+  if (seller.kind === 'merchant' && routeIsLive('merchant')) {
+    return buildRoutePath('merchant', seller.slug);
+  }
+  if (seller.kind === 'native_store' && routeIsLive('native_store')) {
+    return buildRoutePath('native_store', seller.handle);
+  }
+  return undefined;
+}
+
+/** What delivery costs, in the seller's own currency, or that nobody said. */
+function shippingOf(row: ProductPageOfferRow): SeoVisibleOffer['shipping'] {
+  const delivery = row.offer.delivery;
+  if (!delivery.known || !isKnownCurrency(delivery.cost.currency)) return { known: false };
+  return { known: true, amount: delivery.cost.amount, currency: delivery.cost.currency };
+}
+
+/**
+ * When the offer was last seen or confirmed, and whether it is still current.
+ *
+ * `warning` is past the source's freshness warning (#68): the page lists it with
+ * the date it was last seen, and the JSON-LD and every aggregate leave it out.
+ */
+function freshnessOf(row: ProductPageOfferRow): {
+  readonly lastCheckedAt?: string;
+  readonly freshness: 'current' | 'stale';
+} {
+  const freshness = row.offer.freshness;
+  if (freshness.level === 'warning') {
+    return { lastCheckedAt: freshness.lastCheckedAt, freshness: 'stale' };
+  }
+  if (freshness.level === 'current') {
+    return {
+      lastCheckedAt: freshness.lastConfirmedAt ?? freshness.observedAt,
+      freshness: 'current',
+    };
+  }
+  return { freshness: 'current' };
+}
+
 /**
  * Project the composed canonical product page.
  *
@@ -159,6 +225,7 @@ function priceOf(row: ProductPageOfferRow): SeoOfferPrice {
 export function productPageFacts(
   page: CanonicalProductPage,
   brand: Brand | undefined,
+  extras: ProductFactsExtras,
 ): SeoVisibleFacts {
   const product = page.product;
   const productPath = buildRoutePath('canonical_product', product.slug);
@@ -166,44 +233,46 @@ export function productPageFacts(
   const offers: SeoVisibleOffer[] = [];
   if (page.offers.available) {
     for (const row of page.offers.rows) {
+      if (extras.excludeOfferIds?.has(row.offer.id)) continue;
       const checkout = checkoutOf(row, productPath);
       if (checkout === undefined) continue;
       const sellerName = sellerNameOf(row);
+      const sellerPath = sellerPathOf(row.seller);
       offers.push({
         offerId: row.offer.id,
         checkout,
         price: priceOf(row),
         availability: mapAvailability(row.offer.availability),
         ...(sellerName === undefined ? {} : { sellerName }),
+        ...(sellerPath === undefined ? {} : { sellerPath }),
         conditionKey: row.offer.condition.key,
+        shipping: shippingOf(row),
+        ...freshnessOf(row),
       });
     }
   }
 
-  /**
-   * The brand crumb appears only once the brand PAGE exists.
-   *
-   * A breadcrumb is composed HERE, on the server, so #330's typed-route union
-   * cannot see it — that check covers a client `router.push` and nothing else.
-   * A crumb pointing at `/brands/:slug` before #72 ships is a link that renders,
-   * is emitted into `BreadcrumbList` and answers "This screen does not exist" —
-   * to a shopper and to a crawler. Hence `routeIsLive`. The brand NAME still travels (`brandName`, and schema.org's
-   * `Brand` node), because naming a brand is a fact about the product and
-   * linking to it is a claim about the site.
-   */
+  // The trail a shopper sees: Home › the category chain › the product. The
+  // brand is a link in the body rather than a crumb, because a product has ONE
+  // place in the taxonomy and a crumb is a place.
   const breadcrumbs: SeoBreadcrumb[] = [{ name: 'Home', path: buildRoutePath('home') }];
-  if (brand !== undefined && routeIsLive('brand')) {
-    breadcrumbs.push({ name: brand.name, path: buildRoutePath('brand', brand.slug) });
+  if (routeIsLive('category_browse')) {
+    for (const step of extras.categoryTrail) {
+      breadcrumbs.push({ name: step.name, path: buildRoutePath('category_browse', step.slug) });
+    }
   }
   breadcrumbs.push({ name: product.name, path: productPath });
 
-  return {
+  const base: SeoVisibleFacts = {
     title: product.name,
     ...(product.description === undefined ? {} : { description: product.description }),
     imageUrls: imageUrlsOf(product),
     breadcrumbs,
     entityName: product.name,
     ...(brand === undefined ? {} : { brandName: brand.name }),
+    ...(brand !== undefined && routeIsLive('brand')
+      ? { brandPath: buildRoutePath('brand', brand.slug) }
+      : {}),
     gtins: gtinsOf(product),
     ...(product.modelCode === undefined ? {} : { mpn: product.modelCode }),
     ...(product.ratingCount > 0
@@ -213,6 +282,22 @@ export function productPageFacts(
     variantNames: page.variants
       .map((variant) => variant.name)
       .filter((name): name is string => name !== undefined && name !== ''),
+    ...(extras.specifications.length > 0 ? { specifications: extras.specifications } : {}),
+    ...(extras.sections.length > 0 ? { sections: extras.sections } : {}),
+  };
+
+  const hasCurrentPrice = currentPricedOffers(offers).length > 0;
+  return {
+    ...base,
+    documentTitle: productDocumentTitle({
+      name: product.name,
+      ...(brand === undefined ? {} : { brandName: brand.name }),
+      hasCurrentPrice,
+    }),
+    metaDescription: productMetaDescription({
+      facts: base,
+      history: extras.historySince === undefined ? {} : { since: extras.historySince },
+    }),
   };
 }
 

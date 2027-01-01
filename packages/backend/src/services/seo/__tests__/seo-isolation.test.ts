@@ -159,6 +159,10 @@ const PURE_MODULES = [
   'redirects.ts',
   'query-params.ts',
   'visible-facts.ts',
+  'body.ts',
+  'product-copy.ts',
+  'product-sections.ts',
+  'descriptions.ts',
 ];
 
 /** Comment-stripped source: these modules DOCUMENT what they refuse to do. */
@@ -370,7 +374,7 @@ describe('WALL 5: the emitters cannot reach the database', () => {
     expect(scanned).toBe(PURE_MODULES.length);
     // An EXACT count, so removing a module from the pure set is a decision
     // somebody takes rather than a line that disappears (#448).
-    expect(PURE_MODULES.length, 'the pure-module set changed size').toBe(9);
+    expect(PURE_MODULES.length, 'the pure-module set changed size').toBe(13);
     // …and every name still resolves to a real module. Without this the list
     // rots green on the first rename: the entry stops matching anything, the
     // filter skips it, and both sides of the circular comparison shrink together.

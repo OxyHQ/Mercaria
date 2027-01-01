@@ -119,7 +119,7 @@ describe('a real listing', () => {
     expect(document.bodyHtml).toContain('<h1>Hand-finished ceramic mug</h1>');
     expect(document.bodyHtml).toContain(DESCRIPTION);
     // The visible price is the JSON-LD price: 12.50 EUR.
-    expect(document.bodyHtml).toContain('12.50 EUR');
+    expect(document.bodyHtml).toContain('<td>12.50</td><td>EUR</td>');
     const product = document.structuredData.find((node) => node['@type'] === 'Product');
     const offer = product?.offers as { price: string } | undefined;
     expect(offer?.price).toBe('12.50');

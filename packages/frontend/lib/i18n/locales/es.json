@@ -2266,5 +2266,22 @@
       "suspended": "Tu posibilidad de vender a consumidores está suspendida. Escribe a legal@oxy.so.",
       "action": "Ir a la información de vendedor"
     }
+  },
+  "priceTracker": {
+    "title": "Seguimiento de precios",
+    "documentTitle": "%{title} — Mercaria",
+    "intro": "Mercaria registra el precio que publica cada vendedor y conserva el historial. Solo se muestran precios realmente observados: los días sin observación son huecos, nunca estimaciones.",
+    "howTitle": "Cómo funciona el seguimiento de precios",
+    "howRecord": "Cada vez que cambia el precio, el stock o el estado de un vendedor, Mercaria registra lo observado y cuándo. Los precios se mantienen en la moneda en la que el vendedor los publicó.",
+    "howShown": "La página de un producto muestra el historial registrado en una tabla y un gráfico para artículos nuevos, usados y reacondicionados. No se estima nada y un precio que el vendedor ha retirado nunca se presenta como vigente.",
+    "howAlerts": "Para que te avisemos cuando baje un precio, crea una alerta de precio personal en un producto. Las alertas son privadas.",
+    "dropsTitle": "Bajadas de precio recientes (últimos %{days} días)",
+    "dropsEmpty": "No se han registrado bajadas de precio recientemente.",
+    "dropNote": "%{from} → %{to} (−%{percent}%), del %{since} al %{until}",
+    "trackedTitle": "Productos con historial de precios registrado",
+    "trackedEmpty": "Todavía ningún producto tiene historial de precios registrado.",
+    "trackedNote": "%{count} observaciones desde el %{since}",
+    "categoriesTitle": "Explorar por categoría",
+    "loadError": "No se pudo cargar el seguimiento de precios."
   }
 }

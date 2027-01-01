@@ -100,6 +100,10 @@ function visibleValues(input: SeoVisibleFacts, canonicalUrl: string): Set<string
   for (const url of input.imageUrls) add(url);
   for (const gtin of input.gtins) add(gtin);
   for (const name of input.variantNames) add(name);
+  for (const spec of input.specifications ?? []) {
+    add(spec.name);
+    add(spec.value);
+  }
   for (const crumb of input.breadcrumbs) {
     add(crumb.name);
     add(new URL(crumb.path, ORIGIN).toString());
@@ -301,6 +305,36 @@ describe('unknown emits NOTHING', () => {
     const nodes = node.offers as Record<string, SeoJsonLdValue>[];
     expect(nodes.map((offer) => offer.priceCurrency)).toEqual(['EUR', 'USD']);
     expect(nodes.every((offer) => offer['@type'] === 'Offer')).toBe(true);
+  });
+
+  it('a STALE offer is shown on the page but is not a current offer in JSON-LD', () => {
+    const stale: SeoVisibleOffer = {
+      ...EXTERNAL_OFFER,
+      offerId: 'offer-stale',
+      freshness: 'stale',
+    };
+    // Alone: no offers at all.
+    expect(productNode(facts({ offers: [stale] }), ORIGIN).offers).toBeUndefined();
+    // Beside a current one: one Offer, and the stale price is in no bound.
+    const node = productNode(
+      facts({
+        offers: [NATIVE_OFFER, { ...stale, price: { known: true, amount: 1, currency: 'EUR' } }],
+      }),
+      ORIGIN,
+    );
+    const offer = node.offers as Record<string, SeoJsonLdValue>;
+    expect(offer['@type']).toBe('Offer');
+    expect(JSON.stringify(node)).not.toContain('"0.01"');
+  });
+
+  it('specifications become additionalProperty values', () => {
+    const node = productNode(
+      facts({ specifications: [{ name: 'Channels', value: '4' }], variantNames: [] }),
+      ORIGIN,
+    );
+    expect(node.additionalProperty).toEqual([
+      { '@type': 'PropertyValue', name: 'Channels', value: '4' },
+    ]);
   });
 
   it('a rating with a zero count is not emitted', () => {

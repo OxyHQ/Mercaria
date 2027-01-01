@@ -2249,5 +2249,22 @@
       "suspended": "Dein Verkauf an Verbraucher ist gesperrt. Schreibe an legal@oxy.so.",
       "action": "Zu den Verkäuferangaben"
     }
+  },
+  "priceTracker": {
+    "title": "Preisverlauf",
+    "documentTitle": "%{title} — Mercaria",
+    "intro": "Mercaria erfasst den Preis, den jeder Verkäufer veröffentlicht, und bewahrt den Verlauf auf. Angezeigt werden nur tatsächlich beobachtete Preise: Tage ohne Beobachtung sind Lücken, nie Schätzungen.",
+    "howTitle": "So funktioniert die Preisbeobachtung",
+    "howRecord": "Jedes Mal, wenn sich Preis, Bestand oder Zustand eines Verkäufers ändert, hält Mercaria fest, was beobachtet wurde und wann. Preise bleiben in der Währung, in der der Verkäufer sie veröffentlicht hat.",
+    "howShown": "Die Produktseite zeigt den erfassten Verlauf als Tabelle und Diagramm für neue, gebrauchte und generalüberholte Artikel. Nichts wird geschätzt, und ein vom Verkäufer zurückgezogener Preis wird nie als aktuell dargestellt.",
+    "howAlerts": "Um benachrichtigt zu werden, wenn ein Preis sinkt, richten Sie bei einem Produkt einen persönlichen Preisalarm ein. Alarme sind nur für Sie sichtbar.",
+    "dropsTitle": "Aktuelle Preissenkungen (letzte %{days} Tage)",
+    "dropsEmpty": "In letzter Zeit wurden keine Preissenkungen erfasst.",
+    "dropNote": "%{from} → %{to} (−%{percent} %), %{since} bis %{until}",
+    "trackedTitle": "Produkte mit erfasstem Preisverlauf",
+    "trackedEmpty": "Noch kein Produkt hat einen erfassten Preisverlauf.",
+    "trackedNote": "%{count} Beobachtungen seit %{since}",
+    "categoriesTitle": "Nach Kategorie stöbern",
+    "loadError": "Der Preisverlauf konnte nicht geladen werden."
   }
 }

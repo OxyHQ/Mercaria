@@ -429,6 +429,7 @@ export const queryKeys = {
      * property of the address, and the endpoint takes no other input.
      */
     seoPath: (path: string) => ['catalog', 'seo', path] as const,
+    priceTracker: ['catalog', 'price-tracker'] as const,
     /**
      * `GET /compatibility/fitments`, keyed on the whole SUBJECT LIST.
      *
