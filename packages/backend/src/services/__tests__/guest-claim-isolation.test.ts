@@ -406,7 +406,17 @@ function localeBundles(): {
  */
 // Checkout method copy belongs to the Peable SDK; no storefront payment-method
 // keys remain to excuse here. Keep this list exact for the current bundles.
-const CURRENCY_NAME_KEYS: readonly string[] = ['settings.currency.description'];
+//
+// `ranking.never.fairCoinAcceptance` (`/ranking`, DSA Art. 27) is the second: it
+// names the currency to say that accepting it NEVER affects how offers are
+// ordered. That is a disclosure about the ranking, not a benefit offered to anyone
+// who claims an order, which is what this scan exists to refuse. Its twelve
+// translations keep "FairCoin" in Latin script, so the every-locale check below
+// holds for it too.
+const CURRENCY_NAME_KEYS: readonly string[] = [
+  'ranking.never.fairCoinAcceptance',
+  'settings.currency.description',
+];
 
 /**
  * The vacuity floors, PER SHAPE rather than one on the total.
