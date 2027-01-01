@@ -813,7 +813,10 @@
     },
     "marketplace": {
       "visitMerchant": "%{name}-এ যান",
-      "noImage": "কোনো ছবি নেই"
+      "noPhoto": {
+        "label": "ছবি এখনও পাওয়া যায়নি",
+        "detail": "এই স্টোর এখনও Mercaria-র সঙ্গে ছবি শেয়ার করেনি।"
+      }
     },
     "canonicalCard": {
       "pricesUnavailable": "এই মুহূর্তে দাম পাওয়া যাচ্ছে না",

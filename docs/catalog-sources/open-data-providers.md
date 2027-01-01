@@ -68,7 +68,7 @@ later, reviewable step; adapters never do it.
 | `gog_catalog` | GOG.com's full catalogue (games, DLC, packs, extras) | EUR for ES | provider terms | — | incremental |
 | `scryfall` | Every priced paper Magic card, one offer per finish | EUR (Cardmarket trend) | provider terms | — | incremental |
 | `tcgdex` | Every Pokémon TCG card, localized, one offer per finish | EUR (Cardmarket trend) | provider terms | card language (`es` default) | incremental |
-| `shopify_storefront` | The Shopify stores behind Shop (shop.app): every product, variant (size, colour), SKU, price, compare-at price, stock, images, type and tags, from the store's `/products.json` — **crawled by Clarity** (a `shopify_storefront` product feed, robots.txt obeyed) and read by Mercaria from the documents Clarity keeps (ADR 0017) | the store's currency (`/meta.json`) | the store's own terms | the store domain (`pompeiibrand.com`) | incremental |
+| `shopify_storefront` | The Shopify stores behind Shop (shop.app): every product, variant (size, colour), SKU, price, compare-at price, stock, type and tags, from the store's `/products.json` — **never its photographs or written description** (see below) — **crawled by Clarity** (a `shopify_storefront` product feed, robots.txt obeyed) and read by Mercaria from the documents Clarity keeps (ADR 0017) | the store's currency (`/meta.json`) | the store's own terms | the store domain (`pompeiibrand.com`) | incremental |
 | `ygoprodeck` | Every Yu-Gi-Oh! card: type, attribute, ATK/DEF, level, archetype, sets, rarities, formats; TCGplayer/eBay/Amazon prices as USD facts | EUR (Cardmarket market price) | provider terms (no image hotlinking: no media stored) | — | incremental |
 | `steam_store` | Steam's store search: the top 10,000 games in relevance order for the market, with release date, review summary, platforms, tags and the discount — **crawled by Clarity** (a `steam_store` product feed) and read from its documents (ADR 0017); free games skipped | EUR for ES (minor units from the store) | provider terms | — | incremental |
 
@@ -228,3 +228,39 @@ hotlinking and stores no media, so it has nothing to copy; Open Food Facts image
 are CC BY-SA and carry attribution, which `source_record_id` provenance keeps).
 Amazon and eBay terms restrict image caching in particular; copying is the owner's
 recorded decision.
+
+
+## Scraped storefronts keep facts, never photographs or descriptions
+
+A store that Clarity crawls (`shopify_storefront`) has not joined Mercaria and has
+not handed it a feed. Mercaria keeps ONLY the product's **name, price,
+availability and the link back to the store**. The store's photographs and
+written description are its own creative work and are **neither stored nor
+shown** until the store joins or provides an authorized feed (the merchant
+connector and feed import are the paths that carry them, under the store's own
+grant).
+
+Enforced at four layers, so one regression cannot put the content back:
+
+1. **Mapping** — `providers/shopify-storefront.ts` emits `media: []` and no
+   `description`, whatever the document holds.
+2. **Ingestion boundary** — `ingest.service.ts` strips both for every provider in
+   `SCRAPED_STOREFRONT_PROVIDERS` (`open-data/scraped-content.ts`) before the
+   payload is stored, so the media trigger queues no copy into Oxy and the
+   product seeder mints no description.
+3. **Rights** — the declared sources withhold `may_display_media`; the price and
+   `may_link_out` rights stay.
+4. **Data** — migration `0196_purge_scraped_shopify_content` (`post`, idempotent)
+   deleted what was stored before: product and localized descriptions (and the
+   append-only localization history of them), queued and copied images (which
+   releases their Oxy files), and `media`/`description` from stored payloads.
+   Rows are identified by `catalog_source_configs.provider = 'shopify_storefront'`
+   only; the authorized Shopify connector (`shopify`) is untouched.
+
+Products from these stores are still minted and promoted **without an image**
+(`reference_products` rule 5 and `reference_promotion` rule 5 exempt a source
+whose every link is a scraped storefront), and every surface renders the shared
+"photo not available yet" tile (`NoPhotoPlaceholder`). A product with neither a
+description nor an image is `thin` to the SEO indexability check and is
+therefore `noindex` until its store joins. The footer and every merchant page
+carry a **Remove my store** link to `legal@oxy.so`.

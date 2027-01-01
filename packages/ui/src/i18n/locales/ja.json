@@ -813,7 +813,10 @@
     },
     "marketplace": {
       "visitMerchant": "%{name} を見る",
-      "noImage": "画像なし"
+      "noPhoto": {
+        "label": "写真はまだありません",
+        "detail": "このストアはまだ Mercaria に写真を共有していません。"
+      }
     },
     "canonicalCard": {
       "pricesUnavailable": "現在、価格を取得できません",

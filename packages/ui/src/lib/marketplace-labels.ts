@@ -6,8 +6,8 @@
  * `Visit %{name}` was written out five times — `MerchantCard`, `MerchantHeader`
  * twice, `MerchantCartCard` and `NearbyLocationCard`. Five keys would be five
  * translations of one sentence, which is exactly the drift #437 rejected
- * option (1) over, one level down. The same goes for `noImage`, which two
- * different cards render.
+ * option (1) over, one level down. The same goes for the no-photo tile's copy, which
+ * six different surfaces render (`NoPhotoPlaceholder`).
  *
  * Copy that is genuinely per-component keeps its own prefix below, so a wording
  * change to one card cannot silently reword another.
@@ -46,7 +46,8 @@
  * translated. The scope now enters a frame verbatim.
  */
 export const MARKETPLACE_VISIT_MERCHANT_KEY = 'ui.marketplace.visitMerchant';
-export const MARKETPLACE_NO_IMAGE_KEY = 'ui.marketplace.noImage';
+export const MARKETPLACE_NO_PHOTO_LABEL_KEY = 'ui.marketplace.noPhoto.label';
+export const MARKETPLACE_NO_PHOTO_DETAIL_KEY = 'ui.marketplace.noPhoto.detail';
 
 /** `CanonicalProductCard`. */
 export const CANONICAL_CARD_PRICES_UNAVAILABLE_KEY = 'ui.canonicalCard.pricesUnavailable';

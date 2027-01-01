@@ -813,7 +813,10 @@
     },
     "marketplace": {
       "visitMerchant": "访问 %{name}",
-      "noImage": "无图片"
+      "noPhoto": {
+        "label": "暂无照片",
+        "detail": "该店铺尚未向 Mercaria 提供照片。"
+      }
     },
     "canonicalCard": {
       "pricesUnavailable": "暂时无法获取价格",

@@ -374,7 +374,7 @@ measured:
 
 ```
 PRICE_HISTORY_ENABLED=false                 # gates the rebuild LOOP, never the record
-PRICE_HISTORY_PUBLIC_READS_ENABLED=false    # gates the /price-history MOUNT
+PRICE_HISTORY_PUBLIC_READS_ENABLED=true     # gates the /price-history MOUNT; ON by default, `false` unmounts it
 PRICE_HISTORY_SERIES_CURRENCIES=            # EMPTY by default — no series are built
 PRICE_HISTORY_ANCHOR_INTERVAL_SECONDS=86400
 PRICE_HISTORY_RETENTION_WINDOW_DAYS=400
@@ -445,9 +445,10 @@ Each is a NAMED contract, never a stub that lies.
    count by one.
 3. `PRICE_HISTORY_ENABLED=true` only after the series set is decided — the
    dispatcher's work is a function of it.
-4. `PRICE_HISTORY_PUBLIC_READS_ENABLED=true` last, and only once at least one
-   series has a non-empty coverage window: until then every read is honest and
-   empty, which is correct and unhelpful.
+4. `PRICE_HISTORY_PUBLIC_READS_ENABLED` is ON by default (it defaulted OFF and
+   was never set, so `GET /price-history` answered 404 in production). Until at
+   least one series has a non-empty coverage window every read is honest and
+   empty, which is correct and unhelpful; `false` unmounts the route.
 5. Alerting on a climbing `seriesDeadLettered`, on `oldestPendingRebuildAgeSeconds`
    exceeding a rebuild interval, and on a `deduplicationRate` that falls to zero
    — the last is what a broken dedup looks like from outside.

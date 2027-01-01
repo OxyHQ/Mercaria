@@ -186,15 +186,17 @@ describe('highlights point at rows and never copy them', () => {
 });
 
 describe('the outbound seam fails closed (#71 actions 2, #37)', () => {
-  it('refuses every external handoff and discloses the HOST rather than a link', () => {
+  it('hands an external offer to the redirect and discloses the HOST, never a merchant link', () => {
     const outbound = resolveProductPageOutbound(externalOffer());
-    expect(outbound).toEqual({
-      kind: 'unavailable',
-      reason: 'redirect_unavailable',
+    expect(outbound).toMatchObject({
+      kind: 'outbound',
       destinationHost: 'shop.example.test',
+      // Paid-link disclosure, carried as data for every client (#67 rule 8).
+      rel: 'sponsored nofollow noopener',
     });
-    // The whole point: no branch of the refusal carries a URL, so nothing can
-    // navigate by reading one field it did not check.
+    // The redirect is ON by default: the page links a MERCARIA path that the
+    // mounted `/out/:token` route resolves, never a merchant address.
+    expect((outbound as { redirectPath: string }).redirectPath).toMatch(/^\/out\/mox_/u);
     expect(JSON.stringify(outbound)).not.toContain('https://');
   });
 

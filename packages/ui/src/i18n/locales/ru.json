@@ -827,7 +827,10 @@
     },
     "marketplace": {
       "visitMerchant": "Перейти к %{name}",
-      "noImage": "Нет изображения"
+      "noPhoto": {
+        "label": "Фото пока недоступно",
+        "detail": "Этот магазин ещё не передал фотографии в Mercaria."
+      }
     },
     "canonicalCard": {
       "pricesUnavailable": "Цены сейчас недоступны",

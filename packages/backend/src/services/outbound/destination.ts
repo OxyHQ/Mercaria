@@ -129,6 +129,33 @@ export type OutboundDestinationAdmission =
     };
 
 /** One approved host, as the repository reads it. */
+/**
+ * The hosts a source IS, by its own definition, with no operator row.
+ *
+ * A `shopify_storefront` source is declared per store and its account reference
+ * IS that store's domain (`pompeiibrand.com`); the offers it writes link back to
+ * that one domain and nowhere else. Requiring a separate approval row for the
+ * very host the source was declared for meant nobody ever wrote one, so every
+ * such offer's redirect was refused `destination_host_not_allowlisted` and
+ * answered 404 — the link back to the store, which is the one thing Mercaria
+ * keeps from a scraped storefront, could never be followed.
+ *
+ * EXACT equality still decides, on the parsed hostname, in the caller's
+ * comparison: this only contributes the host, it never widens to a subdomain or
+ * a suffix (`notexample.com` is not `example.com`). Any other provider returns
+ * nothing, so a feed row a stranger writes still needs an operator's approval.
+ */
+export function implicitOutboundHosts(input: {
+  readonly provider: string | null;
+  readonly sourceAccountRef: string | null;
+}): readonly ApprovedOutboundHost[] {
+  if (input.provider !== 'shopify_storefront') return [];
+  const raw = (input.sourceAccountRef ?? '').trim().toLowerCase();
+  const domain = raw.replace(/^https?:\/\//u, '').replace(/\/.*$/u, '');
+  if (!/^[a-z0-9-]+(\.[a-z0-9-]+)+$/u.test(domain)) return [];
+  return [{ host: domain, kind: 'merchant_site' }];
+}
+
 export interface ApprovedOutboundHost {
   readonly host: string;
   readonly kind: OutboundDestinationKind;

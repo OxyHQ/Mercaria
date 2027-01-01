@@ -62,6 +62,48 @@ import { GoWayUnavailableError } from '../goway/places.js';
  */
 const SUPPRESSED_ENTITY_STATUSES = ['suppressed', 'inactive'] as const;
 
+/**
+ * Which of these merchants and storefronts an operator has withdrawn (rule 10).
+ *
+ * Exported because the search page's offer summary must apply the SAME
+ * suppression the comparison does: two readers of one rule is how a result
+ * claims an offer the product page then refuses to serve.
+ */
+export async function readSuppressedSellers(
+  db: DatabaseOrTransaction,
+  ids: { readonly merchantIds: readonly string[]; readonly storefrontIds: readonly string[] },
+): Promise<{
+  readonly suppressedMerchantIds: ReadonlySet<string>;
+  readonly suppressedStorefrontIds: ReadonlySet<string>;
+}> {
+  const suppressedMerchantIds = new Set<string>();
+  if (ids.merchantIds.length > 0) {
+    const rows = await db
+      .select({ id: merchants.id, status: merchants.status })
+      .from(merchants)
+      .where(inArray(merchants.id, [...ids.merchantIds]));
+    for (const row of rows) {
+      if ((SUPPRESSED_ENTITY_STATUSES as readonly string[]).includes(row.status)) {
+        suppressedMerchantIds.add(row.id);
+      }
+    }
+  }
+
+  const suppressedStorefrontIds = new Set<string>();
+  if (ids.storefrontIds.length > 0) {
+    const rows = await db
+      .select({ id: storefronts.id, status: storefronts.status })
+      .from(storefronts)
+      .where(inArray(storefronts.id, [...ids.storefrontIds]));
+    for (const row of rows) {
+      if ((SUPPRESSED_ENTITY_STATUSES as readonly string[]).includes(row.status)) {
+        suppressedStorefrontIds.add(row.id);
+      }
+    }
+  }
+  return { suppressedMerchantIds, suppressedStorefrontIds };
+}
+
 /** Everything a page's facts are built from, read once. */
 export interface RankingFactContext {
   readonly comparisonCurrency: CurrencyCode;
@@ -131,31 +173,10 @@ export async function buildRankingFactContext(input: {
   ];
   const canonicalVariantIds = [...new Set(input.offers.map((offer) => offer.canonicalVariantId))];
 
-  const suppressedMerchantIds = new Set<string>();
-  if (merchantIds.length > 0) {
-    const rows = await db
-      .select({ id: merchants.id, status: merchants.status })
-      .from(merchants)
-      .where(inArray(merchants.id, merchantIds));
-    for (const row of rows) {
-      if ((SUPPRESSED_ENTITY_STATUSES as readonly string[]).includes(row.status)) {
-        suppressedMerchantIds.add(row.id);
-      }
-    }
-  }
-
-  const suppressedStorefrontIds = new Set<string>();
-  if (storefrontIds.length > 0) {
-    const rows = await db
-      .select({ id: storefronts.id, status: storefronts.status })
-      .from(storefronts)
-      .where(inArray(storefronts.id, storefrontIds));
-    for (const row of rows) {
-      if ((SUPPRESSED_ENTITY_STATUSES as readonly string[]).includes(row.status)) {
-        suppressedStorefrontIds.add(row.id);
-      }
-    }
-  }
+  const { suppressedMerchantIds, suppressedStorefrontIds } = await readSuppressedSellers(db, {
+    merchantIds,
+    storefrontIds,
+  });
 
   const offerSourceIds = new Map<string, string>();
   if (sourceRecordIds.length > 0) {

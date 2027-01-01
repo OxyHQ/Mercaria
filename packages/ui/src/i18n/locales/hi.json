@@ -813,7 +813,10 @@
     },
     "marketplace": {
       "visitMerchant": "%{name} पर जाएँ",
-      "noImage": "कोई तस्वीर नहीं"
+      "noPhoto": {
+        "label": "फ़ोटो अभी उपलब्ध नहीं है",
+        "detail": "इस स्टोर ने अभी तक Mercaria के साथ फ़ोटो साझा नहीं की हैं।"
+      }
     },
     "canonicalCard": {
       "pricesUnavailable": "अभी कीमतें उपलब्ध नहीं",

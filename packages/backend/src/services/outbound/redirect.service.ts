@@ -51,11 +51,17 @@ import { config } from '../../config/index.js';
 import { getDb, type DatabaseOrTransaction } from '../../db/postgres.js';
 import { findOfferById, type OfferRow } from '../../db/offers/offerRepository.js';
 import { sourceRecords } from '../../db/schema/provenance.js';
+import { catalogSourceConfigs } from '../../db/schema/ingestion.js';
 import { listApprovedOutboundHosts } from '../../db/affiliateOutbound/hostRepository.js';
 import { insertAffiliateOutboundClick } from '../../db/affiliateOutbound/clickRepository.js';
 import { assertOfferOutboundEligible } from '../offer-freshness/outbound-gate.js';
 import { classifyReferralTraffic, type ReferralTrafficSignals } from '../referrals/traffic.js';
-import { admitOutboundDestination, selectOutboundUrl } from './destination.js';
+import {
+  admitOutboundDestination,
+  implicitOutboundHosts,
+  selectOutboundUrl,
+  type ApprovedOutboundHost,
+} from './destination.js';
 import { verifyAffiliateOutboundToken } from './token.js';
 
 /**
@@ -100,6 +106,22 @@ async function resolveSourceId(offer: OfferRow, db: DatabaseOrTransaction): Prom
     .where(eq(sourceRecords.id, offer.sourceRecordId))
     .limit(1);
   return row?.sourceId ?? null;
+}
+
+/** The hosts a source is by definition (`implicitOutboundHosts`), read from its config. */
+async function readImplicitHosts(
+  sourceId: string,
+  db: DatabaseOrTransaction,
+): Promise<readonly ApprovedOutboundHost[]> {
+  const [sourceConfig] = await db
+    .select({
+      provider: catalogSourceConfigs.provider,
+      sourceAccountRef: catalogSourceConfigs.sourceAccountRef,
+    })
+    .from(catalogSourceConfigs)
+    .where(eq(catalogSourceConfigs.sourceId, sourceId))
+    .limit(1);
+  return sourceConfig === undefined ? [] : implicitOutboundHosts(sourceConfig);
 }
 
 function retentionDeadline(now: Date): Date {
@@ -210,7 +232,13 @@ export async function resolveOutboundRedirect(
     return record({ kind: 'refused', reason: 'no_destination' });
   }
 
-  const approvedHosts = sourceId === null ? [] : await listApprovedOutboundHosts(sourceId, db);
+  const approvedHosts =
+    sourceId === null
+      ? []
+      : [
+          ...(await listApprovedOutboundHosts(sourceId, db)),
+          ...(await readImplicitHosts(sourceId, db)),
+        ];
   const admission = admitOutboundDestination({
     url,
     affiliateNetwork: offer.affiliateNetwork,
