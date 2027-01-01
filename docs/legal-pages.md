@@ -12,6 +12,10 @@ ranking disclosure (DSA Article 27, P2B Regulation Article 5).
 
 Both are in `APP_ROUTES` (`packages/frontend/public/_seo.js`), or the Worker answers 404.
 
+`/terms/buyers` and `/terms/sellers` are also listed in the `static` sitemap (`STATIC_LEGAL_PATHS` in
+`packages/backend/src/services/seo/sitemap.ts`), at the same canonical the page sets for itself;
+`legal-sitemap.test.ts` keeps that list, the screens and `APP_ROUTES` in step.
+
 ## Legal text is not locale-bundle copy
 
 The documents live in `packages/frontend/lib/legal/` and are resolved by

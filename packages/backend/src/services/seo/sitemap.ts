@@ -83,6 +83,19 @@ export const ROUTE_BY_COLLECTION = Object.freeze({
 } as const);
 
 /**
+ * The static legal pages the `static` sitemap lists beside its hubs: the Buyer Terms and
+ * the Seller Terms (`packages/frontend/app/(app)/terms/`).
+ *
+ * They are literal paths, not resolved routes, on purpose: they carry no catalogue data for
+ * a resolver to compose a document from (see `NON_PUBLIC_SCREENS` in
+ * `__tests__/seo-routes.test.ts`), and each page sets its own canonical, the same
+ * `https://mercaria.co<path>` this list yields. `legal-sitemap.test.ts` keeps the three
+ * (this list, the screens, the Worker's `APP_ROUTES`) in step, so a page cannot be advertised
+ * to a crawler while the Worker answers it 404.
+ */
+export const STATIC_LEGAL_PATHS = Object.freeze(['/terms/buyers', '/terms/sellers'] as const);
+
+/**
  * A canonical lifecycle status → the two policy inputs it decides.
  *
  * `merged` is an identity fact and `suppressed` is a moderation one, and they
