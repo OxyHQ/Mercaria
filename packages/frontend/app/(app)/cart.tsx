@@ -30,7 +30,6 @@ import { useCart, useUpdateCartItem, useRemoveCartItem } from '@/lib/hooks/use-c
 import { useGuestCredential } from '@/lib/stores/guest-credential-store';
 import { useFeed } from '@/lib/hooks/use-feed';
 import { useTranslation } from '@/lib/i18n';
-import { BuyerTermsLink } from '@/components/legal/LegalLinks';
 
 /** Vendor logo edge length (px) in the cart-group header. */
 const VENDOR_LOGO_SIZE = 40;
@@ -482,9 +481,6 @@ export default function CartScreen() {
         <title>{t('cart.pageTitle')}</title>
       </Head>
       <CartBody />
-      <View className="items-center pb-6 pt-2">
-        <BuyerTermsLink />
-      </View>
     </ScreenShell>
   );
 }

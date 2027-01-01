@@ -1748,8 +1748,6 @@
         "removeStore": "移除我的店铺",
         "sourceCode": "源代码",
         "mention": "Mention",
-        "buyerTerms": "买家条款",
-        "sellerTerms": "卖家条款",
         "priceTrackerNotice": "价格追踪说明"
       },
       "madeBy": "Mercaria 由 %{maker} 打造。"
@@ -2149,7 +2147,6 @@
       "sensitiveAttributes": "敏感个人属性"
     },
     "paidBody": "如果某个结果是付费展示位，会予以标注。",
-    "termsLink": "阅读买家条款",
     "howItWorksLink": "排序如何运作"
   }
 }

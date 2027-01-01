@@ -1766,8 +1766,6 @@
         "removeStore": "Elimina la meva botiga",
         "sourceCode": "Codi font",
         "mention": "Mention",
-        "buyerTerms": "Condicions per a compradors",
-        "sellerTerms": "Condicions per a venedors",
         "priceTrackerNotice": "Avís del comparador de preus"
       },
       "madeBy": "Mercaria és un producte de %{maker}."
@@ -2167,7 +2165,6 @@
       "sensitiveAttributes": "Els atributs personals sensibles"
     },
     "paidBody": "Si un resultat és posicionament de pagament, s'etiqueta com a tal.",
-    "termsLink": "Llegeix les Condicions per a compradors",
     "howItWorksLink": "Com funciona la classificació"
   }
 }
