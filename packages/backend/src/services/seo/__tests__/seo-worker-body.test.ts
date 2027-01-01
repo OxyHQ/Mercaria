@@ -13,7 +13,7 @@
  *  3. A failed sitemap fetch serves the last known good sitemap.
  */
 
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import worker, { injectSeoBody, isCatalogPath } from '../../../../../frontend/public/_worker.js';
 import { composeDocument } from '../document.js';
 import { renderSeoHead } from '../head.js';
@@ -92,7 +92,10 @@ function memoryCache() {
   };
 }
 
-function runWorker(request: Request, ctx = { waitUntil: vi.fn() }) {
+function runWorker(
+  request: Request,
+  ctx: { waitUntil: (promise: Promise<unknown>) => void } = makeCtx(),
+) {
   const env = {
     SEO_API_ORIGIN: API,
     ASSETS: {
@@ -103,9 +106,32 @@ function runWorker(request: Request, ctx = { waitUntil: vi.fn() }) {
   return worker.fetch(request, env, ctx);
 }
 
+/**
+ * Global stubs WITHOUT vitest's `vi.stubGlobal`: this file also runs under
+ * `bun test` (the runtime production serves on), whose `vi` has no
+ * `stubGlobal`/`unstubAllGlobals`, so the stubs are plain assignments that
+ * `afterEach` puts back.
+ */
+type GlobalSlot = 'fetch' | 'caches';
+const originals = new Map<GlobalSlot, unknown>();
+
+function stubGlobal(name: GlobalSlot, value: unknown): void {
+  if (!originals.has(name)) originals.set(name, (globalThis as Record<string, unknown>)[name]);
+  Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
+}
+
 afterEach(() => {
-  vi.unstubAllGlobals();
+  for (const [name, value] of originals) {
+    Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
+  }
+  originals.clear();
 });
+
+/** A `ctx.waitUntil` that remembers what it was given, so a test can await it. */
+function makeCtx() {
+  const pending: Promise<unknown>[] = [];
+  return { waitUntil: (promise: Promise<unknown>) => void pending.push(promise), pending };
+}
 
 describe('injectSeoBody', () => {
   it('puts the body inside #root, once', () => {
@@ -138,7 +164,7 @@ describe('isCatalogPath', () => {
 
 describe('a catalog page without JavaScript', () => {
   it('carries its h1, offer table and a crawlable link in the HTML', async () => {
-    vi.stubGlobal('fetch', async () => apiJson(documentPayload()));
+    stubGlobal('fetch', async () => apiJson(documentPayload()));
     const response = await runWorker(navigation('/p/iphone-16-pro'));
     const html = await response.text();
     expect(response.status).toBe(200);
@@ -159,14 +185,14 @@ describe('a catalog page without JavaScript', () => {
 
 describe('when the SEO API is not answering', () => {
   it('serves the shell unchanged when the routes are switched off (404)', async () => {
-    vi.stubGlobal('fetch', async () => new Response('Not found', { status: 404 }));
+    stubGlobal('fetch', async () => new Response('Not found', { status: 404 }));
     const response = await runWorker(navigation('/p/iphone-16-pro'));
     expect(response.status).toBe(200);
     expect(await response.text()).toBe(SHELL);
   });
 
   it('answers a catalog page with 503 and Retry-After when the API errors', async () => {
-    vi.stubGlobal('fetch', async () => new Response('boom', { status: 500 }));
+    stubGlobal('fetch', async () => new Response('boom', { status: 500 }));
     const response = await runWorker(navigation('/p/iphone-16-pro'));
     expect(response.status).toBe(503);
     expect(response.headers.get('retry-after')).toBe('120');
@@ -175,14 +201,14 @@ describe('when the SEO API is not answering', () => {
   });
 
   it('answers a catalog page with 503 when the API times out', async () => {
-    vi.stubGlobal('fetch', async () => {
+    stubGlobal('fetch', async () => {
       throw new DOMException('timed out', 'TimeoutError');
     });
     expect((await runWorker(navigation('/stores/the-oxy-store'))).status).toBe(503);
   });
 
   it('still serves a private or app-only screen as the shell', async () => {
-    vi.stubGlobal('fetch', async () => new Response('boom', { status: 500 }));
+    stubGlobal('fetch', async () => new Response('boom', { status: 500 }));
     const response = await runWorker(navigation('/cart'));
     expect(response.status).toBe(200);
     expect(await response.text()).toBe(SHELL);
@@ -190,16 +216,16 @@ describe('when the SEO API is not answering', () => {
 
   it('serves the last good rendering of the SAME page when there is one', async () => {
     const cache = memoryCache();
-    vi.stubGlobal('caches', cache);
-    const ctx = { waitUntil: vi.fn() };
+    stubGlobal('caches', cache);
+    const ctx = makeCtx();
 
-    vi.stubGlobal('fetch', async () => apiJson(documentPayload()));
+    stubGlobal('fetch', async () => apiJson(documentPayload()));
     const fresh = await runWorker(navigation('/p/iphone-16-pro'), ctx);
     expect(fresh.status).toBe(200);
-    await Promise.all(ctx.waitUntil.mock.calls.map(([promise]) => promise));
+    await Promise.all(ctx.pending);
     expect(cache.store.size).toBe(1);
 
-    vi.stubGlobal('fetch', async () => new Response('boom', { status: 502 }));
+    stubGlobal('fetch', async () => new Response('boom', { status: 502 }));
     const stale = await runWorker(navigation('/p/iphone-16-pro'));
     expect(stale.status).toBe(200);
     expect(stale.headers.get('x-seo-cache')).toBe('stale');
@@ -213,7 +239,7 @@ describe('when the SEO API is not answering', () => {
 
 describe('a product that does not exist', () => {
   it('answers 404 and noindex', async () => {
-    vi.stubGlobal('fetch', async () => apiJson({ outcome: 'not_found' }));
+    stubGlobal('fetch', async () => apiJson({ outcome: 'not_found' }));
     const response = await runWorker(navigation('/p/this-product-does-not-exist'));
     expect(response.status).toBe(404);
     expect(response.headers.get('x-robots-tag')).toBe('noindex');
@@ -223,27 +249,27 @@ describe('a product that does not exist', () => {
 describe('sitemaps', () => {
   it('serves the last known good sitemap when the API fails', async () => {
     const cache = memoryCache();
-    vi.stubGlobal('caches', cache);
-    const ctx = { waitUntil: vi.fn() };
+    stubGlobal('caches', cache);
+    const ctx = makeCtx();
     const xml = '<?xml version="1.0"?><sitemapindex></sitemapindex>';
 
-    vi.stubGlobal(
+    stubGlobal(
       'fetch',
       async () =>
         new Response(xml, { status: 200, headers: { 'content-type': 'application/xml' } }),
     );
     const good = await runWorker(new Request(`${ORIGIN}/sitemap.xml`), ctx);
     expect(await good.text()).toBe(xml);
-    await Promise.all(ctx.waitUntil.mock.calls.map(([promise]) => promise));
+    await Promise.all(ctx.pending);
 
-    vi.stubGlobal('fetch', async () => new Response('boom', { status: 500 }));
+    stubGlobal('fetch', async () => new Response('boom', { status: 500 }));
     const fallback = await runWorker(new Request(`${ORIGIN}/sitemap.xml`));
     expect(fallback.status).toBe(200);
     expect(await fallback.text()).toBe(xml);
   });
 
   it('answers 404 for a sitemap page it never had', async () => {
-    vi.stubGlobal('fetch', async () => new Response('boom', { status: 500 }));
+    stubGlobal('fetch', async () => new Response('boom', { status: 500 }));
     const response = await runWorker(new Request(`${ORIGIN}/sitemaps/products/3.xml`));
     expect(response.status).toBe(404);
   });
