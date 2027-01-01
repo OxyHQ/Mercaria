@@ -1711,6 +1711,70 @@
         "failed": "No s'ha pogut calcular aquest exemple"
       }
     },
+    "dac7": {
+      "documentTitle": "Informació fiscal (DAC7) | Wholesale by Mercaria",
+      "title": "Informació fiscal (DAC7)",
+      "subtitle": "Mercaria pot haver de comunicar les teves vendes a l'administració tributària.",
+      "why": "La normativa de la UE (DAC7) obliga Mercaria a comunicar les vendes d'alguns venedors a l'administració tributària. No es comunica als qui van vendre menys de 30 articles per no més de 2.000 EUR en un any.",
+      "loadFailed": "No s'ha pogut carregar la teva informació fiscal",
+      "request": {
+        "heading": "Necessitem la teva informació fiscal",
+        "body": "Et vam demanar les teves dades fiscals de %{year} el %{date}. Si després del %{eligible} continuem sense res, potser hàgim d'aturar les noves vendes fins que les facilitis."
+      },
+      "stopped": {
+        "heading": "Les noves vendes estan aturades",
+        "body": "No vam rebre la teva informació fiscal a temps, així que les noves vendes estan aturades. En desar les teves dades, la mesura s'aixeca a l'instant."
+      },
+      "profile": {
+        "heading": "Registrat",
+        "summary": "NIF %{tin} (%{country}) · Compte %{account}",
+        "updated": "Desat per última vegada el %{date}",
+        "retype": "Per la teva seguretat només mostrem el final d'aquests números. Torna a introduir el NIF i el compte cada vegada que desis."
+      },
+      "sellerKindLabel": "Qui és el venedor?",
+      "kind": {
+        "entity": "Una empresa o organització",
+        "individual": "Una persona física"
+      },
+      "tinLabel": "Número d'identificació fiscal (NIF)",
+      "tinCountryLabel": "País que va emetre el NIF (dues lletres, per exemple ES)",
+      "vatLabel": "Número d'IVA (opcional)",
+      "dateOfBirthLabel": "Data de naixement (AAAA-MM-DD)",
+      "registrationLabel": "Número de registre mercantil",
+      "addressHeading": "Adreça principal",
+      "line1Label": "Adreça, línia 1",
+      "line2Label": "Adreça, línia 2 (opcional)",
+      "cityLabel": "Ciutat",
+      "regionLabel": "Regió (opcional)",
+      "postalCodeLabel": "Codi postal",
+      "countryLabel": "País (dues lletres, per exemple ES)",
+      "accountLabel": "Identificador del compte financer (IBAN o equivalent)",
+      "errors": {
+        "required": "Aquest camp és obligatori",
+        "country": "Fes servir un codi de país de dues lletres",
+        "date": "Fes servir una data real amb el format AAAA-MM-DD"
+      },
+      "save": "Desa la informació fiscal",
+      "saved": "Informació fiscal desada",
+      "saveFailed": "No s'ha pogut desar la teva informació fiscal",
+      "year": {
+        "heading": "Les teves vendes per any",
+        "none": "Encara no hi ha vendes per comunicar.",
+        "title": "%{year}",
+        "sales": "%{count} articles venuts",
+        "consideration": "Valor de les vendes: %{amount}",
+        "fees": "Comissions retingudes: %{amount}",
+        "profileOnFile": "Informació fiscal registrada",
+        "needsProfile": "Afegeix la teva informació fiscal perquè puguem comunicar aquest any.",
+        "profileNotNeeded": "No cal informació fiscal aquest any",
+        "standing": {
+          "exempt": "No es comunica: menys de 30 articles i no més de 2.000 EUR",
+          "reportable": "Es comunica a l'administració tributària",
+          "undetermined": "No ho podem saber només amb euros, així que aquest any es tracta com a comunicable",
+          "noSales": "No s'ha venut res"
+        }
+      }
+    },
     "locations": {
       "createFailed": "No s'ha pogut crear la ubicació",
       "created": "Ubicació creada",
@@ -2278,6 +2342,10 @@
       "trader": {
         "label": "Informació legal i de comerciant",
         "description": "Qui ets com a venedor, visible per als compradors i verificat abans de vendre"
+      },
+      "dac7": {
+        "label": "Informació fiscal (DAC7)",
+        "description": "Les dades fiscals que potser hàgim de comunicar a l'administració tributària"
       }
     },
     "store": {

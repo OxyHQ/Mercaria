@@ -2195,7 +2195,8 @@
       "signIn": "Connectez-vous pour gérer vos informations de vendeur.",
       "loadFailed": "Nous n’avons pas pu charger vos informations de vendeur. Veuillez réessayer.",
       "changeDeclaration": "Modifier ma déclaration",
-      "link": "Informations de vendeur"
+      "link": "Informations de vendeur",
+      "taxLink": "Informations fiscales (DAC7)"
     },
     "history": {
       "heading": "Historique des déclarations",
@@ -2264,7 +2265,102 @@
       "reprompt": "Votre activité de vente suggère que vous pourriez être un professionnel. Veuillez confirmer si vous êtes un professionnel ou un vendeur particulier.",
       "verification": "Les professionnels doivent terminer la vérification avant de proposer des articles à des consommateurs.",
       "suspended": "Votre possibilité de vendre à des consommateurs est suspendue. Écrivez à legal@oxy.so.",
-      "action": "Aller aux informations de vendeur"
+      "action": "Aller aux informations de vendeur",
+      "dac7": "Nous avons besoin de vos informations fiscales avant que vous puissiez mettre de nouveau des articles en vente. Ajoutez-les sur la page des informations fiscales."
+    }
+  },
+  "dac7": {
+    "screen": {
+      "documentTitle": "Informations fiscales | Mercaria",
+      "heading": "Informations fiscales",
+      "signIn": "Connectez-vous pour gérer vos informations fiscales.",
+      "why": "Les règles de l'UE (DAC7) obligent Mercaria à déclarer à l'administration fiscale les ventes de certains vendeurs. Les vendeurs ayant vendu moins de 30 articles pour 2 000 EUR au plus dans l'année ne sont pas déclarés.",
+      "threshold": "Vous pouvez ajouter vos informations à tout moment. Nous ne les utilisons que pour cette déclaration.",
+      "loadFailed": "Nous n'avons pas pu charger vos informations fiscales. Veuillez réessayer.",
+      "backLink": "Retour aux informations vendeur"
+    },
+    "request": {
+      "heading": "Nous vous avons demandé vos informations fiscales pour %{year}",
+      "stoppedHeading": "Les nouvelles ventes sont suspendues jusqu'à ce que nous ayons vos informations fiscales (%{year})",
+      "stoppedBody": "Nous n'avons pas reçu vos informations fiscales après notre demande et deux rappels ; les nouvelles ventes sont donc suspendues. Enregistrer le formulaire ci-dessous lève la suspension immédiatement.",
+      "requestedOn": "Nous les avons demandées le %{date}.",
+      "firstReminder": "Premier rappel envoyé le %{date}.",
+      "noFirstReminder": "Aucun premier rappel envoyé pour l'instant.",
+      "secondReminder": "Second rappel envoyé le %{date}.",
+      "noSecondReminder": "Aucun second rappel envoyé pour l'instant.",
+      "stopAfter": "Si nous n'avons toujours rien, les nouvelles ventes pourront être suspendues après le %{date}."
+    },
+    "profile": {
+      "heading": "Ce que nous avons enregistré",
+      "tin": "Numéro fiscal : %{masked} (délivré par %{country})",
+      "vat": "Numéro de TVA : %{value}",
+      "dateOfBirthProvided": "Date de naissance : fournie",
+      "registration": "Numéro d'immatriculation : %{value}",
+      "address": "Adresse : %{line1}, %{postalCode} %{city}, %{country}",
+      "account": "Compte financier : %{masked}",
+      "update": "Mettre à jour mes informations"
+    },
+    "form": {
+      "heading": "Vos informations fiscales",
+      "kind": {
+        "label": "Je vends en tant que",
+        "individual": "Particulier",
+        "entity": "Entreprise ou autre entité"
+      },
+      "tin": "Numéro d'identification fiscale (NIF)",
+      "tinCountry": "Pays ayant délivré le NIF (2 lettres, par exemple FR)",
+      "vatNumber": "Numéro de TVA (facultatif)",
+      "dateOfBirth": "Date de naissance (AAAA-MM-JJ)",
+      "businessRegistrationNumber": "Numéro d'immatriculation de l'entreprise",
+      "addressLine1": "Adresse, ligne 1",
+      "addressLine2": "Adresse, ligne 2 (facultatif)",
+      "city": "Ville",
+      "region": "Région (facultatif)",
+      "postalCode": "Code postal",
+      "country": "Pays (2 lettres, par exemple FR)",
+      "financialAccount": "Numéro de compte financier (IBAN ou équivalent)",
+      "retype": "Enregistré : %{masked}. Saisissez-le à nouveau pour le modifier.",
+      "save": "Enregistrer",
+      "cancel": "Annuler",
+      "saveFailed": "Nous n'avons pas pu enregistrer vos informations fiscales. Vérifiez les champs et réessayez."
+    },
+    "error": {
+      "tin": "Saisissez votre numéro d'identification fiscale.",
+      "tinCountry": "Saisissez le code à 2 lettres du pays qui l'a délivré.",
+      "dateOfBirth": "Saisissez une date de naissance valide au format AAAA-MM-JJ.",
+      "businessRegistrationNumber": "Saisissez le numéro d'immatriculation de l'entreprise.",
+      "line1": "Saisissez la première ligne de votre adresse.",
+      "city": "Saisissez votre ville.",
+      "postalCode": "Saisissez votre code postal.",
+      "country": "Saisissez votre code pays à 2 lettres.",
+      "financialAccount": "Saisissez un numéro de compte valide : lettres et chiffres uniquement, de 8 à 64 caractères."
+    },
+    "years": {
+      "heading": "Vos ventes par année",
+      "empty": "Vous n'avez pas encore de ventes à déclarer."
+    },
+    "year": {
+      "heading": "Vos ventes en %{year}",
+      "outcome": {
+        "noSales": "Vous n'avez réalisé aucune vente cette année, il n'y a donc rien à déclarer.",
+        "exempt": "Vous avez vendu moins de 30 articles pour 2 000 EUR au plus : vous n'êtes pas déclaré.",
+        "undetermined": "Certaines de vos ventes sont dans une devise autre que l'euro : nous ne pouvons pas confirmer que vous êtes sous les seuils et nous traitons cette année comme déclarable.",
+        "reportable": "Cette année est déclarée à l'administration fiscale."
+      },
+      "profileOnFile": "Vos informations fiscales sont enregistrées.",
+      "profileMissing": "Nous n'avons pas encore vos informations fiscales.",
+      "totalSales": "Articles vendus : %{count}",
+      "consideration": "Versé à vous : %{amount}",
+      "fees": "Frais retenus : %{amount}",
+      "quarter": "T%{quarter} : articles vendus %{count} ; versé à vous %{consideration} ; frais retenus %{fees}"
+    },
+    "copy": {
+      "show": "Afficher ma copie de ce que nous déclarons pour %{year}",
+      "hide": "Masquer ma copie pour %{year}",
+      "heading": "Votre copie de ce que nous déclarons pour %{year}",
+      "note": "Voici ce que nous conservons pour la déclaration. Votre numéro fiscal et votre numéro de compte sont masqués.",
+      "loadFailed": "Nous n'avons pas pu charger votre copie. Veuillez réessayer.",
+      "noProfile": "Nous ne pouvons pas vous déclarer tant que vous n'avez pas ajouté vos informations fiscales."
     }
   },
   "priceTracker": {

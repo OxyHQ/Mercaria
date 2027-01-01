@@ -86,6 +86,7 @@ flowchart LR
         M_Replenishment_planning___89___replenishment_planning__["Replenishment planning (#89, `replenishment_planning`)"]
         M_Seller_compliance__DSA_Art__30_32_["Seller compliance (DSA Art. 30-32)"]
         M_Notice_and_action__DSA_Art__16__17__20__22_["Notice and action (DSA Art. 16, 17, 20, 22)"]
+        M_DAC7_reporting__Directive_2021_514_["DAC7 reporting (Directive 2021/514)"]
         M_Organization_migration_evidence["Organization migration evidence"]
         M_Taxonomy["Taxonomy"]
         M_Classification["Classification"]
@@ -253,7 +254,7 @@ Measured, not asserted. Every edge below is a `.insert(…)`, `.update(…)` or 
 the table's drizzle symbol, or a raw-SQL write naming it, found in a non-test module under
 `packages/backend/src`. The node on the left is the **directory** the writing module sits in.
 
-**37 modules**, **31 writing directories**,
+**38 modules**, **32 writing directories**,
 **5 tables written from more than one directory** and
 **5 written by no application code at all**. The exceptions are drawn by name,
 because they are the whole reason to look at this graph: `catalog-table-ownership.md` opens with
@@ -271,6 +272,7 @@ flowchart LR
     W_db_catalogLocalization["db/catalogLocalization"]
     W_db_catalogProposals["db/catalogProposals"]
     W_db_compatibility["db/compatibility"]
+    W_db_dac7["db/dac7"]
     W_db_dataExports["db/dataExports"]
     W_db_digital["db/digital"]
     W_db_digitalRetail["db/digitalRetail"]
@@ -301,6 +303,7 @@ flowchart LR
     M_Replenishment_planning___89___replenishment_planning__(["Replenishment planning (#89, `replenishment_planning`)"])
     M_Seller_compliance__DSA_Art__30_32_(["Seller compliance (DSA Art. 30-32)"])
     M_Notice_and_action__DSA_Art__16__17__20__22_(["Notice and action (DSA Art. 16, 17, 20, 22)"])
+    M_DAC7_reporting__Directive_2021_514_(["DAC7 reporting (Directive 2021/514)"])
     M_Organization_migration_evidence(["Organization migration evidence"])
     M_Taxonomy(["Taxonomy"])
     M_Classification(["Classification"])
@@ -342,6 +345,7 @@ flowchart LR
     W_db_catalogProposals -->|"4"| M_Proposals
     W_db_catalogProposals -->|"1"| M_Variant_axes_and_claims
     W_db_compatibility -->|"7"| M_Compatibility
+    W_db_dac7 -->|"4"| M_DAC7_reporting__Directive_2021_514_
     W_db_dataExports -->|"2"| M_Store_data_exports__on_demand_and_scheduled_
     W_db_digital -->|"7"| M_Digital_deliverables
     W_db_digital -->|"8"| M_Digital_licences_and_buyer_rights
@@ -435,7 +439,7 @@ HTTP-reachability half, which no source scan can answer.
 
 ## 3. Cardinality, by module
 
-All 125 tables created by a migration at or after `0088`
+All 129 tables created by a migration at or after `0088`
 appear below exactly once, each under the module that owns it. Every relationship is a foreign
 key drizzle will emit; the label is the child columns and the `ON DELETE` action.
 
@@ -602,6 +606,27 @@ erDiagram
 | `trusted_flaggers` | `0200` | `db/dsaNotices` (insert/update) |
 | `dsa_statements_of_reasons` | `0200` | `db/dsaNotices` (insert) |
 | `dsa_complaints` | `0200` | `db/dsaNotices` (insert/update) |
+
+### DAC7 reporting (Directive 2021/514)
+
+```mermaid
+erDiagram
+    seller_tax_profiles {
+    }
+    dac7_seller_quarters {
+    }
+    dac7_collection_requests {
+    }
+    dac7_access_events {
+    }
+```
+
+| Table | Created by | Written by |
+|---|---|---|
+| `seller_tax_profiles` | `0201` | `db/dac7` (insert) |
+| `dac7_seller_quarters` | `0201` | `db/dac7` (delete/insert) |
+| `dac7_collection_requests` | `0201` | `db/dac7` (insert/update) |
+| `dac7_access_events` | `0201` | `db/dac7` (insert) |
 
 ### Organization migration evidence
 
@@ -1453,14 +1478,14 @@ moved. Every one of these is re-derived on each run and floored by the gate.
 
 | Fact | Value |
 |---|---|
-| Tables in the population | 125 |
-| Modules they are grouped into | 37 |
+| Tables in the population | 129 |
+| Modules they are grouped into | 38 |
 | Foreign keys out of an epic table | 221 |
 | Foreign keys into one, from outside the epic | 3 |
 | Pre-existing tables the epic attaches to | 28 |
 | Relationships the schema proves are 1:1 | 11 |
 | Relationships whose parent is optional (nullable FK) | 88 |
-| Directories that write an epic table | 31 |
+| Directories that write an epic table | 32 |
 | Tables written from more than one directory | 5 |
 | Tables no application code writes | 5 |
 

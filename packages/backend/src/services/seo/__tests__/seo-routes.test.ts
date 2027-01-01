@@ -70,6 +70,8 @@ const NON_PUBLIC_SCREENS: readonly string[] = [
   // (DSA Art. 16, 17, 20): read by reference or with the caller's credential, never indexed.
   'app/(app)/notices/[reference].tsx',
   'app/(app)/sell/statements.tsx',
+  // A seller's own DAC7 tax information and yearly summary (Directive 2021/514): account-private.
+  'app/(app)/sell/tax.tsx',
   // #1015's digital storefront, and THIS BLOCK IS MEANT TO EXPIRE. Unlike every
   // other entry in this list, these five are not excused because of what they are
   // — they are ordinary public browse and creator pages and they belong in the

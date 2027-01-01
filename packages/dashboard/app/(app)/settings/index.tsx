@@ -13,6 +13,7 @@ import {
   Receipt,
   FileDown,
   ShieldCheck,
+  FileText,
   ChevronRight,
   type LucideIcon,
 } from 'lucide-react-native';
@@ -121,6 +122,16 @@ const ITEMS: SettingsItem[] = [
     descriptionKey: 'settings.sections.trader.description',
     icon: ShieldCheck,
     href: '/settings/trader',
+    permission: 'store:manage',
+  },
+  // DAC7: the tax details Mercaria needs to report some sellers' yearly sales to the tax
+  // authority (Directive 2021/514). The store's tax identity, so `store:manage`.
+  {
+    key: 'dac7',
+    labelKey: 'settings.sections.dac7.label',
+    descriptionKey: 'settings.sections.dac7.description',
+    icon: FileText,
+    href: '/settings/dac7',
     permission: 'store:manage',
   },
   // Exporting the store's own data is free for every store and never part of a

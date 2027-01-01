@@ -2177,7 +2177,8 @@
       "signIn": "販売者情報を管理するにはサインインしてください。",
       "loadFailed": "販売者情報を読み込めませんでした。もう一度お試しください。",
       "changeDeclaration": "申告を変更する",
-      "link": "販売者情報"
+      "link": "販売者情報",
+      "taxLink": "税務情報（DAC7）"
     },
     "history": {
       "heading": "申告の履歴",
@@ -2246,7 +2247,102 @@
       "reprompt": "販売状況から、あなたは事業者である可能性があります。事業者か個人出品者かをご確認ください。",
       "verification": "事業者は、消費者に商品を提供する前に確認を完了する必要があります。",
       "suspended": "消費者への販売が停止されています。legal@oxy.so までご連絡ください。",
-      "action": "販売者情報へ移動"
+      "action": "販売者情報へ移動",
+      "dac7": "再び商品を出品するには、税務情報が必要です。税務情報のページで追加してください。"
+    }
+  },
+  "dac7": {
+    "screen": {
+      "documentTitle": "税務情報 | Mercaria",
+      "heading": "税務情報",
+      "signIn": "税務情報を管理するにはサインインしてください。",
+      "why": "EU の規則（DAC7）により、Mercaria は一部の出品者の販売を税務当局に報告する必要があります。1 年間の販売が 30 点未満で、かつ 2,000 ユーロ以下の出品者は報告の対象外です。",
+      "threshold": "情報はいつでも追加できます。この報告以外には使用しません。",
+      "loadFailed": "税務情報を読み込めませんでした。もう一度お試しください。",
+      "backLink": "出品者情報に戻る"
+    },
+    "request": {
+      "heading": "%{year} 年分の税務情報をお願いしています",
+      "stoppedHeading": "税務情報（%{year} 年分）を受け取るまで、新規の販売を停止しています",
+      "stoppedBody": "依頼と 2 回のリマインダーの後も税務情報を受け取れなかったため、新規の販売を停止しています。下のフォームを保存すると、すぐに解除されます。",
+      "requestedOn": "%{date} に依頼しました。",
+      "firstReminder": "%{date} に 1 回目のリマインダーを送信しました。",
+      "noFirstReminder": "1 回目のリマインダーはまだ送信していません。",
+      "secondReminder": "%{date} に 2 回目のリマインダーを送信しました。",
+      "noSecondReminder": "2 回目のリマインダーはまだ送信していません。",
+      "stopAfter": "それでも情報がない場合、%{date} 以降に新規の販売を停止することがあります。"
+    },
+    "profile": {
+      "heading": "登録されている情報",
+      "tin": "納税者番号：%{masked}（発行国：%{country}）",
+      "vat": "VAT 番号：%{value}",
+      "dateOfBirthProvided": "生年月日：提出済み",
+      "registration": "事業登録番号：%{value}",
+      "address": "住所：%{line1}、%{postalCode} %{city}、%{country}",
+      "account": "金融口座：%{masked}",
+      "update": "情報を更新する"
+    },
+    "form": {
+      "heading": "税務情報",
+      "kind": {
+        "label": "販売の立場",
+        "individual": "個人",
+        "entity": "事業者またはその他の団体"
+      },
+      "tin": "納税者番号（TIN）",
+      "tinCountry": "TIN の発行国（2 文字、例：ES）",
+      "vatNumber": "VAT 番号（任意）",
+      "dateOfBirth": "生年月日（YYYY-MM-DD）",
+      "businessRegistrationNumber": "事業登録番号",
+      "addressLine1": "住所 1 行目",
+      "addressLine2": "住所 2 行目（任意）",
+      "city": "市区町村",
+      "region": "地域（任意）",
+      "postalCode": "郵便番号",
+      "country": "国（2 文字、例：ES）",
+      "financialAccount": "金融口座番号（IBAN または同等のもの）",
+      "retype": "登録済み：%{masked}。変更するには入力し直してください。",
+      "save": "保存",
+      "cancel": "キャンセル",
+      "saveFailed": "税務情報を保存できませんでした。入力内容を確認して、もう一度お試しください。"
+    },
+    "error": {
+      "tin": "納税者番号を入力してください。",
+      "tinCountry": "発行国の 2 文字コードを入力してください。",
+      "dateOfBirth": "YYYY-MM-DD 形式で有効な生年月日を入力してください。",
+      "businessRegistrationNumber": "事業登録番号を入力してください。",
+      "line1": "住所の 1 行目を入力してください。",
+      "city": "市区町村を入力してください。",
+      "postalCode": "郵便番号を入力してください。",
+      "country": "国の 2 文字コードを入力してください。",
+      "financialAccount": "有効な口座番号を入力してください。英数字のみ、8〜64 文字です。"
+    },
+    "years": {
+      "heading": "年ごとの販売",
+      "empty": "報告すべき販売はまだありません。"
+    },
+    "year": {
+      "heading": "%{year} 年の販売",
+      "outcome": {
+        "noSales": "今年は販売がなかったため、報告するものはありません。",
+        "exempt": "販売が 30 点未満で 2,000 ユーロ以下のため、報告の対象外です。",
+        "undetermined": "一部の販売がユーロ以外の通貨のため、基準を下回っていることを確認できません。この年は報告対象として扱います。",
+        "reportable": "この年は税務当局に報告されます。"
+      },
+      "profileOnFile": "税務情報は登録済みです。",
+      "profileMissing": "税務情報はまだ登録されていません。",
+      "totalSales": "販売点数：%{count}",
+      "consideration": "お支払い額：%{amount}",
+      "fees": "差し引かれた手数料：%{amount}",
+      "quarter": "第 %{quarter} 四半期：販売点数 %{count}、お支払い額 %{consideration}、差し引かれた手数料 %{fees}"
+    },
+    "copy": {
+      "show": "%{year} 年に報告する内容の控えを表示",
+      "hide": "%{year} 年の控えを非表示",
+      "heading": "%{year} 年に報告する内容の控え",
+      "note": "報告のために保管している内容です。納税者番号と口座番号は非表示です。",
+      "loadFailed": "控えを読み込めませんでした。もう一度お試しください。",
+      "noProfile": "税務情報を追加していただくまで、報告することができません。"
     }
   },
   "priceTracker": {

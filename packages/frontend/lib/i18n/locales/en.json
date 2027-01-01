@@ -2178,7 +2178,8 @@
       "signIn": "Sign in to manage your seller information.",
       "loadFailed": "We could not load your seller information. Please try again.",
       "changeDeclaration": "Change my declaration",
-      "link": "Seller information"
+      "link": "Seller information",
+      "taxLink": "Tax information (DAC7)"
     },
     "history": {
       "heading": "Declaration history",
@@ -2247,7 +2248,102 @@
       "reprompt": "Your selling activity suggests you may be a trader. Please confirm whether you are a trader or a private seller.",
       "verification": "Traders must complete verification before offering items to consumers.",
       "suspended": "Your ability to sell to consumers is suspended. Contact legal@oxy.so.",
-      "action": "Go to seller information"
+      "action": "Go to seller information",
+      "dac7": "We need your tax information before you can list items again. Add it on the tax information page."
+    }
+  },
+  "dac7": {
+    "screen": {
+      "documentTitle": "Tax information | Mercaria",
+      "heading": "Tax information",
+      "signIn": "Sign in to manage your tax information.",
+      "why": "EU rules (DAC7) require Mercaria to report some sellers' sales to the tax authority. Sellers who sold fewer than 30 items for no more than EUR 2,000 in a year are not reported.",
+      "threshold": "You can add your details at any time. We use them only for this report.",
+      "loadFailed": "We could not load your tax information. Please try again.",
+      "backLink": "Back to seller information"
+    },
+    "request": {
+      "heading": "We have asked for your tax information for %{year}",
+      "stoppedHeading": "New sales are stopped until we have your tax information (%{year})",
+      "stoppedBody": "We did not receive your tax information after our request and two reminders, so new sales are stopped. Saving the form below lifts this at once.",
+      "requestedOn": "We asked on %{date}.",
+      "firstReminder": "First reminder sent on %{date}.",
+      "noFirstReminder": "No first reminder sent yet.",
+      "secondReminder": "Second reminder sent on %{date}.",
+      "noSecondReminder": "No second reminder sent yet.",
+      "stopAfter": "If we still have nothing, new sales may be stopped after %{date}."
+    },
+    "profile": {
+      "heading": "What we have on file",
+      "tin": "Tax ID: %{masked} (issued by %{country})",
+      "vat": "VAT number: %{value}",
+      "dateOfBirthProvided": "Date of birth: provided",
+      "registration": "Business registration number: %{value}",
+      "address": "Address: %{line1}, %{postalCode} %{city}, %{country}",
+      "account": "Financial account: %{masked}",
+      "update": "Update my details"
+    },
+    "form": {
+      "heading": "Your tax details",
+      "kind": {
+        "label": "I am selling as",
+        "individual": "An individual",
+        "entity": "A business or other entity"
+      },
+      "tin": "Tax identification number (TIN)",
+      "tinCountry": "Country that issued the TIN (2 letters, for example ES)",
+      "vatNumber": "VAT number (optional)",
+      "dateOfBirth": "Date of birth (YYYY-MM-DD)",
+      "businessRegistrationNumber": "Business registration number",
+      "addressLine1": "Address line 1",
+      "addressLine2": "Address line 2 (optional)",
+      "city": "City",
+      "region": "Region (optional)",
+      "postalCode": "Postal code",
+      "country": "Country (2 letters, for example ES)",
+      "financialAccount": "Financial account number (IBAN or equivalent)",
+      "retype": "On file: %{masked}. Type it again to change it.",
+      "save": "Save",
+      "cancel": "Cancel",
+      "saveFailed": "We could not save your tax information. Check the fields and try again."
+    },
+    "error": {
+      "tin": "Enter your tax identification number.",
+      "tinCountry": "Enter the 2-letter code of the country that issued it.",
+      "dateOfBirth": "Enter a valid date of birth as YYYY-MM-DD.",
+      "businessRegistrationNumber": "Enter the business registration number.",
+      "line1": "Enter the first line of your address.",
+      "city": "Enter your city.",
+      "postalCode": "Enter your postal code.",
+      "country": "Enter your 2-letter country code.",
+      "financialAccount": "Enter a valid account number: letters and digits only, 8 to 64 characters."
+    },
+    "years": {
+      "heading": "Your sales by year",
+      "empty": "You have no sales to report yet."
+    },
+    "year": {
+      "heading": "Your sales in %{year}",
+      "outcome": {
+        "noSales": "You made no sales this year, so there is nothing to report.",
+        "exempt": "You sold fewer than 30 items for no more than EUR 2,000, so you are not reported.",
+        "undetermined": "Some of your sales are in a currency other than the euro, so we cannot confirm you are below the limits and we treat this year as reported.",
+        "reportable": "This year is reported to the tax authority."
+      },
+      "profileOnFile": "Your tax details are on file.",
+      "profileMissing": "We do not have your tax details yet.",
+      "totalSales": "Items sold: %{count}",
+      "consideration": "Paid to you: %{amount}",
+      "fees": "Fees withheld: %{amount}",
+      "quarter": "Q%{quarter}: items sold %{count}; paid to you %{consideration}; fees withheld %{fees}"
+    },
+    "copy": {
+      "show": "Show my copy of what we report for %{year}",
+      "hide": "Hide my copy for %{year}",
+      "heading": "Your copy of what we report for %{year}",
+      "note": "This is what we hold for the report. Your tax ID and account number are hidden.",
+      "loadFailed": "We could not load your copy. Please try again.",
+      "noProfile": "We cannot report you until you add your tax details."
     }
   },
   "priceTracker": {

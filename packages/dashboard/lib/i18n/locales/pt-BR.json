@@ -1711,6 +1711,70 @@
         "failed": "Não foi possível calcular esse exemplo"
       }
     },
+    "dac7": {
+      "documentTitle": "Informações fiscais (DAC7) | Wholesale by Mercaria",
+      "title": "Informações fiscais (DAC7)",
+      "subtitle": "A Mercaria pode ter de informar suas vendas à autoridade tributária.",
+      "why": "As regras da UE (DAC7) exigem que a Mercaria informe à autoridade tributária as vendas de alguns vendedores. Quem vendeu menos de 30 itens por no máximo 2.000 EUR em um ano não é informado.",
+      "loadFailed": "Não foi possível carregar suas informações fiscais",
+      "request": {
+        "heading": "Precisamos das suas informações fiscais",
+        "body": "Pedimos seus dados fiscais de %{year} em %{date}. Se depois de %{eligible} ainda não tivermos nada, talvez tenhamos de suspender novas vendas até que você os envie."
+      },
+      "stopped": {
+        "heading": "Novas vendas estão suspensas",
+        "body": "Não recebemos suas informações fiscais a tempo, por isso as novas vendas estão suspensas. Salvar seus dados remove a suspensão imediatamente."
+      },
+      "profile": {
+        "heading": "Cadastrado",
+        "summary": "ID fiscal %{tin} (%{country}) · Conta %{account}",
+        "updated": "Salvo pela última vez em %{date}",
+        "retype": "Por segurança, mostramos apenas o final desses números. Digite o ID fiscal e a conta novamente a cada vez que salvar."
+      },
+      "sellerKindLabel": "Quem é o vendedor?",
+      "kind": {
+        "entity": "Uma empresa ou organização",
+        "individual": "Uma pessoa física"
+      },
+      "tinLabel": "Número de identificação fiscal (TIN)",
+      "tinCountryLabel": "País que emitiu o TIN (duas letras, por exemplo ES)",
+      "vatLabel": "Número de IVA (opcional)",
+      "dateOfBirthLabel": "Data de nascimento (AAAA-MM-DD)",
+      "registrationLabel": "Número de registro da empresa",
+      "addressHeading": "Endereço principal",
+      "line1Label": "Endereço, linha 1",
+      "line2Label": "Endereço, linha 2 (opcional)",
+      "cityLabel": "Cidade",
+      "regionLabel": "Região (opcional)",
+      "postalCodeLabel": "Código postal",
+      "countryLabel": "País (duas letras, por exemplo ES)",
+      "accountLabel": "Identificador da conta financeira (IBAN ou equivalente)",
+      "errors": {
+        "required": "Este campo é obrigatório",
+        "country": "Use um código de país de duas letras",
+        "date": "Use uma data real no formato AAAA-MM-DD"
+      },
+      "save": "Salvar informações fiscais",
+      "saved": "Informações fiscais salvas",
+      "saveFailed": "Não foi possível salvar suas informações fiscais",
+      "year": {
+        "heading": "Suas vendas por ano",
+        "none": "Ainda não há vendas a informar.",
+        "title": "%{year}",
+        "sales": "%{count} itens vendidos",
+        "consideration": "Valor das vendas: %{amount}",
+        "fees": "Taxas retidas: %{amount}",
+        "profileOnFile": "Informações fiscais cadastradas",
+        "needsProfile": "Adicione suas informações fiscais para que possamos informar este ano.",
+        "profileNotNeeded": "Nenhuma informação fiscal necessária neste ano",
+        "standing": {
+          "exempt": "Não informado: menos de 30 itens e no máximo 2.000 EUR",
+          "reportable": "Informado à autoridade tributária",
+          "undetermined": "Só com euros não dá para saber, então este ano é tratado como informável",
+          "noSales": "Nada vendido"
+        }
+      }
+    },
     "locations": {
       "createFailed": "Não foi possível criar o local",
       "created": "Local criado",
@@ -2278,6 +2342,10 @@
       "trader": {
         "label": "Informações legais e de comerciante",
         "description": "Quem você é como vendedor, visível para os compradores e verificado antes de vender"
+      },
+      "dac7": {
+        "label": "Informações fiscais (DAC7)",
+        "description": "Os dados fiscais que talvez tenhamos de informar à autoridade tributária"
       }
     },
     "store": {

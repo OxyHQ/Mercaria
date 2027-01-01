@@ -2195,7 +2195,8 @@
       "signIn": "Entre para gerenciar suas informações de vendedor.",
       "loadFailed": "Não foi possível carregar suas informações de vendedor. Tente novamente.",
       "changeDeclaration": "Alterar minha declaração",
-      "link": "Informações do vendedor"
+      "link": "Informações do vendedor",
+      "taxLink": "Informações fiscais (DAC7)"
     },
     "history": {
       "heading": "Histórico de declarações",
@@ -2264,7 +2265,102 @@
       "reprompt": "Sua atividade de vendas sugere que você pode ser comerciante. Confirme se você é comerciante ou vendedor particular.",
       "verification": "Os comerciantes devem concluir a verificação antes de oferecer itens a consumidores.",
       "suspended": "Sua possibilidade de vender a consumidores está suspensa. Entre em contato com legal@oxy.so.",
-      "action": "Ir para as informações do vendedor"
+      "action": "Ir para as informações do vendedor",
+      "dac7": "Precisamos das suas informações fiscais antes que você possa anunciar itens novamente. Adicione-as na página de informações fiscais."
+    }
+  },
+  "dac7": {
+    "screen": {
+      "documentTitle": "Informações fiscais | Mercaria",
+      "heading": "Informações fiscais",
+      "signIn": "Entre para gerenciar suas informações fiscais.",
+      "why": "As regras da UE (DAC7) exigem que a Mercaria informe à autoridade fiscal as vendas de alguns vendedores. Vendedores que venderam menos de 30 itens por no máximo 2.000 EUR em um ano não são informados.",
+      "threshold": "Você pode adicionar seus dados a qualquer momento. Só os usamos para este relatório.",
+      "loadFailed": "Não foi possível carregar suas informações fiscais. Tente novamente.",
+      "backLink": "Voltar às informações do vendedor"
+    },
+    "request": {
+      "heading": "Pedimos suas informações fiscais de %{year}",
+      "stoppedHeading": "Novas vendas estão suspensas até recebermos suas informações fiscais (%{year})",
+      "stoppedBody": "Não recebemos suas informações fiscais após nosso pedido e dois lembretes, por isso as novas vendas estão suspensas. Salvar o formulário abaixo remove a suspensão na hora.",
+      "requestedOn": "Pedimos em %{date}.",
+      "firstReminder": "Primeiro lembrete enviado em %{date}.",
+      "noFirstReminder": "Nenhum primeiro lembrete enviado ainda.",
+      "secondReminder": "Segundo lembrete enviado em %{date}.",
+      "noSecondReminder": "Nenhum segundo lembrete enviado ainda.",
+      "stopAfter": "Se ainda não tivermos nada, novas vendas poderão ser suspensas depois de %{date}."
+    },
+    "profile": {
+      "heading": "O que temos registrado",
+      "tin": "Identificação fiscal: %{masked} (emitida por %{country})",
+      "vat": "Número de IVA: %{value}",
+      "dateOfBirthProvided": "Data de nascimento: informada",
+      "registration": "Número de registro empresarial: %{value}",
+      "address": "Endereço: %{line1}, %{postalCode} %{city}, %{country}",
+      "account": "Conta financeira: %{masked}",
+      "update": "Atualizar meus dados"
+    },
+    "form": {
+      "heading": "Seus dados fiscais",
+      "kind": {
+        "label": "Vendo como",
+        "individual": "Pessoa física",
+        "entity": "Empresa ou outra entidade"
+      },
+      "tin": "Número de identificação fiscal (TIN)",
+      "tinCountry": "País que emitiu o TIN (2 letras, por exemplo ES)",
+      "vatNumber": "Número de IVA (opcional)",
+      "dateOfBirth": "Data de nascimento (AAAA-MM-DD)",
+      "businessRegistrationNumber": "Número de registro empresarial",
+      "addressLine1": "Endereço, linha 1",
+      "addressLine2": "Endereço, linha 2 (opcional)",
+      "city": "Cidade",
+      "region": "Região (opcional)",
+      "postalCode": "Código postal",
+      "country": "País (2 letras, por exemplo ES)",
+      "financialAccount": "Número da conta financeira (IBAN ou equivalente)",
+      "retype": "Registrado: %{masked}. Digite novamente para alterar.",
+      "save": "Salvar",
+      "cancel": "Cancelar",
+      "saveFailed": "Não foi possível salvar suas informações fiscais. Verifique os campos e tente novamente."
+    },
+    "error": {
+      "tin": "Informe seu número de identificação fiscal.",
+      "tinCountry": "Informe o código de 2 letras do país que o emitiu.",
+      "dateOfBirth": "Informe uma data de nascimento válida no formato AAAA-MM-DD.",
+      "businessRegistrationNumber": "Informe o número de registro empresarial.",
+      "line1": "Informe a primeira linha do seu endereço.",
+      "city": "Informe sua cidade.",
+      "postalCode": "Informe seu código postal.",
+      "country": "Informe seu código de país de 2 letras.",
+      "financialAccount": "Informe um número de conta válido: apenas letras e dígitos, de 8 a 64 caracteres."
+    },
+    "years": {
+      "heading": "Suas vendas por ano",
+      "empty": "Você ainda não tem vendas a informar."
+    },
+    "year": {
+      "heading": "Suas vendas em %{year}",
+      "outcome": {
+        "noSales": "Você não fez vendas este ano, então não há nada a informar.",
+        "exempt": "Você vendeu menos de 30 itens por no máximo 2.000 EUR, então não é informado.",
+        "undetermined": "Algumas das suas vendas são em outra moeda que não o euro, então não podemos confirmar que você está abaixo dos limites e tratamos este ano como informável.",
+        "reportable": "Este ano é informado à autoridade fiscal."
+      },
+      "profileOnFile": "Seus dados fiscais estão registrados.",
+      "profileMissing": "Ainda não temos seus dados fiscais.",
+      "totalSales": "Itens vendidos: %{count}",
+      "consideration": "Pago a você: %{amount}",
+      "fees": "Taxas retidas: %{amount}",
+      "quarter": "T%{quarter}: itens vendidos %{count}; pago a você %{consideration}; taxas retidas %{fees}"
+    },
+    "copy": {
+      "show": "Ver minha cópia do que informamos de %{year}",
+      "hide": "Ocultar minha cópia de %{year}",
+      "heading": "Sua cópia do que informamos de %{year}",
+      "note": "Isto é o que guardamos para o relatório. Sua identificação fiscal e o número da conta ficam ocultos.",
+      "loadFailed": "Não foi possível carregar sua cópia. Tente novamente.",
+      "noProfile": "Não podemos informar você até que adicione seus dados fiscais."
     }
   },
   "priceTracker": {
