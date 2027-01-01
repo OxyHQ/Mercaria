@@ -2179,7 +2179,8 @@
       "signIn": "販売者情報を管理するにはサインインしてください。",
       "loadFailed": "販売者情報を読み込めませんでした。もう一度お試しください。",
       "changeDeclaration": "申告を変更する",
-      "link": "販売者情報"
+      "link": "販売者情報",
+      "taxLink": "税務情報（DAC7）"
     },
     "history": {
       "heading": "申告の履歴",
@@ -2248,7 +2249,102 @@
       "reprompt": "販売状況から、あなたは事業者である可能性があります。事業者か個人出品者かをご確認ください。",
       "verification": "事業者は、消費者に商品を提供する前に確認を完了する必要があります。",
       "suspended": "消費者への販売が停止されています。legal@oxy.so までご連絡ください。",
-      "action": "販売者情報へ移動"
+      "action": "販売者情報へ移動",
+      "dac7": "再び商品を出品するには、税務情報が必要です。税務情報のページで追加してください。"
+    }
+  },
+  "dac7": {
+    "screen": {
+      "documentTitle": "税務情報 | Mercaria",
+      "heading": "税務情報",
+      "signIn": "税務情報を管理するにはサインインしてください。",
+      "why": "EU の規則（DAC7）により、Mercaria は一部の出品者の販売を税務当局に報告する必要があります。1 年間の販売が 30 点未満で、かつ 2,000 ユーロ以下の出品者は報告の対象外です。",
+      "threshold": "情報はいつでも追加できます。この報告以外には使用しません。",
+      "loadFailed": "税務情報を読み込めませんでした。もう一度お試しください。",
+      "backLink": "出品者情報に戻る"
+    },
+    "request": {
+      "heading": "%{year} 年分の税務情報をお願いしています",
+      "stoppedHeading": "税務情報（%{year} 年分）を受け取るまで、新規の販売を停止しています",
+      "stoppedBody": "依頼と 2 回のリマインダーの後も税務情報を受け取れなかったため、新規の販売を停止しています。下のフォームを保存すると、すぐに解除されます。",
+      "requestedOn": "%{date} に依頼しました。",
+      "firstReminder": "%{date} に 1 回目のリマインダーを送信しました。",
+      "noFirstReminder": "1 回目のリマインダーはまだ送信していません。",
+      "secondReminder": "%{date} に 2 回目のリマインダーを送信しました。",
+      "noSecondReminder": "2 回目のリマインダーはまだ送信していません。",
+      "stopAfter": "それでも情報がない場合、%{date} 以降に新規の販売を停止することがあります。"
+    },
+    "profile": {
+      "heading": "登録されている情報",
+      "tin": "納税者番号：%{masked}（発行国：%{country}）",
+      "vat": "VAT 番号：%{value}",
+      "dateOfBirthProvided": "生年月日：提出済み",
+      "registration": "事業登録番号：%{value}",
+      "address": "住所：%{line1}、%{postalCode} %{city}、%{country}",
+      "account": "金融口座：%{masked}",
+      "update": "情報を更新する"
+    },
+    "form": {
+      "heading": "税務情報",
+      "kind": {
+        "label": "販売の立場",
+        "individual": "個人",
+        "entity": "事業者またはその他の団体"
+      },
+      "tin": "納税者番号（TIN）",
+      "tinCountry": "TIN の発行国（2 文字、例：ES）",
+      "vatNumber": "VAT 番号（任意）",
+      "dateOfBirth": "生年月日（YYYY-MM-DD）",
+      "businessRegistrationNumber": "事業登録番号",
+      "addressLine1": "住所 1 行目",
+      "addressLine2": "住所 2 行目（任意）",
+      "city": "市区町村",
+      "region": "地域（任意）",
+      "postalCode": "郵便番号",
+      "country": "国（2 文字、例：ES）",
+      "financialAccount": "金融口座番号（IBAN または同等のもの）",
+      "retype": "登録済み：%{masked}。変更するには入力し直してください。",
+      "save": "保存",
+      "cancel": "キャンセル",
+      "saveFailed": "税務情報を保存できませんでした。入力内容を確認して、もう一度お試しください。"
+    },
+    "error": {
+      "tin": "納税者番号を入力してください。",
+      "tinCountry": "発行国の 2 文字コードを入力してください。",
+      "dateOfBirth": "YYYY-MM-DD 形式で有効な生年月日を入力してください。",
+      "businessRegistrationNumber": "事業登録番号を入力してください。",
+      "line1": "住所の 1 行目を入力してください。",
+      "city": "市区町村を入力してください。",
+      "postalCode": "郵便番号を入力してください。",
+      "country": "国の 2 文字コードを入力してください。",
+      "financialAccount": "有効な口座番号を入力してください。英数字のみ、8〜64 文字です。"
+    },
+    "years": {
+      "heading": "年ごとの販売",
+      "empty": "報告すべき販売はまだありません。"
+    },
+    "year": {
+      "heading": "%{year} 年の販売",
+      "outcome": {
+        "noSales": "今年は販売がなかったため、報告するものはありません。",
+        "exempt": "販売が 30 点未満で 2,000 ユーロ以下のため、報告の対象外です。",
+        "undetermined": "一部の販売がユーロ以外の通貨のため、基準を下回っていることを確認できません。この年は報告対象として扱います。",
+        "reportable": "この年は税務当局に報告されます。"
+      },
+      "profileOnFile": "税務情報は登録済みです。",
+      "profileMissing": "税務情報はまだ登録されていません。",
+      "totalSales": "販売点数：%{count}",
+      "consideration": "お支払い額：%{amount}",
+      "fees": "差し引かれた手数料：%{amount}",
+      "quarter": "第 %{quarter} 四半期：販売点数 %{count}、お支払い額 %{consideration}、差し引かれた手数料 %{fees}"
+    },
+    "copy": {
+      "show": "%{year} 年に報告する内容の控えを表示",
+      "hide": "%{year} 年の控えを非表示",
+      "heading": "%{year} 年に報告する内容の控え",
+      "note": "報告のために保管している内容です。納税者番号と口座番号は非表示です。",
+      "loadFailed": "控えを読み込めませんでした。もう一度お試しください。",
+      "noProfile": "税務情報を追加していただくまで、報告することができません。"
     }
   },
   "priceTracker": {
@@ -2268,6 +2364,125 @@
     "categoriesTitle": "カテゴリから探す",
     "loadError": "価格トラッカーを読み込めませんでした。"
   },
+  "notices": {
+    "action": {
+      "reportIllegal": "違法なコンテンツを報告",
+      "send": "通知を送信",
+      "sending": "送信中…",
+      "close": "閉じる"
+    },
+    "dialog": {
+      "title": "%{name} についての通知を送る",
+      "description": "違法である、または Mercaria のルールに反すると思われるコンテンツをお知らせください。アカウントは不要です。"
+    },
+    "reason": {
+      "label": "問題は何ですか？",
+      "illegal": "このコンテンツは違法です",
+      "rules": "このコンテンツは Mercaria のルールに反しています"
+    },
+    "field": {
+      "explanation": "そう考える理由は何ですか？",
+      "explanationHelp": "何が問題で、なぜそうなのかを、私たちが判断できるよう明確に説明してください。",
+      "url": "コンテンツの正確なアドレス (URL)",
+      "name": "お名前",
+      "email": "メールアドレス"
+    },
+    "csam": {
+      "label": "これは児童性的虐待に関する素材です",
+      "note": "児童虐待の報告では、お名前とメールアドレスは任意です。"
+    },
+    "goodFaith": "この通知の内容が正確かつ完全であることを、誠実に確認します。",
+    "error": {
+      "explanation": "何が問題かを説明してください（5,000 文字まで）。",
+      "exactUrl": "https:// で始まる、コンテンツの完全なアドレスを入力してください。",
+      "reporterName": "お名前を入力してください。",
+      "reporterEmail": "有効なメールアドレスを入力してください。",
+      "goodFaith": "通知を送信するには、宣言に同意してください。",
+      "generic": "通知を送信できませんでした。もう一度お試しください。"
+    },
+    "receipt": {
+      "title": "通知を受け付けました",
+      "referenceLabel": "参照番号",
+      "copy": "参照番号をコピー",
+      "copied": "参照番号をコピーしました",
+      "followUp": "メールは送信しません。この参照番号を保管してください。通知の結果はいつでも確認できます。",
+      "follow": "通知の状況を確認"
+    },
+    "status": {
+      "documentTitle": "通知の状況 | Mercaria",
+      "heading": "通知の状況",
+      "reference": "参照番号 %{reference}",
+      "received": "%{date} に受付",
+      "decidedOn": "%{date} に決定",
+      "notFound": "この参照番号の通知は見つかりませんでした。番号を確認してもう一度お試しください。",
+      "loadFailed": "通知を読み込めませんでした。もう一度お試しください。",
+      "state": {
+        "received": "受付済みです。まだ審査を始めていません。",
+        "underReview": "通知を審査しています。",
+        "decided": "決定しました。"
+      }
+    },
+    "statement": {
+      "heading": "理由の説明",
+      "reference": "説明の参照番号 %{reference}",
+      "issued": "%{date} に発行",
+      "decisionLabel": "決定",
+      "factsLabel": "事実と状況",
+      "groundLabel": "決定の根拠",
+      "automatedDetection": "コンテンツの検出に自動化された手段を使用しました：%{answer}",
+      "automatedDecision": "決定は自動化された手段で行われました：%{answer}",
+      "redressHeading": "この決定に異議を申し立てる方法",
+      "redressInternal": "%{months} か月以内に、無料で、このページのフォームまたは %{email} へのメールで苦情を申し立てられます。",
+      "redressOutOfCourt": "デジタルサービス法第 21 条に基づく、認証された裁判外紛争解決機関を利用できます。",
+      "redressCourt": "裁判所に訴えることもできます。",
+      "decision": {
+        "removed": "コンテンツは削除されました。",
+        "restricted": "コンテンツは制限され、購入者は利用できなくなりました。",
+        "changesRequested": "出品者にコンテンツの変更を求めました。",
+        "noAction": "措置は取られませんでした。"
+      },
+      "ground": {
+        "illegalContent": "コンテンツは違法です。",
+        "terms": "コンテンツは利用規約に適合していません。"
+      }
+    },
+    "common": {
+      "yes": "はい",
+      "no": "いいえ"
+    },
+    "complaint": {
+      "heading": "この決定に異議を申し立てる",
+      "intro": "同意できない理由をお知らせください。すべての苦情を丁寧に審査します。無料です。",
+      "explanation": "同意できない理由は何ですか？",
+      "emailHelp": "通知でお伝えいただいたメールアドレスを使用してください。",
+      "send": "苦情を送信",
+      "sent": "苦情を受け付けました。参照番号 %{reference}。",
+      "error": {
+        "forbidden": "この決定はあなた宛てではありませんでした。送付先のアカウントでサインインするか、通知で使用したメールアドレスを入力してください。",
+        "windowClosed": "この決定に対して苦情を申し立てられる期間は過ぎました。%{email} までご連絡ください。",
+        "notFound": "この理由の説明は見つかりませんでした。",
+        "invalid": "説明とメールアドレスを確認して、もう一度お試しください。",
+        "generic": "苦情を送信できませんでした。もう一度お試しください。"
+      }
+    },
+    "statements": {
+      "documentTitle": "理由の説明 | Mercaria",
+      "heading": "理由の説明",
+      "intro": "Mercaria があなたのコンテンツやアカウントを削除または制限するたびに、ここに理由の説明が届きます。",
+      "empty": "理由の説明はありません。",
+      "signIn": "出品に関する理由の説明を見るにはサインインしてください。",
+      "loadFailed": "理由の説明を読み込めませんでした。もう一度お試しください。",
+      "about": "対象：%{type}",
+      "challenge": "この決定に異議を申し立てる",
+      "link": "理由の説明"
+    },
+    "subjectType": {
+      "listing": "出品",
+      "review": "レビュー",
+      "seller": "あなたの出品者アカウント",
+      "store": "あなたのストア"
+    }
+  },
   "directory": {
     "brandsTitle": "ブランド",
     "brandsDocumentTitle": "%{title} — Mercaria",
@@ -2278,5 +2493,17 @@
     "loadError": "この一覧を読み込めませんでした。",
     "brandCount": "%{count} 商品",
     "storeCount": "%{count} 点"
+  },
+  "secondHand": {
+    "title": "中古品",
+    "categoryTitle": "中古の%{category}",
+    "documentTitle": "%{title} — Mercaria",
+    "intro": "Mercaria の個人やショップが出品する中古品・整備済み品。それぞれ固有の写真・状態・価格を掲載しています。",
+    "categoryIntro": "Mercaria の中古の%{category}。それぞれ固有の写真・状態・価格を掲載しています。",
+    "categoriesTitle": "カテゴリ別の中古品",
+    "listingsTitle": "新着の出品",
+    "count": "%{count} 件の出品",
+    "empty": "まだ何も掲載されていません。",
+    "loadError": "この一覧を読み込めませんでした。"
   }
 }

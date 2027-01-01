@@ -100,6 +100,9 @@ import offerComparisonRouter from './routes/offer-comparison.js';
 import comparisonRouter from './routes/comparison.js';
 import internalRankingRouter from './routes/internal-ranking.js';
 import internalComplianceRouter from './routes/internal-compliance.js';
+import internalDsaRouter from './routes/internal-dsa.js';
+import internalDac7Router from './routes/internal-dac7.js';
+import noticesRouter from './routes/notices.js';
 import internalFeedImportsRouter from './routes/internal-feed-imports.js';
 import internalEbayRouter from './routes/internal-ebay.js';
 import internalAwinRouter from './routes/internal-awin.js';
@@ -517,6 +520,8 @@ export function createApp({ traffic }: { traffic?: EcosystemTraffic } = {}): exp
   // Abuse reports. Unrelated to the store SALES ANALYTICS at
   // /admin/stores/:storeId/reports/* — same word, different domain.
   app.use('/reports', reportsRouter);
+  // Notice and action (DSA Art. 16, 20): public, no account required.
+  app.use('/notices', noticesRouter);
   app.use('/seller', sellerRouter);
   // An individual's OWN referral partner record (#146 increment 2). SINGULAR
   // and separate from all three neighbours: `/referrals` is the buyer edge,
@@ -992,6 +997,9 @@ export function createApp({ traffic }: { traffic?: EcosystemTraffic } = {}): exp
    */
   app.use('/internal/ranking', internalRankingRouter);
   app.use('/internal/compliance', internalComplianceRouter);
+  app.use('/internal/dsa', internalDsaRouter);
+  // DAC7 collection workflow and annual report, on the payments key (`docs/dac7.md`).
+  app.use('/internal/dac7', internalDac7Router);
   /**
    * The feed importer's operator surface (#63), on the SAME key and
    * mounted while `FEED_IMPORT_ENABLED` is off — for `/internal/backfill`'s

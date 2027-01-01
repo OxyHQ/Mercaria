@@ -286,6 +286,50 @@ export const ID_COLUMNS_WITHOUT_FOREIGN_KEY: readonly { column: string; reason: 
   { column: 'supervised_purchase_operations.approval_id', reason: OXY_PURCHASE_APPROVAL },
   // ── Oxy account ids ───────────────────────────────────────────────────────
   { column: 'abuse_reports.reporter_oxy_user_id', reason: OXY_ACCOUNT },
+  // DAC7 (Directive 2021/514): who read unmasked tax data, and who actioned a seller.
+  { column: 'dac7_access_events.operator_oxy_user_id', reason: OXY_ACCOUNT },
+  { column: 'dac7_collection_requests.actioned_by_oxy_user_id', reason: OXY_ACCOUNT },
+  {
+    column: 'seller_tax_profiles.owner_id',
+    reason:
+      'Polymorphic by owner_type — a store id or an Oxy account id, exactly as ' +
+      'provider_accounts.owner_id is, and one of those two key spaces is not in this database ' +
+      'at all. The report must outlive the store record it names.',
+  },
+  {
+    column: 'dac7_seller_quarters.owner_id',
+    reason: 'Polymorphic by owner_type, as seller_tax_profiles.owner_id is.',
+  },
+  {
+    column: 'dac7_collection_requests.owner_id',
+    reason: 'Polymorphic by owner_type, as seller_tax_profiles.owner_id is.',
+  },
+  {
+    column: 'dac7_access_events.owner_id',
+    reason: 'Polymorphic by owner_type, as seller_tax_profiles.owner_id is; NULL for a bulk read.',
+  },
+  // Notice and action (DSA Art. 16, 17, 20, 22): notifiers, recipients, operators and
+  // complainants are people, read from Oxy.
+  { column: 'dsa_notices.reporter_oxy_user_id', reason: OXY_ACCOUNT },
+  { column: 'dsa_notices.decided_by_oxy_user_id', reason: OXY_ACCOUNT },
+  { column: 'trusted_flaggers.awarded_by_oxy_user_id', reason: OXY_ACCOUNT },
+  { column: 'dsa_statements_of_reasons.recipient_oxy_user_id', reason: OXY_ACCOUNT },
+  { column: 'dsa_statements_of_reasons.issued_by_oxy_user_id', reason: OXY_ACCOUNT },
+  { column: 'dsa_complaints.complainant_oxy_user_id', reason: OXY_ACCOUNT },
+  { column: 'dsa_complaints.decided_by_oxy_user_id', reason: OXY_ACCOUNT },
+  { column: 'dsa_complaints.logged_by_oxy_user_id', reason: OXY_ACCOUNT },
+  {
+    column: 'dsa_notices.subject_id',
+    reason:
+      'Polymorphic by subject_type — a listing, review, seller or store — exactly as ' +
+      'abuse_reports.reported_id is. A notice outlives the listing it names.',
+  },
+  {
+    column: 'dsa_statements_of_reasons.subject_id',
+    reason:
+      'Polymorphic by subject_type, as dsa_notices.subject_id is; a statement of reasons is a ' +
+      'record of what was decided about an object that may since have been deleted.',
+  },
   // Seller legal type (DSA Art. 30-32): declarations, verification actors and the
   // operator who published an illegal-product notice are people, read from Oxy.
   { column: 'seller_type_declarations.oxy_user_id', reason: OXY_ACCOUNT },

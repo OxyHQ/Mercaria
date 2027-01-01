@@ -1,6 +1,7 @@
 import type {
   ApiResponse,
   PriceTrackerRead,
+  SecondHandRead,
   SeoDirectoryRead,
   SeoResolution,
 } from '@mercaria/shared-types';
@@ -55,6 +56,17 @@ export async function fetchDirectory(kind: 'brands' | 'stores'): Promise<SeoDire
   const { data } = await apiClient.get<ApiResponse<SeoDirectoryRead>>(`/seo/directory/${kind}`);
   if (!data.success || !data.data) {
     throw new Error(data.error ?? data.message ?? 'Failed to load the directory');
+  }
+  return data.data;
+}
+
+/** `GET /seo/second-hand[?category=]` — the data behind `/second-hand` and its category pages. */
+export async function fetchSecondHand(category?: string): Promise<SecondHandRead> {
+  const { data } = await apiClient.get<ApiResponse<SecondHandRead>>('/seo/second-hand', {
+    params: category === undefined ? {} : { category },
+  });
+  if (!data.success || !data.data) {
+    throw new Error(data.error ?? data.message ?? 'Failed to load the second-hand listings');
   }
   return data.data;
 }

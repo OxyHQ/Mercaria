@@ -222,6 +222,34 @@ export function assessVisibleContent(facts: SeoVisibleFacts): SeoContentSufficie
 }
 
 /**
+ * How many eligible listings a second-hand hub or category page needs (SEO M7):
+ * five, so a "used X" landing page is a shelf and not a single ad with a heading.
+ */
+export const MIN_SECOND_HAND_ENTRIES = 5;
+
+/**
+ * Is a second-hand or standalone listing worth a result of its own (SEO M6/M7)?
+ *
+ * Its own description of at least {@link MIN_DESCRIPTION_CHARACTERS}, at least one
+ * actual photo, and a real asking price. Condition is a required field of a
+ * listing and is part of every listing page, so it is not a fourth test here. A
+ * listing that is active but incomplete stays `noindex,follow` until it is not.
+ */
+export function assessListingContent(input: {
+  readonly entityName: string;
+  readonly descriptionLength: number;
+  readonly imageCount: number;
+  readonly priced: boolean;
+}): SeoContentSufficiency {
+  if (input.entityName.trim() === '') return 'thin';
+  return input.descriptionLength >= MIN_DESCRIPTION_CHARACTERS &&
+    input.imageCount > 0 &&
+    input.priced
+    ? 'sufficient'
+    : 'thin';
+}
+
+/**
  * Is a listing page's catalogue big enough to be its own result?
  *
  * Separate from {@link assessVisibleContent} because a brand page's content IS

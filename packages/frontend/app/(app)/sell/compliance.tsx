@@ -159,6 +159,14 @@ export default function SellerComplianceScreen() {
                 </View>
               </>
             ) : null}
+
+            <Link href="/sell/statements" accessibilityRole="link" className="self-start underline">
+              <Text className="text-sm text-muted-foreground">{t('notices.statements.link')}</Text>
+            </Link>
+
+            <Link href="/sell/tax" accessibilityRole="link" className="self-start underline">
+              <Text className="text-sm">{t('sellerCompliance.screen.taxLink')}</Text>
+            </Link>
           </>
         ) : null}
       </View>

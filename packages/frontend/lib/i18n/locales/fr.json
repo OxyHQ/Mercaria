@@ -2197,7 +2197,8 @@
       "signIn": "Connectez-vous pour gérer vos informations de vendeur.",
       "loadFailed": "Nous n’avons pas pu charger vos informations de vendeur. Veuillez réessayer.",
       "changeDeclaration": "Modifier ma déclaration",
-      "link": "Informations de vendeur"
+      "link": "Informations de vendeur",
+      "taxLink": "Informations fiscales (DAC7)"
     },
     "history": {
       "heading": "Historique des déclarations",
@@ -2266,7 +2267,102 @@
       "reprompt": "Votre activité de vente suggère que vous pourriez être un professionnel. Veuillez confirmer si vous êtes un professionnel ou un vendeur particulier.",
       "verification": "Les professionnels doivent terminer la vérification avant de proposer des articles à des consommateurs.",
       "suspended": "Votre possibilité de vendre à des consommateurs est suspendue. Écrivez à legal@oxy.so.",
-      "action": "Aller aux informations de vendeur"
+      "action": "Aller aux informations de vendeur",
+      "dac7": "Nous avons besoin de vos informations fiscales avant que vous puissiez mettre de nouveau des articles en vente. Ajoutez-les sur la page des informations fiscales."
+    }
+  },
+  "dac7": {
+    "screen": {
+      "documentTitle": "Informations fiscales | Mercaria",
+      "heading": "Informations fiscales",
+      "signIn": "Connectez-vous pour gérer vos informations fiscales.",
+      "why": "Les règles de l'UE (DAC7) obligent Mercaria à déclarer à l'administration fiscale les ventes de certains vendeurs. Les vendeurs ayant vendu moins de 30 articles pour 2 000 EUR au plus dans l'année ne sont pas déclarés.",
+      "threshold": "Vous pouvez ajouter vos informations à tout moment. Nous ne les utilisons que pour cette déclaration.",
+      "loadFailed": "Nous n'avons pas pu charger vos informations fiscales. Veuillez réessayer.",
+      "backLink": "Retour aux informations vendeur"
+    },
+    "request": {
+      "heading": "Nous vous avons demandé vos informations fiscales pour %{year}",
+      "stoppedHeading": "Les nouvelles ventes sont suspendues jusqu'à ce que nous ayons vos informations fiscales (%{year})",
+      "stoppedBody": "Nous n'avons pas reçu vos informations fiscales après notre demande et deux rappels ; les nouvelles ventes sont donc suspendues. Enregistrer le formulaire ci-dessous lève la suspension immédiatement.",
+      "requestedOn": "Nous les avons demandées le %{date}.",
+      "firstReminder": "Premier rappel envoyé le %{date}.",
+      "noFirstReminder": "Aucun premier rappel envoyé pour l'instant.",
+      "secondReminder": "Second rappel envoyé le %{date}.",
+      "noSecondReminder": "Aucun second rappel envoyé pour l'instant.",
+      "stopAfter": "Si nous n'avons toujours rien, les nouvelles ventes pourront être suspendues après le %{date}."
+    },
+    "profile": {
+      "heading": "Ce que nous avons enregistré",
+      "tin": "Numéro fiscal : %{masked} (délivré par %{country})",
+      "vat": "Numéro de TVA : %{value}",
+      "dateOfBirthProvided": "Date de naissance : fournie",
+      "registration": "Numéro d'immatriculation : %{value}",
+      "address": "Adresse : %{line1}, %{postalCode} %{city}, %{country}",
+      "account": "Compte financier : %{masked}",
+      "update": "Mettre à jour mes informations"
+    },
+    "form": {
+      "heading": "Vos informations fiscales",
+      "kind": {
+        "label": "Je vends en tant que",
+        "individual": "Particulier",
+        "entity": "Entreprise ou autre entité"
+      },
+      "tin": "Numéro d'identification fiscale (NIF)",
+      "tinCountry": "Pays ayant délivré le NIF (2 lettres, par exemple FR)",
+      "vatNumber": "Numéro de TVA (facultatif)",
+      "dateOfBirth": "Date de naissance (AAAA-MM-JJ)",
+      "businessRegistrationNumber": "Numéro d'immatriculation de l'entreprise",
+      "addressLine1": "Adresse, ligne 1",
+      "addressLine2": "Adresse, ligne 2 (facultatif)",
+      "city": "Ville",
+      "region": "Région (facultatif)",
+      "postalCode": "Code postal",
+      "country": "Pays (2 lettres, par exemple FR)",
+      "financialAccount": "Numéro de compte financier (IBAN ou équivalent)",
+      "retype": "Enregistré : %{masked}. Saisissez-le à nouveau pour le modifier.",
+      "save": "Enregistrer",
+      "cancel": "Annuler",
+      "saveFailed": "Nous n'avons pas pu enregistrer vos informations fiscales. Vérifiez les champs et réessayez."
+    },
+    "error": {
+      "tin": "Saisissez votre numéro d'identification fiscale.",
+      "tinCountry": "Saisissez le code à 2 lettres du pays qui l'a délivré.",
+      "dateOfBirth": "Saisissez une date de naissance valide au format AAAA-MM-JJ.",
+      "businessRegistrationNumber": "Saisissez le numéro d'immatriculation de l'entreprise.",
+      "line1": "Saisissez la première ligne de votre adresse.",
+      "city": "Saisissez votre ville.",
+      "postalCode": "Saisissez votre code postal.",
+      "country": "Saisissez votre code pays à 2 lettres.",
+      "financialAccount": "Saisissez un numéro de compte valide : lettres et chiffres uniquement, de 8 à 64 caractères."
+    },
+    "years": {
+      "heading": "Vos ventes par année",
+      "empty": "Vous n'avez pas encore de ventes à déclarer."
+    },
+    "year": {
+      "heading": "Vos ventes en %{year}",
+      "outcome": {
+        "noSales": "Vous n'avez réalisé aucune vente cette année, il n'y a donc rien à déclarer.",
+        "exempt": "Vous avez vendu moins de 30 articles pour 2 000 EUR au plus : vous n'êtes pas déclaré.",
+        "undetermined": "Certaines de vos ventes sont dans une devise autre que l'euro : nous ne pouvons pas confirmer que vous êtes sous les seuils et nous traitons cette année comme déclarable.",
+        "reportable": "Cette année est déclarée à l'administration fiscale."
+      },
+      "profileOnFile": "Vos informations fiscales sont enregistrées.",
+      "profileMissing": "Nous n'avons pas encore vos informations fiscales.",
+      "totalSales": "Articles vendus : %{count}",
+      "consideration": "Versé à vous : %{amount}",
+      "fees": "Frais retenus : %{amount}",
+      "quarter": "T%{quarter} : articles vendus %{count} ; versé à vous %{consideration} ; frais retenus %{fees}"
+    },
+    "copy": {
+      "show": "Afficher ma copie de ce que nous déclarons pour %{year}",
+      "hide": "Masquer ma copie pour %{year}",
+      "heading": "Votre copie de ce que nous déclarons pour %{year}",
+      "note": "Voici ce que nous conservons pour la déclaration. Votre numéro fiscal et votre numéro de compte sont masqués.",
+      "loadFailed": "Nous n'avons pas pu charger votre copie. Veuillez réessayer.",
+      "noProfile": "Nous ne pouvons pas vous déclarer tant que vous n'avez pas ajouté vos informations fiscales."
     }
   },
   "priceTracker": {
@@ -2286,6 +2382,125 @@
     "categoriesTitle": "Parcourir par catégorie",
     "loadError": "Le suivi des prix n'a pas pu être chargé."
   },
+  "notices": {
+    "action": {
+      "reportIllegal": "Signaler un contenu illicite",
+      "send": "Envoyer le signalement",
+      "sending": "Envoi…",
+      "close": "Fermer"
+    },
+    "dialog": {
+      "title": "Envoyer un signalement concernant %{name}",
+      "description": "Utilisez ce formulaire pour nous signaler un contenu que vous estimez illicite ou contraire aux règles de Mercaria. Aucun compte n'est nécessaire."
+    },
+    "reason": {
+      "label": "Quel est le problème ?",
+      "illegal": "Ce contenu est illicite",
+      "rules": "Ce contenu est contraire aux règles de Mercaria"
+    },
+    "field": {
+      "explanation": "Pourquoi pensez-vous cela ?",
+      "explanationHelp": "Expliquez clairement ce qui ne va pas et pourquoi, afin que nous puissions l'examiner.",
+      "url": "Adresse exacte (URL) du contenu",
+      "name": "Votre nom",
+      "email": "Votre adresse e-mail"
+    },
+    "csam": {
+      "label": "Il s'agit de contenus relatifs à l'exploitation sexuelle d'enfants",
+      "note": "Pour les signalements d'abus sur enfants, votre nom et votre adresse e-mail sont facultatifs."
+    },
+    "goodFaith": "Je confirme, de bonne foi, que les informations de ce signalement sont exactes et complètes.",
+    "error": {
+      "explanation": "Expliquez ce qui ne va pas (5 000 caractères au maximum).",
+      "exactUrl": "Saisissez l'adresse complète du contenu, en commençant par https://.",
+      "reporterName": "Saisissez votre nom.",
+      "reporterEmail": "Saisissez une adresse e-mail valide.",
+      "goodFaith": "Confirmez la déclaration pour envoyer le signalement.",
+      "generic": "Nous n'avons pas pu envoyer votre signalement. Veuillez réessayer."
+    },
+    "receipt": {
+      "title": "Nous avons bien reçu votre signalement",
+      "referenceLabel": "Votre référence",
+      "copy": "Copier la référence",
+      "copied": "Référence copiée",
+      "followUp": "Nous n'envoyons pas d'e-mail. Conservez cette référence : vous pouvez suivre l'issue de votre signalement à tout moment.",
+      "follow": "Suivre votre signalement"
+    },
+    "status": {
+      "documentTitle": "Votre signalement | Mercaria",
+      "heading": "Votre signalement",
+      "reference": "Référence %{reference}",
+      "received": "Reçu le %{date}",
+      "decidedOn": "Décision rendue le %{date}",
+      "notFound": "Nous n'avons trouvé aucun signalement avec cette référence. Vérifiez-la et réessayez.",
+      "loadFailed": "Nous n'avons pas pu charger votre signalement. Veuillez réessayer.",
+      "state": {
+        "received": "Reçu. Nous n'avons pas encore commencé son examen.",
+        "underReview": "Nous examinons votre signalement.",
+        "decided": "Nous avons pris une décision."
+      }
+    },
+    "statement": {
+      "heading": "Exposé des motifs",
+      "reference": "Référence de l'exposé %{reference}",
+      "issued": "Émis le %{date}",
+      "decisionLabel": "Décision",
+      "factsLabel": "Faits et circonstances",
+      "groundLabel": "Fondement de la décision",
+      "automatedDetection": "Des moyens automatisés ont servi à détecter le contenu : %{answer}",
+      "automatedDecision": "La décision a été prise par des moyens automatisés : %{answer}",
+      "redressHeading": "Comment contester cette décision",
+      "redressInternal": "Déposez une plainte, gratuitement, dans un délai de %{months} mois, avec le formulaire de cette page ou par e-mail à %{email}.",
+      "redressOutOfCourt": "Faites appel à un organe certifié de règlement extrajudiciaire des litiges, conformément à l'article 21 du règlement sur les services numériques.",
+      "redressCourt": "Saisissez un tribunal.",
+      "decision": {
+        "removed": "Le contenu a été retiré.",
+        "restricted": "Le contenu a été restreint et n'est plus disponible pour les acheteurs.",
+        "changesRequested": "Le vendeur a été invité à modifier le contenu.",
+        "noAction": "Aucune mesure n'a été prise."
+      },
+      "ground": {
+        "illegalContent": "Le contenu est illicite.",
+        "terms": "Le contenu est incompatible avec les conditions générales."
+      }
+    },
+    "common": {
+      "yes": "Oui",
+      "no": "Non"
+    },
+    "complaint": {
+      "heading": "Contester cette décision",
+      "intro": "Dites-nous pourquoi vous n’êtes pas d’accord. Nous examinons chaque plainte avec diligence, et c’est gratuit.",
+      "explanation": "Pourquoi n'êtes-vous pas d'accord ?",
+      "emailHelp": "Utilisez l'adresse e-mail indiquée dans votre signalement.",
+      "send": "Envoyer la plainte",
+      "sent": "Plainte reçue. Référence %{reference}.",
+      "error": {
+        "forbidden": "Cette décision ne vous était pas adressée. Connectez-vous avec le compte auquel elle a été envoyée ou utilisez l'adresse e-mail de votre signalement.",
+        "windowClosed": "Le délai pour contester cette décision est écoulé. Écrivez à %{email}.",
+        "notFound": "Nous n'avons pas trouvé cet exposé des motifs.",
+        "invalid": "Vérifiez votre explication et votre adresse e-mail, puis réessayez.",
+        "generic": "Nous n'avons pas pu envoyer votre plainte. Veuillez réessayer."
+      }
+    },
+    "statements": {
+      "documentTitle": "Exposés des motifs | Mercaria",
+      "heading": "Exposés des motifs",
+      "intro": "Chaque fois que Mercaria retire ou restreint votre contenu ou votre compte, vous recevez ici un exposé des motifs.",
+      "empty": "Vous n'avez aucun exposé des motifs.",
+      "signIn": "Connectez-vous pour voir les exposés des motifs concernant vos annonces.",
+      "loadFailed": "Nous n'avons pas pu charger vos exposés des motifs. Veuillez réessayer.",
+      "about": "À propos de %{type}",
+      "challenge": "Contester cette décision",
+      "link": "Exposés des motifs"
+    },
+    "subjectType": {
+      "listing": "une annonce",
+      "review": "un avis",
+      "seller": "votre compte vendeur",
+      "store": "votre boutique"
+    }
+  },
   "directory": {
     "brandsTitle": "Marques",
     "brandsDocumentTitle": "%{title} — Mercaria",
@@ -2296,5 +2511,17 @@
     "loadError": "Cette liste n'a pas pu être chargée.",
     "brandCount": "%{count} produits",
     "storeCount": "%{count} articles"
+  },
+  "secondHand": {
+    "title": "Occasion",
+    "categoryTitle": "%{category} d'occasion",
+    "documentTitle": "%{title} — Mercaria",
+    "intro": "Articles d'occasion et reconditionnés de particuliers et de boutiques sur Mercaria, chacun avec ses propres photos, son état et son prix.",
+    "categoryIntro": "%{category} d'occasion sur Mercaria, chacun avec ses propres photos, son état et son prix.",
+    "categoriesTitle": "Occasion par catégorie",
+    "listingsTitle": "Dernières annonces",
+    "count": "%{count} annonces",
+    "empty": "Rien n'est encore listé ici.",
+    "loadError": "Cette liste n'a pas pu être chargée."
   }
 }

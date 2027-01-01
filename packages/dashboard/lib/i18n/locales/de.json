@@ -1696,6 +1696,70 @@
         "failed": "Dieses Beispiel konnte nicht berechnet werden"
       }
     },
+    "dac7": {
+      "documentTitle": "Steuerinformationen (DAC7) | Wholesale by Mercaria",
+      "title": "Steuerinformationen (DAC7)",
+      "subtitle": "Mercaria muss deine Verkäufe möglicherweise der Steuerbehörde melden.",
+      "why": "Nach EU-Recht (DAC7) muss Mercaria die Verkäufe einiger Verkäufer der Steuerbehörde melden. Verkäufer, die in einem Jahr weniger als 30 Artikel für höchstens 2.000 EUR verkauft haben, werden nicht gemeldet.",
+      "loadFailed": "Deine Steuerinformationen konnten nicht geladen werden",
+      "request": {
+        "heading": "Wir brauchen deine Steuerinformationen",
+        "body": "Wir haben am %{date} deine Steuerdaten für %{year} angefordert. Wenn wir nach dem %{eligible} noch nichts haben, müssen wir neue Verkäufe möglicherweise stoppen, bis du sie angibst."
+      },
+      "stopped": {
+        "heading": "Neue Verkäufe sind gestoppt",
+        "body": "Wir haben deine Steuerinformationen nicht rechtzeitig erhalten, deshalb sind neue Verkäufe gestoppt. Sobald du deine Angaben speicherst, wird das sofort aufgehoben."
+      },
+      "profile": {
+        "heading": "Hinterlegt",
+        "summary": "Steuer-ID %{tin} (%{country}) · Konto %{account}",
+        "updated": "Zuletzt gespeichert am %{date}",
+        "retype": "Zu deiner Sicherheit zeigen wir nur das Ende dieser Nummern. Gib die Steuer-ID und das Konto bei jedem Speichern erneut ein."
+      },
+      "sellerKindLabel": "Wer verkauft?",
+      "kind": {
+        "entity": "Ein Unternehmen oder eine Organisation",
+        "individual": "Eine Einzelperson"
+      },
+      "tinLabel": "Steueridentifikationsnummer (TIN)",
+      "tinCountryLabel": "Ausstellungsland der TIN (zwei Buchstaben, zum Beispiel ES)",
+      "vatLabel": "USt-IdNr. (optional)",
+      "dateOfBirthLabel": "Geburtsdatum (JJJJ-MM-TT)",
+      "registrationLabel": "Handelsregisternummer",
+      "addressHeading": "Hauptanschrift",
+      "line1Label": "Adresszeile 1",
+      "line2Label": "Adresszeile 2 (optional)",
+      "cityLabel": "Ort",
+      "regionLabel": "Region (optional)",
+      "postalCodeLabel": "Postleitzahl",
+      "countryLabel": "Land (zwei Buchstaben, zum Beispiel ES)",
+      "accountLabel": "Kennung des Finanzkontos (IBAN oder gleichwertig)",
+      "errors": {
+        "required": "Dieses Feld ist erforderlich",
+        "country": "Verwende einen zweistelligen Ländercode",
+        "date": "Verwende ein echtes Datum im Format JJJJ-MM-TT"
+      },
+      "save": "Steuerinformationen speichern",
+      "saved": "Steuerinformationen gespeichert",
+      "saveFailed": "Deine Steuerinformationen konnten nicht gespeichert werden",
+      "year": {
+        "heading": "Deine Verkäufe nach Jahr",
+        "none": "Noch keine zu meldenden Verkäufe.",
+        "title": "%{year}",
+        "sales": "%{count} Artikel verkauft",
+        "consideration": "Verkaufswert: %{amount}",
+        "fees": "Einbehaltene Gebühren: %{amount}",
+        "profileOnFile": "Steuerinformationen hinterlegt",
+        "needsProfile": "Füge deine Steuerinformationen hinzu, damit wir dieses Jahr melden können.",
+        "profileNotNeeded": "Für dieses Jahr sind keine Steuerinformationen nötig",
+        "standing": {
+          "exempt": "Nicht gemeldet: weniger als 30 Artikel und höchstens 2.000 EUR",
+          "reportable": "Wird der Steuerbehörde gemeldet",
+          "undetermined": "Allein mit Euro lässt sich das nicht entscheiden, deshalb gilt dieses Jahr als meldepflichtig",
+          "noSales": "Nichts verkauft"
+        }
+      }
+    },
     "locations": {
       "createFailed": "Der Standort konnte nicht erstellt werden",
       "created": "Standort erstellt",
@@ -2262,6 +2326,10 @@
       "trader": {
         "label": "Rechtliche Angaben und Händlerdaten",
         "description": "Wer du als Verkäufer bist, für Käufer sichtbar und vor dem Verkauf geprüft"
+      },
+      "dac7": {
+        "label": "Steuerinformationen (DAC7)",
+        "description": "Die Steuerdaten, die wir möglicherweise an die Steuerbehörde melden müssen"
       }
     },
     "store": {

@@ -97,7 +97,13 @@ async function makeListing(input: {
     publishedAt: new Date(),
     ...(input.isDemo === true ? { isDemo: true } : {}),
   };
-  const listing = await insertListing(values, [], []);
+  // One real photo: a listing with none is `noindex` (SEO M6), so the fixture a
+  // test calls "real" carries one.
+  const listing = await insertListing(
+    values,
+    [{ fileId: `seo-resolve-photo-${RUN}`, alt: 'The mug', position: 0 }],
+    [],
+  );
   listingIds.push(listing.id);
   return listing.id;
 }

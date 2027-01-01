@@ -51,12 +51,22 @@ export const queryKeys = {
   addresses: {
     all: ['addresses'] as const,
   },
+  /** Notice and action (DSA Art. 16, 17, 20). */
+  notices: {
+    status: (reference: string) => ['notices', 'status', reference] as const,
+    statements: ['seller', 'statements'] as const,
+  },
   /** The signed-in seller's trader / private declaration, trader profile and product-safety facts (DSA Art. 30-31). */
   sellerCompliance: {
     all: ['seller', 'compliance'] as const,
     declarations: ['seller', 'compliance', 'declarations'] as const,
     listings: ['seller', 'compliance', 'listings'] as const,
     safety: (listingId: string) => ['seller', 'compliance', 'safety', listingId] as const,
+  },
+  /** The signed-in seller's DAC7 tax information (masked) and yearly totals (Directive 2021/514). */
+  dac7: {
+    status: ['seller', 'dac7'] as const,
+    year: (year: number) => ['seller', 'dac7', 'year', year] as const,
   },
   /** The signed-in P2P seller's own Peable payment account. */
   sellerPayments: {
@@ -431,6 +441,7 @@ export const queryKeys = {
     seoPath: (path: string) => ['catalog', 'seo', path] as const,
     priceTracker: ['catalog', 'price-tracker'] as const,
     directory: (kind: string) => ['catalog', 'directory', kind] as const,
+    secondHand: (category: string) => ['catalog', 'second-hand', category] as const,
     /**
      * `GET /compatibility/fitments`, keyed on the whole SUBJECT LIST.
      *

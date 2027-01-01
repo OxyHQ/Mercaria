@@ -1714,6 +1714,70 @@
         "failed": "Impossible de calculer cet exemple"
       }
     },
+    "dac7": {
+      "documentTitle": "Informations fiscales (DAC7) | Wholesale by Mercaria",
+      "title": "Informations fiscales (DAC7)",
+      "subtitle": "Mercaria peut devoir déclarer vos ventes à l'administration fiscale.",
+      "why": "La réglementation européenne (DAC7) oblige Mercaria à déclarer les ventes de certains vendeurs à l'administration fiscale. Les vendeurs qui ont vendu moins de 30 articles pour 2 000 EUR au plus sur une année ne sont pas déclarés.",
+      "loadFailed": "Impossible de charger vos informations fiscales",
+      "request": {
+        "heading": "Nous avons besoin de vos informations fiscales",
+        "body": "Nous avons demandé vos données fiscales pour %{year} le %{date}. Si nous n'avons toujours rien après le %{eligible}, nous devrons peut-être suspendre les nouvelles ventes jusqu'à ce que vous les fournissiez."
+      },
+      "stopped": {
+        "heading": "Les nouvelles ventes sont suspendues",
+        "body": "Nous n'avons pas reçu vos informations fiscales à temps, les nouvelles ventes sont donc suspendues. Enregistrer vos données lève la suspension immédiatement."
+      },
+      "profile": {
+        "heading": "Enregistré",
+        "summary": "Numéro fiscal %{tin} (%{country}) · Compte %{account}",
+        "updated": "Dernier enregistrement le %{date}",
+        "retype": "Pour votre sécurité, nous n'affichons que la fin de ces numéros. Saisissez de nouveau le numéro fiscal et le compte à chaque enregistrement."
+      },
+      "sellerKindLabel": "Qui est le vendeur ?",
+      "kind": {
+        "entity": "Une entreprise ou une organisation",
+        "individual": "Un particulier"
+      },
+      "tinLabel": "Numéro d'identification fiscale (TIN)",
+      "tinCountryLabel": "Pays ayant délivré le TIN (deux lettres, par exemple ES)",
+      "vatLabel": "Numéro de TVA (facultatif)",
+      "dateOfBirthLabel": "Date de naissance (AAAA-MM-JJ)",
+      "registrationLabel": "Numéro d'immatriculation de l'entreprise",
+      "addressHeading": "Adresse principale",
+      "line1Label": "Adresse, ligne 1",
+      "line2Label": "Adresse, ligne 2 (facultatif)",
+      "cityLabel": "Ville",
+      "regionLabel": "Région (facultatif)",
+      "postalCodeLabel": "Code postal",
+      "countryLabel": "Pays (deux lettres, par exemple ES)",
+      "accountLabel": "Identifiant du compte financier (IBAN ou équivalent)",
+      "errors": {
+        "required": "Ce champ est obligatoire",
+        "country": "Utilisez un code pays de deux lettres",
+        "date": "Utilisez une date réelle au format AAAA-MM-JJ"
+      },
+      "save": "Enregistrer les informations fiscales",
+      "saved": "Informations fiscales enregistrées",
+      "saveFailed": "Impossible d'enregistrer vos informations fiscales",
+      "year": {
+        "heading": "Vos ventes par année",
+        "none": "Aucune vente à déclarer pour le moment.",
+        "title": "%{year}",
+        "sales": "%{count} articles vendus",
+        "consideration": "Valeur des ventes : %{amount}",
+        "fees": "Frais retenus : %{amount}",
+        "profileOnFile": "Informations fiscales enregistrées",
+        "needsProfile": "Ajoutez vos informations fiscales pour que nous puissions déclarer cette année.",
+        "profileNotNeeded": "Aucune information fiscale n'est nécessaire pour cette année",
+        "standing": {
+          "exempt": "Non déclaré : moins de 30 articles et 2 000 EUR au plus",
+          "reportable": "Déclaré à l'administration fiscale",
+          "undetermined": "Impossible de trancher avec les seuls euros : cette année est donc considérée comme déclarable",
+          "noSales": "Rien vendu"
+        }
+      }
+    },
     "locations": {
       "createFailed": "Impossible de créer l’emplacement",
       "created": "Emplacement créé",
@@ -2282,6 +2346,10 @@
       "trader": {
         "label": "Informations légales et professionnelles",
         "description": "Qui vous êtes en tant que vendeur, visible des acheteurs et vérifié avant de vendre"
+      },
+      "dac7": {
+        "label": "Informations fiscales (DAC7)",
+        "description": "Les données fiscales que nous devrons peut-être déclarer à l'administration fiscale"
       }
     },
     "store": {

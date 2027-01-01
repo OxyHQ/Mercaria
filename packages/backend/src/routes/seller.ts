@@ -21,6 +21,9 @@ import {
   getSellerActivationPoliciesHandler,
 } from '../controllers/merchant-activation.controller.js';
 import { getMyProfile, updateMyProfile } from '../controllers/seller-profile.controller.js';
+import { makeSellerHandlers } from '../controllers/dac7.controller.js';
+import { dac7TaxProfileSchema } from '../middleware/dac7-schemas.js';
+import { listMyStatementsHandler } from '../controllers/dsa-notices.controller.js';
 import { requireMayPublish } from '../middleware/seller-publish-gate.js';
 import {
   declareSellerTypeSchema,
@@ -108,11 +111,25 @@ function assertNoProofFieldsMiddleware(
  * with `/me` profile reads/writes on the `'stores'` scope.
  */
 const router = Router();
+const sellerDac7 = makeSellerHandlers('user');
 
 router.use(authenticateToken);
 
 // Seller profile.
 router.get('/me', makeRateLimiter('stores'), getMyProfile);
+
+// DAC7 tax information and the seller's own yearly summary (Directive 2021/514).
+router.get('/tax/dac7', makeRateLimiter('stores'), sellerDac7.status);
+router.put(
+  '/tax/dac7/profile',
+  makeRateLimiter('stores'),
+  validateBody(dac7TaxProfileSchema),
+  sellerDac7.saveProfile,
+);
+router.get('/tax/dac7/years/:year', makeRateLimiter('stores'), sellerDac7.year);
+
+// Statements of reasons addressed to this seller (DSA Art. 17).
+router.get('/statements', makeRateLimiter('stores'), listMyStatementsHandler);
 
 // Seller legal type and trader identity (DSA Art. 30-31; Omnibus Directive).
 router.get('/compliance', makeRateLimiter('stores'), getMyComplianceHandler);

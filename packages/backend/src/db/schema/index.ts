@@ -392,6 +392,10 @@ export * from './sellYours';
 // a table above it except `seller_profiles.legal_type` (declared in `./buyers`), and
 // references `./catalog` for a listing's trader safety facts.
 export * from './sellerCompliance';
+// Notice and action, statements of reasons and complaints (DSA Art. 16, 17, 20, 22).
+export * from './dsaNotices';
+// DAC7 seller information, quarterly totals and the collection workflow (Directive 2021/514).
+export * from './dac7';
 // Guest-commerce governance (#111) is last of the guest domains and downstream
 // of all of them: it names the tables #103–#110 write in its data inventory,
 // and its retention policy versions state what each of their sweeps is FOR. It

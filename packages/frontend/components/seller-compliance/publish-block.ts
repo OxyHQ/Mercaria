@@ -10,4 +10,5 @@ export const PUBLISH_BLOCK_KEYS: Readonly<Record<SellerPublishBlock, string>> = 
   seller_type_reprompt_required: 'sellerCompliance.blocked.reprompt',
   trader_verification_required: 'sellerCompliance.blocked.verification',
   trader_suspended: 'sellerCompliance.blocked.suspended',
+  dac7_information_required: 'sellerCompliance.blocked.dac7',
 };

@@ -27,6 +27,7 @@ import {
   findTraderProfilesByOwners,
 } from '../../db/sellerCompliance/sellerComplianceRepository.js';
 import { findSellerProfile } from '../../db/buyers/sellerProfileRepository.js';
+import { findDac7StoppedSellerKeys } from '../dac7/collection.service.js';
 
 export type PublishGateRefusal = SellerPublishBlock;
 
@@ -36,6 +37,11 @@ export type PublishGateOutcome =
 
 /** May this person put a NEW offer on sale to consumers? */
 export async function evaluatePublishGate(oxyUserId: string): Promise<PublishGateOutcome> {
+  // DAC7: a seller who ignored the request and both reminders, and whom an operator has
+  // stopped once the 60 days ran out. Providing the information lifts it at once.
+  if ((await findDac7StoppedSellerKeys([`user:${oxyUserId}`])).length > 0) {
+    return { allowed: false, reason: 'dac7_information_required' };
+  }
   const profile = await findSellerProfile(oxyUserId);
   if (profile === null || profile.legalType === null) {
     return { allowed: false, reason: 'seller_type_declaration_required' };
@@ -71,7 +77,10 @@ export async function findSuspendedSellerKeys(sellerKeys: readonly string[]): Pr
     findTraderProfilesByOwners('store', byType.store),
     findTraderProfilesByOwners('user', byType.user),
   ]);
-  return [...stores, ...users]
+  const suspended = [...stores, ...users]
     .filter((profile) => profile.status === 'suspended')
     .map((profile) => `${profile.ownerType}:${profile.ownerId}`);
+  // A DAC7 stop refuses checkout the same way a trader suspension does.
+  const stopped = await findDac7StoppedSellerKeys(sellerKeys);
+  return [...new Set([...suspended, ...stopped])];
 }

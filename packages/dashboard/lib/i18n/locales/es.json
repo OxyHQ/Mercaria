@@ -1714,6 +1714,70 @@
         "failed": "No se pudo calcular ese ejemplo"
       }
     },
+    "dac7": {
+      "documentTitle": "Información fiscal (DAC7) | Wholesale by Mercaria",
+      "title": "Información fiscal (DAC7)",
+      "subtitle": "Mercaria puede tener que comunicar tus ventas a la administración tributaria.",
+      "why": "La normativa de la UE (DAC7) obliga a Mercaria a comunicar las ventas de algunos vendedores a la administración tributaria. No se comunica a quienes vendieron menos de 30 artículos por no más de 2.000 EUR en un año.",
+      "loadFailed": "No se pudo cargar tu información fiscal",
+      "request": {
+        "heading": "Necesitamos tu información fiscal",
+        "body": "Te pedimos tus datos fiscales de %{year} el %{date}. Si después del %{eligible} seguimos sin nada, quizá tengamos que detener las nuevas ventas hasta que los facilites."
+      },
+      "stopped": {
+        "heading": "Las nuevas ventas están detenidas",
+        "body": "No recibimos tu información fiscal a tiempo, así que las nuevas ventas están detenidas. Al guardar tus datos se levanta la medida de inmediato."
+      },
+      "profile": {
+        "heading": "Registrado",
+        "summary": "NIF %{tin} (%{country}) · Cuenta %{account}",
+        "updated": "Guardado por última vez el %{date}",
+        "retype": "Por tu seguridad solo mostramos el final de estos números. Vuelve a introducir el NIF y la cuenta cada vez que guardes."
+      },
+      "sellerKindLabel": "¿Quién es el vendedor?",
+      "kind": {
+        "entity": "Una empresa u organización",
+        "individual": "Una persona física"
+      },
+      "tinLabel": "Número de identificación fiscal (NIF)",
+      "tinCountryLabel": "País que emitió el NIF (dos letras, por ejemplo ES)",
+      "vatLabel": "Número de IVA (opcional)",
+      "dateOfBirthLabel": "Fecha de nacimiento (AAAA-MM-DD)",
+      "registrationLabel": "Número de registro mercantil",
+      "addressHeading": "Dirección principal",
+      "line1Label": "Dirección, línea 1",
+      "line2Label": "Dirección, línea 2 (opcional)",
+      "cityLabel": "Ciudad",
+      "regionLabel": "Región (opcional)",
+      "postalCodeLabel": "Código postal",
+      "countryLabel": "País (dos letras, por ejemplo ES)",
+      "accountLabel": "Identificador de la cuenta financiera (IBAN o equivalente)",
+      "errors": {
+        "required": "Este campo es obligatorio",
+        "country": "Usa un código de país de dos letras",
+        "date": "Usa una fecha real con el formato AAAA-MM-DD"
+      },
+      "save": "Guardar información fiscal",
+      "saved": "Información fiscal guardada",
+      "saveFailed": "No se pudo guardar tu información fiscal",
+      "year": {
+        "heading": "Tus ventas por año",
+        "none": "Aún no hay ventas que comunicar.",
+        "title": "%{year}",
+        "sales": "%{count} artículos vendidos",
+        "consideration": "Valor de las ventas: %{amount}",
+        "fees": "Comisiones retenidas: %{amount}",
+        "profileOnFile": "Información fiscal registrada",
+        "needsProfile": "Añade tu información fiscal para que podamos comunicar este año.",
+        "profileNotNeeded": "No hace falta información fiscal este año",
+        "standing": {
+          "exempt": "No se comunica: menos de 30 artículos y no más de 2.000 EUR",
+          "reportable": "Se comunica a la administración tributaria",
+          "undetermined": "No podemos saberlo solo con euros, así que este año se trata como comunicable",
+          "noSales": "No se vendió nada"
+        }
+      }
+    },
     "locations": {
       "createFailed": "No se ha podido crear la ubicación",
       "created": "Ubicación creada",
@@ -2282,6 +2346,10 @@
       "trader": {
         "label": "Información legal y de comerciante",
         "description": "Quién eres como vendedor, visible para los compradores y verificado antes de vender"
+      },
+      "dac7": {
+        "label": "Información fiscal (DAC7)",
+        "description": "Los datos fiscales que quizá tengamos que comunicar a la administración tributaria"
       }
     },
     "store": {

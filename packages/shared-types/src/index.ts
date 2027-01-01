@@ -21,6 +21,8 @@ export * from './seller';
 // gate can fail the build on. PRECEDES `./listing`, which carries `Seller`.
 export * from './seller-profile';
 export * from './seller-compliance';
+export * from './dsa-notices';
+export * from './dac7';
 
 // Product variant DTO (ProductVariantDTO, VariantOptionValue).
 export * from './variant';

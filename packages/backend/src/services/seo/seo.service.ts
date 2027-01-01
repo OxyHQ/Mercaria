@@ -35,6 +35,7 @@
 
 import type {
   Brand,
+  SecondHandRead,
   SeoBodyLink,
   SeoBodySection,
   SeoVisibleFacts,
@@ -51,8 +52,12 @@ import {
   countCategoryListings,
   countCategoryProducts,
   countMerchantProducts,
+  SECOND_HAND_CONDITION_KEYS,
   findNativeStoreHandlesForMerchants,
+  findProductIdViaListingLinks,
+  findReplacementListing,
   listAllPublishedCategories,
+  listSecondHandListingsForProduct,
   listBrandProducts,
   listCategoryListings,
   listCategoryProducts,
@@ -64,6 +69,7 @@ import {
 } from '../../db/seo/hubRepository.js';
 import { findListingById } from '../../db/catalog/listingRepository.js';
 import { findDemoOfferIds, findListingIsDemo } from '../../db/catalog/demoInventoryRepository.js';
+import { listingLifecycle } from '../../db/catalog/listingVisibility.js';
 import { findStoreByHandle } from '../../db/stores/storeRepository.js';
 import { findCanonicalProductIdForListing } from '../../db/reviews/reviewTargetResolver.js';
 import {
@@ -85,6 +91,7 @@ import { DEFAULT_PRESENTMENT_CURRENCY } from '../user-preference.service.js';
 import { composeDocument } from './document.js';
 import { readProductHistory } from './product-history.js';
 import { readBrandDirectory, readStoreDirectory } from './directory.js';
+import { readSecondHand, secondHandSections } from './second-hand.js';
 import { priceTrackerFacts, readPriceTracker } from './price-tracker.js';
 import {
   HUB_ENTRY_LIMIT,
@@ -94,6 +101,7 @@ import {
   categoryHub,
   categoryLinks,
   categoryTreeSections,
+  listingLinks,
   productLinks,
   shopHub,
 } from './hubs.js';
@@ -108,6 +116,8 @@ import {
 } from './descriptions.js';
 import {
   assessCatalogueContent,
+  MIN_SECOND_HAND_ENTRIES,
+  assessListingContent,
   assessVisibleContent,
   decideIndexability,
 } from './indexability.js';
@@ -161,7 +171,6 @@ const DEALS_DESCRIPTION =
  * The same pair `listings.controller.ts` serves — `draft` and `archived` 404
  * there, so a document for one would describe a page that does not exist.
  */
-const PUBLICLY_VIEWABLE_LISTING_STATUSES: readonly string[] = ['active', 'sold'];
 
 /** The store statuses whose public storefront resolves. */
 const PUBLICLY_VIEWABLE_STORE_STATUSES: readonly string[] = ['active'];
@@ -286,7 +295,7 @@ const ROUTE_RESOLVERS: Readonly<Record<PublicRouteId, RouteResolver | null>> = O
   home: ({ origin }) => resolveHome(origin),
   canonical_product: ({ handle, request, origin }) =>
     resolveCanonicalProduct(handle, request, origin),
-  legacy_listing: ({ handle, origin }) => resolveLegacyListing(handle, origin),
+  legacy_listing: ({ handle, request, origin }) => resolveLegacyListing(handle, request, origin),
   native_store: ({ handle, origin }) => resolveNativeStore(handle, origin),
   merchant: ({ handle, request, origin }) => resolveMerchant(handle, request, origin),
   brand: ({ handle, request, origin }) => resolveBrandPage(handle, request, origin),
@@ -305,6 +314,9 @@ const ROUTE_RESOLVERS: Readonly<Record<PublicRouteId, RouteResolver | null>> = O
   price_tracker: ({ origin }) => resolvePriceTracker(origin),
   brand_index: ({ origin }) => resolveBrandIndex(origin),
   store_index: ({ origin }) => resolveStoreIndex(origin),
+  second_hand: ({ origin }) => resolveSecondHandHub(origin),
+  second_hand_category: ({ handle, request, origin }) =>
+    resolveSecondHandCategory(handle, request, origin),
   /** Reserved patterns: `planned` and `redirect_only` are answered above. */
   native_store_legacy: null,
 });
@@ -342,6 +354,7 @@ async function resolveHome(origin: string): Promise<SeoDiagnosis> {
     { name: 'Explore every category', path: buildRoutePath('category_index') },
     { name: 'Brands', path: buildRoutePath('brand_index') },
     { name: 'Shops', path: buildRoutePath('store_index') },
+    { name: 'Second-hand', path: buildRoutePath('second_hand') },
     { name: 'Price tracker', path: buildRoutePath('price_tracker') },
     { name: 'Deals', path: buildRoutePath('deals') },
   ];
@@ -687,19 +700,21 @@ async function resolveCanonicalProduct(
         row.seller.kind === 'merchant' ? [row.seller.merchantId] : [],
       )
     : [];
-  const [categoryTrail, specifications, history, related, storeHandles] = await Promise.all([
-    readCategoryTrail(product.categoryId),
-    readProductSpecifications(product.id),
-    readProductHistory(product.id, now),
-    product.categoryId === undefined
-      ? Promise.resolve([])
-      : listRelatedProductsForSeo(db, {
-          productId: product.id,
-          categoryId: product.categoryId,
-          limit: RELATED_PRODUCT_LIMIT,
-        }),
-    findNativeStoreHandlesForMerchants(db, merchantIds),
-  ]);
+  const [categoryTrail, specifications, history, related, storeHandles, usedListings] =
+    await Promise.all([
+      readCategoryTrail(product.categoryId),
+      readProductSpecifications(product.id),
+      readProductHistory(product.id, now),
+      product.categoryId === undefined
+        ? Promise.resolve([])
+        : listRelatedProductsForSeo(db, {
+            productId: product.id,
+            categoryId: product.categoryId,
+            limit: RELATED_PRODUCT_LIMIT,
+          }),
+      findNativeStoreHandlesForMerchants(db, merchantIds),
+      listSecondHandListingsForProduct(db, { productId: product.id, limit: RELATED_PRODUCT_LIMIT }),
+    ]);
 
   const relatedSection = buildRelatedSection(
     related.map((entry) => ({
@@ -707,10 +722,19 @@ async function resolveCanonicalProduct(
       path: buildRoutePath('canonical_product', entry.slug),
     })),
   );
+  const usedSection: SeoBodySection | undefined =
+    usedListings.length === 0
+      ? undefined
+      : {
+          id: 'second-hand',
+          heading: 'Second-hand and refurbished listings',
+          links: listingLinks(usedListings),
+        };
   const sections = [
     // `undefined` means the read FAILED, and the section is omitted rather than
     // saying "no price history" about a product we could not look up.
     ...(history === undefined ? [] : buildHistorySections(history.groups, history.period)),
+    ...(usedSection === undefined ? [] : [usedSection]),
     ...(relatedSection === undefined ? [] : [relatedSection]),
   ];
 
@@ -790,40 +814,174 @@ function productOfferInformation(offerCount: number): SeoOfferInformation {
   return offerCount > 0 ? 'current' : 'historical';
 }
 
-/** `/products/:id` — the legacy native listing detail. */
-async function resolveLegacyListing(id: string, origin: string): Promise<SeoDiagnosis> {
-  const row = await findListingById(id);
-  if (!row || !PUBLICLY_VIEWABLE_LISTING_STATUSES.includes(row.status)) {
+/** The second-hand hub's title and description. */
+const SECOND_HAND_TITLE = 'Second-hand';
+const SECOND_HAND_DESCRIPTION =
+  'Second-hand and refurbished items from people and shops on Mercaria, each with its own photos, condition and price.';
+
+/** A second-hand page (SEO M6/M7): a unique title and H1, judged from five listings. */
+function secondHandDiagnosis(input: {
+  readonly routeId: 'second_hand' | 'second_hand_category';
+  readonly path: string;
+  readonly title: string;
+  readonly description: string;
+  readonly read: SecondHandRead;
+  readonly crumbs: readonly { readonly name: string; readonly path: string }[];
+  readonly origin: string;
+}): SeoDiagnosis {
+  const { sections, itemList } = secondHandSections(input.read);
+  const facts: SeoVisibleFacts = {
+    title: input.title,
+    description: input.description,
+    imageUrls: [],
+    breadcrumbs: [{ name: 'Home', path: buildRoutePath('home') }, ...input.crumbs],
+    entityName: input.title,
+    gtins: [],
+    offers: [],
+    variantNames: [],
+    sections,
+    itemList,
+  };
+  const verdict = decideIndexability({
+    routeAvailability: 'live',
+    indexingPermitted: indexingPermittedFor(null),
+    identity: 'canonical',
+    moderation: 'clear',
+    inventory: 'real',
+    sourceIndexRight: 'granted',
+    content: assessCatalogueContent(input.title, input.read.total, MIN_SECOND_HAND_ENTRIES),
+    offerInformation: 'not_applicable',
+    locale: 'complete',
+    // A single category of second-hand listings is an APPROVED single-facet
+    // landing with its own title and H1 — the one kind of filtered set that is
+    // indexable at all (SEO M7).
+    filterUniqueness: input.routeId === 'second_hand_category' ? 'unique' : 'not_a_filter_page',
+  });
+  return {
+    resolution: {
+      outcome: 'document',
+      document: composeDocument({
+        routeId: input.routeId,
+        facts,
+        canonicalUrl: buildCanonicalUrl(input.origin, input.path),
+        origin: input.origin,
+        indexability: verdict,
+      }),
+    },
+    indexability: verdict,
+  };
+}
+
+/** `/second-hand` — the hub. */
+async function resolveSecondHandHub(origin: string): Promise<SeoDiagnosis> {
+  const read = await readSecondHand();
+  return secondHandDiagnosis({
+    routeId: 'second_hand',
+    path: buildRoutePath('second_hand'),
+    title: SECOND_HAND_TITLE,
+    description: SECOND_HAND_DESCRIPTION,
+    read,
+    crumbs: [{ name: SECOND_HAND_TITLE, path: buildRoutePath('second_hand') }],
+    origin,
+  });
+}
+
+/** `/second-hand/:handle` — one category of second-hand listings. */
+async function resolveSecondHandCategory(
+  handle: string,
+  request: ResolveSeoRequest,
+  origin: string,
+): Promise<SeoDiagnosis> {
+  const category = await findCategorySeoRow(getDb(), handle);
+  if (!category || category.lifecycle !== 'published' || !category.isActive) {
     return { resolution: { outcome: 'not_found' } };
   }
+  if (handle !== category.slug) {
+    return {
+      resolution: {
+        outcome: 'redirect',
+        redirect: buildIdentityRedirect(
+          buildRoutePath('second_hand_category', category.slug),
+          carryQueryAcrossRedirect(request.query),
+          'canonical_spelling',
+        ),
+      },
+    };
+  }
+  const read = await readSecondHand({ slug: category.slug, name: category.name });
+  const title = `Second-hand ${category.name}`;
+  return secondHandDiagnosis({
+    routeId: 'second_hand_category',
+    path: buildRoutePath('second_hand_category', category.slug),
+    title,
+    description: `Second-hand ${category.name} on Mercaria: ${read.total} listings from people and shops, each with its own photos, condition and price.`,
+    read,
+    crumbs: [
+      { name: SECOND_HAND_TITLE, path: buildRoutePath('second_hand') },
+      { name: title, path: buildRoutePath('second_hand_category', category.slug) },
+    ],
+    origin,
+  });
+}
+
+/**
+ * `/products/:id` — the native listing detail, and what becomes of it (SEO M6).
+ *
+ * ## Four lifecycles, four answers
+ *
+ *  - **Live** — 200, with its own page. A SECOND-HAND listing (used, refurbished,
+ *    for parts) is SELF-canonical: it has its own photos, condition, defects and
+ *    asking price, so pointing it at the product would throw those away. A NEW
+ *    interchangeable listing attached to a canonical product still points
+ *    `rel=canonical` at the product. An unmatched one is self-canonical too.
+ *  - **Sold, removed or expired** — off every list at once, and the address
+ *    answers where the thing went: a 301 to the canonical product it is an
+ *    instance of (when that product is itself indexable), else to the SAME
+ *    seller's exact replacement listing, else **410 Gone**. Never the home page,
+ *    never a generic category. Relisting the same record restores the URL.
+ *  - **Draft or restricted** — never public, never indexed and never confirmed:
+ *    a 404, because a 410 would announce that something existed.
+ *  - **Demo** — `noindex` (M1), self-canonical.
+ *
+ * The buyer's and the seller's own order pages are unaffected: they render their
+ * order's own data, not this URL, which is what answers the historical-order
+ * concern `docs/seo.md` documents.
+ */
+async function resolveLegacyListing(
+  id: string,
+  request: ResolveSeoRequest,
+  origin: string,
+): Promise<SeoDiagnosis> {
+  const row = await findListingById(id);
+  if (!row) return { resolution: { outcome: 'not_found' } };
+
+  const lifecycle = listingLifecycle(row, new Date());
+  if (lifecycle === 'hidden') return { resolution: { outcome: 'not_found' } };
+  if (lifecycle !== 'live') return removedListing(row, request);
+
   const [listing] = await hydrateListings([row]);
   if (listing === undefined) return { resolution: { outcome: 'not_found' } };
 
-  const facts = listingPageFacts(listing);
+  const db = getDb();
+  const canonicalProductId = await productIdForListing(row.id);
+  const product =
+    canonicalProductId === null ? undefined : await getPublicCanonicalProduct(canonicalProductId);
+  const isDemo = (await findListingIsDemo(db, row.id)) === true;
+  const isSecondHand = SECOND_HAND_CONDITION_KEYS.includes(listing.itemCondition.key);
+  // The canonical tag: a new listing that IS a product's instance consolidates
+  // into it; a second-hand one keeps its own address, and so does demo data (a
+  // `noindex` beside a cross-page canonical is a contradiction).
+  const consolidates = product !== undefined && !isSecondHand && !isDemo;
 
-  /**
-   * The confident canonical mapping, and the ONE thing it changes.
-   *
-   * `findCanonicalProductIdForListing` resolves only when EVERY barcoded
-   * variant resolves to the SAME canonical product — the same gate the listing
-   * detail read uses for `Listing.canonicalProductId`, so the page and its
-   * canonical tag are answering one question. When it resolves, the canonical
-   * URL is the PRODUCT's; the listing page still renders, still serves and
-   * still answers 200.
-   */
-  const canonicalProductId = await findCanonicalProductIdForListing(row.id);
-  const canonicalProductSlug =
-    canonicalProductId === null ? undefined : await readProductSlug(canonicalProductId);
+  const categoryTrail = await readCategoryTrailBySlug(listing.category);
+  const facts = listingPageFacts(listing, {
+    categoryTrail,
+    ...(product === undefined ? {} : { product: { slug: product.slug, name: product.name } }),
+  });
 
-  // Demo inventory is withdrawn from search engines, so it must not borrow a
-  // real product's canonical: `noindex` beside a cross-page canonical is a
-  // contradiction. It is self-canonical and noindex.
-  const isDemo = (await findListingIsDemo(getDb(), row.id)) === true;
-
-  const canonicalUrl =
-    canonicalProductSlug === undefined || isDemo
-      ? buildCanonicalUrl(origin, buildRoutePath('legacy_listing', row.id))
-      : buildCanonicalUrl(origin, buildRoutePath('canonical_product', canonicalProductSlug));
+  const canonicalUrl = consolidates
+    ? buildCanonicalUrl(origin, buildRoutePath('canonical_product', product.slug))
+    : buildCanonicalUrl(origin, buildRoutePath('legacy_listing', row.id));
 
   const verdict = decideIndexability({
     routeAvailability: 'live',
@@ -835,7 +993,17 @@ async function resolveLegacyListing(id: string, origin: string): Promise<SeoDiag
     moderation: 'clear',
     inventory: isDemo ? 'demo' : 'real',
     sourceIndexRight: 'granted',
-    content: assessVisibleContent(facts),
+    // A self-canonical listing is judged by its own page: a description of its
+    // own, a real photo and a real asking price. One that consolidates into a
+    // product is judged like the product's own content.
+    content: consolidates
+      ? assessVisibleContent(facts)
+      : assessListingContent({
+          entityName: facts.entityName,
+          descriptionLength: (facts.description ?? '').trim().length,
+          imageCount: facts.imageUrls.length,
+          priced: facts.offers.some((offer) => offer.price.known),
+        }),
     offerInformation: 'current',
     locale: 'complete',
     filterUniqueness: 'not_a_filter_page',
@@ -854,6 +1022,89 @@ async function resolveLegacyListing(id: string, origin: string): Promise<SeoDiag
     },
     indexability: verdict,
   };
+}
+
+/**
+ * Where a retired listing goes: the canonical product, the same seller's exact
+ * replacement, or nowhere (410).
+ */
+async function removedListing(
+  row: NonNullable<Awaited<ReturnType<typeof findListingById>>>,
+  request: ResolveSeoRequest,
+): Promise<SeoDiagnosis> {
+  const db = getDb();
+  const carried = carryQueryAcrossRedirect(request.query);
+
+  const productId = await productIdForListing(row.id);
+  if (productId !== null) {
+    const product = await getPublicCanonicalProduct(productId);
+    const facts = product === undefined ? undefined : await findProductSeoFacts(db, product.id);
+    // Only a product that is itself a page worth landing on: active, real, and
+    // with every contributing source's index right.
+    if (
+      product !== undefined &&
+      product.status === 'active' &&
+      facts !== undefined &&
+      !facts.isDemo &&
+      facts.indexRightGranted
+    ) {
+      return {
+        resolution: {
+          outcome: 'redirect',
+          redirect: buildIdentityRedirect(
+            buildRoutePath('canonical_product', product.slug),
+            carried,
+            'listing_removed',
+          ),
+        },
+      };
+    }
+  }
+
+  const replacementId = await findReplacementListing(db, {
+    id: row.id,
+    storeId: row.storeId,
+    oxyUserId: row.oxyUserId,
+    title: row.title,
+    condition: row.condition,
+  });
+  if (replacementId !== undefined) {
+    return {
+      resolution: {
+        outcome: 'redirect',
+        redirect: buildIdentityRedirect(
+          buildRoutePath('legacy_listing', replacementId),
+          carried,
+          'listing_removed',
+        ),
+      },
+    };
+  }
+  return { resolution: { outcome: 'gone' } };
+}
+
+/**
+ * The canonical product a listing is an instance of: the barcode identity first
+ * (the same resolver `Listing.canonicalProductId` uses), then the offer graph's
+ * own `native_listing_links`. `null` when neither says so.
+ */
+async function productIdForListing(listingId: string): Promise<string | null> {
+  return (
+    (await findCanonicalProductIdForListing(listingId)) ??
+    (await findProductIdViaListingLinks(getDb(), listingId))
+  );
+}
+
+/** The trail of a category NAMED BY SLUG (a listing carries its category's slug). */
+async function readCategoryTrailBySlug(
+  slug: string | undefined,
+): Promise<readonly { readonly slug: string; readonly name: string }[]> {
+  if (slug === undefined || slug === '') return [];
+  const db = getDb();
+  const category = await findCategorySeoRow(db, slug);
+  if (category?.lifecycle !== 'published' || !category.isActive) return [];
+  const ancestors = await listCategoryBreadcrumb(db, category.ancestorIds);
+  return [...ancestors, category].map((step) => ({ slug: step.slug, name: step.name }));
 }
 
 /** `/stores/:handle` — a native Mercaria store's own storefront. */

@@ -330,3 +330,16 @@ describe('status and robots', () => {
     expect(response.headers.get('x-robots-tag')).toBe('noindex');
   });
 });
+
+describe('one address per page', () => {
+  it('301s a trailing slash to the bare path in one hop, keeping the query', async () => {
+    const response = await runWorker(navigation('/p/some-product/?utm_source=newsletter'));
+    expect(response.status).toBe(301);
+    expect(response.headers.get('location')).toBe('/p/some-product?utm_source=newsletter');
+  });
+
+  it('leaves the root alone', async () => {
+    stubGlobal('fetch', async () => apiJson({ outcome: 'no_document' }));
+    expect((await runWorker(navigation('/'))).status).toBe(200);
+  });
+});

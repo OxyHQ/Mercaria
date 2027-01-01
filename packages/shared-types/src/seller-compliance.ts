@@ -76,6 +76,8 @@ export const SELLER_PUBLISH_BLOCKS = [
   'seller_type_reprompt_required',
   'trader_verification_required',
   'trader_suspended',
+  /** DAC7: the seller did not provide the tax information asked for, and the 60 days are over. */
+  'dac7_information_required',
 ] as const;
 export type SellerPublishBlock = (typeof SELLER_PUBLISH_BLOCKS)[number];
 

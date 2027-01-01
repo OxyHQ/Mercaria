@@ -22,6 +22,7 @@ import { insertOffer } from '../../../db/offers/offerRepository.js';
 import { recordExternalOffer } from '../../offers/offer.service.js';
 import { deleteTestCanonicalRows } from '../../../db/__tests__/canonical-teardown.js';
 import { recordOfferPriceObservation } from '../../price-history/record.service.js';
+import { findProductSeoFacts } from '../../../db/seo/seoRepository.js';
 import { readPriceTracker } from '../price-tracker.js';
 import { resolveSeoUrl } from '../seo.service.js';
 
@@ -471,5 +472,41 @@ describe('the price tracker hub', () => {
     expect(read.drops.some((entry) => entry.slug === rising.slug)).toBe(false);
     expect(read.drops.some((entry) => entry.slug === demo.slug)).toBe(false);
     expect(read.tracked.some((entry) => entry.slug === demo.slug)).toBe(false);
+  });
+});
+
+describe('sitemap lastmod (SEO M5)', () => {
+  it('moves on a real price change and NOT on an unchanged re-observation', async () => {
+    const product = await mintProduct('lastmod', LONG_DESCRIPTION);
+    const { offer } = await mintOffer({
+      label: 'lastmod',
+      variantId: product.variantId,
+      priceMinor: 12_900,
+    });
+    const hour = 60 * 60 * 1_000;
+    const t0 = new Date(Date.now() + 2 * hour);
+    await recordOfferPriceObservation(db, offer, { observedAt: t0, freshnessLevel: 'current' });
+    const first = (await findProductSeoFacts(db, product.productId))?.lastmod;
+    expect(first?.getTime()).toBeGreaterThanOrEqual(t0.getTime());
+
+    // The same price seen again an hour later is deduplicated: nothing changed.
+    await recordOfferPriceObservation(db, offer, {
+      observedAt: new Date(t0.getTime() + hour),
+      freshnessLevel: 'current',
+    });
+    expect((await findProductSeoFacts(db, product.productId))?.lastmod?.getTime()).toBe(
+      first?.getTime(),
+    );
+
+    // A different price is a change a visitor would notice.
+    const t2 = new Date(t0.getTime() + 2 * hour);
+    await recordOfferPriceObservation(
+      db,
+      { ...offer, priceAmount: 10_900 },
+      { observedAt: t2, freshnessLevel: 'current' },
+    );
+    expect((await findProductSeoFacts(db, product.productId))?.lastmod?.getTime()).toBe(
+      t2.getTime(),
+    );
   });
 });

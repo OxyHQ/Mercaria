@@ -1696,6 +1696,70 @@
         "failed": "Couldn't work out that example"
       }
     },
+    "dac7": {
+      "documentTitle": "Tax information (DAC7) | Wholesale by Mercaria",
+      "title": "Tax information (DAC7)",
+      "subtitle": "Mercaria may have to report your sales to the tax authority.",
+      "why": "EU rules (DAC7) require Mercaria to report some sellers' sales to the tax authority. Sellers who sold fewer than 30 items for no more than EUR 2,000 in a year are not reported.",
+      "loadFailed": "Couldn't load your tax information",
+      "request": {
+        "heading": "We need your tax information",
+        "body": "We asked for your tax details for %{year} on %{date}. If we still have nothing after %{eligible}, we may have to stop new sales until you provide them."
+      },
+      "stopped": {
+        "heading": "New sales are stopped",
+        "body": "We did not receive your tax information in time, so new sales are stopped. Saving your details lifts this straight away."
+      },
+      "profile": {
+        "heading": "On file",
+        "summary": "Tax ID %{tin} (%{country}) · Account %{account}",
+        "updated": "Last saved on %{date}",
+        "retype": "For your security we only show the end of these numbers. Enter the tax ID and the account again each time you save."
+      },
+      "sellerKindLabel": "Who is the seller?",
+      "kind": {
+        "entity": "A business or organization",
+        "individual": "An individual"
+      },
+      "tinLabel": "Tax identification number (TIN)",
+      "tinCountryLabel": "Country that issued the TIN (two letters, for example ES)",
+      "vatLabel": "VAT number (optional)",
+      "dateOfBirthLabel": "Date of birth (YYYY-MM-DD)",
+      "registrationLabel": "Business registration number",
+      "addressHeading": "Primary address",
+      "line1Label": "Address line 1",
+      "line2Label": "Address line 2 (optional)",
+      "cityLabel": "City",
+      "regionLabel": "Region (optional)",
+      "postalCodeLabel": "Postal code",
+      "countryLabel": "Country (two letters, for example ES)",
+      "accountLabel": "Financial account identifier (IBAN or equivalent)",
+      "errors": {
+        "required": "This field is required",
+        "country": "Use a two-letter country code",
+        "date": "Use a real date in the format YYYY-MM-DD"
+      },
+      "save": "Save tax information",
+      "saved": "Tax information saved",
+      "saveFailed": "Couldn't save your tax information",
+      "year": {
+        "heading": "Your sales by year",
+        "none": "No sales to report yet.",
+        "title": "%{year}",
+        "sales": "%{count} items sold",
+        "consideration": "Sales value: %{amount}",
+        "fees": "Fees withheld: %{amount}",
+        "profileOnFile": "Tax information on file",
+        "needsProfile": "Add your tax information so we can report this year.",
+        "profileNotNeeded": "No tax information needed for this year",
+        "standing": {
+          "exempt": "Not reported: fewer than 30 items and no more than EUR 2,000",
+          "reportable": "Reported to the tax authority",
+          "undetermined": "We can't tell from euros alone, so this year is treated as reportable",
+          "noSales": "Nothing sold"
+        }
+      }
+    },
     "locations": {
       "createFailed": "Couldn't create the location",
       "created": "Location created",
@@ -2262,6 +2326,10 @@
       "trader": {
         "label": "Legal and trader information",
         "description": "Who you are as a seller, shown to buyers and verified before you sell"
+      },
+      "dac7": {
+        "label": "Tax information (DAC7)",
+        "description": "The tax details we may have to report to the tax authority"
       }
     },
     "store": {

@@ -1696,6 +1696,70 @@
         "failed": "その例を計算できませんでした"
       }
     },
+    "dac7": {
+      "documentTitle": "税務情報 (DAC7) | Wholesale by Mercaria",
+      "title": "税務情報 (DAC7)",
+      "subtitle": "Mercaria は、あなたの販売を税務当局に報告する必要がある場合があります。",
+      "why": "EU の規則 (DAC7) により、Mercaria は一部の販売者の販売を税務当局に報告する必要があります。1 年間の販売が 30 点未満で、かつ 2,000 EUR 以下の販売者は報告されません。",
+      "loadFailed": "税務情報を読み込めませんでした",
+      "request": {
+        "heading": "税務情報が必要です",
+        "body": "%{date} に %{year} 年分の税務情報をお願いしました。%{eligible} を過ぎても届かない場合、ご提供いただくまで新規の販売を停止することがあります。"
+      },
+      "stopped": {
+        "heading": "新規の販売は停止されています",
+        "body": "税務情報の提出期限内に受け取れなかったため、新規の販売を停止しています。情報を保存するとすぐに解除されます。"
+      },
+      "profile": {
+        "heading": "登録済み",
+        "summary": "税務 ID %{tin} (%{country}) ・口座 %{account}",
+        "updated": "最終保存日: %{date}",
+        "retype": "安全のため、これらの番号は末尾のみ表示します。保存のたびに税務 ID と口座をもう一度入力してください。"
+      },
+      "sellerKindLabel": "販売者の種類は？",
+      "kind": {
+        "entity": "事業者または団体",
+        "individual": "個人"
+      },
+      "tinLabel": "納税者番号 (TIN)",
+      "tinCountryLabel": "TIN の発行国 (2 文字、例: ES)",
+      "vatLabel": "VAT 番号 (任意)",
+      "dateOfBirthLabel": "生年月日 (YYYY-MM-DD)",
+      "registrationLabel": "事業登録番号",
+      "addressHeading": "主たる住所",
+      "line1Label": "住所 1 行目",
+      "line2Label": "住所 2 行目 (任意)",
+      "cityLabel": "市区町村",
+      "regionLabel": "地域 (任意)",
+      "postalCodeLabel": "郵便番号",
+      "countryLabel": "国 (2 文字、例: ES)",
+      "accountLabel": "金融口座の識別子 (IBAN または同等のもの)",
+      "errors": {
+        "required": "この項目は必須です",
+        "country": "2 文字の国コードを入力してください",
+        "date": "YYYY-MM-DD 形式の実在する日付を入力してください"
+      },
+      "save": "税務情報を保存",
+      "saved": "税務情報を保存しました",
+      "saveFailed": "税務情報を保存できませんでした",
+      "year": {
+        "heading": "年ごとの販売",
+        "none": "まだ報告する販売はありません。",
+        "title": "%{year} 年",
+        "sales": "%{count} 点販売",
+        "consideration": "販売額: %{amount}",
+        "fees": "差し引かれた手数料: %{amount}",
+        "profileOnFile": "税務情報は登録済みです",
+        "needsProfile": "この年を報告できるよう、税務情報を追加してください。",
+        "profileNotNeeded": "この年は税務情報は不要です",
+        "standing": {
+          "exempt": "報告対象外: 30 点未満かつ 2,000 EUR 以下",
+          "reportable": "税務当局に報告されます",
+          "undetermined": "ユーロだけでは判断できないため、この年は報告対象として扱います",
+          "noSales": "販売なし"
+        }
+      }
+    },
     "locations": {
       "createFailed": "ロケーションを作成できませんでした",
       "created": "ロケーションを作成しました",
@@ -2261,6 +2325,10 @@
       "trader": {
         "label": "法的情報・事業者情報",
         "description": "販売者としての情報。購入者に表示され、販売前に確認されます"
+      },
+      "dac7": {
+        "label": "税務情報 (DAC7)",
+        "description": "税務当局に報告が必要になる場合がある税務情報"
       }
     },
     "store": {

@@ -85,6 +85,8 @@ flowchart LR
         M_Marketplace_fee_outcomes__ADR_0021_["Marketplace fee outcomes (ADR 0021)"]
         M_Replenishment_planning___89___replenishment_planning__["Replenishment planning (#89, `replenishment_planning`)"]
         M_Seller_compliance__DSA_Art__30_32_["Seller compliance (DSA Art. 30-32)"]
+        M_Notice_and_action__DSA_Art__16__17__20__22_["Notice and action (DSA Art. 16, 17, 20, 22)"]
+        M_DAC7_reporting__Directive_2021_514_["DAC7 reporting (Directive 2021/514)"]
         M_Organization_migration_evidence["Organization migration evidence"]
         M_Taxonomy["Taxonomy"]
         M_Classification["Classification"]
@@ -252,7 +254,7 @@ Measured, not asserted. Every edge below is a `.insert(…)`, `.update(…)` or 
 the table's drizzle symbol, or a raw-SQL write naming it, found in a non-test module under
 `packages/backend/src`. The node on the left is the **directory** the writing module sits in.
 
-**36 modules**, **30 writing directories**,
+**38 modules**, **32 writing directories**,
 **5 tables written from more than one directory** and
 **5 written by no application code at all**. The exceptions are drawn by name,
 because they are the whole reason to look at this graph: `catalog-table-ownership.md` opens with
@@ -270,10 +272,12 @@ flowchart LR
     W_db_catalogLocalization["db/catalogLocalization"]
     W_db_catalogProposals["db/catalogProposals"]
     W_db_compatibility["db/compatibility"]
+    W_db_dac7["db/dac7"]
     W_db_dataExports["db/dataExports"]
     W_db_digital["db/digital"]
     W_db_digitalRetail["db/digitalRetail"]
     W_db_discovery["db/discovery"]
+    W_db_dsaNotices["db/dsaNotices"]
     W_db_feedImport["db/feedImport"]
     W_db_fees["db/fees"]
     W_db_merchandising["db/merchandising"]
@@ -298,6 +302,8 @@ flowchart LR
     M_Marketplace_fee_outcomes__ADR_0021_(["Marketplace fee outcomes (ADR 0021)"])
     M_Replenishment_planning___89___replenishment_planning__(["Replenishment planning (#89, `replenishment_planning`)"])
     M_Seller_compliance__DSA_Art__30_32_(["Seller compliance (DSA Art. 30-32)"])
+    M_Notice_and_action__DSA_Art__16__17__20__22_(["Notice and action (DSA Art. 16, 17, 20, 22)"])
+    M_DAC7_reporting__Directive_2021_514_(["DAC7 reporting (Directive 2021/514)"])
     M_Organization_migration_evidence(["Organization migration evidence"])
     M_Taxonomy(["Taxonomy"])
     M_Classification(["Classification"])
@@ -339,12 +345,14 @@ flowchart LR
     W_db_catalogProposals -->|"4"| M_Proposals
     W_db_catalogProposals -->|"1"| M_Variant_axes_and_claims
     W_db_compatibility -->|"7"| M_Compatibility
+    W_db_dac7 -->|"4"| M_DAC7_reporting__Directive_2021_514_
     W_db_dataExports -->|"2"| M_Store_data_exports__on_demand_and_scheduled_
     W_db_digital -->|"7"| M_Digital_deliverables
     W_db_digital -->|"8"| M_Digital_licences_and_buyer_rights
     W_db_digitalRetail -->|"6"| M_Digital_retail_procurement_and_fulfilment
     W_db_digitalRetail -->|"4"| M_Digital_retail_supply
     W_db_discovery -->|"2"| M_Discovery
+    W_db_dsaNotices -->|"4"| M_Notice_and_action__DSA_Art__16__17__20__22_
     W_db_feedImport -->|"2"| M_Feed_uploads_and_validations___63_
     W_db_fees -->|"1"| M_Marketplace_fee_outcomes__ADR_0021_
     W_db_merchandising -->|"1"| M_Seller_merchandising
@@ -431,7 +439,7 @@ HTTP-reachability half, which no source scan can answer.
 
 ## 3. Cardinality, by module
 
-All 121 tables created by a migration at or after `0088`
+All 129 tables created by a migration at or after `0088`
 appear below exactly once, each under the module that owns it. Every relationship is a foreign
 key drizzle will emit; the label is the child columns and the `ON DELETE` action.
 
@@ -575,6 +583,50 @@ Also names, from outside the epic: `listings`.
 | `trader_verification_events` | `0199` | `db/sellerCompliance` (insert) |
 | `listing_trader_safety` | `0199` | `db/sellerCompliance` (insert) |
 | `illegal_product_notices` | `0199` | `db/sellerCompliance` (insert) |
+
+### Notice and action (DSA Art. 16, 17, 20, 22)
+
+```mermaid
+erDiagram
+    dsa_notices {
+    }
+    trusted_flaggers {
+    }
+    dsa_statements_of_reasons {
+    }
+    dsa_complaints {
+    }
+    dsa_statements_of_reasons ||--o{ dsa_complaints : "statement_id · restrict"
+    dsa_notices |o--o{ dsa_statements_of_reasons : "notice_id · restrict"
+```
+
+| Table | Created by | Written by |
+|---|---|---|
+| `dsa_notices` | `0200` | `db/dsaNotices` (insert/update) |
+| `trusted_flaggers` | `0200` | `db/dsaNotices` (insert/update) |
+| `dsa_statements_of_reasons` | `0200` | `db/dsaNotices` (insert) |
+| `dsa_complaints` | `0200` | `db/dsaNotices` (insert/update) |
+
+### DAC7 reporting (Directive 2021/514)
+
+```mermaid
+erDiagram
+    seller_tax_profiles {
+    }
+    dac7_seller_quarters {
+    }
+    dac7_collection_requests {
+    }
+    dac7_access_events {
+    }
+```
+
+| Table | Created by | Written by |
+|---|---|---|
+| `seller_tax_profiles` | `0201` | `db/dac7` (insert) |
+| `dac7_seller_quarters` | `0201` | `db/dac7` (delete/insert) |
+| `dac7_collection_requests` | `0201` | `db/dac7` (insert/update) |
+| `dac7_access_events` | `0201` | `db/dac7` (insert) |
 
 ### Organization migration evidence
 
@@ -1426,18 +1478,18 @@ moved. Every one of these is re-derived on each run and floored by the gate.
 
 | Fact | Value |
 |---|---|
-| Tables in the population | 121 |
-| Modules they are grouped into | 36 |
-| Foreign keys out of an epic table | 219 |
+| Tables in the population | 129 |
+| Modules they are grouped into | 38 |
+| Foreign keys out of an epic table | 221 |
 | Foreign keys into one, from outside the epic | 3 |
 | Pre-existing tables the epic attaches to | 28 |
 | Relationships the schema proves are 1:1 | 11 |
-| Relationships whose parent is optional (nullable FK) | 87 |
-| Directories that write an epic table | 30 |
+| Relationships whose parent is optional (nullable FK) | 88 |
+| Directories that write an epic table | 32 |
 | Tables written from more than one directory | 5 |
 | Tables no application code writes | 5 |
 
-`ON DELETE` across those 219 foreign keys: **68** `cascade`, **2** `no action`, **144** `restrict`, **5** `set null`.
+`ON DELETE` across those 221 foreign keys: **68** `cascade`, **2** `no action`, **146** `restrict`, **5** `set null`.
 
 ### The relationships the schema proves are 1:1
 

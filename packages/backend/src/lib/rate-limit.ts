@@ -69,6 +69,10 @@ export type RateLimitScope =
   | 'rates'
   | 'channels'
   | 'reports'
+  // Notice and action (DSA Art. 16) accepts ANONYMOUS writes, so it has its own bucket
+  // (`rl:notices:`) and a tight one: sharing `reports` would let a flood here exhaust
+  // signed-in reporters' budget, or the reverse.
+  | 'notices'
   | 'payments'
   // ADR 0003 D3/T10: guest-session ISSUANCE has its own bucket
   // (`rl:guest-issue:`) — per IP, since the caller is anonymous by definition

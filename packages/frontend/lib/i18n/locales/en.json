@@ -2180,7 +2180,8 @@
       "signIn": "Sign in to manage your seller information.",
       "loadFailed": "We could not load your seller information. Please try again.",
       "changeDeclaration": "Change my declaration",
-      "link": "Seller information"
+      "link": "Seller information",
+      "taxLink": "Tax information (DAC7)"
     },
     "history": {
       "heading": "Declaration history",
@@ -2249,7 +2250,102 @@
       "reprompt": "Your selling activity suggests you may be a trader. Please confirm whether you are a trader or a private seller.",
       "verification": "Traders must complete verification before offering items to consumers.",
       "suspended": "Your ability to sell to consumers is suspended. Contact legal@oxy.so.",
-      "action": "Go to seller information"
+      "action": "Go to seller information",
+      "dac7": "We need your tax information before you can list items again. Add it on the tax information page."
+    }
+  },
+  "dac7": {
+    "screen": {
+      "documentTitle": "Tax information | Mercaria",
+      "heading": "Tax information",
+      "signIn": "Sign in to manage your tax information.",
+      "why": "EU rules (DAC7) require Mercaria to report some sellers' sales to the tax authority. Sellers who sold fewer than 30 items for no more than EUR 2,000 in a year are not reported.",
+      "threshold": "You can add your details at any time. We use them only for this report.",
+      "loadFailed": "We could not load your tax information. Please try again.",
+      "backLink": "Back to seller information"
+    },
+    "request": {
+      "heading": "We have asked for your tax information for %{year}",
+      "stoppedHeading": "New sales are stopped until we have your tax information (%{year})",
+      "stoppedBody": "We did not receive your tax information after our request and two reminders, so new sales are stopped. Saving the form below lifts this at once.",
+      "requestedOn": "We asked on %{date}.",
+      "firstReminder": "First reminder sent on %{date}.",
+      "noFirstReminder": "No first reminder sent yet.",
+      "secondReminder": "Second reminder sent on %{date}.",
+      "noSecondReminder": "No second reminder sent yet.",
+      "stopAfter": "If we still have nothing, new sales may be stopped after %{date}."
+    },
+    "profile": {
+      "heading": "What we have on file",
+      "tin": "Tax ID: %{masked} (issued by %{country})",
+      "vat": "VAT number: %{value}",
+      "dateOfBirthProvided": "Date of birth: provided",
+      "registration": "Business registration number: %{value}",
+      "address": "Address: %{line1}, %{postalCode} %{city}, %{country}",
+      "account": "Financial account: %{masked}",
+      "update": "Update my details"
+    },
+    "form": {
+      "heading": "Your tax details",
+      "kind": {
+        "label": "I am selling as",
+        "individual": "An individual",
+        "entity": "A business or other entity"
+      },
+      "tin": "Tax identification number (TIN)",
+      "tinCountry": "Country that issued the TIN (2 letters, for example ES)",
+      "vatNumber": "VAT number (optional)",
+      "dateOfBirth": "Date of birth (YYYY-MM-DD)",
+      "businessRegistrationNumber": "Business registration number",
+      "addressLine1": "Address line 1",
+      "addressLine2": "Address line 2 (optional)",
+      "city": "City",
+      "region": "Region (optional)",
+      "postalCode": "Postal code",
+      "country": "Country (2 letters, for example ES)",
+      "financialAccount": "Financial account number (IBAN or equivalent)",
+      "retype": "On file: %{masked}. Type it again to change it.",
+      "save": "Save",
+      "cancel": "Cancel",
+      "saveFailed": "We could not save your tax information. Check the fields and try again."
+    },
+    "error": {
+      "tin": "Enter your tax identification number.",
+      "tinCountry": "Enter the 2-letter code of the country that issued it.",
+      "dateOfBirth": "Enter a valid date of birth as YYYY-MM-DD.",
+      "businessRegistrationNumber": "Enter the business registration number.",
+      "line1": "Enter the first line of your address.",
+      "city": "Enter your city.",
+      "postalCode": "Enter your postal code.",
+      "country": "Enter your 2-letter country code.",
+      "financialAccount": "Enter a valid account number: letters and digits only, 8 to 64 characters."
+    },
+    "years": {
+      "heading": "Your sales by year",
+      "empty": "You have no sales to report yet."
+    },
+    "year": {
+      "heading": "Your sales in %{year}",
+      "outcome": {
+        "noSales": "You made no sales this year, so there is nothing to report.",
+        "exempt": "You sold fewer than 30 items for no more than EUR 2,000, so you are not reported.",
+        "undetermined": "Some of your sales are in a currency other than the euro, so we cannot confirm you are below the limits and we treat this year as reported.",
+        "reportable": "This year is reported to the tax authority."
+      },
+      "profileOnFile": "Your tax details are on file.",
+      "profileMissing": "We do not have your tax details yet.",
+      "totalSales": "Items sold: %{count}",
+      "consideration": "Paid to you: %{amount}",
+      "fees": "Fees withheld: %{amount}",
+      "quarter": "Q%{quarter}: items sold %{count}; paid to you %{consideration}; fees withheld %{fees}"
+    },
+    "copy": {
+      "show": "Show my copy of what we report for %{year}",
+      "hide": "Hide my copy for %{year}",
+      "heading": "Your copy of what we report for %{year}",
+      "note": "This is what we hold for the report. Your tax ID and account number are hidden.",
+      "loadFailed": "We could not load your copy. Please try again.",
+      "noProfile": "We cannot report you until you add your tax details."
     }
   },
   "priceTracker": {
@@ -2269,6 +2365,125 @@
     "categoriesTitle": "Browse by category",
     "loadError": "The price tracker could not be loaded."
   },
+  "notices": {
+    "action": {
+      "reportIllegal": "Report illegal content",
+      "send": "Send notice",
+      "sending": "Sending…",
+      "close": "Close"
+    },
+    "dialog": {
+      "title": "Send a notice about %{name}",
+      "description": "Use this form to tell us about content you believe is illegal or goes against Mercaria's rules. You do not need an account."
+    },
+    "reason": {
+      "label": "What is the problem?",
+      "illegal": "This content is illegal",
+      "rules": "This content goes against Mercaria's rules"
+    },
+    "field": {
+      "explanation": "Why do you think so?",
+      "explanationHelp": "Explain clearly what is wrong and why, so we can assess it.",
+      "url": "Exact address (URL) of the content",
+      "name": "Your name",
+      "email": "Your email address"
+    },
+    "csam": {
+      "label": "This is child sexual abuse material",
+      "note": "For child abuse reports, your name and email address are optional."
+    },
+    "goodFaith": "I confirm, in good faith, that the information in this notice is accurate and complete.",
+    "error": {
+      "explanation": "Explain what is wrong (up to 5,000 characters).",
+      "exactUrl": "Enter the full address of the content, starting with https://.",
+      "reporterName": "Enter your name.",
+      "reporterEmail": "Enter a valid email address.",
+      "goodFaith": "Confirm the declaration to send the notice.",
+      "generic": "We could not send your notice. Please try again."
+    },
+    "receipt": {
+      "title": "We have received your notice",
+      "referenceLabel": "Your reference",
+      "copy": "Copy reference",
+      "copied": "Reference copied",
+      "followUp": "We do not send email. Keep this reference: you can follow the outcome of your notice at any time.",
+      "follow": "Follow your notice"
+    },
+    "status": {
+      "documentTitle": "Your notice | Mercaria",
+      "heading": "Your notice",
+      "reference": "Reference %{reference}",
+      "received": "Received %{date}",
+      "decidedOn": "Decided %{date}",
+      "notFound": "We could not find a notice with this reference. Check it and try again.",
+      "loadFailed": "We could not load your notice. Please try again.",
+      "state": {
+        "received": "Received. We have not started reviewing it yet.",
+        "underReview": "We are reviewing your notice.",
+        "decided": "We have decided."
+      }
+    },
+    "statement": {
+      "heading": "Statement of reasons",
+      "reference": "Statement reference %{reference}",
+      "issued": "Issued %{date}",
+      "decisionLabel": "Decision",
+      "factsLabel": "Facts and circumstances",
+      "groundLabel": "Ground for the decision",
+      "automatedDetection": "Automated means were used to detect the content: %{answer}",
+      "automatedDecision": "The decision was taken by automated means: %{answer}",
+      "redressHeading": "How to challenge this decision",
+      "redressInternal": "Send a complaint, free of charge, within %{months} months, using the form on this page or by email to %{email}.",
+      "redressOutOfCourt": "Use a certified out-of-court dispute settlement body under Article 21 of the Digital Services Act.",
+      "redressCourt": "Go to court.",
+      "decision": {
+        "removed": "The content was removed.",
+        "restricted": "The content was restricted and is no longer available to buyers.",
+        "changesRequested": "The seller was asked to change the content.",
+        "noAction": "No action was taken."
+      },
+      "ground": {
+        "illegalContent": "The content is illegal.",
+        "terms": "The content is incompatible with the terms and conditions."
+      }
+    },
+    "common": {
+      "yes": "Yes",
+      "no": "No"
+    },
+    "complaint": {
+      "heading": "Challenge this decision",
+      "intro": "Tell us why you disagree. We review every complaint diligently, and it is free of charge.",
+      "explanation": "Why do you disagree?",
+      "emailHelp": "Use the email address you gave in your notice.",
+      "send": "Send complaint",
+      "sent": "Complaint received. Reference %{reference}.",
+      "error": {
+        "forbidden": "This decision was not addressed to you. Sign in with the account it was sent to, or use the email address from your notice.",
+        "windowClosed": "The time to complain about this decision has passed. Write to %{email}.",
+        "notFound": "We could not find this statement of reasons.",
+        "invalid": "Check your explanation and email address and try again.",
+        "generic": "We could not send your complaint. Please try again."
+      }
+    },
+    "statements": {
+      "documentTitle": "Statements of reasons | Mercaria",
+      "heading": "Statements of reasons",
+      "intro": "Each time Mercaria removes or restricts your content or your account, you get a statement of reasons here.",
+      "empty": "You have no statements of reasons.",
+      "signIn": "Sign in to see the statements of reasons about your listings.",
+      "loadFailed": "We could not load your statements of reasons. Please try again.",
+      "about": "About %{type}",
+      "challenge": "Challenge this decision",
+      "link": "Statements of reasons"
+    },
+    "subjectType": {
+      "listing": "a listing",
+      "review": "a review",
+      "seller": "your seller account",
+      "store": "your store"
+    }
+  },
   "directory": {
     "brandsTitle": "Brands",
     "brandsDocumentTitle": "%{title} — Mercaria",
@@ -2279,5 +2494,17 @@
     "loadError": "This list could not be loaded.",
     "brandCount": "%{count} products",
     "storeCount": "%{count} items"
+  },
+  "secondHand": {
+    "title": "Second-hand",
+    "categoryTitle": "Second-hand %{category}",
+    "documentTitle": "%{title} — Mercaria",
+    "intro": "Second-hand and refurbished items from people and shops on Mercaria, each with its own photos, condition and price.",
+    "categoryIntro": "Second-hand %{category} on Mercaria, each with its own photos, condition and price.",
+    "categoriesTitle": "Second-hand by category",
+    "listingsTitle": "Latest listings",
+    "count": "%{count} listings",
+    "empty": "Nothing is listed here yet.",
+    "loadError": "This list could not be loaded."
   }
 }

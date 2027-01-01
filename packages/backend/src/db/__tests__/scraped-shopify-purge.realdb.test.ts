@@ -56,6 +56,7 @@ import { canonicalProductLocalizations } from '../schema/catalogLocalization.js'
 import { catalogSourceConfigs, catalogSourceObjects } from '../schema/ingestion.js';
 import { catalogSources, sourceRecords } from '../schema/provenance.js';
 import { SCRAPED_STOREFRONT_PROVIDERS } from '../../services/open-data/scraped-content.js';
+import { sweepScrapedPayloads } from '../../services/ingestion/scraped-payload-sweep.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const DRIZZLE = join(HERE, '..', '..', '..', 'drizzle');
@@ -246,42 +247,33 @@ describe('migration 0196 purges scraped Shopify storefront content and nothing e
         [...text.matchAll(/c\."provider" = '([a-z_]+)'/gu)].map((match) => match[1]),
       );
       expect([...named], file).toEqual([...SCRAPED_STOREFRONT_PROVIDERS]);
-      // Marked for the deploy, see below.
       expect(text, file).toMatch(/^-- oxy:deploy-phase=(pre|post)$/mu);
     }
   });
 
-  it('orders its phases so both migrations are reachable in ONE deploy', () => {
-    // The migrator applies a migration only when its journal `when` is newer than
-    // the newest RECORDED one. A `post` migration whose `when` is older than a
-    // `pre` migration of the same deploy is applied second and is then skipped as
-    // unreachable — the reason 0196 is `pre`. So: the purge is `pre` (its image is
-    // already live), and the payload strip, generated later, is `post`.
+  it('is `pre` on both files, so neither can block a later `pre` migration', () => {
+    // The ledger is a high-water mark: a `post` migration that is still UNAPPLIED
+    // when a later `pre` one is queued makes the migrator refuse the whole deploy
+    // ("pre-deploy migration queued behind the post-deploy migration"). That is
+    // how 0196 failed behind 0197 and how 0198 would have failed behind 0199. Both
+    // files wait for nothing — the image that stops storing the content is live —
+    // so both are `pre`, applied in journal order.
     const phase = (file: string) =>
       /^-- oxy:deploy-phase=(pre|post)$/mu.exec(readFileSync(file, 'utf8'))?.[1];
     expect(phase(PURGE)).toBe('pre');
-    expect(phase(STRIP)).toBe('post');
+    expect(phase(STRIP)).toBe('pre');
     const journal = JSON.parse(readFileSync(join(DRIZZLE, 'meta', '_journal.json'), 'utf8')) as {
       entries: { tag: string; when: number }[];
     };
-    const when = (tag: string) => journal.entries.find((entry) => entry.tag === tag)?.when ?? 0;
-    // The strip reads nothing the purge needs, but it must follow it, and every
-    // `pre` migration that landed in between must be older than it.
-    expect(when('0198_strip_scraped_shopify_payload')).toBeGreaterThan(
-      when('0196_purge_scraped_shopify_content'),
+    const tags = journal.entries.map((entry) => entry.tag);
+    expect(tags.indexOf('0196_purge_scraped_shopify_content')).toBeLessThan(
+      tags.indexOf('0198_strip_scraped_shopify_payload'),
     );
-    // "In between" is the window this test is about: a migration numbered AFTER the
-    // strip is generated later and is correctly newer than it, so it is not in scope.
-    for (const entry of journal.entries.filter(
-      (e) => e.tag > '0196' && e.tag < '0198_strip_scraped_shopify_payload',
-    )) {
-      expect(when('0198_strip_scraped_shopify_payload')).toBeGreaterThan(entry.when);
-    }
   });
 
   it('declares the statement budget a large data purge needs, within what the migrator allows', () => {
     // The migrator's default is 120 s. The first deploy of this purge was
-    // cancelled by it; both files now declare their own, each at most 3600 s
+    // cancelled by it; both files now declare their own, each at most 3600 s. The payload strip's is the SMALLEST that fits a bounded statement (the bulk history is the sweep's, not a migration's)
     // (`MAX_STATEMENT_TIMEOUT_SECONDS`), and exactly one marker per file.
     for (const file of MIGRATIONS) {
       const markers = [
@@ -291,6 +283,11 @@ describe('migration 0196 purges scraped Shopify storefront content and nothing e
       const seconds = Number(markers[0]?.[1]);
       expect(seconds, file).toBeGreaterThan(120);
       expect(seconds, file).toBeLessThanOrEqual(3600);
+      // A deploy waits 10 minutes for its migrate step: no migration may declare
+      // a budget it could not finish inside.
+      // (0196 is the exception that proves it: it ran in production in seconds,
+      // well inside its 900 s; the one that did not fit was the all-rows strip.)
+      if (file === STRIP) expect(seconds, file).toBeLessThanOrEqual(600);
     }
   });
 
@@ -472,7 +469,17 @@ describe('migration 0196 purges scraped Shopify storefront content and nothing e
 
         // ── Case 3: the seller's words survive; the scraped record is stripped
         expect(await descriptionOf(tx, seller)).toBe(SELLER_TEXT);
+        // The migration is BOUNDED to the observations the catalogue still reads
+        // (each object's current one), so the history is still here — and the
+        // background sweep, run in committed batches of TWO to exercise the
+        // keyset, takes it.
+        expect((await payloadOf(tx, sellerRecord)).description).toBe(SCRAPED_TEXT);
+        expect((await payloadOf(tx, equalRecord)).media).toBeDefined();
+        const swept = await sweepScrapedPayloads(tx, { batchSize: 2, pauseMs: 0 });
+        expect(swept.stripped).toBeGreaterThanOrEqual(2);
+        expect(swept.batches).toBeGreaterThanOrEqual(1);
         const sellerPayload = await payloadOf(tx, sellerRecord);
+        expect(await payloadOf(tx, equalRecord)).not.toHaveProperty('media');
         expect(sellerPayload.description).toBeUndefined();
         expect(sellerPayload.media).toBeUndefined();
         expect(sellerPayload.title).toBe('Third product');
@@ -490,6 +497,7 @@ describe('migration 0196 purges scraped Shopify storefront content and nothing e
 
         // ── Idempotent: a second run changes nothing and does not fail ───────
         await runMigration(tx);
+        expect((await sweepScrapedPayloads(tx, { batchSize: 2, pauseMs: 0 })).stripped).toBe(0);
         expect(await descriptionOf(tx, minted)).toBeNull();
         expect(await descriptionOf(tx, seller)).toBe(SELLER_TEXT);
         expect(await imagesOf(tx, connector)).toBe(1);

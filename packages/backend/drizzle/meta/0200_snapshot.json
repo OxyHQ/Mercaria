@@ -1,5 +1,5 @@
 {
-  "id": "134a5c71-d602-4041-aacb-320fbdfae824",
+  "id": "6ef39ee9-44db-4c57-a2fb-8c6d38d90adf",
   "prevId": "2c5f6035-111a-4032-a956-673803608b61",
   "version": "7",
   "dialect": "postgresql",
@@ -8063,7 +8063,7 @@
         },
         "orders_payment_provider_check": {
           "name": "orders_payment_provider_check",
-          "value": "\"orders\".\"payment_provider\" in ('external', 'manual_pos', 'mock', 'peable', 'peable_direct', 'peable_faircoin')"
+          "value": "\"orders\".\"payment_provider\" in ('external', 'manual_pos', 'mock', 'peable', 'peable_faircoin')"
         },
         "orders_shipping_cost_shop_currency_check": {
           "name": "orders_shipping_cost_shop_currency_check",
@@ -8656,7 +8656,7 @@
         },
         "refunds_provider_check": {
           "name": "refunds_provider_check",
-          "value": "\"refunds\".\"provider\" in ('external', 'manual_pos', 'mock', 'peable', 'peable_direct', 'peable_faircoin')"
+          "value": "\"refunds\".\"provider\" in ('external', 'manual_pos', 'mock', 'peable', 'peable_faircoin')"
         },
         "refunds_provider_state_check": {
           "name": "refunds_provider_state_check",
@@ -9669,7 +9669,7 @@
       "checkConstraints": {
         "disputes_provider_check": {
           "name": "disputes_provider_check",
-          "value": "\"disputes\".\"provider\" in ('external', 'manual_pos', 'mock', 'peable', 'peable_direct', 'peable_faircoin')"
+          "value": "\"disputes\".\"provider\" in ('external', 'manual_pos', 'mock', 'peable', 'peable_faircoin')"
         },
         "disputes_status_check": {
           "name": "disputes_status_check",
@@ -9852,7 +9852,7 @@
       "checkConstraints": {
         "payment_attempts_provider_check": {
           "name": "payment_attempts_provider_check",
-          "value": "\"payment_attempts\".\"provider\" in ('external', 'manual_pos', 'mock', 'peable', 'peable_direct', 'peable_faircoin')"
+          "value": "\"payment_attempts\".\"provider\" in ('external', 'manual_pos', 'mock', 'peable', 'peable_faircoin')"
         },
         "payment_attempts_status_check": {
           "name": "payment_attempts_status_check",
@@ -10317,7 +10317,7 @@
       "checkConstraints": {
         "payment_provider_events_provider_check": {
           "name": "payment_provider_events_provider_check",
-          "value": "\"payment_provider_events\".\"provider\" in ('external', 'manual_pos', 'mock', 'peable', 'peable_direct', 'peable_faircoin')"
+          "value": "\"payment_provider_events\".\"provider\" in ('external', 'manual_pos', 'mock', 'peable', 'peable_faircoin')"
         },
         "payment_provider_events_status_check": {
           "name": "payment_provider_events_status_check",
@@ -10445,12 +10445,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "seller_key": {
-          "name": "seller_key",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
         "created_at": {
           "name": "created_at",
           "type": "timestamp with time zone",
@@ -10494,29 +10488,7 @@
             }
           ],
           "isUnique": true,
-          "where": "\"payments\".\"provider\" <> 'external' and \"payments\".\"seller_key\" is null",
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "payments_checkout_group_seller_key_key": {
-          "name": "payments_checkout_group_seller_key_key",
-          "columns": [
-            {
-              "expression": "checkout_group_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "seller_key",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "where": "\"payments\".\"seller_key\" is not null",
+          "where": "\"payments\".\"provider\" <> 'external'",
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -10609,11 +10581,7 @@
       "checkConstraints": {
         "payments_provider_check": {
           "name": "payments_provider_check",
-          "value": "\"payments\".\"provider\" in ('external', 'manual_pos', 'mock', 'peable', 'peable_direct', 'peable_faircoin')"
-        },
-        "payments_direct_seller_key_check": {
-          "name": "payments_direct_seller_key_check",
-          "value": "\"payments\".\"provider\" <> 'peable_direct' or \"payments\".\"seller_key\" is not null"
+          "value": "\"payments\".\"provider\" in ('external', 'manual_pos', 'mock', 'peable', 'peable_faircoin')"
         },
         "payments_status_check": {
           "name": "payments_status_check",
@@ -10788,7 +10756,7 @@
       "checkConstraints": {
         "payouts_provider_check": {
           "name": "payouts_provider_check",
-          "value": "\"payouts\".\"provider\" in ('external', 'manual_pos', 'mock', 'peable', 'peable_direct', 'peable_faircoin')"
+          "value": "\"payouts\".\"provider\" in ('external', 'manual_pos', 'mock', 'peable', 'peable_faircoin')"
         },
         "payouts_status_check": {
           "name": "payouts_status_check",
@@ -10974,12 +10942,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "terms_version": {
-          "name": "terms_version",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
         "created_at": {
           "name": "created_at",
           "type": "timestamp with time zone",
@@ -11094,7 +11056,7 @@
       "checkConstraints": {
         "provider_accounts_provider_check": {
           "name": "provider_accounts_provider_check",
-          "value": "\"provider_accounts\".\"provider\" in ('external', 'manual_pos', 'mock', 'peable', 'peable_direct', 'peable_faircoin')"
+          "value": "\"provider_accounts\".\"provider\" in ('external', 'manual_pos', 'mock', 'peable', 'peable_faircoin')"
         },
         "provider_accounts_owner_type_check": {
           "name": "provider_accounts_owner_type_check",
@@ -11352,7 +11314,7 @@
       "checkConstraints": {
         "transfers_provider_check": {
           "name": "transfers_provider_check",
-          "value": "\"transfers\".\"provider\" in ('external', 'manual_pos', 'mock', 'peable', 'peable_direct', 'peable_faircoin')"
+          "value": "\"transfers\".\"provider\" in ('external', 'manual_pos', 'mock', 'peable', 'peable_faircoin')"
         },
         "transfers_status_check": {
           "name": "transfers_status_check",
@@ -11487,7 +11449,7 @@
       "checkConstraints": {
         "order_fee_outcomes_method_check": {
           "name": "order_fee_outcomes_method_check",
-          "value": "\"order_fee_outcomes\".\"method\" in ('card', 'card_direct', 'faircoin')"
+          "value": "\"order_fee_outcomes\".\"method\" in ('card', 'faircoin')"
         },
         "order_fee_outcomes_fee_currency_check": {
           "name": "order_fee_outcomes_fee_currency_check",
@@ -12115,7 +12077,7 @@
         },
         "payment_discrepancies_provider_check": {
           "name": "payment_discrepancies_provider_check",
-          "value": "\"payment_discrepancies\".\"provider\" in ('external', 'manual_pos', 'mock', 'peable', 'peable_direct', 'peable_faircoin')"
+          "value": "\"payment_discrepancies\".\"provider\" in ('external', 'manual_pos', 'mock', 'peable', 'peable_faircoin')"
         },
         "payment_discrepancies_correlation_key_check": {
           "name": "payment_discrepancies_correlation_key_check",
@@ -83600,6 +83562,722 @@
         "trader_verification_events_detail_length_check": {
           "name": "trader_verification_events_detail_length_check",
           "value": "\"trader_verification_events\".\"detail\" is null or length(\"trader_verification_events\".\"detail\") <= 4000"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.dsa_complaints": {
+      "name": "dsa_complaints",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "reference": {
+          "name": "reference",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "statement_id": {
+          "name": "statement_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "channel": {
+          "name": "channel",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "complainant_oxy_user_id": {
+          "name": "complainant_oxy_user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "complainant_email": {
+          "name": "complainant_email",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "explanation": {
+          "name": "explanation",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'received'"
+        },
+        "outcome": {
+          "name": "outcome",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "outcome_reason": {
+          "name": "outcome_reason",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "decided_at": {
+          "name": "decided_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "decided_by_oxy_user_id": {
+          "name": "decided_by_oxy_user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "logged_by_oxy_user_id": {
+          "name": "logged_by_oxy_user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "date_trunc('milliseconds', now())"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "date_trunc('milliseconds', now())"
+        }
+      },
+      "indexes": {
+        "dsa_complaints_reference_key": {
+          "name": "dsa_complaints_reference_key",
+          "columns": [
+            {
+              "expression": "reference",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "dsa_complaints_status_created_at_idx": {
+          "name": "dsa_complaints_status_created_at_idx",
+          "columns": [
+            {
+              "expression": "status",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "dsa_complaints_statement_idx": {
+          "name": "dsa_complaints_statement_idx",
+          "columns": [
+            {
+              "expression": "statement_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "dsa_complaints_statement_id_dsa_statements_of_reasons_id_fk": {
+          "name": "dsa_complaints_statement_id_dsa_statements_of_reasons_id_fk",
+          "tableFrom": "dsa_complaints",
+          "tableTo": "dsa_statements_of_reasons",
+          "columnsFrom": [
+            "statement_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "dsa_complaints_channel_check": {
+          "name": "dsa_complaints_channel_check",
+          "value": "\"dsa_complaints\".\"channel\" in ('web', 'email')"
+        },
+        "dsa_complaints_status_check": {
+          "name": "dsa_complaints_status_check",
+          "value": "\"dsa_complaints\".\"status\" in ('received', 'decided')"
+        },
+        "dsa_complaints_outcome_check": {
+          "name": "dsa_complaints_outcome_check",
+          "value": "\"dsa_complaints\".\"outcome\" in ('upheld', 'reversed')"
+        },
+        "dsa_complaints_contact_check": {
+          "name": "dsa_complaints_contact_check",
+          "value": "\"dsa_complaints\".\"complainant_oxy_user_id\" is not null or \"dsa_complaints\".\"complainant_email\" is not null"
+        },
+        "dsa_complaints_decided_check": {
+          "name": "dsa_complaints_decided_check",
+          "value": "(\"dsa_complaints\".\"status\" = 'decided') = (\"dsa_complaints\".\"outcome\" is not null and \"dsa_complaints\".\"decided_at\" is not null)"
+        },
+        "dsa_complaints_text_length_check": {
+          "name": "dsa_complaints_text_length_check",
+          "value": "length(\"dsa_complaints\".\"explanation\") <= 5000"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.dsa_notices": {
+      "name": "dsa_notices",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "reference": {
+          "name": "reference",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "subject_type": {
+          "name": "subject_type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "subject_id": {
+          "name": "subject_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "exact_url": {
+          "name": "exact_url",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "reason_kind": {
+          "name": "reason_kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "explanation": {
+          "name": "explanation",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "reporter_name": {
+          "name": "reporter_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "reporter_email": {
+          "name": "reporter_email",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "reporter_oxy_user_id": {
+          "name": "reporter_oxy_user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "csam": {
+          "name": "csam",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "good_faith_declared_at": {
+          "name": "good_faith_declared_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "priority": {
+          "name": "priority",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'received'"
+        },
+        "decided_at": {
+          "name": "decided_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "decided_by_oxy_user_id": {
+          "name": "decided_by_oxy_user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "date_trunc('milliseconds', now())"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "date_trunc('milliseconds', now())"
+        }
+      },
+      "indexes": {
+        "dsa_notices_reference_key": {
+          "name": "dsa_notices_reference_key",
+          "columns": [
+            {
+              "expression": "reference",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "dsa_notices_queue_idx": {
+          "name": "dsa_notices_queue_idx",
+          "columns": [
+            {
+              "expression": "status",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "priority",
+              "isExpression": false,
+              "asc": false,
+              "nulls": "last"
+            },
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "dsa_notices_subject_idx": {
+          "name": "dsa_notices_subject_idx",
+          "columns": [
+            {
+              "expression": "subject_type",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "subject_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "dsa_notices_subject_type_check": {
+          "name": "dsa_notices_subject_type_check",
+          "value": "\"dsa_notices\".\"subject_type\" in ('listing', 'review', 'seller', 'store')"
+        },
+        "dsa_notices_reason_kind_check": {
+          "name": "dsa_notices_reason_kind_check",
+          "value": "\"dsa_notices\".\"reason_kind\" in ('illegal', 'rules')"
+        },
+        "dsa_notices_status_check": {
+          "name": "dsa_notices_status_check",
+          "value": "\"dsa_notices\".\"status\" in ('received', 'under_review', 'decided')"
+        },
+        "dsa_notices_identity_check": {
+          "name": "dsa_notices_identity_check",
+          "value": "\"dsa_notices\".\"csam\" or (\"dsa_notices\".\"reporter_name\" is not null and \"dsa_notices\".\"reporter_email\" is not null)"
+        },
+        "dsa_notices_decided_check": {
+          "name": "dsa_notices_decided_check",
+          "value": "(\"dsa_notices\".\"status\" = 'decided') = (\"dsa_notices\".\"decided_at\" is not null)"
+        },
+        "dsa_notices_text_length_check": {
+          "name": "dsa_notices_text_length_check",
+          "value": "length(\"dsa_notices\".\"explanation\") <= 5000\n        and length(\"dsa_notices\".\"exact_url\") <= 2048\n        and (\"dsa_notices\".\"reporter_name\" is null or length(\"dsa_notices\".\"reporter_name\") <= 500)\n        and (\"dsa_notices\".\"reporter_email\" is null or length(\"dsa_notices\".\"reporter_email\") <= 320)"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.dsa_statements_of_reasons": {
+      "name": "dsa_statements_of_reasons",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "reference": {
+          "name": "reference",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "notice_id": {
+          "name": "notice_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "recipient_kind": {
+          "name": "recipient_kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "recipient_oxy_user_id": {
+          "name": "recipient_oxy_user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "subject_type": {
+          "name": "subject_type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "subject_id": {
+          "name": "subject_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "decision": {
+          "name": "decision",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "facts": {
+          "name": "facts",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ground_kind": {
+          "name": "ground_kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "ground_detail": {
+          "name": "ground_detail",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "automated_detection": {
+          "name": "automated_detection",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "automated_decision": {
+          "name": "automated_decision",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "issued_by_oxy_user_id": {
+          "name": "issued_by_oxy_user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "date_trunc('milliseconds', now())"
+        }
+      },
+      "indexes": {
+        "dsa_statements_of_reasons_reference_key": {
+          "name": "dsa_statements_of_reasons_reference_key",
+          "columns": [
+            {
+              "expression": "reference",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "dsa_statements_recipient_idx": {
+          "name": "dsa_statements_recipient_idx",
+          "columns": [
+            {
+              "expression": "recipient_oxy_user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": false,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "dsa_statements_notice_idx": {
+          "name": "dsa_statements_notice_idx",
+          "columns": [
+            {
+              "expression": "notice_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "dsa_statements_subject_idx": {
+          "name": "dsa_statements_subject_idx",
+          "columns": [
+            {
+              "expression": "subject_type",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "subject_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "dsa_statements_of_reasons_notice_id_dsa_notices_id_fk": {
+          "name": "dsa_statements_of_reasons_notice_id_dsa_notices_id_fk",
+          "tableFrom": "dsa_statements_of_reasons",
+          "tableTo": "dsa_notices",
+          "columnsFrom": [
+            "notice_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "dsa_statements_subject_type_check": {
+          "name": "dsa_statements_subject_type_check",
+          "value": "\"dsa_statements_of_reasons\".\"subject_type\" in ('listing', 'review', 'seller', 'store')"
+        },
+        "dsa_statements_recipient_kind_check": {
+          "name": "dsa_statements_recipient_kind_check",
+          "value": "\"dsa_statements_of_reasons\".\"recipient_kind\" in ('seller', 'notifier')"
+        },
+        "dsa_statements_decision_check": {
+          "name": "dsa_statements_decision_check",
+          "value": "\"dsa_statements_of_reasons\".\"decision\" in ('removed', 'restricted', 'changes_requested', 'no_action')"
+        },
+        "dsa_statements_ground_kind_check": {
+          "name": "dsa_statements_ground_kind_check",
+          "value": "\"dsa_statements_of_reasons\".\"ground_kind\" in ('illegal_content', 'terms_and_conditions')"
+        },
+        "dsa_statements_text_length_check": {
+          "name": "dsa_statements_text_length_check",
+          "value": "length(\"dsa_statements_of_reasons\".\"facts\") <= 5000\n        and length(\"dsa_statements_of_reasons\".\"ground_detail\") <= 5000"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.trusted_flaggers": {
+      "name": "trusted_flaggers",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "identifier_kind": {
+          "name": "identifier_kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "identifier": {
+          "name": "identifier",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "awarded_by_oxy_user_id": {
+          "name": "awarded_by_oxy_user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "awarded_at": {
+          "name": "awarded_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "revoked_at": {
+          "name": "revoked_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "date_trunc('milliseconds', now())"
+        }
+      },
+      "indexes": {
+        "trusted_flaggers_identifier_key": {
+          "name": "trusted_flaggers_identifier_key",
+          "columns": [
+            {
+              "expression": "identifier_kind",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "identifier",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "where": "\"trusted_flaggers\".\"revoked_at\" is null",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "trusted_flaggers_identifier_kind_check": {
+          "name": "trusted_flaggers_identifier_kind_check",
+          "value": "\"trusted_flaggers\".\"identifier_kind\" in ('email', 'oxy_user')"
         }
       },
       "isRLSEnabled": false

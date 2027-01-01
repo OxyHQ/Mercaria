@@ -105,6 +105,7 @@ describe('the reason vocabulary', () => {
     expect(SEO_REDIRECT_REASONS).not.toContain('query_normalized');
     expect([...SEO_REDIRECT_REASONS].sort()).toEqual([
       'canonical_spelling',
+      'listing_removed',
       'merged',
       'retired_route',
     ]);

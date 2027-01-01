@@ -2179,7 +2179,8 @@
       "signIn": "请登录以管理您的卖家信息。",
       "loadFailed": "无法加载您的卖家信息。请重试。",
       "changeDeclaration": "更改我的申报",
-      "link": "卖家信息"
+      "link": "卖家信息",
+      "taxLink": "税务信息（DAC7）"
     },
     "history": {
       "heading": "申报记录",
@@ -2248,7 +2249,102 @@
       "reprompt": "您的销售活动表明您可能是商家。请确认您是商家还是私人卖家。",
       "verification": "商家必须先完成验证，才能向消费者提供商品。",
       "suspended": "您向消费者销售的资格已被暂停。请联系 legal@oxy.so。",
-      "action": "前往卖家信息"
+      "action": "前往卖家信息",
+      "dac7": "在您再次上架商品之前，我们需要您的税务信息。请在税务信息页面中添加。"
+    }
+  },
+  "dac7": {
+    "screen": {
+      "documentTitle": "税务信息 | Mercaria",
+      "heading": "税务信息",
+      "signIn": "请登录以管理您的税务信息。",
+      "why": "欧盟规定（DAC7）要求 Mercaria 向税务机关报告部分卖家的销售情况。一年内销售少于 30 件商品且金额不超过 2,000 欧元的卖家不在报告范围内。",
+      "threshold": "您可以随时添加资料。我们仅将其用于这份报告。",
+      "loadFailed": "无法加载您的税务信息。请重试。",
+      "backLink": "返回卖家信息"
+    },
+    "request": {
+      "heading": "我们已索取您 %{year} 年的税务信息",
+      "stoppedHeading": "在我们收到您的税务信息（%{year} 年）之前，新的销售已暂停",
+      "stoppedBody": "在我们发出请求和两次提醒后仍未收到您的税务信息，因此新的销售已暂停。保存下方表单后将立即解除。",
+      "requestedOn": "我们于 %{date} 提出请求。",
+      "firstReminder": "已于 %{date} 发送第一次提醒。",
+      "noFirstReminder": "尚未发送第一次提醒。",
+      "secondReminder": "已于 %{date} 发送第二次提醒。",
+      "noSecondReminder": "尚未发送第二次提醒。",
+      "stopAfter": "如果届时仍未收到，%{date} 之后新的销售可能会被暂停。"
+    },
+    "profile": {
+      "heading": "我们已记录的信息",
+      "tin": "税号：%{masked}（签发国：%{country}）",
+      "vat": "增值税号：%{value}",
+      "dateOfBirthProvided": "出生日期：已提供",
+      "registration": "营业登记号：%{value}",
+      "address": "地址：%{line1}，%{postalCode} %{city}，%{country}",
+      "account": "金融账户：%{masked}",
+      "update": "更新我的资料"
+    },
+    "form": {
+      "heading": "您的税务资料",
+      "kind": {
+        "label": "我以以下身份销售",
+        "individual": "个人",
+        "entity": "企业或其他实体"
+      },
+      "tin": "税务识别号（TIN）",
+      "tinCountry": "签发 TIN 的国家（2 个字母，例如 ES）",
+      "vatNumber": "增值税号（选填）",
+      "dateOfBirth": "出生日期（YYYY-MM-DD）",
+      "businessRegistrationNumber": "营业登记号",
+      "addressLine1": "地址第 1 行",
+      "addressLine2": "地址第 2 行（选填）",
+      "city": "城市",
+      "region": "地区（选填）",
+      "postalCode": "邮政编码",
+      "country": "国家（2 个字母，例如 ES）",
+      "financialAccount": "金融账号（IBAN 或同等账号）",
+      "retype": "已记录：%{masked}。如需更改，请重新输入。",
+      "save": "保存",
+      "cancel": "取消",
+      "saveFailed": "无法保存您的税务信息。请检查各字段后重试。"
+    },
+    "error": {
+      "tin": "请输入您的税务识别号。",
+      "tinCountry": "请输入签发国的 2 位字母代码。",
+      "dateOfBirth": "请按 YYYY-MM-DD 格式输入有效的出生日期。",
+      "businessRegistrationNumber": "请输入营业登记号。",
+      "line1": "请输入地址的第一行。",
+      "city": "请输入您的城市。",
+      "postalCode": "请输入您的邮政编码。",
+      "country": "请输入您所在国家的 2 位字母代码。",
+      "financialAccount": "请输入有效的账号：仅限字母和数字，8 至 64 个字符。"
+    },
+    "years": {
+      "heading": "按年份查看您的销售",
+      "empty": "您目前还没有需要报告的销售。"
+    },
+    "year": {
+      "heading": "您在 %{year} 年的销售",
+      "outcome": {
+        "noSales": "您今年没有销售，因此没有需要报告的内容。",
+        "exempt": "您销售了少于 30 件商品且金额不超过 2,000 欧元，因此不在报告范围内。",
+        "undetermined": "您的部分销售使用的不是欧元，因此我们无法确认您低于上述限额，并将这一年视为需要报告。",
+        "reportable": "这一年会向税务机关报告。"
+      },
+      "profileOnFile": "您的税务资料已记录。",
+      "profileMissing": "我们还没有您的税务资料。",
+      "totalSales": "已售商品：%{count}",
+      "consideration": "支付给您：%{amount}",
+      "fees": "已扣除的费用：%{amount}",
+      "quarter": "第 %{quarter} 季度：已售商品 %{count}；支付给您 %{consideration}；已扣除费用 %{fees}"
+    },
+    "copy": {
+      "show": "查看我的 %{year} 年报告副本",
+      "hide": "隐藏我的 %{year} 年副本",
+      "heading": "您的 %{year} 年报告副本",
+      "note": "这是我们为报告保留的内容。您的税号和账号已隐藏。",
+      "loadFailed": "无法加载您的副本。请重试。",
+      "noProfile": "在您添加税务资料之前，我们无法报告您的信息。"
     }
   },
   "priceTracker": {
@@ -2268,6 +2364,125 @@
     "categoriesTitle": "按类别浏览",
     "loadError": "无法加载价格追踪。"
   },
+  "notices": {
+    "action": {
+      "reportIllegal": "举报违法内容",
+      "send": "发送通知",
+      "sending": "发送中…",
+      "close": "关闭"
+    },
+    "dialog": {
+      "title": "发送关于 %{name} 的通知",
+      "description": "如果您认为某些内容违法或违反 Mercaria 的规则，请通过此表单告知我们。无需账户。"
+    },
+    "reason": {
+      "label": "问题是什么？",
+      "illegal": "此内容违法",
+      "rules": "此内容违反 Mercaria 的规则"
+    },
+    "field": {
+      "explanation": "您为什么这么认为？",
+      "explanationHelp": "请清楚说明问题所在及原因，以便我们评估。",
+      "url": "内容的准确地址 (URL)",
+      "name": "您的姓名",
+      "email": "您的电子邮箱"
+    },
+    "csam": {
+      "label": "这是儿童性侵害材料",
+      "note": "举报儿童性侵害时，姓名和电子邮箱为选填。"
+    },
+    "goodFaith": "我本着诚信原则确认，本通知中的信息准确、完整。",
+    "error": {
+      "explanation": "请说明问题所在（最多 5,000 个字符）。",
+      "exactUrl": "请输入内容的完整地址，以 https:// 开头。",
+      "reporterName": "请输入您的姓名。",
+      "reporterEmail": "请输入有效的电子邮箱。",
+      "goodFaith": "请确认声明后再发送通知。",
+      "generic": "我们无法发送您的通知，请重试。"
+    },
+    "receipt": {
+      "title": "我们已收到您的通知",
+      "referenceLabel": "您的参考编号",
+      "copy": "复制参考编号",
+      "copied": "已复制参考编号",
+      "followUp": "我们不会发送电子邮件。请保存此参考编号：您可以随时查看通知的处理结果。",
+      "follow": "查看通知进展"
+    },
+    "status": {
+      "documentTitle": "您的通知 | Mercaria",
+      "heading": "您的通知",
+      "reference": "参考编号 %{reference}",
+      "received": "收到于 %{date}",
+      "decidedOn": "决定于 %{date}",
+      "notFound": "未找到此参考编号对应的通知。请检查后重试。",
+      "loadFailed": "我们无法加载您的通知，请重试。",
+      "state": {
+        "received": "已收到。我们尚未开始审核。",
+        "underReview": "我们正在审核您的通知。",
+        "decided": "我们已作出决定。"
+      }
+    },
+    "statement": {
+      "heading": "理由说明",
+      "reference": "说明参考编号 %{reference}",
+      "issued": "出具于 %{date}",
+      "decisionLabel": "决定",
+      "factsLabel": "事实与情况",
+      "groundLabel": "决定的依据",
+      "automatedDetection": "是否使用自动化手段检测该内容：%{answer}",
+      "automatedDecision": "该决定是否由自动化手段作出：%{answer}",
+      "redressHeading": "如何对此决定提出异议",
+      "redressInternal": "请在 %{months} 个月内免费投诉，可使用本页表单，或发送电子邮件至 %{email}。",
+      "redressOutOfCourt": "依据《数字服务法》第 21 条，向经认证的庭外争议解决机构求助。",
+      "redressCourt": "向法院提起诉讼。",
+      "decision": {
+        "removed": "该内容已被移除。",
+        "restricted": "该内容已受到限制，买家不再能看到。",
+        "changesRequested": "已要求卖家修改该内容。",
+        "noAction": "未采取任何措施。"
+      },
+      "ground": {
+        "illegalContent": "该内容违法。",
+        "terms": "该内容与条款和条件不符。"
+      }
+    },
+    "common": {
+      "yes": "是",
+      "no": "否"
+    },
+    "complaint": {
+      "heading": "对此决定提出异议",
+      "intro": "请告诉我们您为何不同意。我们会认真审核每一项投诉，且完全免费。",
+      "explanation": "您为什么不同意？",
+      "emailHelp": "请使用您在通知中提供的电子邮箱。",
+      "send": "发送投诉",
+      "sent": "已收到投诉。参考编号 %{reference}。",
+      "error": {
+        "forbidden": "此决定并非发送给您。请使用收到该决定的账户登录，或使用您通知中的电子邮箱。",
+        "windowClosed": "对此决定提出投诉的期限已过。请写信至 %{email}。",
+        "notFound": "未找到此理由说明。",
+        "invalid": "请检查您的说明和电子邮箱后重试。",
+        "generic": "我们无法发送您的投诉，请重试。"
+      }
+    },
+    "statements": {
+      "documentTitle": "理由说明 | Mercaria",
+      "heading": "理由说明",
+      "intro": "每当 Mercaria 移除或限制您的内容或账户时，您都会在此收到一份理由说明。",
+      "empty": "您没有任何理由说明。",
+      "signIn": "请登录以查看与您的商品相关的理由说明。",
+      "loadFailed": "我们无法加载您的理由说明，请重试。",
+      "about": "涉及%{type}",
+      "challenge": "对此决定提出异议",
+      "link": "理由说明"
+    },
+    "subjectType": {
+      "listing": "一则商品",
+      "review": "一条评价",
+      "seller": "您的卖家账户",
+      "store": "您的店铺"
+    }
+  },
   "directory": {
     "brandsTitle": "品牌",
     "brandsDocumentTitle": "%{title} — Mercaria",
@@ -2278,5 +2493,17 @@
     "loadError": "无法加载此列表。",
     "brandCount": "%{count} 件商品",
     "storeCount": "%{count} 件"
+  },
+  "secondHand": {
+    "title": "二手",
+    "categoryTitle": "二手%{category}",
+    "documentTitle": "%{title} — Mercaria",
+    "intro": "Mercaria 上个人和店铺的二手及翻新商品，每件都有自己的照片、成色和价格。",
+    "categoryIntro": "Mercaria 上的二手%{category}，每件都有自己的照片、成色和价格。",
+    "categoriesTitle": "按类别浏览二手",
+    "listingsTitle": "最新发布",
+    "count": "%{count} 条发布",
+    "empty": "这里暂时还没有内容。",
+    "loadError": "无法加载此列表。"
   }
 }

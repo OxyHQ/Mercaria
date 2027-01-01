@@ -250,18 +250,26 @@ Enforced at four layers, so one regression cannot put the content back:
    product seeder mints no description.
 3. **Rights** — the declared sources withhold `may_display_media`; the price and
    `may_link_out` rights stay.
-4. **Data** — migrations `0196_purge_scraped_shopify_content` and
-   `0198_strip_scraped_shopify_payload` (`pre` and `post` respectively, idempotent, each declaring its
-   own `oxy:statement-timeout`) deleted what was stored before: product and
-   localized descriptions (and the append-only localization history of them),
-   queued and copied images (which releases their Oxy files), and then
-   `media`/`description` from stored payloads. `0196`'s first deploy was cancelled
-   by the migrator's 120 s statement timeout because its product update repeated
-   the scraped-product set as a subquery that referenced the outer row, so Postgres
-   re-ran it per product; the set is now built once into a temp table. The payload
-   strip is a separate migration so the heaviest write cannot roll the purge back.
-   Rows are identified by `catalog_source_configs.provider = 'shopify_storefront'`
-   only; the authorized Shopify connector (`shopify`) is untouched.
+4. **Data** — migrations `0196_purge_scraped_shopify_content` (`pre`) and
+   `0198_strip_scraped_shopify_payload` (`pre`), both idempotent, plus a
+   background sweep. `0196` deleted what was stored before: product and localized
+   descriptions (and the append-only localization history of them) and queued and
+   copied images (which releases their Oxy files). `0198` strips `media` and
+   `description` from the observations the catalogue still reads (each object's
+   current one) — a bounded set that finishes in seconds. The HISTORY of
+   observations is stripped by `services/ingestion/scraped-payload-sweep.ts`: small
+   committed `FOR UPDATE SKIP LOCKED` batches, keyset-ordered, started on every
+   task, ungated, one pass, and it stops starting after 2027-03-01.
+   Two production lessons are recorded here so they are not re-derived. `0196`'s
+   first deploy hit the migrator's 120 s statement timeout because its product
+   update repeated the scraped-product set as a subquery that referenced the outer
+   row (correlated, re-run per product); the set is now built once into a temp
+   table. And stripping EVERY observation in one statement (first version of `0198`)
+   was still running when the deploy stopped waiting after 10 minutes — a deploy's
+   migrations must finish inside it, so a table-wide rewrite is a sweep, not a
+   migration. Rows are identified by `catalog_source_configs.provider =
+   'shopify_storefront'` only; the authorized Shopify connector (`shopify`) is
+   untouched.
 
 Products from these stores are still minted and promoted **without an image**
 (`reference_products` rule 5 and `reference_promotion` rule 5 exempt a source

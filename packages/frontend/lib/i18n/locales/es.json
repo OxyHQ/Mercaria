@@ -2197,7 +2197,8 @@
       "signIn": "Inicia sesión para gestionar tu información de vendedor.",
       "loadFailed": "No pudimos cargar tu información de vendedor. Inténtalo de nuevo.",
       "changeDeclaration": "Cambiar mi declaración",
-      "link": "Información del vendedor"
+      "link": "Información del vendedor",
+      "taxLink": "Información fiscal (DAC7)"
     },
     "history": {
       "heading": "Historial de declaraciones",
@@ -2266,7 +2267,102 @@
       "reprompt": "Tu actividad de venta sugiere que podrías ser comerciante. Confirma si eres comerciante o vendedor particular.",
       "verification": "Los comerciantes deben completar la verificación antes de ofrecer artículos a consumidores.",
       "suspended": "Tu posibilidad de vender a consumidores está suspendida. Escribe a legal@oxy.so.",
-      "action": "Ir a la información de vendedor"
+      "action": "Ir a la información de vendedor",
+      "dac7": "Necesitamos tu información fiscal antes de que puedas publicar artículos de nuevo. Añádela en la página de información fiscal."
+    }
+  },
+  "dac7": {
+    "screen": {
+      "documentTitle": "Información fiscal | Mercaria",
+      "heading": "Información fiscal",
+      "signIn": "Inicia sesión para gestionar tu información fiscal.",
+      "why": "La normativa de la UE (DAC7) obliga a Mercaria a comunicar a la administración tributaria las ventas de algunos vendedores. No se comunica a los vendedores que hayan vendido menos de 30 artículos por un máximo de 2.000 EUR en un año.",
+      "threshold": "Puedes añadir tus datos en cualquier momento. Solo los usamos para este informe.",
+      "loadFailed": "No hemos podido cargar tu información fiscal. Inténtalo de nuevo.",
+      "backLink": "Volver a la información de vendedor"
+    },
+    "request": {
+      "heading": "Te hemos pedido tu información fiscal de %{year}",
+      "stoppedHeading": "Las nuevas ventas están detenidas hasta que tengamos tu información fiscal (%{year})",
+      "stoppedBody": "No recibimos tu información fiscal tras nuestra solicitud y dos recordatorios, así que las nuevas ventas están detenidas. Al guardar el formulario de abajo se levanta al instante.",
+      "requestedOn": "Te la pedimos el %{date}.",
+      "firstReminder": "Primer recordatorio enviado el %{date}.",
+      "noFirstReminder": "Aún no se ha enviado el primer recordatorio.",
+      "secondReminder": "Segundo recordatorio enviado el %{date}.",
+      "noSecondReminder": "Aún no se ha enviado el segundo recordatorio.",
+      "stopAfter": "Si seguimos sin nada, las nuevas ventas podrán detenerse a partir del %{date}."
+    },
+    "profile": {
+      "heading": "Lo que tenemos registrado",
+      "tin": "NIF: %{masked} (expedido por %{country})",
+      "vat": "Número de IVA: %{value}",
+      "dateOfBirthProvided": "Fecha de nacimiento: facilitada",
+      "registration": "Número de registro mercantil: %{value}",
+      "address": "Dirección: %{line1}, %{postalCode} %{city}, %{country}",
+      "account": "Cuenta financiera: %{masked}",
+      "update": "Actualizar mis datos"
+    },
+    "form": {
+      "heading": "Tus datos fiscales",
+      "kind": {
+        "label": "Vendo como",
+        "individual": "Persona física",
+        "entity": "Empresa u otra entidad"
+      },
+      "tin": "Número de identificación fiscal (NIF)",
+      "tinCountry": "País que expidió el NIF (2 letras, por ejemplo ES)",
+      "vatNumber": "Número de IVA (opcional)",
+      "dateOfBirth": "Fecha de nacimiento (AAAA-MM-DD)",
+      "businessRegistrationNumber": "Número de registro mercantil",
+      "addressLine1": "Dirección, línea 1",
+      "addressLine2": "Dirección, línea 2 (opcional)",
+      "city": "Ciudad",
+      "region": "Región (opcional)",
+      "postalCode": "Código postal",
+      "country": "País (2 letras, por ejemplo ES)",
+      "financialAccount": "Número de cuenta financiera (IBAN o equivalente)",
+      "retype": "Registrado: %{masked}. Vuelve a escribirlo para cambiarlo.",
+      "save": "Guardar",
+      "cancel": "Cancelar",
+      "saveFailed": "No hemos podido guardar tu información fiscal. Revisa los campos e inténtalo de nuevo."
+    },
+    "error": {
+      "tin": "Introduce tu número de identificación fiscal.",
+      "tinCountry": "Introduce el código de 2 letras del país que lo expidió.",
+      "dateOfBirth": "Introduce una fecha de nacimiento válida con el formato AAAA-MM-DD.",
+      "businessRegistrationNumber": "Introduce el número de registro mercantil.",
+      "line1": "Introduce la primera línea de tu dirección.",
+      "city": "Introduce tu ciudad.",
+      "postalCode": "Introduce tu código postal.",
+      "country": "Introduce tu código de país de 2 letras.",
+      "financialAccount": "Introduce un número de cuenta válido: solo letras y dígitos, de 8 a 64 caracteres."
+    },
+    "years": {
+      "heading": "Tus ventas por año",
+      "empty": "Todavía no tienes ventas que comunicar."
+    },
+    "year": {
+      "heading": "Tus ventas en %{year}",
+      "outcome": {
+        "noSales": "No hiciste ventas este año, así que no hay nada que comunicar.",
+        "exempt": "Vendiste menos de 30 artículos por un máximo de 2.000 EUR, así que no se te comunica.",
+        "undetermined": "Algunas de tus ventas son en una moneda distinta del euro, así que no podemos confirmar que estés por debajo de los límites y tratamos este año como comunicable.",
+        "reportable": "Este año se comunica a la administración tributaria."
+      },
+      "profileOnFile": "Tus datos fiscales están registrados.",
+      "profileMissing": "Todavía no tenemos tus datos fiscales.",
+      "totalSales": "Artículos vendidos: %{count}",
+      "consideration": "Pagado a ti: %{amount}",
+      "fees": "Comisiones retenidas: %{amount}",
+      "quarter": "T%{quarter}: artículos vendidos %{count}; pagado a ti %{consideration}; comisiones retenidas %{fees}"
+    },
+    "copy": {
+      "show": "Ver mi copia de lo que comunicamos de %{year}",
+      "hide": "Ocultar mi copia de %{year}",
+      "heading": "Tu copia de lo que comunicamos de %{year}",
+      "note": "Esto es lo que conservamos para el informe. Tu NIF y tu número de cuenta están ocultos.",
+      "loadFailed": "No hemos podido cargar tu copia. Inténtalo de nuevo.",
+      "noProfile": "No podremos comunicarte hasta que añadas tus datos fiscales."
     }
   },
   "priceTracker": {
@@ -2286,6 +2382,125 @@
     "categoriesTitle": "Explorar por categoría",
     "loadError": "No se pudo cargar el seguimiento de precios."
   },
+  "notices": {
+    "action": {
+      "reportIllegal": "Denunciar contenido ilegal",
+      "send": "Enviar notificación",
+      "sending": "Enviando…",
+      "close": "Cerrar"
+    },
+    "dialog": {
+      "title": "Enviar una notificación sobre %{name}",
+      "description": "Usa este formulario para avisarnos de contenido que creas ilegal o que incumple las normas de Mercaria. No necesitas una cuenta."
+    },
+    "reason": {
+      "label": "¿Cuál es el problema?",
+      "illegal": "Este contenido es ilegal",
+      "rules": "Este contenido incumple las normas de Mercaria"
+    },
+    "field": {
+      "explanation": "¿Por qué lo crees?",
+      "explanationHelp": "Explica con claridad qué está mal y por qué, para que podamos valorarlo.",
+      "url": "Dirección exacta (URL) del contenido",
+      "name": "Tu nombre",
+      "email": "Tu correo electrónico"
+    },
+    "csam": {
+      "label": "Se trata de material de abuso sexual infantil",
+      "note": "En las denuncias de abuso infantil, tu nombre y tu correo electrónico son opcionales."
+    },
+    "goodFaith": "Confirmo, de buena fe, que la información de esta notificación es exacta y completa.",
+    "error": {
+      "explanation": "Explica qué está mal (hasta 5.000 caracteres).",
+      "exactUrl": "Introduce la dirección completa del contenido, empezando por https://.",
+      "reporterName": "Introduce tu nombre.",
+      "reporterEmail": "Introduce un correo electrónico válido.",
+      "goodFaith": "Confirma la declaración para enviar la notificación.",
+      "generic": "No hemos podido enviar tu notificación. Inténtalo de nuevo."
+    },
+    "receipt": {
+      "title": "Hemos recibido tu notificación",
+      "referenceLabel": "Tu referencia",
+      "copy": "Copiar referencia",
+      "copied": "Referencia copiada",
+      "followUp": "No enviamos correos. Guarda esta referencia: puedes consultar el resultado de tu notificación en cualquier momento.",
+      "follow": "Seguir tu notificación"
+    },
+    "status": {
+      "documentTitle": "Tu notificación | Mercaria",
+      "heading": "Tu notificación",
+      "reference": "Referencia %{reference}",
+      "received": "Recibida el %{date}",
+      "decidedOn": "Resuelta el %{date}",
+      "notFound": "No hemos encontrado ninguna notificación con esta referencia. Compruébala e inténtalo de nuevo.",
+      "loadFailed": "No hemos podido cargar tu notificación. Inténtalo de nuevo.",
+      "state": {
+        "received": "Recibida. Todavía no hemos empezado a revisarla.",
+        "underReview": "Estamos revisando tu notificación.",
+        "decided": "Hemos tomado una decisión."
+      }
+    },
+    "statement": {
+      "heading": "Exposición de motivos",
+      "reference": "Referencia de la exposición %{reference}",
+      "issued": "Emitida el %{date}",
+      "decisionLabel": "Decisión",
+      "factsLabel": "Hechos y circunstancias",
+      "groundLabel": "Fundamento de la decisión",
+      "automatedDetection": "Se usaron medios automatizados para detectar el contenido: %{answer}",
+      "automatedDecision": "La decisión se tomó por medios automatizados: %{answer}",
+      "redressHeading": "Cómo impugnar esta decisión",
+      "redressInternal": "Presenta una reclamación, gratuita, en un plazo de %{months} meses, con el formulario de esta página o por correo electrónico a %{email}.",
+      "redressOutOfCourt": "Acude a un órgano de resolución extrajudicial de litigios certificado conforme al artículo 21 del Reglamento de Servicios Digitales.",
+      "redressCourt": "Acude a los tribunales.",
+      "decision": {
+        "removed": "Se retiró el contenido.",
+        "restricted": "Se restringió el contenido y ya no está disponible para los compradores.",
+        "changesRequested": "Se pidió al vendedor que cambiara el contenido.",
+        "noAction": "No se tomó ninguna medida."
+      },
+      "ground": {
+        "illegalContent": "El contenido es ilegal.",
+        "terms": "El contenido es incompatible con los términos y condiciones."
+      }
+    },
+    "common": {
+      "yes": "Sí",
+      "no": "No"
+    },
+    "complaint": {
+      "heading": "Impugnar esta decisión",
+      "intro": "Cuéntanos por qué no estás de acuerdo. Revisamos cada reclamación con diligencia y es gratuito.",
+      "explanation": "¿Por qué no estás de acuerdo?",
+      "emailHelp": "Usa el correo electrónico que diste en tu notificación.",
+      "send": "Enviar reclamación",
+      "sent": "Reclamación recibida. Referencia %{reference}.",
+      "error": {
+        "forbidden": "Esta decisión no iba dirigida a ti. Inicia sesión con la cuenta a la que se envió o usa el correo electrónico de tu notificación.",
+        "windowClosed": "Ha pasado el plazo para reclamar esta decisión. Escribe a %{email}.",
+        "notFound": "No hemos encontrado esta exposición de motivos.",
+        "invalid": "Revisa tu explicación y tu correo electrónico e inténtalo de nuevo.",
+        "generic": "No hemos podido enviar tu reclamación. Inténtalo de nuevo."
+      }
+    },
+    "statements": {
+      "documentTitle": "Exposiciones de motivos | Mercaria",
+      "heading": "Exposiciones de motivos",
+      "intro": "Cada vez que Mercaria retira o restringe tu contenido o tu cuenta, recibes aquí una exposición de motivos.",
+      "empty": "No tienes exposiciones de motivos.",
+      "signIn": "Inicia sesión para ver las exposiciones de motivos sobre tus anuncios.",
+      "loadFailed": "No hemos podido cargar tus exposiciones de motivos. Inténtalo de nuevo.",
+      "about": "Sobre %{type}",
+      "challenge": "Impugnar esta decisión",
+      "link": "Exposiciones de motivos"
+    },
+    "subjectType": {
+      "listing": "un anuncio",
+      "review": "una reseña",
+      "seller": "tu cuenta de vendedor",
+      "store": "tu tienda"
+    }
+  },
   "directory": {
     "brandsTitle": "Marcas",
     "brandsDocumentTitle": "%{title} — Mercaria",
@@ -2296,5 +2511,17 @@
     "loadError": "No se pudo cargar esta lista.",
     "brandCount": "%{count} productos",
     "storeCount": "%{count} artículos"
+  },
+  "secondHand": {
+    "title": "Segunda mano",
+    "categoryTitle": "%{category} de segunda mano",
+    "documentTitle": "%{title} — Mercaria",
+    "intro": "Artículos de segunda mano y reacondicionados de personas y tiendas en Mercaria, cada uno con sus propias fotos, estado y precio.",
+    "categoryIntro": "%{category} de segunda mano en Mercaria, cada uno con sus propias fotos, estado y precio.",
+    "categoriesTitle": "Segunda mano por categoría",
+    "listingsTitle": "Últimos anuncios",
+    "count": "%{count} anuncios",
+    "empty": "Todavía no hay nada aquí.",
+    "loadError": "No se pudo cargar esta lista."
   }
 }

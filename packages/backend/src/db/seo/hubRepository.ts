@@ -20,10 +20,11 @@
 
 import { and, asc, eq, inArray, isNull, sql } from 'drizzle-orm';
 import { qualified } from '@oxy.so/db';
+import type { ItemConditionKey } from '@mercaria/shared-types';
 import type { DatabaseOrTransaction } from '../postgres.js';
-import { listingIsDemoExpression } from '../catalog/demoInventoryRepository.js';
+import { listingIsPubliclyLive } from '../catalog/listingVisibility.js';
 import { canonicalProducts, canonicalVariants } from '../schema/canonicalCatalog.js';
-import { categories, listings } from '../schema/catalog.js';
+import { categories, listings, productVariants } from '../schema/catalog.js';
 import { nativeStoreLinks } from '../schema/merchants.js';
 import { nativeListingLinks, offers } from '../schema/offers.js';
 import { brands } from '../schema/organizations.js';
@@ -106,6 +107,67 @@ export async function listCategoryProducts(
     .limit(input.limit);
 }
 
+/** Conditions that make a listing a SECOND-HAND one (its own page, its own photos). */
+const SECOND_HAND_CONDITIONS = [
+  'refurbished_manufacturer',
+  'refurbished_seller',
+  'used_like_new',
+  'used_good',
+  'used_fair',
+  'used_poor',
+] as const;
+
+/**
+ * Could this listing's page canonicalize into a canonical product's? (SEO M6)
+ *
+ * A NEW, interchangeable listing consolidates into the product it is an instance
+ * of; a second-hand one never does. "Is an instance of" has two sources — a
+ * barcode that resolves to a product's GTIN, and an active `native_listing_links`
+ * attachment — and resolving the first exactly needs the GTIN normaliser, so this
+ * says "MAY": any barcode or any active link on a non-second-hand listing. The
+ * direction is the safe one for a list and a sitemap: a listing that might be
+ * another page's duplicate is left off them, never listed twice.
+ */
+export function listingMayConsolidate() {
+  return sql`(
+    ${qualified(listings.condition)} not in (${sql.join(
+      SECOND_HAND_CONDITIONS.map((key) => sql`${key}`),
+      sql`, `,
+    )})
+    and (
+      exists (
+        select 1 from ${productVariants}
+        where ${qualified(productVariants.listingId)} = ${qualified(listings.id)}
+          and ${qualified(productVariants.barcode)} is not null
+          and btrim(${qualified(productVariants.barcode)}) <> ''
+      )
+      or exists (
+        select 1 from ${nativeListingLinks}
+        where ${qualified(nativeListingLinks.listingId)} = ${qualified(listings.id)}
+          and ${qualified(nativeListingLinks.status)} = 'active'
+      )
+    )
+  )`;
+}
+
+/**
+ * The canonical product a listing is attached to through the offer graph's own
+ * `native_listing_links`, when every active link names the SAME product.
+ */
+export async function findProductIdViaListingLinks(
+  db: DatabaseOrTransaction,
+  listingId: string,
+): Promise<string | null> {
+  const rows = await db
+    .selectDistinct({ productId: canonicalVariants.productId })
+    .from(nativeListingLinks)
+    .innerJoin(canonicalVariants, eq(canonicalVariants.id, nativeListingLinks.canonicalVariantId))
+    .where(
+      and(eq(nativeListingLinks.listingId, listingId), eq(nativeListingLinks.status, 'active')),
+    );
+  return rows.length === 1 ? (rows[0]?.productId ?? null) : null;
+}
+
 /** Native listings in a category that are NOT attached to a canonical product. */
 export async function listCategoryListings(
   db: DatabaseOrTransaction,
@@ -116,14 +178,9 @@ export async function listCategoryListings(
     .from(listings)
     .where(
       and(
-        eq(listings.status, 'active'),
-        sql`not ${listingIsDemoExpression()}`,
+        listingIsPubliclyLive(),
         sql`${listings.categorySlugs} @> array[${input.categorySlug}]::text[]`,
-        sql`not exists (
-          select 1 from ${nativeListingLinks}
-          where ${qualified(nativeListingLinks.listingId)} = ${qualified(listings.id)}
-            and ${qualified(nativeListingLinks.status)} = 'active'
-        )`,
+        sql`not ${listingMayConsolidate()}`,
       ),
     )
     .orderBy(sql`${listings.publishedAt} desc nulls last`, asc(listings.id))
@@ -183,13 +240,7 @@ export async function listStoreListings(
   return db
     .select({ id: listings.id, title: listings.title })
     .from(listings)
-    .where(
-      and(
-        eq(listings.storeId, input.storeId),
-        eq(listings.status, 'active'),
-        sql`not ${listingIsDemoExpression()}`,
-      ),
-    )
+    .where(and(eq(listings.storeId, input.storeId), listingIsPubliclyLive()))
     .orderBy(sql`${listings.publishedAt} desc nulls last`, asc(listings.id))
     .limit(input.limit);
 }
@@ -206,8 +257,7 @@ export async function listStoreCategories(
     .where(
       and(
         eq(listings.storeId, storeId),
-        eq(listings.status, 'active'),
-        sql`not ${listingIsDemoExpression()}`,
+        listingIsPubliclyLive(),
         eq(categories.lifecycle, 'published'),
         eq(categories.isActive, true),
       ),
@@ -254,8 +304,7 @@ export async function listDirectoryStores(
       listingCount: sql<number>`(
         select count(*)::int from ${listings}
         where ${qualified(listings.storeId)} = ${qualified(stores.id)}
-          and ${qualified(listings.status)} = 'active'
-          and not ${listingIsDemoExpression()}
+          and ${listingIsPubliclyLive()}
       )`,
     })
     .from(stores)
@@ -345,14 +394,9 @@ export async function countCategoryListings(
     .from(listings)
     .where(
       and(
-        eq(listings.status, 'active'),
-        sql`not ${listingIsDemoExpression()}`,
+        listingIsPubliclyLive(),
         sql`${listings.categorySlugs} @> array[${categorySlug}]::text[]`,
-        sql`not exists (
-          select 1 from ${nativeListingLinks}
-          where ${qualified(nativeListingLinks.listingId)} = ${qualified(listings.id)}
-            and ${qualified(nativeListingLinks.status)} = 'active'
-        )`,
+        sql`not ${listingMayConsolidate()}`,
       ),
     );
   return Number(row?.total ?? 0);
@@ -394,4 +438,141 @@ export async function listFeaturedProducts(
     )
     .orderBy(sql`${canonicalProducts.lastSeenAt} desc nulls last`, asc(canonicalProducts.id))
     .limit(limit);
+}
+
+/**
+ * The same owner's exact replacement for a listing that is gone (SEO M6): live,
+ * by the same owner, the same normalised title and the same condition, newest
+ * first. "Exact" is the point — a redirect to a merely SIMILAR listing would send
+ * a buyer and a crawler to a different thing.
+ */
+export async function findReplacementListing(
+  db: DatabaseOrTransaction,
+  gone: {
+    readonly id: string;
+    readonly storeId: string | null;
+    readonly oxyUserId: string | null;
+    readonly title: string;
+    readonly condition: string;
+  },
+): Promise<string | undefined> {
+  const owner =
+    gone.storeId !== null
+      ? eq(listings.storeId, gone.storeId)
+      : gone.oxyUserId !== null
+        ? eq(listings.oxyUserId, gone.oxyUserId)
+        : undefined;
+  if (owner === undefined) return undefined;
+  const [row] = await db
+    .select({ id: listings.id })
+    .from(listings)
+    .where(
+      and(
+        owner,
+        listingIsPubliclyLive(),
+        sql`${listings.id} <> ${gone.id}`,
+        sql`lower(btrim(${listings.title})) = lower(btrim(${gone.title}))`,
+        sql`${listings.condition} = ${gone.condition}`,
+      ),
+    )
+    .orderBy(sql`${listings.publishedAt} desc nulls last`, asc(listings.id))
+    .limit(1);
+  return row?.id;
+}
+
+/** Live second-hand listings attached to one canonical product, newest first. */
+export async function listSecondHandListingsForProduct(
+  db: DatabaseOrTransaction,
+  input: { readonly productId: string; readonly limit: number },
+): Promise<HubListingEntry[]> {
+  return db
+    .select({ id: listings.id, title: listings.title })
+    .from(listings)
+    .where(
+      and(
+        listingIsPubliclyLive(),
+        inArray(listings.condition, [...SECOND_HAND_CONDITIONS]),
+        sql`exists (
+          select 1 from ${nativeListingLinks}
+          join ${canonicalVariants} on ${qualified(canonicalVariants.id)} = ${qualified(nativeListingLinks.canonicalVariantId)}
+          where ${qualified(nativeListingLinks.listingId)} = ${qualified(listings.id)}
+            and ${qualified(nativeListingLinks.status)} = 'active'
+            and ${qualified(canonicalVariants.productId)} = ${input.productId}
+        )`,
+      ),
+    )
+    .orderBy(sql`${listings.publishedAt} desc nulls last`, asc(listings.id))
+    .limit(input.limit);
+}
+
+/** The condition keys a second-hand page is about — one list, for the hub and the sitemap. */
+export const SECOND_HAND_CONDITION_KEYS: readonly ItemConditionKey[] = SECOND_HAND_CONDITIONS;
+
+/** Live second-hand listings, optionally within one category, newest first. */
+export async function listSecondHandListings(
+  db: DatabaseOrTransaction,
+  input: { readonly categorySlug?: string; readonly limit: number },
+): Promise<HubListingEntry[]> {
+  return db
+    .select({ id: listings.id, title: listings.title })
+    .from(listings)
+    .where(
+      and(
+        listingIsPubliclyLive(),
+        inArray(listings.condition, [...SECOND_HAND_CONDITIONS]),
+        input.categorySlug === undefined
+          ? undefined
+          : sql`${listings.categorySlugs} @> array[${input.categorySlug}]::text[]`,
+      ),
+    )
+    .orderBy(sql`${listings.publishedAt} desc nulls last`, asc(listings.id))
+    .limit(input.limit);
+}
+
+/** How many live second-hand listings (optionally within one category). */
+export async function countSecondHandListings(
+  db: DatabaseOrTransaction,
+  categorySlug?: string,
+): Promise<number> {
+  const [row] = await db
+    .select({ total: sql<number>`count(*)::int` })
+    .from(listings)
+    .where(
+      and(
+        listingIsPubliclyLive(),
+        inArray(listings.condition, [...SECOND_HAND_CONDITIONS]),
+        categorySlug === undefined
+          ? undefined
+          : sql`${listings.categorySlugs} @> array[${categorySlug}]::text[]`,
+      ),
+    );
+  return Number(row?.total ?? 0);
+}
+
+/** Categories that have live second-hand listings, with how many, biggest first. */
+export async function listSecondHandCategories(
+  db: DatabaseOrTransaction,
+  input: { readonly min: number; readonly limit: number },
+): Promise<(HubEntry & { readonly count: number })[]> {
+  const rows = await db
+    .select({
+      slug: categories.slug,
+      name: categories.name,
+      total: sql<number>`count(*)::int`,
+    })
+    .from(listings)
+    .innerJoin(categories, eq(categories.id, listings.categoryId))
+    .where(
+      and(
+        listingIsPubliclyLive(),
+        inArray(listings.condition, [...SECOND_HAND_CONDITIONS]),
+        eq(categories.lifecycle, 'published'),
+        eq(categories.isActive, true),
+      ),
+    )
+    .groupBy(categories.id, categories.slug, categories.name)
+    .having(sql`count(*) >= ${input.min}`)
+    .orderBy(sql`count(*) desc`, asc(categories.slug))
+    .limit(input.limit);
+  return rows.map((row) => ({ slug: row.slug, name: row.name, count: Number(row.total) }));
 }

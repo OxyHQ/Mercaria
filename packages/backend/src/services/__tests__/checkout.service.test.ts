@@ -66,6 +66,25 @@ const findProviderAccountByOwner = vi.fn();
 
 // The trader / private-seller lookups (DSA Art. 30-31) read Postgres; this suite mocks
 // its repositories, and a seller with no compliance row is exactly the unverified-legacy case.
+vi.mock('../../db/dac7/dac7Repository.js', () => ({
+  findTaxProfile: vi.fn(async () => undefined),
+  findOwnersWithTaxProfile: vi.fn(async () => undefined),
+  upsertTaxProfile: vi.fn(async () => undefined),
+  findTaxProfilesForReport: vi.fn(async () => undefined),
+  aggregateOrdersForYear: vi.fn(async () => undefined),
+  replaceQuartersForYear: vi.fn(async () => undefined),
+  findQuartersForSeller: vi.fn(async () => undefined),
+  findQuartersForYear: vi.fn(async () => undefined),
+  findRequest: vi.fn(async () => undefined),
+  findOpenRequestsForOwner: vi.fn(async () => undefined),
+  insertRequest: vi.fn(async () => undefined),
+  listRequests: vi.fn(async () => undefined),
+  setReminder: vi.fn(async () => undefined),
+  markRequestActioned: vi.fn(async () => undefined),
+  markRequestsProvided: vi.fn(async () => undefined),
+  findActionedOwners: vi.fn(async () => []),
+  recordAccess: vi.fn(async () => undefined),
+}));
 vi.mock('../../db/sellerCompliance/sellerComplianceRepository.js', () => ({
   findLatestDeclaration: vi.fn(async () => undefined),
   listDeclarations: vi.fn(async () => undefined),
