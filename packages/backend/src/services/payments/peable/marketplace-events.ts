@@ -17,7 +17,7 @@
 import type { CurrencyCode, RefundProviderState } from '@mercaria/shared-types';
 import type { Refund } from '@peable.to/sdk';
 import { findRefundByProviderRefundId } from '../../../db/orders/refundRepository.js';
-import { findPaymentByProviderObjectId } from '../../../db/payments/paymentRepository.js';
+import { findPeableCardPayment } from './payment-lookup.js';
 import { getDb } from '../../../db/postgres.js';
 import { log } from '../../../lib/logger.js';
 import { enqueuePaymentEvent, refundUnmatchedEventId } from '../payment-outbox.service.js';
@@ -165,14 +165,14 @@ async function handleRefund(context: PeableEventContext): Promise<PeableEventOut
   if (refundId === undefined || intentId === undefined) {
     throw malformed(`Peable event ${context.providerEventId} names no refund and payment.`);
   }
-  const payment = await findPaymentByProviderObjectId(getDb(), 'peable', intentId);
+  const payment = await findPeableCardPayment(intentId);
   if (!payment) {
     return { kind: 'ignored', note: `${intentId} is not a marketplace payment` };
   }
   const refund = await callPeable('refund', () => peableGateway().refunds.retrieve(refundId));
   const local =
     (refund.external_ref === null ? undefined : refund.external_ref) ??
-    (await findRefundByProviderRefundId('peable', refund.id))?.id;
+    (await findRefundByProviderRefundId(payment.provider, refund.id))?.id;
   const state: RefundProviderState = refund.status;
   const failureCode = safeCode(refund.failure_code);
   const applied =
@@ -227,7 +227,7 @@ async function handleDispute(context: PeableEventContext): Promise<PeableEventOu
   if (disputeId === undefined || intentId === undefined) {
     throw malformed(`Peable event ${context.providerEventId} names no dispute and payment.`);
   }
-  const payment = await findPaymentByProviderObjectId(getDb(), 'peable', intentId);
+  const payment = await findPeableCardPayment(intentId);
   if (!payment) {
     // A marketplace dispute always names a payment Mercaria recorded long
     // before; one that names none is not the marketplace's (a merchant-plan
@@ -257,7 +257,9 @@ async function handleDispute(context: PeableEventContext): Promise<PeableEventOu
 
   const summary = await recordDispute(
     {
-      provider: 'peable',
+      // The payment's own provider (ADR 0022): a dispute on a direct charge is
+      // recorded as the seller's, with no platform accounting.
+      provider: payment.provider,
       providerDisputeId: dispute.id,
       amount: withdrawal?.amount ?? { amount: 0, currency: disputeCurrency },
       feeMinor: withdrawal?.feeMinor ?? 0,

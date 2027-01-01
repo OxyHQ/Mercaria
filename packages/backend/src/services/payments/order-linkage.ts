@@ -34,9 +34,11 @@ import type {
 import {
   findOrderById,
   findOrderByOrderNumber as selectOrderByNumber,
+  findOrdersFundedByPayment as selectOrdersFundedByPayment,
   findOrdersInCheckoutGroup as selectOrdersInCheckoutGroup,
   linkPaymentToCheckoutGroup,
   linkPaymentToOrderId,
+  linkPaymentToOrderIds,
   type OrderRecord,
 } from '../../db/orders/orderRepository.js';
 import {
@@ -140,6 +142,35 @@ export async function findOrdersInCheckoutGroup(checkoutGroupId: string): Promis
   return rows.map((row) => toLinkedOrder(row, feeSnapshots.get(row.id)));
 }
 
+/**
+ * The orders ONE payment funds (ADR 0022).
+ *
+ * A checkout group is no longer funded by a single payment: a card cart of
+ * several sellers is one direct-charge payment per seller, and a Mercaria-sold
+ * (retail) order beside them is the group-level platform payment's. So "the
+ * group's orders" is the wrong question for anything that acts on a payment —
+ * settlement, refunds, disputes, the fee outcome — and this is the right one:
+ * the orders stamped with the payment's id.
+ *
+ * A group-level payment whose orders carry no pointer yet (a row from before
+ * orders were stamped, or a link that failed) falls back to the whole group,
+ * which is exactly what it funded before ADR 0022. A seller payment never does:
+ * its group holds other sellers' orders.
+ */
+export async function findOrdersFundedBy(payment: {
+  id: string;
+  checkoutGroupId: string;
+  sellerKey: string | null;
+}): Promise<LinkedOrder[]> {
+  const funded = await selectOrdersFundedByPayment(payment.id);
+  const rows =
+    funded.length > 0 || payment.sellerKey !== null
+      ? funded
+      : await selectOrdersInCheckoutGroup(payment.checkoutGroupId);
+  const feeSnapshots = await listOrderFeeSnapshots(rows.map((row) => row.id));
+  return rows.map((row) => toLinkedOrder(row, feeSnapshots.get(row.id)));
+}
+
 /** One order, or `undefined`. */
 export async function findLinkedOrder(orderId: string): Promise<LinkedOrder | undefined> {
   const row = await findOrderById(orderId);
@@ -185,8 +216,17 @@ export async function linkPaymentToOrders(input: {
   paymentId: string;
   provider: PaymentProviderId;
   reference?: string;
+  /**
+   * Only these orders (ADR 0022): a direct-charge payment funds its seller's
+   * order, and the group-level payment of a mixed cart funds the Mercaria-sold
+   * ones. Omitted, every order of the group — the only shape before ADR 0022.
+   */
+  orderIds?: readonly string[];
 }): Promise<number> {
-  return await linkPaymentToCheckoutGroup(input);
+  const { orderIds, ...link } = input;
+  return orderIds
+    ? await linkPaymentToOrderIds({ ...link, orderIds })
+    : await linkPaymentToCheckoutGroup(link);
 }
 
 /**

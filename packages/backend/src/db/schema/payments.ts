@@ -415,11 +415,27 @@ export const payments = pgTable(
      * FairCoin in Peable's sheet, so it is unknown until they do.
      */
     providerCheckoutSessionId: text(),
+    /**
+     * The seller a DIRECT-charge payment is made to (`store:<id>` / `user:<id>`,
+     * `provider-account.service`'s seller key), NULL on every other payment.
+     *
+     * A direct charge is one Peable Checkout Session per seller (Peable ADR 0015
+     * §2), so a card cart of several sellers is several payments of ONE checkout
+     * group — the key is what tells them apart. Frozen with the rest of the
+     * payment's snapshot. A direct session the payer switched to FairCoin keeps
+     * it (the provider column then reads `peable_faircoin`).
+     */
+    sellerKey: text(),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
   (t) => [
     checkOneOf('payments_provider_check', t.provider, PAYMENT_PROVIDER_IDS),
+    // A direct-charge payment always names its seller.
+    check(
+      'payments_direct_seller_key_check',
+      sql`${t.provider} <> 'peable_direct' or ${t.sellerKey} is not null`,
+    ),
     uniqueIndex('payments_provider_checkout_session_id_key')
       .on(t.providerCheckoutSessionId)
       .where(sql`${t.providerCheckoutSessionId} is not null`),
@@ -438,9 +454,14 @@ export const payments = pgTable(
     check('payments_presentment_amount_check', sql`${t.presentmentAmount} >= 0`),
     // ADR 0001 D11: one payment record per checkout group, for native rails.
     // A replayed checkout converges on it instead of opening a second payment.
+    // ADR 0022: a direct-charge group has one payment per SELLER instead, under
+    // the second index; the two never overlap (`seller_key` is NULL on this one).
     uniqueIndex('payments_checkout_group_id_key')
       .on(t.checkoutGroupId)
-      .where(sql`${t.provider} <> 'external'`),
+      .where(sql`${t.provider} <> 'external' and ${t.sellerKey} is null`),
+    uniqueIndex('payments_checkout_group_seller_key_key')
+      .on(t.checkoutGroupId, t.sellerKey)
+      .where(sql`${t.sellerKey} is not null`),
     // …and one per imported order, so a re-sync of the same external order
     // refreshes its payment rather than adding another.
     uniqueIndex('payments_external_order_id_key')

@@ -36,6 +36,9 @@ const RAIL_IS_CONFIGURED: Record<PaymentProviderId, () => boolean> = {
   manual_pos: () => false,
   mock: () => config.orders.mockPayEnabled,
   peable: () => config.payments.peable.enabled,
+  // The same gateway's card rail as a direct charge on the seller's account
+  // (ADR 0022). Configured exactly when the card rail is.
+  peable_direct: () => config.payments.peable.enabled,
   // The same gateway's FairCoin rail (ADR 0019). Configured exactly when the
   // card rail is, and never separately: FairCoin is always offered and there is
   // no switch that turns it off (Peable ADR 0021 D1).
@@ -62,6 +65,14 @@ export function isRailConfigured(provider: PaymentProviderId): boolean {
  * deployment can charge on it today.
  */
 export const NATIVE_RAIL: Extract<PaymentProviderId, 'peable'> = 'peable';
+
+/**
+ * The card rail of a MARKETPLACE SELLER's order — a direct charge on the seller's
+ * own connected account (ADR 0022, Peable ADR 0015 §2). {@link NATIVE_RAIL} stays
+ * the platform charge: Mercaria's own sales (retail orders) and every payment
+ * opened before ADR 0022.
+ */
+export const DIRECT_CARD_RAIL: Extract<PaymentProviderId, 'peable_direct'> = 'peable_direct';
 
 /**
  * The rail this deployment funds a native checkout through, or `undefined` when

@@ -191,6 +191,10 @@ function toResult(intent: PaymentIntent, stage: PaymentProviderStage): ProviderP
     providerObjectId: intent.id,
     status: toPaymentStatus(intent, stage),
     ...(clientAction ? { clientAction } : {}),
+    // Peable's own fee on a direct charge, as a canonical integer string.
+    ...(intent.application_fee_amount
+      ? { applicationFeeMinor: BigInt(intent.application_fee_amount) }
+      : {}),
   };
 }
 

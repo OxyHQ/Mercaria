@@ -104,11 +104,14 @@ beforeEach(() => {
 
 describe('a FAIR checkout is ONE FairCoin-only session paying each seller (ADR 0021)', () => {
   it("opens one session whose line names the seller's account, in FAIR", async () => {
-    const handoff = await service.openCheckoutPayment({
+    const handoffs = await service.openCheckoutPayment({
       rail: 'card', // what an unnamed rail resolves to before the cart; the orders decide
       checkoutGroupId: GROUP,
       orders: fairOrders(STORE_A),
     });
+    // A FairCoin cart is ONE payment however many sellers it names (ADR 0022 leaves it).
+    expect(handoffs).toHaveLength(1);
+    const [handoff] = handoffs ?? [];
 
     expect(openCheckoutSession).toHaveBeenCalledTimes(1);
     expect(openCheckoutSession).toHaveBeenCalledWith(

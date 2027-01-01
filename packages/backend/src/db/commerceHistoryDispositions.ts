@@ -598,6 +598,7 @@ export const COMMERCE_HISTORY_DISPOSITIONS: readonly CommerceHistoryDisposition[
       'buyer_oxy_user_id',
       'provider',
       'order_id',
+      'seller_key',
       'presentment_amount',
       'presentment_currency',
       'provider_object_id',

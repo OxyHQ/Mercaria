@@ -79,7 +79,7 @@ import {
 import { insertLedgerTransaction } from '../../db/payments/ledgerRepository.js';
 import { refundPosting, transferReversal } from './ledger-postings.js';
 import { deriveSellerNetShares } from './seller-net-shares.js';
-import { findLinkedOrder, findOrdersInCheckoutGroup, type LinkedOrder } from './order-linkage.js';
+import { findLinkedOrder, findOrdersFundedBy, type LinkedOrder } from './order-linkage.js';
 import { applyPaymentStatus, settlementBasis } from './payment.service.js';
 import {
   enqueuePaymentEvent,
@@ -90,6 +90,7 @@ import {
   isRetryableProviderError,
   isSettlingProvider,
   PaymentProviderError,
+  type PaymentProvider,
   type SettlingPaymentProvider,
 } from './provider.js';
 import { NATIVE_RAIL } from './native-rail.js';
@@ -221,6 +222,9 @@ export async function executeRefundAtProvider(refundId: string): Promise<RefundE
       'rail_unavailable',
     );
   }
+  if (payment.provider === 'peable_direct') {
+    return await executeDirectRefund({ refund, payment, order, provider });
+  }
   if (!isSettlingProvider(provider)) {
     return {
       refunded: false,
@@ -285,6 +289,134 @@ export async function executeRefundAtProvider(refundId: string): Promise<RefundE
 }
 
 /**
+ * Refund a DIRECT charge (ADR 0022): the buyer's money comes back from the
+ * seller's own account.
+ *
+ * Nothing else happens, and that is the whole point of a direct charge:
+ *
+ *  - Peable refunds on the account the charge was made on (it stored that
+ *    account on the payment before creating it), so Mercaria names only the
+ *    payment and the amount — never an account;
+ *  - no ledger posting, because the charge was never booked: the platform
+ *    balance did not move and Mercaria owes the seller nothing;
+ *  - no transfer reversal, because there is no transfer: `recoverFromSeller` is
+ *    the recovery of a share Mercaria paid out of ITS balance, and here the
+ *    refund already drew on the seller's.
+ *
+ * Idempotent exactly as the platform path is: the rail's key is `re:<refundId>`
+ * and the claim on the refund row admits one winner.
+ */
+async function executeDirectRefund(input: {
+  refund: RefundRecord;
+  payment: PaymentRow;
+  order: LinkedOrder;
+  provider: PaymentProvider;
+}): Promise<RefundExecutionOutcome> {
+  const { refund, payment, order, provider } = input;
+  const db = getDb();
+  if (!payment.providerObjectId) {
+    throw permanent(
+      `Payment ${payment.id} carries no provider object; a refund cannot name the charge it ` +
+        'draws from.',
+      'missing_provider_object',
+    );
+  }
+  const buyerAmount: Money = {
+    amount: refund.totalRefundedPresentmentAmount,
+    currency: refund.totalRefundedPresentmentCurrency,
+  };
+  if (buyerAmount.currency !== payment.presentmentCurrency) {
+    throw permanent(
+      `Refund ${refund.id} is denominated in ${buyerAmount.currency} but payment ${payment.id} ` +
+        `was charged in ${payment.presentmentCurrency}; a refund is drawn from its own charge.`,
+      'currency_mismatch',
+    );
+  }
+  if (refund.providerRefundId && refund.providerState === 'succeeded') {
+    await setRefundReversalState(db, { refundId: refund.id, reversalState: 'not_required' });
+    return { refunded: true, reversal: 'not_required' };
+  }
+
+  let result;
+  try {
+    result = await provider.refund({
+      paymentId: payment.id,
+      providerObjectId: payment.providerObjectId,
+      refundId: refund.id,
+      amount: buyerAmount,
+      idempotencyKey: `re:${refund.id}`,
+      metadata: { refundId: refund.id, orderId: order.id, paymentId: payment.id },
+    });
+  } catch (error: unknown) {
+    if (isRetryableProviderError(error)) throw error;
+    const failureCode =
+      error instanceof PaymentProviderError && error.code !== undefined
+        ? safeFailureCode(error.code)
+        : undefined;
+    await applyRefundProviderState(db, {
+      refundId: refund.id,
+      providerState: 'failed',
+      ...(failureCode ? { failureCode } : {}),
+    });
+    await recordRefundFailed({
+      refund,
+      payment,
+      order,
+      reason: `the rail refused the refund: ${redactProviderMessage(
+        error instanceof Error ? error.message : String(error),
+      )}`,
+      ...(failureCode ? { failureCode } : {}),
+    });
+    return {
+      refunded: false,
+      reversal: 'not_required',
+      note: 'the rail refused the refund; raised for an operator (#50)',
+    };
+  }
+
+  const claimed = await db.transaction(async (tx) => {
+    return await claimRefundProviderObject(tx, {
+      refundId: refund.id,
+      providerRefundId: result.providerObjectId,
+      providerState: result.state,
+      ...(result.failureCode ? { failureCode: safeFailureCode(result.failureCode) } : {}),
+    });
+  });
+  if (result.state === 'failed' || result.state === 'canceled') {
+    await recordRefundFailed({
+      refund,
+      payment,
+      order,
+      reason: `the rail reported the refund '${result.state}'`,
+      failureCode: result.failureCode,
+    });
+    return {
+      refunded: false,
+      reversal: 'not_required',
+      note: `the rail reported the refund '${result.state}'`,
+    };
+  }
+  await setRefundReversalState(db, { refundId: refund.id, reversalState: 'not_required' });
+  if (claimed) {
+    await applyPaymentStatus({
+      paymentId: payment.id,
+      next: result.status,
+      providerObjectId: payment.providerObjectId,
+    });
+  }
+  log.general.info(
+    {
+      refundId: refund.id,
+      paymentId: payment.id,
+      orderId: order.id,
+      buyerMinor: buyerAmount.amount,
+    },
+    '[Payments] buyer refunded on the seller’s account (direct charge)',
+  );
+  return { refunded: true, reversal: 'not_required' };
+}
+
+/**
  * What this refund makes the seller liable for, in the platform's currency.
  *
  * Reads `deriveSellerNetShares` rather than the transfer row, deliberately: a
@@ -306,7 +438,7 @@ async function sellerShareOfRefund(input: {
   refund: RefundRecord;
 }): Promise<{ thisRefundMinor: bigint; currency: Money['currency'] }> {
   const { payment, order, refund } = input;
-  const orders = await findOrdersInCheckoutGroup(payment.checkoutGroupId);
+  const orders = await findOrdersFundedBy(payment);
   const settled = settlementBasis(payment);
   const allocation = deriveSellerNetShares({
     settled,

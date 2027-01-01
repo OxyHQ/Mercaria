@@ -107,6 +107,7 @@ let insertProviderAccount: typeof import('../../../db/payments/providerAccountRe
 let applyProviderAccountState: typeof import('../../../db/payments/providerAccountRepository.js').applyProviderAccountState;
 let findRefundById: typeof import('../../../db/orders/refundRepository.js').findRefundById;
 let paymentSchema: typeof import('../../../db/schema/payments.js');
+let feeOutcomeSchema: typeof import('../../../db/schema/feeOutcomes.js');
 let ledgerSchema: typeof import('../../../db/schema/ledger.js');
 let orderSchema: typeof import('../../../db/schema/orders.js');
 let catalogSchema: typeof import('../../../db/schema/catalog.js');
@@ -131,6 +132,7 @@ beforeAll(async () => {
   ));
   ({ findRefundById } = await import('../../../db/orders/refundRepository.js'));
   paymentSchema = await import('../../../db/schema/payments.js');
+  feeOutcomeSchema = await import('../../../db/schema/feeOutcomes.js');
   ledgerSchema = await import('../../../db/schema/ledger.js');
   orderSchema = await import('../../../db/schema/orders.js');
   catalogSchema = await import('../../../db/schema/catalog.js');
@@ -202,6 +204,12 @@ async function seedSettledOrder(
      * the marketplace fee structurally excludes.
      */
     retailNotApplicable?: boolean;
+    /**
+     * Charge the seller DIRECTLY on its own account (ADR 0022): a `peable_direct`
+     * payment keyed by the store, with Peable's application fee on the intent,
+     * that books nothing and settles nothing.
+     */
+    direct?: boolean;
   } = {},
 ): Promise<Fixture[]> {
   const suffix = `${label}-${RUN}-${uuidv7()}`;
@@ -386,15 +394,43 @@ async function seedSettledOrder(
     // A converted charge's refunds settle at the same rate on the platform
     // balance, which is what the gateway's refund settlement reports.
     ...(exchangeRate === null ? {} : { settlementRate: exchangeRate }),
+    ...(options.direct
+      ? {
+          direct: {
+            connectedAccount: accountId,
+            applicationFee: BigInt(Math.floor((gross * 200 + 5_000) / 10_000)),
+          },
+        }
+      : {}),
   });
 
   const payment = await ensurePayment({
-    provider: 'peable',
+    provider: options.direct ? 'peable_direct' : 'peable',
     checkoutGroupId,
     presentment: { amount: gross, currency: 'EUR' },
     buyerOxyUserId: `buyer-${suffix}`,
     providerObjectId: intentId,
+    ...(options.direct ? { sellerKey: `store:${store.id}`, fundsOrderIds: orderIds } : {}),
   });
+
+  if (options.direct) {
+    // A direct charge: the success carries Peable's fee and no platform figures.
+    await applyPaymentStatus({
+      paymentId: payment.id,
+      next: 'succeeded',
+      providerObjectId: intentId,
+      applicationFeeMinor: BigInt(Math.floor((gross * 200 + 5_000) / 10_000)),
+    });
+    return orderIds.map((orderId) => ({
+      storeId: store.id,
+      ownerId,
+      orderId,
+      paymentId: payment.id,
+      intentId,
+      accountId,
+      checkoutGroupId,
+    }));
+  }
 
   // The real success path: books `charge_succeeded`, drains the outbox inline,
   // marks every order paid and settles each seller through the gateway. The
@@ -718,6 +754,108 @@ describe('a merchant refund on a settled Peable order', () => {
     expect(gateway.state.refundCalls).toHaveLength(1);
     expect(gateway.state.reversalCalls).toHaveLength(1);
     expect(await ledgerBalance(fixture.paymentId)).toEqual({ EUR: 0n });
+  });
+});
+
+describe('a direct charge on the seller’s account (ADR 0022)', () => {
+  it('books nothing and settles nothing when the charge succeeds', async () => {
+    const [fixture] = await seedSettledOrder('direct-paid', { direct: true });
+
+    expect(await ledgerFor(fixture.paymentId)).toEqual([]);
+    expect(await transferFor(fixture.paymentId, fixture.orderId)).toBeUndefined();
+    expect(gateway.state.transferCalls).toEqual([]);
+    // The order is paid by the outbox handler, from the payment's own orders.
+    const [order] = await db
+      .select({ status: orderSchema.orders.status })
+      .from(orderSchema.orders)
+      .where(eq(orderSchema.orders.id, fixture.orderId));
+    expect(order?.status).toBe('paid');
+    // The fee outcome is what Peable took, 2% of the charge.
+    const [outcome] = await db
+      .select()
+      .from(feeOutcomeSchema.orderFeeOutcomes)
+      .where(eq(feeOutcomeSchema.orderFeeOutcomes.orderId, fixture.orderId));
+    expect(outcome).toMatchObject({ method: 'card_direct', feeAmount: 80, feeCurrency: 'EUR' });
+  });
+
+  it('refunds the buyer from the seller’s account: no ledger, no reversal', async () => {
+    const [fixture] = await seedSettledOrder('direct-refund', { direct: true });
+    const availableBefore = await availableFor(fixture.orderId);
+
+    const refund = await processRefund(
+      fixture.storeId,
+      fixture.orderId,
+      {
+        lineItems: [{ variantId: await firstVariant(fixture.orderId), quantity: 1, restock: true }],
+      },
+      fixture.ownerId,
+    );
+
+    // The rail was asked for the buyer's side, naming the PAYMENT and nothing else
+    // about an account — Peable refunds on the account the charge was made on.
+    expect(gateway.state.refundCalls).toHaveLength(1);
+    expect(gateway.state.refundCalls[0]?.params).toEqual({
+      payment_intent: fixture.intentId,
+      external_ref: refund.id,
+      amount: String(ORDER_TOTAL),
+    });
+    expect(gateway.state.refundCalls[0]?.idempotencyKey).toBe(`re:${refund.id}`);
+    // No seller recovery: there is no transfer to reverse.
+    expect(gateway.state.reversalCalls).toEqual([]);
+    const stored = await findRefundById(refund.id);
+    expect(stored?.provider).toBe('peable_direct');
+    expect(stored?.providerState).toBe('succeeded');
+    expect(stored?.reversalState).toBe('not_required');
+    // And nothing was ever booked for this payment, before or after.
+    expect(await ledgerFor(fixture.paymentId)).toEqual([]);
+    expect(await availableFor(fixture.orderId)).toBe(availableBefore + 1);
+    const [order] = await db
+      .select({ status: orderSchema.orders.status })
+      .from(orderSchema.orders)
+      .where(eq(orderSchema.orders.id, fixture.orderId));
+    expect(order?.status).toBe('refunded');
+  });
+
+  it('records a lost dispute against the order and touches no ledger and no transfer', async () => {
+    const [fixture] = await seedSettledOrder('direct-dispute', { direct: true });
+    const disputeId = `dp_direct_${RUN}`;
+    const { renderDispute } = await import('./helpers/fake-peable-gateway.js');
+    const put = (status: 'needs_response' | 'lost') =>
+      gateway.putDispute({
+        id: disputeId,
+        intentId: fixture.intentId,
+        amount: BigInt(ORDER_TOTAL),
+        status,
+        reason: 'fraudulent',
+        withdrawal: { gross: BigInt(ORDER_TOTAL), fee: 1_500n },
+        dueBy: Math.floor(Date.now() / 1000) + 7 * 86_400,
+      });
+    put('needs_response');
+    await deliver({
+      id: `evt_dpd_created_${RUN}`,
+      type: 'charge.dispute.created',
+      data: { object: renderDispute(gateway.dispute(disputeId)) },
+    });
+    put('lost');
+    await deliver({
+      id: `evt_dpd_closed_${RUN}`,
+      type: 'charge.dispute.closed',
+      data: { object: renderDispute(gateway.dispute(disputeId)) },
+    });
+
+    const [row] = await db
+      .select()
+      .from(paymentSchema.disputes)
+      .where(eq(paymentSchema.disputes.providerDisputeId, disputeId));
+    // A direct charge funds one order, so the dispute is always attributed…
+    expect(row).toMatchObject({
+      provider: 'peable_direct',
+      orderId: fixture.orderId,
+      outcome: 'lost',
+    });
+    // …and it is the seller's: Stripe debited their account, not the platform's.
+    expect(await ledgerFor(fixture.paymentId)).toEqual([]);
+    expect(gateway.state.reversalCalls).toEqual([]);
   });
 });
 

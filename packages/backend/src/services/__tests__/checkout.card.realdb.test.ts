@@ -104,7 +104,7 @@ let ensureSellerProfile: typeof import('../../db/buyers/sellerProfileRepository.
 let upsertUserPreference: typeof import('../../db/buyers/userPreferenceRepository.js').upsertUserPreference;
 let insertProviderAccount: typeof import('../../db/payments/providerAccountRepository.js').insertProviderAccount;
 let applyProviderAccountState: typeof import('../../db/payments/providerAccountRepository.js').applyProviderAccountState;
-let findNativePaymentByCheckoutGroupId: typeof import('../../db/payments/paymentRepository.js').findNativePaymentByCheckoutGroupId;
+let findNativePaymentsByCheckoutGroupId: typeof import('../../db/payments/paymentRepository.js').findNativePaymentsByCheckoutGroupId;
 let findOrdersInCheckoutGroup: typeof import('../../db/orders/orderRepository.js').findOrdersInCheckoutGroup;
 let paymentSchema: typeof import('../../db/schema/payments.js');
 let feeOutcomeSchema: typeof import('../../db/schema/feeOutcomes.js');
@@ -166,7 +166,9 @@ beforeAll(async () => {
   ({ insertProviderAccount, applyProviderAccountState } = await import(
     '../../db/payments/providerAccountRepository.js'
   ));
-  ({ findNativePaymentByCheckoutGroupId } = await import('../../db/payments/paymentRepository.js'));
+  ({ findNativePaymentsByCheckoutGroupId } = await import(
+    '../../db/payments/paymentRepository.js'
+  ));
   ({ findOrdersInCheckoutGroup } = await import('../../db/orders/orderRepository.js'));
   paymentSchema = await import('../../db/schema/payments.js');
   feeOutcomeSchema = await import('../../db/schema/feeOutcomes.js');
@@ -366,8 +368,24 @@ async function deliverIntentEvent(input: {
  * in Peable's sheet. `providerObjectId` is that card payment: Mercaria links it
  * from the gateway's first event about it, through its own metadata marker.
  */
-async function paymentFor(checkoutGroupId: string, method: 'card' | 'faircoin' = 'card') {
-  const payment = await findNativePaymentByCheckoutGroupId(db, checkoutGroupId);
+async function paymentFor(
+  checkoutGroupId: string,
+  method: 'card' | 'faircoin' = 'card',
+  sellerOrderId?: string,
+) {
+  // ADR 0022: a card cart is one DIRECT-charge payment per seller, so a group
+  // has as many payments as sellers. A case with one seller names no order; a
+  // multi-seller case names the seller's order and gets that seller's payment.
+  const all = await findNativePaymentsByCheckoutGroupId(db, checkoutGroupId);
+  const payment =
+    sellerOrderId === undefined
+      ? all[0]
+      : all.find((row) => row.id === orderPaymentId.get(sellerOrderId));
+  if (sellerOrderId === undefined && all.length > 1) {
+    throw new Error(
+      `Checkout group ${checkoutGroupId} has ${String(all.length)} payments; name a seller`,
+    );
+  }
   if (!payment?.providerCheckoutSessionId) {
     throw new Error(`Checkout group ${checkoutGroupId} opened no checkout session at the rail`);
   }
@@ -377,6 +395,21 @@ async function paymentFor(checkoutGroupId: string, method: 'card' | 'faircoin' =
     providerCheckoutSessionId: payment.providerCheckoutSessionId,
     providerObjectId: intent.id,
   };
+}
+
+/** The first payment of a group (its only one, for a single-seller cart). */
+async function firstGroupPayment(checkoutGroupId: string) {
+  return (await findNativePaymentsByCheckoutGroupId(db, checkoutGroupId))[0];
+}
+
+/** order id → the payment funding it, filled by {@link indexOrderPayments}. */
+const orderPaymentId = new Map<string, string>();
+
+/** Record which payment funds which order of a group, for {@link paymentFor}. */
+async function indexOrderPayments(checkoutGroupId: string): Promise<void> {
+  for (const order of await findOrdersInCheckoutGroup(checkoutGroupId)) {
+    if (order.paymentId) orderPaymentId.set(order.id, order.paymentId);
+  }
 }
 
 /**
@@ -487,7 +520,10 @@ describe('card checkout on the Peable rail — single seller', () => {
 
     expect(result.orders).toHaveLength(1);
     const payment = await paymentFor(result.checkoutGroupId);
-    expect(payment.provider).toBe('peable');
+    // ADR 0022: a marketplace seller's order is a DIRECT charge on the seller's
+    // own account, keyed by that seller.
+    expect(payment.provider).toBe('peable_direct');
+    expect(payment.sellerKey).toBe(`user:${seller.sellerId}`);
 
     // The charge is the ORDER's own grand total — shipping included — not the
     // cart subtotal: the buyer must be charged the figure their order states.
@@ -536,9 +572,10 @@ describe('card checkout on the Peable rail — single seller', () => {
     // The handoff carries the session's client material and NOTHING else (issue
     // #47, backend 7): no charge id, no connected account, no seller identity,
     // and — since ADR 0009 D20 — no key of any kind.
+    expect(result.payments).toEqual([result.payment]);
     expect(result.payment).toEqual({
       paymentId: payment.id,
-      provider: 'peable',
+      provider: 'peable_direct',
       checkoutSessionId: payment.providerCheckoutSessionId,
       clientSecret: `${payment.providerCheckoutSessionId}_secret_fixture`,
       amount: {
@@ -580,7 +617,7 @@ describe('card checkout on the Peable rail — single seller', () => {
     }
   });
 
-  it('pays the order, books a balanced ledger and settles the seller', async () => {
+  it('pays the order on the seller’s own account: no ledger, no transfer, the fee Peable took (ADR 0022)', async () => {
     const seller = await seedSeller({ label: 'eur2', priceMinor: 4_500, currency: 'USD' });
     const buyer = await seedBuyer({
       label: 'eur2',
@@ -612,73 +649,42 @@ describe('card checkout on the Peable rail — single seller', () => {
     const [paid] = await findOrdersInCheckoutGroup(result.checkoutGroupId);
     expect(paid.status).toBe('paid');
     expect(paid.paymentStatus).toBe('paid');
-    // The reservation was CONSUMED, not released: `available` stays down (the
-    // unit left the shelf at reserve time) and `committed` returns to zero (it
-    // is no longer merely held). The sweep case below is the contrast — there
-    // `available` goes back up.
     expect(await stockOf(seller.variantId)).toEqual({ available: 4, committed: 0 });
 
-    // The ledger: the charge, then the transfer that settles it. Both in USD,
-    // and the seller's payable closes to zero — which only happens if the two
-    // modules agreed on the amount AND the currency.
-    const entries = await ledgerEntriesFor(paymentId);
-    // Asserted per transaction KIND, as a multiset — see `legsOfKind`.
-    expect(entries).toHaveLength(4);
-    // The gateway reports no processor fee, so the charge books NO
-    // `processor_expense` leg and the whole gross lands in clearing. That is
-    // the Peable path's stated fee gap (`event-router.ts`), asserted so the day
-    // it is closed this is where it shows.
-    expect(legsOfKind(entries, 'charge_succeeded')).toEqual([
-      { account: 'merchant_payable', currency: 'USD', amount: BigInt(-gross) },
-      { account: 'provider_clearing', currency: 'USD', amount: BigInt(gross) },
-    ]);
-    expect(legsOfKind(entries, 'transfer_created')).toEqual([
-      { account: 'merchant_payable', currency: 'USD', amount: BigInt(gross) },
-      { account: 'provider_clearing', currency: 'USD', amount: BigInt(-gross) },
-    ]);
-    expect(entries.some((entry) => entry.account === 'processor_expense')).toBe(false);
-    // There is no commission leg: the rate is zero until #88, so the residual
-    // `chargeSucceeded` computes is zero and a zero leg is omitted rather than
-    // booked. A non-zero one here would be a rounding leak reported as revenue.
-    expect(entries.some((entry) => entry.account === 'commission_revenue')).toBe(false);
-    // Balanced per currency, which is the invariant the whole ledger rests on.
-    expect(entries.reduce((sum, entry) => sum + entry.amount, 0n)).toBe(0n);
+    // A DIRECT charge (ADR 0022): the money never reached the platform balance,
+    // so Mercaria books nothing and owes the seller nothing.
+    expect(await ledgerEntriesFor(paymentId)).toEqual([]);
+    expect(await transfersFor(paymentId)).toEqual([]);
+    expect(gateway.state.transferCalls).toEqual([]);
 
-    // No conversion happened, so none is recorded: the payment settles in the
-    // currency it was charged in.
+    // The payment is the seller's: a direct charge, keyed by its seller.
     const settled = await paymentFor(result.checkoutGroupId);
     expect(settled.status).toBe('succeeded');
+    expect(settled.provider).toBe('peable_direct');
+    expect(settled.sellerKey).toBe(`user:${seller.sellerId}`);
     expect(settled.platformAmount).toBeNull();
-    expect(settled.platformCurrency).toBeNull();
 
-    // The transfer: one per seller order, drawn from the payment, to the
-    // seller's own account, keyed on two durable Mercaria ids. The amount is the
-    // one Mercaria computed — the gateway is never asked to split anything.
-    const [transfer] = await transfersFor(paymentId);
-    expect(transfer.status).toBe('paid');
-    expect(transfer.amountAmount).toBe(gross);
-    expect(transfer.amountCurrency).toBe('USD');
-    expect(transfer.orderId).toBe(order.id);
-    expect(gateway.state.transferCalls).toHaveLength(1);
-    expect(gateway.state.transferCalls[0].params).toEqual({
-      payment_intent: intentId,
-      connected_account: seller.accountId,
-      external_ref: order.id,
-      amount: String(gross),
+    // The fee outcome is what Peable took — 2% of the gross, rounded half up,
+    // exactly as the gateway reported it on the payment — and NOT the 5% + $0.30
+    // snapshot of the platform charge.
+    const [outcome] = await db
+      .select()
+      .from(feeOutcomeSchema.orderFeeOutcomes)
+      .where(eq(feeOutcomeSchema.orderFeeOutcomes.orderId, order.id));
+    expect(outcome).toMatchObject({
+      method: 'card_direct',
+      feeAmount: Math.floor((gross * 200 + 5_000) / 10_000),
+      feeCurrency: 'USD',
     });
-    expect(gateway.state.transferCalls[0].idempotencyKey).toBe(`tr:${paymentId}:${order.id}`);
-    // The row names the object the rail actually made.
-    const [madeTransferId] = [...gateway.state.transfers.keys()];
-    expect(transfer.providerObjectId).toBe(madeTransferId);
+    expect(gateway.intent(intentId).direct?.applicationFee).toBe(BigInt(outcome.feeAmount));
 
     // No exception was raised: the only outbox row is the success itself.
     expect(await outboxTypesFor(paymentId)).toEqual(['payment_succeeded']);
   });
 
-  it('books and settles a EUR-priced listing in USD: the catalogue converts, the gateway converts nothing', async () => {
+  it('charges a EUR-priced listing in USD on the seller’s account: the catalogue converts, the gateway converts nothing', async () => {
     // The catalogue stores NATIVE currency, so a seller pricing in EUR still
-    // sells: the buyer is priced and charged in USD at the cart's rates, and
-    // everything after the charge is USD.
+    // sells: the buyer is priced and charged in USD at the cart's rates.
     const seller = await seedSeller({ label: 'usd1', priceMinor: 10_000, currency: 'EUR' });
     const buyer = await seedBuyer({
       label: 'usd1',
@@ -693,7 +699,6 @@ describe('card checkout on the Peable rail — single seller', () => {
     );
     const payment = await paymentFor(result.checkoutGroupId);
     const [order] = await findOrdersInCheckoutGroup(result.checkoutGroupId);
-    const gross = order.totalsGrandTotalPresentmentAmount;
 
     // The buyer is charged in USD — their presentment currency.
     expect(gateway.state.sessionCalls[0]?.params).toMatchObject({
@@ -708,261 +713,176 @@ describe('card checkout on the Peable rail — single seller', () => {
       intentId: payment.providerObjectId,
     });
 
-    // No conversion was reported, so none is captured: `settlementBasis` falls
-    // to the presentment side, which is both what the buyer paid and what is
-    // owed. Every ledger leg and the transfer are in USD, so the payable closes
-    // in ONE currency rather than holding two for a single order.
+    // No conversion was reported, none is captured, and nothing is booked: a
+    // direct charge has no platform-currency side at all.
     const settled = await paymentFor(result.checkoutGroupId);
+    expect(settled.status).toBe('succeeded');
     expect(settled.platformAmount).toBeNull();
     expect(settled.platformCurrency).toBeNull();
     expect(settled.platformRateProvider).toBeNull();
-
-    const entries = await ledgerEntriesFor(payment.id);
-    expect(entries.length).toBeGreaterThan(0);
-    expect(entries.every((entry) => entry.currency === 'USD')).toBe(true);
-    expect(entries.reduce((sum, entry) => sum + entry.amount, 0n)).toBe(0n);
-    expect(
-      entries
-        .filter((entry) => entry.account === 'merchant_payable')
-        .reduce((sum, entry) => sum + entry.amount, 0n),
-    ).toBe(0n);
-
-    const [transfer] = await transfersFor(payment.id);
-    expect(transfer.amountCurrency).toBe('USD');
-    expect(transfer.amountAmount).toBe(gross);
-    expect(gateway.state.transferCalls[0].params.amount).toBe(String(gross));
+    expect(await ledgerEntriesFor(payment.id)).toEqual([]);
+    expect(await transfersFor(payment.id)).toEqual([]);
   });
 });
 
-describe('card checkout on the Peable rail — multi-seller', () => {
-  it('funds two sellers with ONE PaymentIntent and settles each separately', async () => {
-    const first = await seedSeller({ label: 'multiA', priceMinor: 3_000, currency: 'USD' });
-    const second = await seedSeller({ label: 'multiB', priceMinor: 7_000, currency: 'USD' });
+describe('card checkout on the Peable rail — multi-seller (one direct charge per seller, ADR 0022)', () => {
+  async function twoSellerCardCart(label: string, prices: [number, number] = [3_000, 7_000]) {
+    const first = await seedSeller({ label: `${label}A`, priceMinor: prices[0], currency: 'USD' });
+    const second = await seedSeller({ label: `${label}B`, priceMinor: prices[1], currency: 'USD' });
     const buyer = await seedBuyer({
-      label: 'multi',
+      label,
       currency: 'USD',
       lines: [
         { listingId: first.listingId, variantId: first.variantId, quantity: 1 },
         { listingId: second.listingId, variantId: second.variantId, quantity: 1 },
       ],
     });
-
     const result = await checkout(
       { kind: 'oxy', oxyUserId: buyer.buyerId },
       { addressId: buyer.addressId },
-      `key-${RUN}-multi`,
+      `key-${RUN}-${label}`,
     );
+    await indexOrderPayments(result.checkoutGroupId);
+    const orders = await findOrdersInCheckoutGroup(result.checkoutGroupId);
+    const orderOf = (seller: { sellerId: string }) => {
+      const order = orders.find((row) => row.sellerOxyUserId === seller.sellerId);
+      if (!order) throw new Error('order of the seller not found');
+      return order;
+    };
+    return { first, second, buyer, result, orders, orderOf };
+  }
+
+  it('opens one card session per seller, each paying ONE seller’s order', async () => {
+    const { first, second, result, orderOf } = await twoSellerCardCart('multiA');
     expect(result.orders).toHaveLength(2);
-
-    // ONE intent for the whole group (ADR 0001 D4): one statement line, one SCA
-    // challenge, one charge every later refund draws from.
-    expect(gateway.state.sessionCalls).toHaveLength(1);
-    const payment = await paymentFor(result.checkoutGroupId);
-    const orders = await findOrdersInCheckoutGroup(result.checkoutGroupId);
-    const gross = orders.reduce(
-      (total, order) => total + order.totalsGrandTotalPresentmentAmount,
-      0,
-    );
-    // One line per seller order, each naming its seller (ADR 0021).
-    expect(gateway.session(payment.providerCheckoutSessionId).amount).toBe(BigInt(gross));
-    expect(gateway.session(payment.providerCheckoutSessionId).lines).toHaveLength(2);
-    expect(gateway.intent(payment.providerObjectId).metadata).toMatchObject({ orderCount: '2' });
-
-    gateway.succeed(payment.providerObjectId);
-    await deliverIntentEvent({
-      eventId: 'multi',
-      type: 'payment_intent.succeeded',
-      intentId: payment.providerObjectId,
-    });
-
-    // Both siblings funded together — they cannot have different outcomes.
-    const paidOrders = await findOrdersInCheckoutGroup(result.checkoutGroupId);
-    expect(paidOrders.map((order) => order.status)).toEqual(['paid', 'paid']);
-
-    // TWO transfers, one per seller order, summing to exactly the gross, each
-    // drawn from the ONE intent.
-    const transfers = await transfersFor(payment.id);
-    expect(transfers).toHaveLength(2);
-    expect(transfers.reduce((sum, transfer) => sum + transfer.amountAmount, 0)).toBe(gross);
-    expect(
-      gateway.state.transferCalls.map((call) => String(call.params.connected_account)).sort(),
-    ).toEqual([first.accountId, second.accountId].sort());
-    expect(new Set(gateway.state.transferCalls.map((call) => call.params.payment_intent))).toEqual(
-      new Set([payment.providerObjectId]),
-    );
-    // Each order's transfer matches the order's own total: the split is the
-    // orders' proportions, not an even division.
-    for (const order of paidOrders) {
-      const transfer = transfers.find((row) => row.orderId === order.id);
-      expect(transfer?.amountAmount).toBe(order.totalsGrandTotalPresentmentAmount);
+    // Peable refuses a card session naming two sellers (ADR 0015 §2), so two
+    // sessions were opened — a line each — and the handoff lists both.
+    expect(gateway.state.sessionCalls).toHaveLength(2);
+    for (const call of gateway.state.sessionCalls) {
+      expect(call.params.line_items).toHaveLength(1);
     }
-
-    const entries = await ledgerEntriesFor(payment.id);
-    expect(entries.reduce((sum, entry) => sum + entry.amount, 0n)).toBe(0n);
+    expect(result.payments?.map((payment) => payment.provider)).toEqual([
+      'peable_direct',
+      'peable_direct',
+    ]);
+    expect(result.payment).toEqual(result.payments?.[0]);
+    const payments = await findNativePaymentsByCheckoutGroupId(db, result.checkoutGroupId);
+    expect(payments.map((row) => row.sellerKey).sort()).toEqual(
+      [`user:${first.sellerId}`, `user:${second.sellerId}`].sort(),
+    );
+    for (const seller of [first, second]) {
+      const order = orderOf(seller);
+      const payment = payments.find((row) => row.sellerKey === `user:${seller.sellerId}`);
+      expect(payment?.presentmentAmount).toBe(order.totalsGrandTotalPresentmentAmount);
+      expect(order.paymentId).toBe(payment?.id);
+    }
+    // And the status read lists both, each with the order it funds.
+    const status = await readCheckoutPaymentStatus(
+      {
+        kind: 'oxy_user',
+        oxyUserId: result.orders[0]
+          ? (await findOrdersInCheckoutGroup(result.checkoutGroupId))[0].buyerOxyUserId
+          : '',
+      },
+      result.checkoutGroupId,
+    );
+    expect(status.payments?.map((row) => row.orderIds.length)).toEqual([1, 1]);
   });
 
-  it('withholds ONE seller whose account lapsed, and settles the sibling anyway', async () => {
-    const good = await seedSeller({ label: 'isoA', priceMinor: 2_500, currency: 'USD' });
-    const lapsed = await seedSeller({ label: 'isoB', priceMinor: 6_500, currency: 'USD' });
-    const buyer = await seedBuyer({
-      label: 'iso',
-      currency: 'USD',
-      lines: [
-        { listingId: good.listingId, variantId: good.variantId, quantity: 1 },
-        { listingId: lapsed.listingId, variantId: lapsed.variantId, quantity: 1 },
-      ],
+  it('pays one seller and leaves the other waiting: payments succeed independently', async () => {
+    const { first, second, result, orderOf } = await twoSellerCardCart('multiB');
+    const firstOrder = orderOf(first);
+    const secondOrder = orderOf(second);
+    const payment = await paymentFor(result.checkoutGroupId, 'card', firstOrder.id);
+
+    gateway.succeed(payment.providerObjectId);
+    await deliverIntentEvent({
+      eventId: 'multiB-first',
+      type: 'payment_intent.succeeded',
+      intentId: payment.providerObjectId,
     });
 
-    const result = await checkout(
-      { kind: 'oxy', oxyUserId: buyer.buyerId },
-      { addressId: buyer.addressId },
-      `key-${RUN}-iso`,
-    );
-    const payment = await paymentFor(result.checkoutGroupId);
+    // ADR 0022: funding is per PAYMENT. The first seller's order is paid; the
+    // second is untouched and still holds its reservation.
+    const orders = await findOrdersInCheckoutGroup(result.checkoutGroupId);
+    expect(orders.find((order) => order.id === firstOrder.id)?.status).toBe('paid');
+    expect(orders.find((order) => order.id === secondOrder.id)?.status).toBe('pending_payment');
+    expect(await transfersFor(payment.id)).toEqual([]);
+    expect(await ledgerEntriesFor(payment.id)).toEqual([]);
 
-    // The seller loses readiness AFTER the buyer paid and BEFORE the transfer —
-    // the window ADR 0001 D4 calls Mercaria's controlled skipped transfer.
+    // The second seller pays later; now both are paid, each on its own account.
+    const other = await paymentFor(result.checkoutGroupId, 'card', secondOrder.id);
+    gateway.succeed(other.providerObjectId);
+    await deliverIntentEvent({
+      eventId: 'multiB-second',
+      type: 'payment_intent.succeeded',
+      intentId: other.providerObjectId,
+    });
+    expect((await findOrdersInCheckoutGroup(result.checkoutGroupId)).map((o) => o.status)).toEqual([
+      'paid',
+      'paid',
+    ]);
+    const outcomes = await db
+      .select()
+      .from(feeOutcomeSchema.orderFeeOutcomes)
+      .where(eq(feeOutcomeSchema.orderFeeOutcomes.paymentId, other.id));
+    expect(outcomes.map((row) => row.method)).toEqual(['card_direct']);
+    expect(gateway.state.transferCalls).toEqual([]);
+  });
+
+  it('releases only the unpaid seller’s order when its reservation expires', async () => {
+    const { first, second, result, orderOf } = await twoSellerCardCart('multiC');
+    const firstOrder = orderOf(first);
+    const secondOrder = orderOf(second);
+    const paid = await paymentFor(result.checkoutGroupId, 'card', firstOrder.id);
+    gateway.succeed(paid.providerObjectId);
+    await deliverIntentEvent({
+      eventId: 'multiC-first',
+      type: 'payment_intent.succeeded',
+      intentId: paid.providerObjectId,
+    });
+
+    // Only the second seller's order is stale: the sweep cancels it, and its
+    // session is expired at the gateway — the paid seller's payment is untouched.
     await db
-      .update(paymentSchema.providerAccounts)
-      .set({ onboardingState: 'restricted', payoutsEnabled: false })
-      .where(
-        and(
-          eq(paymentSchema.providerAccounts.provider, 'peable'),
-          eq(paymentSchema.providerAccounts.ownerId, lapsed.sellerId),
-        ),
-      );
+      .update(orderSchema.orders)
+      .set({ createdAt: new Date(Date.now() - 24 * 60 * 60 * 1_000) })
+      .where(eq(orderSchema.orders.id, secondOrder.id));
+    await handleExpireReservations();
 
-    gateway.succeed(payment.providerObjectId);
-    await deliverIntentEvent({
-      eventId: 'iso',
-      type: 'payment_intent.succeeded',
-      intentId: payment.providerObjectId,
-    });
-
-    // BOTH orders stay paid: the buyer's side of the sale is complete either way,
-    // and un-paying one because its seller cannot be paid would take goods back
-    // from a buyer who did nothing wrong.
     const orders = await findOrdersInCheckoutGroup(result.checkoutGroupId);
-    expect(orders.map((order) => order.status)).toEqual(['paid', 'paid']);
-
-    // The good seller was paid; the lapsed one's transfer exists but is pending
-    // and was never sent.
-    const transfers = await transfersFor(payment.id);
-    expect(transfers).toHaveLength(2);
-    const goodOrder = orders.find((order) => order.sellerOxyUserId === good.sellerId);
-    const lapsedOrder = orders.find((order) => order.sellerOxyUserId === lapsed.sellerId);
-    const goodTransfer = transfers.find((row) => row.orderId === goodOrder?.id);
-    const lapsedTransfer = transfers.find((row) => row.orderId === lapsedOrder?.id);
-    expect(goodTransfer?.status).toBe('paid');
-    expect(goodTransfer?.providerObjectId).toBeTruthy();
-    expect(lapsedTransfer?.status).toBe('pending');
-    expect(lapsedTransfer?.providerObjectId).toBeNull();
-    expect(gateway.state.transferCalls).toHaveLength(1);
-    expect(gateway.state.transferCalls[0].params.connected_account).toBe(good.accountId);
-
-    // The exception is DURABLE, not a log line — money is owed and unsent.
-    expect(await outboxTypesFor(payment.id)).toEqual(['payment_succeeded', 'transfer_withheld']);
-    const [withheld] = await db
-      .select()
-      .from(paymentSchema.paymentOutboxes)
-      .where(
-        eq(
-          paymentSchema.paymentOutboxes.id,
-          `payment:transfer_withheld:${payment.id}:${String(lapsedOrder?.id)}`,
-        ),
-      );
-    expect(withheld?.payload).toMatchObject({
-      orderId: lapsedOrder?.id,
-      sellerKey: `user:${lapsed.sellerId}`,
-      reason: expect.stringContaining('restricted'),
-    });
-
-    // Only the settled seller's payable closed. The lapsed one's stays open,
-    // which is exactly what "Mercaria still owes them" means in the accounts.
-    const entries = await ledgerEntriesFor(payment.id);
-    const payableBalance = entries
-      .filter((entry) => entry.account === 'merchant_payable')
-      .reduce((sum, entry) => sum + entry.amount, 0n);
-    expect(payableBalance).toBe(BigInt(-(lapsedOrder?.totalsGrandTotalPresentmentAmount ?? 0)));
+    expect(orders.find((order) => order.id === firstOrder.id)?.status).toBe('paid');
+    expect(orders.find((order) => order.id === secondOrder.id)?.status).toBe('cancelled');
+    const payments = await findNativePaymentsByCheckoutGroupId(db, result.checkoutGroupId);
+    expect(payments.find((row) => row.id === firstOrder.paymentId)?.status).toBe('succeeded');
+    expect(payments.find((row) => row.id === secondOrder.paymentId)?.status).toBe('canceled');
+    expect(gateway.state.expireCalls).toHaveLength(1);
   });
 
-  it('holds a HIGH-VALUE share for review and settles the ordinary sibling at once', async () => {
-    // One share above `HIGH_VALUE_HOLD_THRESHOLDS`, one far below it.
-    const big = await seedSeller({
-      label: 'holdA',
-      priceMinor: HOLD_THRESHOLD_USD + 50_000,
-      currency: 'USD',
-    });
-    const small = await seedSeller({ label: 'holdB', priceMinor: 2_000, currency: 'USD' });
+  it('refuses a seller the gateway cannot charge: nothing is charged and the buyer is told', async () => {
+    const first = await seedSeller({ label: 'multiDA', priceMinor: 3_000, currency: 'USD' });
+    const second = await seedSeller({ label: 'multiDB', priceMinor: 7_000, currency: 'USD' });
     const buyer = await seedBuyer({
-      label: 'hold',
+      label: 'multiD',
       currency: 'USD',
       lines: [
-        { listingId: big.listingId, variantId: big.variantId, quantity: 1 },
-        { listingId: small.listingId, variantId: small.variantId, quantity: 1 },
+        { listingId: first.listingId, variantId: first.variantId, quantity: 1 },
+        { listingId: second.listingId, variantId: second.variantId, quantity: 1 },
       ],
     });
+    // Peable answers `account_not_ready` for a seller without direct charges or
+    // the accepted terms (ADR 0015 §2): every session opens, except this seller's.
+    gateway.state.refuseSessionFor = second.accountId;
 
-    const result = await checkout(
-      { kind: 'oxy', oxyUserId: buyer.buyerId },
-      { addressId: buyer.addressId },
-      `key-${RUN}-hold`,
-    );
-    const payment = await paymentFor(result.checkoutGroupId);
-    gateway.succeed(payment.providerObjectId);
-    const before = Date.now();
-    await deliverIntentEvent({
-      eventId: 'hold',
-      type: 'payment_intent.succeeded',
-      intentId: payment.providerObjectId,
+    await expect(
+      checkout(
+        { kind: 'oxy', oxyUserId: buyer.buyerId },
+        { addressId: buyer.addressId },
+        `key-${RUN}-multiD`,
+      ),
+    ).rejects.toMatchObject({
+      message: expect.stringContaining('cannot be paid yet'),
     });
-
-    const orders = await findOrdersInCheckoutGroup(result.checkoutGroupId);
-    expect(orders.map((order) => order.status)).toEqual(['paid', 'paid']);
-    const bigOrder = orders.find((order) => order.sellerOxyUserId === big.sellerId);
-    const smallOrder = orders.find((order) => order.sellerOxyUserId === small.sellerId);
-
-    const transfers = await transfersFor(payment.id);
-    const held = transfers.find((row) => row.orderId === bigOrder?.id);
-    const settled = transfers.find((row) => row.orderId === smallOrder?.id);
-
-    // The high-value share waits: a pending row that never reached the rail,
-    // with its releasable instant DURABLE on the row — the column the release
-    // sweep reads — one review window after it became settleable.
-    expect(held?.status).toBe('pending');
-    expect(held?.providerObjectId).toBeNull();
-    const heldUntil = held?.heldUntil?.getTime() ?? 0;
-    const windowMs = 72 * 60 * 60 * 1_000;
-    expect(heldUntil).toBeGreaterThanOrEqual(before - 60_000 + windowMs);
-    expect(heldUntil).toBeLessThanOrEqual(Date.now() + windowMs);
-
-    // The sibling is not held hostage by it.
-    expect(settled?.status).toBe('paid');
-    expect(settled?.heldUntil).toBeNull();
-    expect(gateway.state.transferCalls).toHaveLength(1);
-    expect(gateway.state.transferCalls[0].params.connected_account).toBe(small.accountId);
-
-    // A person can see the case, and the seller is still owed in the accounts.
-    const [withheld] = await db
-      .select()
-      .from(paymentSchema.paymentOutboxes)
-      .where(
-        eq(
-          paymentSchema.paymentOutboxes.id,
-          `payment:transfer_withheld:${payment.id}:${String(bigOrder?.id)}`,
-        ),
-      );
-    expect(withheld?.payload).toMatchObject({
-      orderId: bigOrder?.id,
-      sellerKey: `user:${big.sellerId}`,
-      reason: expect.stringContaining('high-value'),
-    });
-    const entries = await ledgerEntriesFor(payment.id);
-    expect(
-      entries
-        .filter((entry) => entry.account === 'merchant_payable')
-        .reduce((sum, entry) => sum + entry.amount, 0n),
-    ).toBe(BigInt(-(bigOrder?.totalsGrandTotalPresentmentAmount ?? 0)));
   });
 });
 
@@ -1307,7 +1227,7 @@ describe('card checkout on the Peable rail — idempotency and refusals', () => 
     expect(settledOrder.createdAt.getTime()).toBe(before.createdAt.getTime());
   });
 
-  it('applies a redelivered success once: one ledger charge, one transfer', async () => {
+  it('applies a redelivered success once: one fee outcome, nothing booked (ADR 0022)', async () => {
     const seller = await seedSeller({ label: 'dup', priceMinor: 3_300, currency: 'USD' });
     const buyer = await seedBuyer({
       label: 'dup',
@@ -1338,11 +1258,17 @@ describe('card checkout on the Peable rail — idempotency and refusals', () => 
       expect(outcome.outcome).toBe(delivery.expected);
     }
 
-    const entries = await ledgerEntriesFor(payment.id);
-    expect(entries.filter((entry) => entry.kind === 'charge_succeeded')).toHaveLength(2);
-    expect(entries.filter((entry) => entry.kind === 'transfer_created')).toHaveLength(2);
-    expect(await transfersFor(payment.id)).toHaveLength(1);
-    expect(gateway.state.transferCalls).toHaveLength(1);
+    // A direct charge books nothing and transfers nothing, however often the
+    // success is delivered; the fee outcome is append-only, one row per order.
+    expect(await ledgerEntriesFor(payment.id)).toEqual([]);
+    expect(await transfersFor(payment.id)).toEqual([]);
+    expect(gateway.state.transferCalls).toEqual([]);
+    const outcomes = await db
+      .select()
+      .from(feeOutcomeSchema.orderFeeOutcomes)
+      .where(eq(feeOutcomeSchema.orderFeeOutcomes.paymentId, payment.id));
+    expect(outcomes).toHaveLength(1);
+    expect(outcomes[0]?.method).toBe('card_direct');
     expect(await outboxTypesFor(payment.id)).toEqual(['payment_succeeded']);
   });
 });
@@ -1446,7 +1372,7 @@ describe('the buyer-facing payment status', () => {
       result.checkoutGroupId,
     );
     expect(before.status).toBe('created');
-    expect(before.provider).toBe('peable');
+    expect(before.provider).toBe('peable_direct');
     expect(before.orders).toHaveLength(1);
     expect(before.orders[0]?.paymentStatus).toBe('unpaid');
 
@@ -1643,9 +1569,8 @@ describe('supervised shopping through the existing checkout and payment seam', (
     }
   });
 
-  it('operator review → child browse/cart → exact multi-seller guardian evidence → PSP timeout/retry → signed webhook', async () => {
+  it('operator review → child browse/cart → exact guardian evidence → PSP timeout/retry → signed webhook', async () => {
     const first = await seedSeller({ label: 'kids-a', priceMinor: 1200, currency: 'USD' });
-    const second = await seedSeller({ label: 'kids-b', priceMinor: 800, currency: 'USD' });
     const buyer = await seedBuyer({ label: 'kids-main', currency: 'USD', lines: [] });
     const token = supervision.token(buyer.buyerId);
     const seller = supervision.token(first.sellerId, false);
@@ -1664,13 +1589,12 @@ describe('supervised shopping through the existing checkout and payment seam', (
     });
     expect(unreviewed.status, JSON.stringify(unreviewed.body)).toBe(409);
     await reviewShoppingListing(first.listingId);
-    await reviewShoppingListing(second.listingId);
     const browse = await shoppingRequest('/supervised-shopping/catalog', token);
     expect(browse.status, JSON.stringify(browse.body)).toBe(200);
     expect(
       browse.body.data.items.find((row: { id: string }) => row.id === first.listingId),
     ).not.toHaveProperty('imageFileIds');
-    for (const item of [first, second]) {
+    for (const item of [first]) {
       const added = await shoppingRequest('/supervised-shopping/cart/items', token, 'POST', {
         listingId: item.listingId,
         variantId: item.variantId,
@@ -1691,11 +1615,9 @@ describe('supervised shopping through the existing checkout and payment seam', (
     const { checkoutGroupId, purchaseApproval } = prepared.body.data;
     expect(purchaseApproval.status).toBe('pending');
     expect(gateway.state.sessionCalls).toHaveLength(0);
-    expect(purchaseApproval.merchantAccountIds.sort()).toEqual(
-      [first.sellerId, second.sellerId].sort(),
-    );
-    expect(purchaseApproval.lineItems).toHaveLength(2);
-    const beforeStock = await Promise.all([stockOf(first.variantId), stockOf(second.variantId)]);
+    expect(purchaseApproval.merchantAccountIds).toEqual([first.sellerId]);
+    expect(purchaseApproval.lineItems).toHaveLength(1);
+    const beforeStock = await Promise.all([stockOf(first.variantId)]);
     const replay = await shoppingRequest(
       '/supervised-shopping/checkout',
       token,
@@ -1706,9 +1628,7 @@ describe('supervised shopping through the existing checkout and payment seam', (
     expect(replay.status, JSON.stringify(replay.body)).toBe(200);
     expect(replay.body.data.checkoutGroupId).toBe(checkoutGroupId);
     expect(replay.body.data.purchaseApproval.id).toBe(purchaseApproval.id);
-    expect(await Promise.all([stockOf(first.variantId), stockOf(second.variantId)])).toEqual(
-      beforeStock,
-    );
+    expect(await Promise.all([stockOf(first.variantId)])).toEqual(beforeStock);
     const changed = await shoppingRequest(
       '/supervised-shopping/checkout',
       token,
@@ -1772,6 +1692,36 @@ describe('supervised shopping through the existing checkout and payment seam', (
     expect(gateway.state.sessions.size).toBe(1);
   });
 
+  it('refuses a supervised cart of several sellers before reserving anything (ADR 0022)', async () => {
+    const first = await seedSeller({ label: 'kids-two-a', priceMinor: 1200, currency: 'USD' });
+    const second = await seedSeller({ label: 'kids-two-b', priceMinor: 800, currency: 'USD' });
+    const buyer = await seedBuyer({ label: 'kids-two', currency: 'USD', lines: [] });
+    const token = supervision.token(buyer.buyerId);
+    await reviewShoppingListing(first.listingId);
+    await reviewShoppingListing(second.listingId);
+    for (const item of [first, second]) {
+      const added = await shoppingRequest('/supervised-shopping/cart/items', token, 'POST', {
+        listingId: item.listingId,
+        variantId: item.variantId,
+        quantity: 1,
+      });
+      expect(added.status, JSON.stringify(added.body)).toBe(200);
+    }
+    const refused = await shoppingRequest(
+      '/supervised-shopping/checkout',
+      token,
+      'POST',
+      { addressId: buyer.addressId, paymentMethod: 'card' },
+      `kids-${RUN}-two`,
+    );
+    expect(refused.status).toBe(409);
+    expect(JSON.stringify(refused.body)).toContain('one seller at a time');
+    // Nothing was reserved and nothing was opened.
+    expect(await stockOf(first.variantId)).toEqual({ available: 5, committed: 0 });
+    expect(await stockOf(second.variantId)).toEqual({ available: 5, committed: 0 });
+    expect(gateway.state.sessions.size).toBe(0);
+  });
+
   it.each([false, true])(
     'closes approval only with confirmed cancellation; uncertain PSP=%s',
     async (uncertain) => {
@@ -1798,7 +1748,7 @@ describe('supervised shopping through the existing checkout and payment seam', (
       );
       expect(resumed.status).toBe(uncertain ? 500 : 200);
       expect(supervision.approvals.get(purchaseApproval.id)?.status).toBe('reserved');
-      const payment = await findNativePaymentByCheckoutGroupId(db, checkoutGroupId);
+      const payment = await firstGroupPayment(checkoutGroupId);
       if (!payment) throw new Error('Expected durable payment');
       await db
         .update(orderSchema.orders)
@@ -1916,66 +1866,6 @@ describe('supervised shopping through the existing checkout and payment seam', (
     );
   });
 
-  it('rolls back every seller order when the second insert fails, then retries without duplicated stock', async () => {
-    const first = await seedSeller({ label: 'kids-atomic-a', priceMinor: 900, currency: 'USD' });
-    const second = await seedSeller({ label: 'kids-atomic-b', priceMinor: 1100, currency: 'USD' });
-    const buyer = await seedBuyer({
-      label: 'kids-atomic',
-      currency: 'USD',
-      lines: [
-        { ...first, quantity: 1 },
-        { ...second, quantity: 1 },
-      ],
-    });
-    const token = supervision.token(buyer.buyerId);
-    await reviewShoppingListing(first.listingId);
-    await reviewShoppingListing(second.listingId);
-    const trigger = `kids_order_fault_${RUN}`.replaceAll('-', '_');
-    // Fixture IDs are generated locally; still quote as SQL literals, never identifier interpolation from requests.
-    const buyerLiteral = `'${buyer.buyerId.replaceAll("'", "''")}'`;
-    await db.execute(
-      sql.raw(`CREATE FUNCTION ${trigger}() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN
-      IF NEW.buyer_oxy_user_id = ${buyerLiteral} AND EXISTS
-        (SELECT 1 FROM orders WHERE buyer_oxy_user_id = NEW.buyer_oxy_user_id) THEN
-        RAISE EXCEPTION 'fixture second seller insert failure';
-      END IF; RETURN NEW; END; $$`),
-    );
-    await db.execute(
-      sql.raw(
-        `CREATE TRIGGER ${trigger} BEFORE INSERT ON orders FOR EACH ROW EXECUTE FUNCTION ${trigger}()`,
-      ),
-    );
-    const input = { addressId: buyer.addressId, paymentMethod: 'card' };
-    const key = `kids-${RUN}-atomic`;
-    try {
-      const failed = await shoppingRequest(
-        '/supervised-shopping/checkout',
-        token,
-        'POST',
-        input,
-        key,
-      );
-      expect(failed.status).toBe(500);
-      expect(
-        await db
-          .select({ id: orderSchema.orders.id })
-          .from(orderSchema.orders)
-          .where(eq(orderSchema.orders.buyerOxyUserId, buyer.buyerId)),
-      ).toHaveLength(0);
-      expect(await stockOf(first.variantId)).toEqual({ available: 5, committed: 0 });
-      expect(await stockOf(second.variantId)).toEqual({ available: 5, committed: 0 });
-      expect(gateway.state.sessions.size).toBe(0);
-    } finally {
-      await db.execute(sql.raw(`DROP TRIGGER ${trigger} ON orders`));
-      await db.execute(sql.raw(`DROP FUNCTION ${trigger}()`));
-    }
-    const retry = await shoppingRequest('/supervised-shopping/checkout', token, 'POST', input, key);
-    expect(retry.status, JSON.stringify(retry.body)).toBe(200);
-    expect(await findOrdersInCheckoutGroup(retry.body.data.checkoutGroupId)).toHaveLength(2);
-    expect(await stockOf(first.variantId)).toEqual({ available: 4, committed: 1 });
-    expect(await stockOf(second.variantId)).toEqual({ available: 4, committed: 1 });
-  });
-
   it('recovers committed orders after approval preparation fails and refuses changed selection under the original key', async () => {
     const item = await seedSeller({ label: 'kids-recovery', priceMinor: 1500, currency: 'USD' });
     const buyer = await seedBuyer({
@@ -2023,7 +1913,7 @@ describe('supervised shopping through the existing checkout and payment seam', (
   });
 });
 
-describe('ONE checkout session per cart; the fee follows the method used (ADR 0021)', () => {
+describe('one Peable session per seller; the fee follows the method used (ADR 0021, ADR 0022)', () => {
   async function twoSellerCart(label: string) {
     const first = await seedSeller({ label: `${label}A`, priceMinor: 3_000, currency: 'USD' });
     const second = await seedSeller({ label: `${label}B`, priceMinor: 7_000, currency: 'USD' });
@@ -2040,15 +1930,11 @@ describe('ONE checkout session per cart; the fee follows the method used (ADR 00
       { addressId: buyer.addressId },
       `key-${RUN}-${label}`,
     );
-    const session = await findNativePaymentByCheckoutGroupId(db, result.checkoutGroupId);
-    if (!session?.providerCheckoutSessionId) throw new Error('no checkout session opened');
-    return {
-      first,
-      second,
-      result,
-      payment: session,
-      sessionId: session.providerCheckoutSessionId,
-    };
+    const payments = await findNativePaymentsByCheckoutGroupId(db, result.checkoutGroupId);
+    if (payments.length !== 2 || payments.some((row) => !row.providerCheckoutSessionId)) {
+      throw new Error('a card session per seller was not opened');
+    }
+    return { first, second, result, payments };
   }
 
   async function outcomesFor(paymentId: string) {
@@ -2059,40 +1945,54 @@ describe('ONE checkout session per cart; the fee follows the method used (ADR 00
     return rows.map((row) => [row.method, row.feeAmount]);
   }
 
-  it('a USD cart of two sellers paid by CARD: the platform charge, a transfer each, card fees', async () => {
-    const { first, second, result, payment, sessionId } = await twoSellerCart('sess-card');
-    // A line per seller order, each naming its seller; the session sums to the payment.
-    const session = gateway.session(sessionId);
-    expect(session.lines.map((line) => line.connectedAccount).sort()).toEqual(
-      [first.accountId, second.accountId].sort(),
-    );
-    expect(session.amount).toBe(BigInt(payment.presentmentAmount));
+  it('a USD cart of two sellers paid by CARD: a direct charge on each seller, no transfer, no ledger', async () => {
+    const { first, second, result, payments } = await twoSellerCart('sess-card');
+    // A session per seller, each one line naming that seller; each sums to its payment.
+    for (const payment of payments) {
+      const session = gateway.session(payment.providerCheckoutSessionId as string);
+      expect(session.lines).toHaveLength(1);
+      expect(session.amount).toBe(BigInt(payment.presentmentAmount));
+    }
+    expect(
+      payments
+        .map(
+          (payment) =>
+            gateway.session(payment.providerCheckoutSessionId as string).lines[0]?.connectedAccount,
+        )
+        .sort(),
+    ).toEqual([first.accountId, second.accountId].sort());
 
-    const intent = gateway.confirmSession(sessionId, 'card');
-    // The session's card payment is Mercaria's OWN platform charge: no seller on it.
-    expect(intent.faircoin).toBeUndefined();
-    gateway.succeed(intent.id);
-    await deliverIntentEvent({
-      eventId: 'sess-card-paid',
-      type: 'payment_intent.succeeded',
-      intentId: intent.id,
-    });
+    for (const payment of payments) {
+      const intent = gateway.confirmSession(payment.providerCheckoutSessionId as string, 'card');
+      // The card payment is a direct charge on the seller, with Peable's fee.
+      expect(intent.direct?.applicationFee).toBeGreaterThan(0n);
+      gateway.succeed(intent.id);
+      await deliverIntentEvent({
+        eventId: `sess-card-paid-${payment.id}`,
+        type: 'payment_intent.succeeded',
+        intentId: intent.id,
+      });
+    }
 
-    const paid = await findNativePaymentByCheckoutGroupId(db, result.checkoutGroupId);
-    expect(paid).toMatchObject({
-      status: 'succeeded',
-      provider: 'peable',
-      providerObjectId: intent.id,
-    });
-    // …settled to each seller by the transfers the platform charge has always made.
-    expect((await transfersFor(payment.id)).length).toBe(2);
-    expect((await outcomesFor(payment.id)).map(([method]) => method)).toEqual(['card', 'card']);
+    const paid = await findNativePaymentsByCheckoutGroupId(db, result.checkoutGroupId);
+    expect(paid.map((row) => [row.status, row.provider])).toEqual([
+      ['succeeded', 'peable_direct'],
+      ['succeeded', 'peable_direct'],
+    ]);
+    for (const payment of paid) {
+      expect(await transfersFor(payment.id)).toEqual([]);
+      expect(await ledgerEntriesFor(payment.id)).toEqual([]);
+      expect((await outcomesFor(payment.id)).map(([method]) => method)).toEqual(['card_direct']);
+    }
+    expect(gateway.state.transferCalls).toEqual([]);
   });
 
-  it('a USD cart paid by FAIRCOIN: each seller paid directly, no transfer, no ledger, no fee', async () => {
-    const { result, payment, sessionId } = await twoSellerCart('sess-fair');
-    const intent = gateway.confirmSession(sessionId, 'faircoin');
-    expect(intent.faircoin?.outputs).toHaveLength(2);
+  it('a seller’s session paid in FAIRCOIN: that seller is paid directly in FairCoin, no fee', async () => {
+    const { result, payments } = await twoSellerCart('sess-fair');
+    const [target] = payments;
+    const intent = gateway.confirmSession(target?.providerCheckoutSessionId as string, 'faircoin');
+    // One seller's session: one output.
+    expect(intent.faircoin?.outputs).toHaveLength(1);
     gateway.succeed(intent.id);
     await deliverIntentEvent({
       eventId: 'sess-fair-paid',
@@ -2100,24 +2000,23 @@ describe('ONE checkout session per cart; the fee follows the method used (ADR 00
       intentId: intent.id,
     });
 
-    const paid = await findNativePaymentByCheckoutGroupId(db, result.checkoutGroupId);
-    expect(paid).toMatchObject({
+    const after = await findNativePaymentsByCheckoutGroupId(db, result.checkoutGroupId);
+    expect(after.find((row) => row.id === target?.id)).toMatchObject({
       status: 'succeeded',
       provider: 'peable_faircoin',
       providerObjectId: intent.id,
     });
-    const orders = await findOrdersInCheckoutGroup(result.checkoutGroupId);
-    expect(orders.map((order) => order.status)).toEqual(['paid', 'paid']);
+    // The other seller's payment is untouched, and nothing was booked.
+    expect(after.find((row) => row.id !== target?.id)?.status).toBe('created');
     expect(gateway.state.transferCalls).toEqual([]);
-    expect(await ledgerEntriesFor(payment.id)).toEqual([]);
-    expect(await outcomesFor(payment.id)).toEqual([
-      ['faircoin', 0],
-      ['faircoin', 0],
-    ]);
+    expect(await ledgerEntriesFor(target?.id as string)).toEqual([]);
+    expect(await outcomesFor(target?.id as string)).toEqual([['faircoin', 0]]);
   });
 
   it('a payer who switches from the card to FairCoin: the stale card cancel changes nothing', async () => {
-    const { result, sessionId } = await twoSellerCart('sess-switch');
+    const { result, payments } = await twoSellerCart('sess-switch');
+    const [target] = payments;
+    const sessionId = target?.providerCheckoutSessionId as string;
     const card = gateway.confirmSession(sessionId, 'card');
     gateway.decline(card.id);
     await deliverIntentEvent({
@@ -2125,9 +2024,8 @@ describe('ONE checkout session per cart; the fee follows the method used (ADR 00
       type: 'payment_intent.payment_failed',
       intentId: card.id,
     });
-    expect((await findNativePaymentByCheckoutGroupId(db, result.checkoutGroupId))?.provider).toBe(
-      'peable',
-    );
+    const group = () => findNativePaymentsByCheckoutGroupId(db, result.checkoutGroupId);
+    expect((await group()).find((row) => row.id === target?.id)?.provider).toBe('peable_direct');
 
     // The payer chooses FairCoin instead: the card payment is cancelled at the gateway.
     const fair = gateway.confirmSession(sessionId, 'faircoin');
@@ -2138,8 +2036,7 @@ describe('ONE checkout session per cart; the fee follows the method used (ADR 00
       intentId: card.id,
     });
     expect(stale.outcome).toBe('accepted');
-    const afterStale = await findNativePaymentByCheckoutGroupId(db, result.checkoutGroupId);
-    expect(afterStale?.status).not.toBe('canceled');
+    expect((await group()).find((row) => row.id === target?.id)?.status).not.toBe('canceled');
 
     gateway.succeed(fair.id);
     await deliverIntentEvent({
@@ -2147,15 +2044,17 @@ describe('ONE checkout session per cart; the fee follows the method used (ADR 00
       type: 'payment_intent.succeeded',
       intentId: fair.id,
     });
-    expect(await findNativePaymentByCheckoutGroupId(db, result.checkoutGroupId)).toMatchObject({
+    expect((await group()).find((row) => row.id === target?.id)).toMatchObject({
       status: 'succeeded',
       provider: 'peable_faircoin',
       providerObjectId: fair.id,
     });
   });
 
-  it('a session that expires unpaid cancels the payment', async () => {
-    const { result, sessionId } = await twoSellerCart('sess-expired');
+  it('a session that expires unpaid cancels that seller’s payment only', async () => {
+    const { result, payments } = await twoSellerCart('sess-expired');
+    const [target] = payments;
+    const sessionId = target?.providerCheckoutSessionId as string;
     gateway.session(sessionId).status = 'expired';
     const delivered = await ingestPeableDelivery(
       gateway.sessionDelivery({
@@ -2166,8 +2065,8 @@ describe('ONE checkout session per cart; the fee follows the method used (ADR 00
       }),
     );
     expect(delivered.outcome).toBe('accepted');
-    expect((await findNativePaymentByCheckoutGroupId(db, result.checkoutGroupId))?.status).toBe(
-      'canceled',
-    );
+    const after = await findNativePaymentsByCheckoutGroupId(db, result.checkoutGroupId);
+    expect(after.find((row) => row.id === target?.id)?.status).toBe('canceled');
+    expect(after.find((row) => row.id !== target?.id)?.status).toBe('created');
   });
 });

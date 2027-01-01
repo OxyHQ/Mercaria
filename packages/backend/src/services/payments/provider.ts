@@ -173,6 +173,12 @@ export interface ProviderPaymentResult {
   platform?: { amount: Money; rate: FxRateSnapshot };
   /** A FairCoin payment's instruction, while it can still be paid. */
   faircoin?: CheckoutFaircoinInstruction;
+  /**
+   * The application fee the gateway took on a DIRECT charge, in minor units of
+   * the payment's currency (ADR 0022). Absent on every other payment and when
+   * the gateway reports none.
+   */
+  applicationFeeMinor?: bigint;
 }
 
 /** Act on a payment the provider already knows about. */

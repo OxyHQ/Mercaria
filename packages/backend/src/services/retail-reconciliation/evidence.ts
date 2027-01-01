@@ -47,7 +47,7 @@ import type {
 import { assertSafeMoneyAmount } from '@mercaria/shared-types';
 import { getDb, type DatabaseOrTransaction } from '../../db/postgres.js';
 import { sumLedgerAccountForPayment } from '../../db/payments/ledgerRepository.js';
-import { findNativePaymentByCheckoutGroupId } from '../../db/payments/paymentRepository.js';
+import { findPaymentForOrder } from '../../db/payments/paymentRepository.js';
 import { findRetailCostQuoteById } from '../../db/retailPricing/retailCostQuoteRepository.js';
 import {
   listRetailProcurementIntentLines,
@@ -746,7 +746,7 @@ async function addProviderCost(input: {
 }): Promise<number> {
   const { order, accountingCurrency, add, record, blocked, db } = input;
 
-  const payment = await findNativePaymentByCheckoutGroupId(db, order.checkoutGroupId);
+  const payment = await findPaymentForOrder(db, order);
   if (!payment) {
     // A retail order with no native payment was never charged on a rail
     // Mercaria operates, so there is no provider cost to attribute. It is not a

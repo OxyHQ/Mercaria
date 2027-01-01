@@ -49,7 +49,12 @@ import {
 import { getDb } from '../../../db/postgres.js';
 import { log } from '../../../lib/logger.js';
 import { recordSupervisedCancellation } from '../../supervised-shopping/purchase.service.js';
-import { isCheckoutSessionProvider, PaymentProviderError } from '../provider.js';
+import {
+  isCheckoutSessionProvider,
+  PaymentProviderError,
+  type ProviderPaymentResult,
+} from '../provider.js';
+import { findPeablePayment } from './payment-lookup.js';
 import {
   applyPaymentStatus,
   canTransitionPaymentStatus,
@@ -127,12 +132,11 @@ async function applyIntentEvent(
     };
   }
 
-  // Either of the gateway's rails: a card intent is a `peable` payment and an
-  // on-behalf FairCoin intent a `peable_faircoin` one (ADR 0019), on one
-  // endpoint and one secret. Intent ids are unique across both.
-  let payment =
-    (await findPaymentByProviderObjectId(getDb(), 'peable', intentId)) ??
-    (await findPaymentByProviderObjectId(getDb(), 'peable_faircoin', intentId));
+  // Any of the gateway's rails: a card intent is a `peable` (platform charge) or
+  // `peable_direct` (a direct charge on a seller's account, ADR 0022) payment
+  // and an on-behalf FairCoin intent a `peable_faircoin` one (ADR 0019), on one
+  // endpoint and one secret. Intent ids are unique across all of them.
+  let payment = await findPeablePayment(intentId);
   // A cart paid through ONE checkout session (ADR 0021): the intent is whichever
   // the payer confirmed in it, found by Mercaria's own marker — and acted on
   // ONLY while it is the session's current payment. A payer who switched from
@@ -166,8 +170,15 @@ async function applyIntentEvent(
     return { kind: 'ignored', note: `${intentId} is not a marketplace payment` };
   }
 
-  const next =
-    asserted === 'reread' ? await readPaymentStatus(payment.provider, intentId) : asserted;
+  // Re-read when the event only says "look again", and ALSO when a direct charge
+  // succeeded: Peable's application fee is on the gateway's own payment, not in
+  // the event, and it is what the order's fee outcome records (ADR 0022).
+  const reading =
+    asserted === 'reread' || (asserted === 'succeeded' && payment.provider === 'peable_direct')
+      ? await readPayment(payment.provider, intentId)
+      : undefined;
+  const next: PaymentStatus =
+    asserted === 'reread' ? (reading as ProviderPaymentResult).status : asserted;
 
   if (payment.status === next) {
     // A gateway-confirmed cancellation is what lets a supervised purchase's
@@ -233,6 +244,9 @@ async function applyIntentEvent(
     // No `platform` and no `feeMinor` — see this file's docblock. Their absence
     // is the honest encoding of "the gateway did not tell us", and it is said
     // out loud in the note below rather than inferred from a zero.
+    ...(reading?.applicationFeeMinor !== undefined
+      ? { applicationFeeMinor: reading.applicationFeeMinor }
+      : {}),
   });
 
   if (next === 'canceled') await recordSupervisedCancellation(payment.id, true);
@@ -241,7 +255,9 @@ async function applyIntentEvent(
     next === 'succeeded'
       ? payment.provider === 'peable_faircoin'
         ? "paid in FairCoin into the seller's own wallet; nothing is booked or transferred"
-        : 'settled; the gateway supplies no processor-fee detail, so no fee expense was booked'
+        : payment.provider === 'peable_direct'
+          ? "charged directly on the seller's account; nothing is booked or transferred"
+          : 'settled; the gateway supplies no processor-fee detail, so no fee expense was booked'
       : undefined;
 
   return {
@@ -276,7 +292,15 @@ async function linkSessionPayment(
   }
   const session = await sessions.readCheckoutSession(sessionId);
   if (session.payment?.providerObjectId !== intentId) return undefined;
-  const provider = session.payment.rail === 'faircoin' ? 'peable_faircoin' : 'peable';
+  // The card is the charge model the payment was OPENED under (ADR 0022): a
+  // seller's payment is a direct charge, the group-level one a platform charge
+  // (every payment opened before ADR 0022 among them). FairCoin either way.
+  const provider =
+    session.payment.rail === 'faircoin'
+      ? 'peable_faircoin'
+      : payment.sellerKey !== null
+        ? 'peable_direct'
+        : 'peable';
   if (payment.providerObjectId === intentId && payment.provider === provider) return payment;
   // A closed payment never moves to another intent; re-read it as it stands.
   return (
@@ -351,13 +375,13 @@ const SESSION_EVENT_TYPES: ReadonlySet<string> = new Set([
  * The rail being switched off between storing and processing is a transient
  * condition for the event: the row is retried, and dead-lettered if it lasts.
  */
-async function readPaymentStatus(
+async function readPayment(
   provider: PaymentProviderId,
   intentId: string,
-): Promise<PaymentStatus> {
+): Promise<ProviderPaymentResult> {
   const rail = resolvePaymentProvider(provider);
   if (!rail) throw unresolved('the Peable rail is not configured; the payment cannot be re-read');
-  return (await rail.getStatus(intentId)).status;
+  return await rail.getStatus(intentId);
 }
 
 /** One event type's behaviour. */
