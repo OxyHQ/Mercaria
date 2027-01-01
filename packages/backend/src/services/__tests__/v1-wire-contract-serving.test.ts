@@ -127,6 +127,7 @@ const STORE = {
  */
 function listingRow(condition: ItemConditionKey, categorySlugs: string[]): ListingRecord {
   return {
+    isDemo: false,
     id: uuidv7(),
     ownerType: 'store',
     oxyUserId: null,

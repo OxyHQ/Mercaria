@@ -251,6 +251,8 @@ export type SeoNonIndexableReason =
   | 'merged_or_duplicate'
   /** Moderation, suppression or a lifecycle status that withdraws the page. */
   | 'suppressed'
+  /** Demo, preview or test inventory (`is_demo`): never indexed, never syndicated (SEO M1). */
+  | 'demo_inventory'
   /** A contributing catalogue source withholds its `index` right (policy rule 4). */
   | 'source_withholds_index_right'
   /** Not enough visible content to be worth a result (policy rule 2). */
@@ -267,6 +269,7 @@ export const SEO_NON_INDEXABLE_REASONS: readonly SeoNonIndexableReason[] = [
   'route_not_live',
   'merged_or_duplicate',
   'suppressed',
+  'demo_inventory',
   'source_withholds_index_right',
   'thin_content',
   'no_offer_information',
@@ -474,8 +477,6 @@ export interface SeoVisibleFacts {
    * repeat what is visible, and a withheld comparison displays nothing.
    */
   readonly offers: readonly SeoVisibleOffer[];
-  /** The currency every priced offer above is expressed in. */
-  readonly offerCurrency?: CurrencyCode;
   /** Configurations the page's selector lists, when it has one. */
   readonly variantNames: readonly string[];
 }

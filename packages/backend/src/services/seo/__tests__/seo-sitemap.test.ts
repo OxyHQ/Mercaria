@@ -33,6 +33,7 @@ function productRow(overrides: Partial<SeoSitemapCandidateRow> = {}): SeoSitemap
     categoryId: 'cat-phones',
     lastmod: LASTMOD,
     indexRightGranted: true,
+    isDemo: false,
     descriptionLength: MIN_DESCRIPTION_CHARACTERS,
     imageCount: 2,
     identifierCount: 1,
@@ -50,6 +51,7 @@ function brandRow(overrides: Partial<SeoSitemapCandidateRow> = {}): SeoSitemapCa
     categoryId: null,
     lastmod: LASTMOD,
     indexRightGranted: true,
+    isDemo: false,
     descriptionLength: 0,
     imageCount: 1,
     identifierCount: 0,
@@ -74,6 +76,7 @@ function categoryRow(overrides: Partial<SeoSitemapCandidateRow> = {}): SeoSitema
     categoryId: 'cat-phones',
     lastmod: LASTMOD,
     indexRightGranted: true,
+    isDemo: false,
     descriptionLength: 0,
     imageCount: 0,
     identifierCount: 0,
@@ -108,6 +111,7 @@ describe('membership IS indexability', () => {
     ['suppressed', { status: 'suppressed' }],
     ['draft', { status: 'draft' }],
     ['discontinued', { status: 'discontinued' }],
+    ['demo, preview or test inventory', { isDemo: true }],
     ['a source that withholds the index right', { indexRightGranted: false }],
     ['thin content', { descriptionLength: 0, imageCount: 0, identifierCount: 0 }],
   ];
@@ -135,6 +139,7 @@ describe('membership IS indexability', () => {
             indexingPermitted: true,
             identity: row.status === 'merged' ? 'merged' : 'canonical',
             moderation: row.status === 'active' || row.status === 'merged' ? 'clear' : 'suppressed',
+            inventory: row.isDemo ? 'demo' : 'real',
             sourceIndexRight: row.indexRightGranted ? 'granted' : 'withheld',
             content:
               row.descriptionLength >= MIN_DESCRIPTION_CHARACTERS ||

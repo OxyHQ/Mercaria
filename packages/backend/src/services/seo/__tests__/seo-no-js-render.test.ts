@@ -113,7 +113,6 @@ function productDocument() {
         conditionKey: 'new',
       },
     ],
-    offerCurrency: 'EUR',
     variantNames: [],
   };
   return composeDocument({

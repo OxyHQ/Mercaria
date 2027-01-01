@@ -52,6 +52,7 @@ import {
   productIdentifiers,
 } from '../schema/canonicalCatalog.js';
 import { categories, listings } from '../schema/catalog.js';
+import { listingIsDemoExpression } from '../catalog/demoInventoryRepository.js';
 import { catalogSourceConfigs, catalogSourcePolicies } from '../schema/ingestion.js';
 import { brands } from '../schema/organizations.js';
 import { merchants } from '../schema/merchants.js';
@@ -76,6 +77,8 @@ export interface SeoSitemapCandidateRow {
   readonly lastmod: Date | null;
   /** Whether every contributing catalogue source grants the `index` right. */
   readonly indexRightGranted: boolean;
+  /** Demo, preview or test inventory (SEO M1): never in a sitemap. */
+  readonly isDemo: boolean;
   /** What the entity's own content amounts to — a description length, a count. */
   readonly descriptionLength: number;
   readonly imageCount: number;
@@ -187,6 +190,7 @@ export async function listCanonicalProductSitemapPage(
       categoryId: canonicalProducts.categoryId,
       description: canonicalProducts.description,
       modelCode: canonicalProducts.modelCode,
+      isDemo: canonicalProducts.isDemo,
       lastmod: productLastmodExpression(),
       indexRightGranted: indexRightExpression(),
       imageCount: sql<number>`(
@@ -215,6 +219,7 @@ export async function listCanonicalProductSitemapPage(
     categoryId: row.categoryId,
     lastmod: row.lastmod === null ? null : new Date(row.lastmod),
     indexRightGranted: row.indexRightGranted,
+    isDemo: row.isDemo,
     descriptionLength: (row.description ?? '').trim().length,
     imageCount: Number(row.imageCount),
     identifierCount: Number(row.identifierCount) + (row.modelCode === null ? 0 : 1),
@@ -270,6 +275,7 @@ export async function listBrandSitemapPage(
     // per-source display right of its own, and the products beneath it carry
     // theirs on their own pages.
     indexRightGranted: true,
+    isDemo: false,
     descriptionLength: (row.description ?? '').trim().length,
     imageCount: row.logoFileId === null ? 0 : 1,
     identifierCount: 0,
@@ -313,6 +319,7 @@ export async function listMerchantSitemapPage(
     categoryId: null,
     lastmod: row.lastReviewedAt ?? row.updatedAt,
     indexRightGranted: true,
+    isDemo: false,
     descriptionLength: (row.description ?? '').trim().length,
     imageCount: 0,
     identifierCount: 0,
@@ -329,11 +336,12 @@ export async function listMerchantSitemapPage(
 export async function findProductSeoFacts(
   db: DatabaseOrTransaction,
   productId: string,
-): Promise<{ lastmod: Date | null; indexRightGranted: boolean } | undefined> {
+): Promise<{ lastmod: Date | null; indexRightGranted: boolean; isDemo: boolean } | undefined> {
   const [row] = await db
     .select({
       lastmod: productLastmodExpression(),
       indexRightGranted: indexRightExpression(),
+      isDemo: canonicalProducts.isDemo,
     })
     .from(canonicalProducts)
     .where(eq(canonicalProducts.id, productId))
@@ -342,6 +350,7 @@ export async function findProductSeoFacts(
   return {
     lastmod: row.lastmod === null ? null : new Date(row.lastmod),
     indexRightGranted: row.indexRightGranted,
+    isDemo: row.isDemo,
   };
 }
 
@@ -476,6 +485,9 @@ export async function listCategoryBreadcrumb(
 /**
  * How many active listings each of these categories' pages shows.
  *
+ * Demo listings are NOT counted (SEO M1): a shelf made of preview items is not
+ * a shelf.
+ *
  * Counted on `category_slugs`, which carries the category's own slug plus every
  * ancestor's, because that is what the browse read filters on — so this is the
  * number a shopper sees rather than a different one computed from
@@ -495,6 +507,7 @@ export async function countActiveListingsInCategories(
       .where(
         and(
           eq(listings.status, 'active'),
+          sql`not ${listingIsDemoExpression()}`,
           sql`${listings.categorySlugs} @> array[${slug}]::text[]`,
         ),
       );
@@ -560,6 +573,7 @@ export async function listCategorySitemapPage(
     // A category is Mercaria's own taxonomy record; the listings beneath it
     // carry their sources' rights on their own pages.
     indexRightGranted: true,
+    isDemo: false,
     // A category has no description column, so its content IS its catalogue.
     descriptionLength: 0,
     imageCount: 0,
