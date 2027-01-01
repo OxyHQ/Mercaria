@@ -269,6 +269,7 @@ describe('migration 0196 purges scraped Shopify storefront content and nothing e
         await localize(tx, minted, `${SCRAPED_TEXT} (fr)`);
         // The record the backfill minted this product from: source object, run,
         // and the `reference_product_minted` record naming it.
+        const seenAt = new Date();
         const [object] = await tx
           .insert(catalogSourceObjects)
           .values({
@@ -276,10 +277,13 @@ describe('migration 0196 purges scraped Shopify storefront content and nothing e
             externalType: 'offer',
             externalId: `minted-${RUN}`,
             currentSourceRecordId: mintedRecord,
-            currentObservedAt: new Date(),
+            // ONE instant for all three: `catalog_source_objects_seen_order_check`
+            // orders first <= current <= last seen, and three `new Date()` calls
+            // land on different milliseconds.
+            currentObservedAt: seenAt,
             currentContentHash: digest(),
-            firstObservedAt: new Date(),
-            lastSeenAt: new Date(),
+            firstObservedAt: seenAt,
+            lastSeenAt: seenAt,
             staleAt: new Date(Date.now() + 3_600_000),
           })
           .returning({ id: catalogSourceObjects.id });
