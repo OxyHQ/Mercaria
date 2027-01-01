@@ -46,6 +46,7 @@ import priceAnalyticsRouter from './price-benchmark.js';
 import dataExportsRouter from './data-exports.js';
 import conversionReportRouter from './conversion-report.js';
 import replenishmentRouter from './replenishment.js';
+import storeComplianceRouter from './store-compliance.js';
 
 /**
  * Store-admin router, mounted at `/admin/stores`.
@@ -191,5 +192,7 @@ router.use('/:storeId/exports', dataExportsRouter);
 // forecast and purchase suggestions. A paid tool; the capability is checked in
 // its service, and reading the settings a store saved never is.
 router.use('/:storeId/replenishment', replenishmentRouter);
+// A store's trader identity and its listings' product-safety facts (DSA Art. 30-31).
+router.use('/:storeId/compliance', storeComplianceRouter);
 
 export default router;

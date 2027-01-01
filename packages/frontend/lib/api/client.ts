@@ -1,4 +1,9 @@
-import type { ApiErrorDetails } from '@mercaria/shared-types';
+import {
+  SELLER_PUBLISH_BLOCKS,
+  type ApiErrorDetails,
+  type SellerPublishBlock,
+  type SellerPublishBlockedErrorDetails,
+} from '@mercaria/shared-types';
 import type { OxyServices } from '@oxy.so/core';
 import axios from 'axios';
 import { Platform } from 'react-native';
@@ -89,7 +94,9 @@ export function apiErrorMessage(error: unknown, fallback: string): string {
  * or `undefined` — what a screen ACTS on (highlighting a seller's group), and what
  * it renders a refusal from in the reader's own language.
  */
-export function apiErrorDetails(error: unknown): ApiErrorDetails | undefined {
+export function apiErrorDetails(
+  error: unknown,
+): Exclude<ApiErrorDetails, SellerPublishBlockedErrorDetails> | undefined {
   if (!axios.isAxiosError(error)) return undefined;
   const body: unknown = error.response?.data;
   if (typeof body !== 'object' || body === null) return undefined;
@@ -111,6 +118,22 @@ export function apiErrorDetails(error: unknown): ApiErrorDetails | undefined {
       return [typeof name === 'string' && name.length > 0 ? { sellerKey, name } : { sellerKey }];
     }),
   };
+}
+
+/**
+ * Why a publication was refused for seller-compliance reasons (`409` with
+ * `details.reason === 'seller_publish_blocked'`), or `undefined` for any other error.
+ * Read separately from {@link apiErrorDetails}, which is the CHECKOUT refusals' reader.
+ */
+export function apiPublishBlock(error: unknown): SellerPublishBlock | undefined {
+  if (!axios.isAxiosError(error)) return undefined;
+  const body: unknown = error.response?.data;
+  if (typeof body !== 'object' || body === null) return undefined;
+  const details = (body as { details?: unknown }).details;
+  if (typeof details !== 'object' || details === null) return undefined;
+  const { reason, blockedBy } = details as { reason?: unknown; blockedBy?: unknown };
+  if (reason !== 'seller_publish_blocked') return undefined;
+  return SELLER_PUBLISH_BLOCKS.find((block) => block === blockedBy);
 }
 
 export default apiClient;

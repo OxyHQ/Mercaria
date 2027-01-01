@@ -1101,6 +1101,31 @@
         "confirm": "التأكيد في Peable"
       },
       "setupUnavailable": "لا يمكن بدء إعداد FairCoin في هذا النشر بعد."
+    },
+    "sellerType": {
+      "trader": "تاجر",
+      "private": "بائع خاص",
+      "a11y": "نوع البائع: %{type}",
+      "privateNotice": "يُباع من قِبل بائع خاص. لا تنطبق حقوق المستهلك، مثل حق الانسحاب خلال 14 يومًا والضمان القانوني.",
+      "privateNoticeLink": "شروط المشترين"
+    },
+    "traderIdentity": {
+      "heading": "معلومات البائع",
+      "legalName": "الاسم",
+      "tradeName": "الاسم التجاري",
+      "address": "العنوان",
+      "phone": "الهاتف",
+      "email": "البريد الإلكتروني",
+      "register": "السجل التجاري",
+      "registerEntry": "%{registerName}، رقم %{registerNumber}",
+      "noRegister": "غير مسجّل في سجل تجاري",
+      "safetyHeading": "سلامة المنتج",
+      "manufacturer": "الشركة المصنّعة",
+      "manufacturerContact": "جهة اتصال الشركة المصنّعة",
+      "euResponsiblePerson": "الشخص المسؤول في الاتحاد الأوروبي",
+      "warnings": "تحذيرات",
+      "safetyInformation": "معلومات السلامة",
+      "identifiers": "معرّفات المنتج"
     }
   }
 }

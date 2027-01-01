@@ -2166,5 +2166,106 @@
     },
     "paidBody": "Si un resultat és posicionament de pagament, s'etiqueta com a tal.",
     "howItWorksLink": "Com funciona la classificació"
+  },
+  "sellerCompliance": {
+    "type": {
+      "trader": "Comerciant",
+      "private": "Venedor particular"
+    },
+    "declaration": {
+      "heading": "Ets comerciant o venedor particular?",
+      "intro": "Indica als compradors a qui compren. Ho pots canviar més endavant a la teva informació de venedor.",
+      "reprompt": "La teva activitat de venda suggereix que podries ser comerciant. Confirma si ets comerciant o venedor particular.",
+      "current": "Actualment figures com a: %{type}",
+      "trader": {
+        "title": "Comerciant",
+        "body": "Venc per la meva activitat comercial, negoci, ofici o professió, o en nom d'un. Els compradors tenen els drets de consum de la UE, com el dret de desistiment de 14 dies."
+      },
+      "private": {
+        "title": "Venedor particular",
+        "body": "Venc les meves pròpies pertinences fora de qualsevol activitat comercial o negoci. Els drets dels consumidors, com el dret de desistiment de 14 dies, no s'apliquen a les meves vendes."
+      },
+      "regularNote": "Si vens amb regularitat, o compres o fabriques articles per revendre'ls, ets comerciant.",
+      "termsLink": "Llegeix les Condicions per a venedors",
+      "confirm": "Confirma",
+      "saveFailed": "No hem pogut desar la teva declaració. Torna-ho a provar."
+    },
+    "screen": {
+      "documentTitle": "Informació del venedor | Mercaria",
+      "heading": "Informació del venedor",
+      "signIn": "Inicia la sessió per gestionar la teva informació de venedor.",
+      "loadFailed": "No hem pogut carregar la teva informació de venedor. Torna-ho a provar.",
+      "changeDeclaration": "Canvia la meva declaració",
+      "link": "Informació del venedor"
+    },
+    "history": {
+      "heading": "Historial de declaracions",
+      "entry": "%{type} · %{date} · Condicions per a venedors, versió %{version}",
+      "empty": "Encara no has fet cap declaració."
+    },
+    "trader": {
+      "heading": "Dades del comerciant",
+      "intro": "Abans d'oferir articles a consumidors, necessitem verificar qui ets. Els compradors veuen el teu nom, adreça i dades de contacte als teus anuncis.",
+      "statusLabel": "Estat de verificació: %{status}",
+      "status": {
+        "draft": "No enviat",
+        "pending": "En revisió",
+        "verified": "Verificat",
+        "correctionRequested": "Correcció sol·licitada",
+        "suspended": "Suspès"
+      },
+      "correctionDue": "Corregeix les teves dades abans del %{date}, o se suspendrà la venda a consumidors.",
+      "suspendedNotice": "La venda a consumidors està suspesa. Escriu a legal@oxy.so.",
+      "field": {
+        "legalName": "Nom legal",
+        "tradeName": "Nom comercial (opcional)",
+        "addressLine1": "Adreça, línia 1",
+        "addressLine2": "Adreça, línia 2 (opcional)",
+        "city": "Ciutat",
+        "region": "Regió (opcional)",
+        "postalCode": "Codi postal",
+        "country": "País (codi de 2 lletres)",
+        "phone": "Telèfon",
+        "email": "Correu electrònic",
+        "idDocumentRef": "Document d'identitat o referència d'eID",
+        "registerName": "Nom del registre mercantil",
+        "registerNumber": "Número d'inscripció"
+      },
+      "noRegister": "No estic inscrit en un registre mercantil",
+      "certify": "Confirmo que només oferiré productes conformes amb les normes aplicables del dret de la UE.",
+      "missingHeading": "Encara falta",
+      "missing": {
+        "productComplianceCertified": "Confirma la declaració de conformitat dels productes.",
+        "register": "Introdueix les dades del teu registre mercantil o declara que no en tens cap."
+      },
+      "save": "Desa",
+      "submit": "Envia per a verificació",
+      "saved": "Desat.",
+      "saveFailed": "No hem pogut desar les teves dades. Revisa els camps i torna-ho a provar.",
+      "submitFailed": "No hem pogut enviar les teves dades. Revisa els camps marcats com a pendents i torna-ho a provar."
+    },
+    "safety": {
+      "heading": "Informació de seguretat del producte",
+      "intro": "Els comerciants han d'indicar qui ha fabricat un producte i com fer-lo servir amb seguretat. Tria un anunci per afegir o editar aquesta informació.",
+      "noListings": "Encara no tens cap anunci.",
+      "field": {
+        "manufacturerName": "Nom del fabricant",
+        "manufacturerContact": "Contacte del fabricant (adreça o correu electrònic)",
+        "euResponsiblePerson": "Persona responsable a la UE (opcional)",
+        "warnings": "Advertiments (opcional)",
+        "safetyInformation": "Informació de seguretat (opcional)",
+        "identifiers": "Identificadors del producte (GTIN, model, lot), separats per comes"
+      },
+      "save": "Desa la informació de seguretat del producte",
+      "saved": "Desat.",
+      "saveFailed": "No hem pogut desar la informació de seguretat del producte. Torna-ho a provar."
+    },
+    "blocked": {
+      "declaration": "Indica si ets comerciant o venedor particular abans de publicar un article.",
+      "reprompt": "La teva activitat de venda suggereix que podries ser comerciant. Confirma si ets comerciant o venedor particular.",
+      "verification": "Els comerciants han de completar la verificació abans d'oferir articles a consumidors.",
+      "suspended": "La teva possibilitat de vendre a consumidors està suspesa. Escriu a legal@oxy.so.",
+      "action": "Ves a la informació de venedor"
+    }
   }
 }

@@ -1579,6 +1579,21 @@
       "video": "Vídeo",
       "unavailable": "No s’ha pogut carregar aquest vídeo.",
       "title": "Fotos i vídeos"
+    },
+    "safety": {
+      "heading": "Informació de seguretat del producte",
+      "description": "Els compradors la veuen al teu anunci. Els comerciants han d'indicar el fabricant, la informació de seguretat i els identificadors que exigeix la llei.",
+      "loadFailed": "No s'ha pogut carregar la informació de seguretat del producte",
+      "manufacturerNameLabel": "Nom del fabricant",
+      "manufacturerContactLabel": "Contacte del fabricant (adreça o correu electrònic)",
+      "euResponsiblePersonLabel": "Persona responsable a la UE (si el fabricant n'és fora)",
+      "warningsLabel": "Advertiments",
+      "safetyInformationLabel": "Informació de seguretat",
+      "identifiersLabel": "Identificadors del producte (GTIN, model o lot, un per línia)",
+      "identifiersRequired": "Afegeix almenys un identificador del producte",
+      "save": "Desa la informació de seguretat",
+      "saved": "Informació de seguretat del producte desada",
+      "saveFailed": "No s'ha pogut desar la informació de seguretat del producte"
     }
   },
   "replenishment": {
@@ -2259,6 +2274,10 @@
       "exports": {
         "label": "Exportar dades",
         "description": "Descarrega les comandes, els productes i els clients en CSV"
+      },
+      "trader": {
+        "label": "Informació legal i de comerciant",
+        "description": "Qui ets com a venedor, visible per als compradors i verificat abans de vendre"
       }
     },
     "store": {
@@ -2297,7 +2316,75 @@
       "subtitle": "Tipus impositius aplicats en finalitzar la compra",
       "title": "Impostos"
     },
-    "title": "Configuració"
+    "title": "Configuració",
+    "trader": {
+      "documentTitle": "Informació legal i de comerciant | Wholesale by Mercaria",
+      "title": "Informació legal i de comerciant",
+      "subtitle": "Els compradors veuen aquestes dades als teus anuncis. Les verifiquem abans que puguis vendre a consumidors.",
+      "loadFailed": "No s'ha pogut carregar la teva informació de comerciant",
+      "status": {
+        "heading": "Estat de la verificació",
+        "draft": "Encara no enviada",
+        "pending": "Pendent de verificació",
+        "verified": "Verificada",
+        "correctionRequested": "Cal corregir dades",
+        "suspended": "Suspesa",
+        "correctionDue": "Envia les correccions abans del %{date} o se suspendran les vendes a consumidors.",
+        "suspendedBody": "Les vendes a consumidors estan suspeses. Escriu a legal@oxy.so.",
+        "unverifiedNotice": "Mentre no es verifiqui la teva informació, es poden suspendre les vendes a consumidors."
+      },
+      "method": {
+        "officialDatabase": "una base de dades oficial",
+        "supportingDocuments": "documents justificatius",
+        "eid": "identificació electrònica",
+        "manualReview": "una revisió manual"
+      },
+      "result": {
+        "reliable": "fiable",
+        "unreliable": "no fiable",
+        "inconclusive": "no concloent"
+      },
+      "verification": {
+        "summary": "Comprovat amb %{method} el %{date}. Resultat: %{result}."
+      },
+      "missing": {
+        "heading": "Encara falta",
+        "productComplianceCertified": "Certifica que els teus productes compleixen el dret de la Unió",
+        "register": "Afegeix la teva inscripció al registre mercantil o declara que no en tens cap",
+        "other": "Alguna informació obligatòria"
+      },
+      "legalNameLabel": "Denominació legal",
+      "tradeNameLabel": "Nom comercial (opcional)",
+      "addressHeading": "Adreça",
+      "line1Label": "Adreça, línia 1",
+      "line2Label": "Adreça, línia 2 (opcional)",
+      "cityLabel": "Ciutat",
+      "regionLabel": "Regió (opcional)",
+      "postalCodeLabel": "Codi postal",
+      "countryLabel": "Codi de país (per exemple, ES)",
+      "phoneLabel": "Número de telèfon",
+      "emailLabel": "Correu electrònic",
+      "idDocumentLabel": "Document d'identificació o referència d'eID",
+      "idDocumentHelp": "Indica la referència, no una còpia escanejada. Mercaria no desa la imatge del document.",
+      "registerHeading": "Registre mercantil",
+      "inRegisterLabel": "Estic inscrit en un registre mercantil",
+      "registerNameLabel": "Nom del registre",
+      "registerNumberLabel": "Número d'inscripció",
+      "noRegisterHelp": "Si no tens inscripció en un registre mercantil, desem que vas declarar no tenir-ne cap.",
+      "certifyLabel": "Certifico que només oferiré productes que compleixin les normes aplicables del dret de la Unió.",
+      "editAfterVerified": "Si canvies aquestes dades després de la verificació, s'enviaran de nou a verificar.",
+      "save": "Desa",
+      "submit": "Envia a verificar",
+      "saved": "Informació de comerciant desada",
+      "saveFailed": "No s'ha pogut desar la teva informació de comerciant",
+      "submitted": "Enviada a verificar",
+      "submitFailed": "No s'ha pogut enviar: completa la informació que falta i torna-ho a provar",
+      "errors": {
+        "required": "Obligatori",
+        "country": "Fes servir un codi de país de 2 lletres",
+        "email": "Introdueix un correu electrònic vàlid"
+      }
+    }
   },
   "stores": {
     "create": {

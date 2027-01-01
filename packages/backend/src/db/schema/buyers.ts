@@ -25,6 +25,7 @@ import {
   ALL_CURRENCY_CODES,
   CART_LINE_REVIEW_REASONS,
   LISTING_SAVE_INTENTS,
+  SELLER_LEGAL_TYPES,
 } from '@mercaria/shared-types';
 import { asEnumValues, checkOneOf, currencyChecks } from './columns';
 import { listings, productVariants } from './catalog';
@@ -283,10 +284,22 @@ export const sellerProfiles = pgTable(
     shippingPrefsHandlingDays: integer(),
     returnPrefsAccepts: boolean(),
     returnPrefsWindowDays: integer(),
+    /**
+     * Trader or private seller, as the seller last DECLARED it — NULL until they
+     * have. Mirrors the newest `seller_type_declarations` row and is written only
+     * by `services/seller-compliance/declaration.service.ts`.
+     */
+    legalType: text({ enum: asEnumValues(SELLER_LEGAL_TYPES) }),
+    legalTypeDeclaredAt: timestamptz(),
+    /** A private seller whose activity suggests trading is asked to re-declare. */
+    repromptRequiredAt: timestamptz(),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
-  (t) => [uniqueIndex('seller_profiles_oxy_user_id_key').on(t.oxyUserId)],
+  (t) => [
+    uniqueIndex('seller_profiles_oxy_user_id_key').on(t.oxyUserId),
+    checkOneOf('seller_profiles_legal_type_check', t.legalType, SELLER_LEGAL_TYPES),
+  ],
 );
 
 /**

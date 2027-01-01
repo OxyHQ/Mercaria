@@ -31,7 +31,13 @@
  * staler copy of somebody else's authority.
  */
 
-import type { Listing, PublicSellerProfile, ScopedRatingAggregate } from '@mercaria/shared-types';
+import type {
+  Listing,
+  PublicSellerProfile,
+  PublicTraderIdentity,
+  ScopedRatingAggregate,
+  SellerLegalType,
+} from '@mercaria/shared-types';
 import { oxyUserFollowUri } from '@mercaria/shared-types';
 import type { User } from '@oxy.so/core';
 import {
@@ -44,6 +50,7 @@ import { findSellerProfilesByUserIds } from '../../db/buyers/sellerProfileReposi
 import { getOrBuildScopedAggregate } from '../reviews/review-aggregate.service.js';
 import { hydrateListings } from '../catalog-hydration.service.js';
 import { toOxyProfile } from '../oxy-user.service.js';
+import { loadPublicSellerFacts } from '../seller-compliance/public-identity.js';
 import { notFound, validationError } from '../../lib/errors/error-codes.js';
 import { readSellerTrust } from './seller-trust.js';
 import {
@@ -133,6 +140,8 @@ function projectSellerProfile(input: {
     activeListingCount: number;
     salesCount: number;
     isVerified: boolean;
+    sellerType?: SellerLegalType;
+    trader?: PublicTraderIdentity;
   } | null;
   transactionReviews: ScopedRatingAggregate | null;
 }): PublicSellerProfile {
@@ -178,6 +187,8 @@ function projectSellerProfile(input: {
       activeListingCount: marketplace.activeListingCount,
       salesCount: marketplace.salesCount,
       isVerified: marketplace.isVerified,
+      ...(marketplace.sellerType ? { sellerType: marketplace.sellerType } : {}),
+      ...(marketplace.trader ? { trader: marketplace.trader } : {}),
     },
     ...(input.transactionReviews ? { transactionReviews: input.transactionReviews } : {}),
     ...(access.trust ? { trust: access.trust } : {}),
@@ -210,6 +221,7 @@ export async function getPublicSellerProfile(
     ]);
 
   const [sellerProfileRow] = sellerProfileRows;
+  const sellerFacts = await loadPublicSellerFacts([oxyUserId], [], []);
 
   return projectSellerProfile({
     access,
@@ -223,6 +235,10 @@ export async function getPublicSellerProfile(
       // person who has done neither thing.
       salesCount: sellerProfileRow?.salesCount ?? 0,
       isVerified: sellerProfileRow?.isVerified ?? false,
+      ...(sellerProfileRow?.legalType ? { sellerType: sellerProfileRow.legalType } : {}),
+      ...(sellerFacts.traderByOwnerKey.get(`user:${oxyUserId}`)
+        ? { trader: sellerFacts.traderByOwnerKey.get(`user:${oxyUserId}`) }
+        : {}),
     },
     transactionReviews,
   });

@@ -581,6 +581,18 @@ export {
 // describes.
 // ---------------------------------------------------------------------------
 export {
+  SellerTypeBadge,
+  type SellerTypeBadgeProps,
+} from './components/marketplace/SellerTypeBadge';
+export {
+  PrivateSellerNotice,
+  type PrivateSellerNoticeProps,
+} from './components/marketplace/PrivateSellerNotice';
+export {
+  TraderIdentityBlock,
+  type TraderIdentityBlockProps,
+} from './components/marketplace/TraderIdentityBlock';
+export {
   CommercialDisclosure,
   type CommercialDisclosureProps,
 } from './components/marketplace/CommercialDisclosure';

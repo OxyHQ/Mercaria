@@ -2166,5 +2166,106 @@
     },
     "paidBody": "Si un résultat est un placement payant, il est signalé comme tel.",
     "howItWorksLink": "Comment fonctionne le classement"
+  },
+  "sellerCompliance": {
+    "type": {
+      "trader": "Professionnel",
+      "private": "Vendeur particulier"
+    },
+    "declaration": {
+      "heading": "Êtes-vous un professionnel ou un vendeur particulier ?",
+      "intro": "Indiquez aux acheteurs à qui ils achètent. Vous pourrez le modifier plus tard dans vos informations de vendeur.",
+      "reprompt": "Votre activité de vente suggère que vous pourriez être un professionnel. Veuillez confirmer si vous êtes un professionnel ou un vendeur particulier.",
+      "current": "Vous êtes actuellement déclaré comme : %{type}",
+      "trader": {
+        "title": "Professionnel",
+        "body": "Je vends dans le cadre de mon activité commerciale, industrielle, artisanale ou libérale, ou pour le compte d’un professionnel. Les acheteurs bénéficient des droits des consommateurs de l’UE, comme le droit de rétractation de 14 jours."
+      },
+      "private": {
+        "title": "Vendeur particulier",
+        "body": "Je vends mes propres affaires en dehors de toute activité professionnelle. Les droits des consommateurs, comme le droit de rétractation de 14 jours, ne s’appliquent pas à mes ventes."
+      },
+      "regularNote": "Si vous vendez régulièrement, ou achetez ou fabriquez des articles pour les revendre, vous êtes un professionnel.",
+      "termsLink": "Lire les Conditions pour les vendeurs",
+      "confirm": "Confirmer",
+      "saveFailed": "Nous n’avons pas pu enregistrer votre déclaration. Veuillez réessayer."
+    },
+    "screen": {
+      "documentTitle": "Informations de vendeur | Mercaria",
+      "heading": "Informations de vendeur",
+      "signIn": "Connectez-vous pour gérer vos informations de vendeur.",
+      "loadFailed": "Nous n’avons pas pu charger vos informations de vendeur. Veuillez réessayer.",
+      "changeDeclaration": "Modifier ma déclaration",
+      "link": "Informations de vendeur"
+    },
+    "history": {
+      "heading": "Historique des déclarations",
+      "entry": "%{type} · %{date} · Conditions pour les vendeurs, version %{version}",
+      "empty": "Vous n’avez pas encore fait de déclaration."
+    },
+    "trader": {
+      "heading": "Informations du professionnel",
+      "intro": "Avant de proposer des articles à des consommateurs, nous devons vérifier qui vous êtes. Les acheteurs voient votre nom, votre adresse et vos coordonnées sur vos annonces.",
+      "statusLabel": "Statut de vérification : %{status}",
+      "status": {
+        "draft": "Non soumis",
+        "pending": "En cours d’examen",
+        "verified": "Vérifié",
+        "correctionRequested": "Correction demandée",
+        "suspended": "Suspendu"
+      },
+      "correctionDue": "Veuillez corriger vos informations avant le %{date}, faute de quoi la vente aux consommateurs sera suspendue.",
+      "suspendedNotice": "La vente aux consommateurs est suspendue. Écrivez à legal@oxy.so.",
+      "field": {
+        "legalName": "Dénomination légale",
+        "tradeName": "Nom commercial (facultatif)",
+        "addressLine1": "Adresse, ligne 1",
+        "addressLine2": "Adresse, ligne 2 (facultatif)",
+        "city": "Ville",
+        "region": "Région (facultatif)",
+        "postalCode": "Code postal",
+        "country": "Pays (code à 2 lettres)",
+        "phone": "Téléphone",
+        "email": "E-mail",
+        "idDocumentRef": "Pièce d’identité ou référence eID",
+        "registerName": "Nom du registre du commerce",
+        "registerNumber": "Numéro d’immatriculation"
+      },
+      "noRegister": "Je ne suis inscrit à aucun registre du commerce",
+      "certify": "Je confirme que je ne proposerai que des produits conformes aux règles applicables du droit de l’UE.",
+      "missingHeading": "Encore manquant",
+      "missing": {
+        "productComplianceCertified": "Confirmez la déclaration de conformité des produits.",
+        "register": "Saisissez les informations de votre registre du commerce, ou déclarez que vous n’en avez pas."
+      },
+      "save": "Enregistrer",
+      "submit": "Soumettre pour vérification",
+      "saved": "Enregistré.",
+      "saveFailed": "Nous n’avons pas pu enregistrer vos informations. Vérifiez les champs et réessayez.",
+      "submitFailed": "Nous n’avons pas pu soumettre vos informations. Vérifiez les champs signalés comme manquants et réessayez."
+    },
+    "safety": {
+      "heading": "Informations de sécurité du produit",
+      "intro": "Les professionnels doivent indiquer qui a fabriqué un produit et comment l’utiliser en toute sécurité. Choisissez une annonce pour ajouter ou modifier ces informations.",
+      "noListings": "Vous n’avez pas encore d’annonces.",
+      "field": {
+        "manufacturerName": "Nom du fabricant",
+        "manufacturerContact": "Contact du fabricant (adresse ou e-mail)",
+        "euResponsiblePerson": "Personne responsable dans l’UE (facultatif)",
+        "warnings": "Avertissements (facultatif)",
+        "safetyInformation": "Informations de sécurité (facultatif)",
+        "identifiers": "Identifiants du produit (GTIN, modèle, lot), séparés par des virgules"
+      },
+      "save": "Enregistrer les informations de sécurité du produit",
+      "saved": "Enregistré.",
+      "saveFailed": "Nous n’avons pas pu enregistrer les informations de sécurité du produit. Veuillez réessayer."
+    },
+    "blocked": {
+      "declaration": "Indiquez si vous êtes un professionnel ou un vendeur particulier avant de mettre un article en vente.",
+      "reprompt": "Votre activité de vente suggère que vous pourriez être un professionnel. Veuillez confirmer si vous êtes un professionnel ou un vendeur particulier.",
+      "verification": "Les professionnels doivent terminer la vérification avant de proposer des articles à des consommateurs.",
+      "suspended": "Votre possibilité de vendre à des consommateurs est suspendue. Écrivez à legal@oxy.so.",
+      "action": "Aller aux informations de vendeur"
+    }
   }
 }

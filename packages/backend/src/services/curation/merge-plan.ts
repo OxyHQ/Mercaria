@@ -2086,6 +2086,13 @@ const BARE_CENSUS_OWNS_IT =
  */
 export const POLYMORPHIC_ENTITY_REFERENCES: readonly PolymorphicEntityReference[] = [
   {
+    // `owner_type` / `owner_id` name a store or an Oxy account: a seller, never one of the
+    // seven catalogue entities a merge moves.
+    table: 'trader_profiles',
+    disposition: 'not_an_entity_reference',
+    reason: POLYMORPHIC_OUTSIDE_THE_SEVEN,
+  },
+  {
     table: 'abuse_reports',
     disposition: 'not_an_entity_reference',
     reason: POLYMORPHIC_OUTSIDE_THE_SEVEN,

@@ -13,7 +13,9 @@ import { isOxyFileId } from '@mercaria/shared-types';
 import {
   ProductCard,
   SectionHeader,
+  SellerTypeBadge,
   Text,
+  TraderIdentityBlock,
   useRatingDisplay,
   resolveCatalogImage,
 } from '@mercaria/ui';
@@ -147,6 +149,7 @@ function SellerHeader({ profile }: { profile: PublicSellerProfile }) {
                 </Text>
               </View>
             ) : null}
+            <SellerTypeBadge sellerType={profile.marketplace?.sellerType} />
           </View>
           <Text numberOfLines={1} className="text-sm text-muted-foreground">
             {`@${identity.handle}`}
@@ -201,6 +204,10 @@ function SellerSignals({ profile }: { profile: PublicSellerProfile }) {
             />
           ) : null}
         </View>
+      ) : null}
+
+      {marketplace?.sellerType === 'trader' && marketplace.trader ? (
+        <TraderIdentityBlock trader={marketplace.trader} />
       ) : null}
 
       {reviews ? (

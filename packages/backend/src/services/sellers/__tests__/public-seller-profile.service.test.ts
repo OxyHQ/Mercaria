@@ -25,6 +25,12 @@ const findSellerProfilesByUserIds = vi.fn();
 const getOrBuildScopedAggregate = vi.fn();
 const hydrateListings = vi.fn();
 
+// The trader lookups (DSA Art. 31) read Postgres; this suite mocks its repositories, and a
+// seller with no compliance row carries no trader block.
+vi.mock('../../../db/sellerCompliance/sellerComplianceRepository.js', () => ({
+  findTraderProfilesByOwners: vi.fn(async () => []),
+  findListingTraderSafetyByListingIds: vi.fn(async () => []),
+}));
 vi.mock('../viewer-oxy-client.js', () => ({
   readSellerOxyUser: (...args: unknown[]) => readSellerOxyUser(...args),
   viewerHasBlocked: (...args: unknown[]) => viewerHasBlocked(...args),

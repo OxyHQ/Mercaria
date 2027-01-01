@@ -11,6 +11,7 @@ import type {
 import {
   OfferConditionBadge,
   OfferLabelBadge,
+  SellerTypeBadge,
   Text,
   formatDate,
   formatDateTime,
@@ -246,13 +247,17 @@ function SellerLine({ seller }: { seller: ProductPageSeller }) {
 
   if (seller.kind === 'native_store') {
     return (
-      <Pressable
-        accessibilityRole="link"
-        accessibilityLabel={t('product.visitA11y', { name: seller.name })}
-        onPress={() => router.push(`/stores/${seller.handle}`)}
-      >
-        <Text className="text-shop-bodyTitleSmall text-text">{seller.name}</Text>
-      </Pressable>
+      <View className="gap-space-4">
+        <Pressable
+          accessibilityRole="link"
+          accessibilityLabel={t('product.visitA11y', { name: seller.name })}
+          onPress={() => router.push(`/stores/${seller.handle}`)}
+        >
+          <Text className="text-shop-bodyTitleSmall text-text">{seller.name}</Text>
+        </Pressable>
+        {/* A store is a trader by definition (DSA Art. 30; Omnibus Directive). */}
+        <SellerTypeBadge sellerType="trader" />
+      </View>
     );
   }
 

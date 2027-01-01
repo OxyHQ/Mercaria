@@ -138,6 +138,11 @@ export const queryKeys = {
   // to every sale, which the store accepts rather than buys. Keyed on its own so accepting the terms invalidates the
   // schedule view and nothing else.
   feeSchedule: (storeId: string) => ['stores', storeId, 'fee-schedule'] as const,
+  /** The store's trader identity and verification standing (DSA Art. 30). */
+  storeTrader: (storeId: string) => ['stores', storeId, 'compliance', 'trader'] as const,
+  /** One listing's product-safety facts (DSA Art. 31). */
+  listingSafety: (storeId: string, listingId: string) =>
+    ['stores', storeId, 'compliance', 'listings', listingId, 'safety'] as const,
   locations: (storeId: string) => ['stores', storeId, 'locations'] as const,
   /** One location's commerce publication (#93) — under `locations`, so a location write refreshes it. */
   locationPublication: (storeId: string, locationId: string) =>

@@ -5,13 +5,15 @@ import { Loading } from '@oxy.so/bloom/loading';
 import { TextFieldInput } from '@oxy.so/bloom/text-field';
 import { Textarea } from '@oxy.so/bloom/textarea';
 import Head from 'expo-router/head';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { Link, useLocalSearchParams, useRouter } from 'expo-router';
 import { Text } from '@mercaria/ui';
 import type { ItemConditionKey, SellerDraftBlockReason } from '@mercaria/shared-types';
 import { ITEM_CONDITION_KEYS } from '@mercaria/shared-types';
 import { ScreenShell } from '@/components/shell/ScreenShell';
 import { InheritedFact } from '@/components/sell/InheritedFact';
 import { PriceGuidancePanel } from '@/components/sell/PriceGuidancePanel';
+import { PUBLISH_BLOCK_KEYS } from '@/components/seller-compliance/publish-block';
+import { apiPublishBlock } from '@/lib/api/client';
 import { useTranslation } from '@/lib/i18n';
 import {
   usePatchSellerDraft,
@@ -273,9 +275,31 @@ export default function SellDraftScreen() {
           </Text>
         </Pressable>
 
-        {publish.isError ? (
-          <Text className="text-sm text-destructive">{publish.error.message}</Text>
-        ) : null}
+        {publish.isError
+          ? (() => {
+              // A refusal for seller-compliance reasons (DSA Art. 30) is explained in the
+              // reader's language, with the way to fix it; anything else keeps the server's words.
+              const blockedBy = apiPublishBlock(publish.error);
+              return blockedBy ? (
+                <View accessibilityRole="alert" className="gap-2">
+                  <Text className="text-sm text-destructive">
+                    {t(PUBLISH_BLOCK_KEYS[blockedBy])}
+                  </Text>
+                  <Link
+                    href="/sell/compliance"
+                    accessibilityRole="link"
+                    className="self-start underline"
+                  >
+                    <Text className="text-sm text-muted-foreground">
+                      {t('sellerCompliance.blocked.action')}
+                    </Text>
+                  </Link>
+                </View>
+              ) : (
+                <Text className="text-sm text-destructive">{publish.error.message}</Text>
+              );
+            })()
+          : null}
       </View>
     </ScreenShell>
   );

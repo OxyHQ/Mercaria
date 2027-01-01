@@ -152,6 +152,7 @@ const NON_PUBLIC_SCREENS: readonly string[] = [
   // only from a credential, and never a landing page a crawler should index.
   'app/(app)/sell/index.tsx',
   'app/(app)/sell/[draftId].tsx',
+  'app/(app)/sell/compliance.tsx',
   'app/(app)/guest-orders/claim.tsx',
   'app/(app)/guest-orders/recover.tsx',
   'app/(app)/guest-orders/portal.tsx',

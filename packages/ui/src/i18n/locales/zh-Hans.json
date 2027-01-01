@@ -1101,6 +1101,31 @@
         "confirm": "在 Peable 中确认"
       },
       "setupUnavailable": "此部署暂时无法开始设置 FairCoin。"
+    },
+    "sellerType": {
+      "trader": "商家",
+      "private": "私人卖家",
+      "a11y": "卖家类型：%{type}",
+      "privateNotice": "由私人卖家出售。14天撤销权和法定保证等消费者权利不适用。",
+      "privateNoticeLink": "买家条款"
+    },
+    "traderIdentity": {
+      "heading": "卖家信息",
+      "legalName": "名称",
+      "tradeName": "商号",
+      "address": "地址",
+      "phone": "电话",
+      "email": "电子邮件",
+      "register": "商业登记",
+      "registerEntry": "%{registerName}，编号 %{registerNumber}",
+      "noRegister": "未在商业登记处登记",
+      "safetyHeading": "产品安全",
+      "manufacturer": "制造商",
+      "manufacturerContact": "制造商联系方式",
+      "euResponsiblePerson": "欧盟境内责任人",
+      "warnings": "警告",
+      "safetyInformation": "安全信息",
+      "identifiers": "产品标识"
     }
   }
 }

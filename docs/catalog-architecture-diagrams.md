@@ -84,6 +84,7 @@ flowchart LR
         M_Store_page_merchandising_rules__paid___89_["Store-page merchandising rules (paid, #89)"]
         M_Marketplace_fee_outcomes__ADR_0021_["Marketplace fee outcomes (ADR 0021)"]
         M_Replenishment_planning___89___replenishment_planning__["Replenishment planning (#89, `replenishment_planning`)"]
+        M_Seller_compliance__DSA_Art__30_32_["Seller compliance (DSA Art. 30-32)"]
         M_Organization_migration_evidence["Organization migration evidence"]
         M_Taxonomy["Taxonomy"]
         M_Classification["Classification"]
@@ -166,6 +167,7 @@ flowchart LR
     M_Marketplace_fee_outcomes__ADR_0021_ --> X_payments
     M_Replenishment_planning___89___replenishment_planning__ --> X_product_variants
     M_Replenishment_planning___89___replenishment_planning__ --> X_stores
+    M_Seller_compliance__DSA_Art__30_32_ --> X_listings
     M_Organization_migration_evidence --> X_organizations
     M_Organization_migration_evidence --> X_source_records
     M_Taxonomy --> X_catalog_sources
@@ -250,7 +252,7 @@ Measured, not asserted. Every edge below is a `.insert(…)`, `.update(…)` or 
 the table's drizzle symbol, or a raw-SQL write naming it, found in a non-test module under
 `packages/backend/src`. The node on the left is the **directory** the writing module sits in.
 
-**35 modules**, **29 writing directories**,
+**36 modules**, **30 writing directories**,
 **5 tables written from more than one directory** and
 **5 written by no application code at all**. The exceptions are drawn by name,
 because they are the whole reason to look at this graph: `catalog-table-ownership.md` opens with
@@ -281,6 +283,7 @@ flowchart LR
     W_db_productTypes["db/productTypes"]
     W_db_replenishment["db/replenishment"]
     W_db_reviews["db/reviews"]
+    W_db_sellerCompliance["db/sellerCompliance"]
     W_db_stores["db/stores"]
     W_db_taxonomy["db/taxonomy"]
     W_db_variantAxes["db/variantAxes"]
@@ -294,6 +297,7 @@ flowchart LR
     M_Store_page_merchandising_rules__paid___89_(["Store-page merchandising rules (paid, #89)"])
     M_Marketplace_fee_outcomes__ADR_0021_(["Marketplace fee outcomes (ADR 0021)"])
     M_Replenishment_planning___89___replenishment_planning__(["Replenishment planning (#89, `replenishment_planning`)"])
+    M_Seller_compliance__DSA_Art__30_32_(["Seller compliance (DSA Art. 30-32)"])
     M_Organization_migration_evidence(["Organization migration evidence"])
     M_Taxonomy(["Taxonomy"])
     M_Classification(["Classification"])
@@ -354,6 +358,7 @@ flowchart LR
     W_db_replenishment -->|"2"| M_Replenishment_planning___89___replenishment_planning__
     W_db_reviews -->|"1"| M_Review_attachments
     W_db_reviews -->|"1"| M_Review_helpfulness
+    W_db_sellerCompliance -->|"5"| M_Seller_compliance__DSA_Art__30_32_
     W_db_stores -->|"1"| M_Store_access
     W_db_taxonomy -->|"2"| M_Classification
     W_db_taxonomy -->|"3"| M_Taxonomy
@@ -426,7 +431,7 @@ HTTP-reachability half, which no source scan can answer.
 
 ## 3. Cardinality, by module
 
-All 116 tables created by a migration at or after `0088`
+All 121 tables created by a migration at or after `0088`
 appear below exactly once, each under the module that owns it. Every relationship is a foreign
 key drizzle will emit; the label is the child columns and the `ON DELETE` action.
 
@@ -542,6 +547,34 @@ Also names, from outside the epic: `product_variants`, `stores`.
 |---|---|---|
 | `replenishment_settings` | `0190` | `db/replenishment` (insert) |
 | `replenishment_variant_overrides` | `0190` | `db/replenishment` (delete/insert) |
+
+### Seller compliance (DSA Art. 30-32)
+
+```mermaid
+erDiagram
+    seller_type_declarations {
+    }
+    trader_profiles {
+    }
+    trader_verification_events {
+    }
+    listing_trader_safety {
+    }
+    illegal_product_notices {
+    }
+    listings ||--o| listing_trader_safety : "listing_id · cascade"
+    trader_profiles ||--o{ trader_verification_events : "trader_profile_id · restrict"
+```
+
+Also names, from outside the epic: `listings`.
+
+| Table | Created by | Written by |
+|---|---|---|
+| `seller_type_declarations` | `0197` | `db/sellerCompliance` (insert) |
+| `trader_profiles` | `0197` | `db/sellerCompliance` (insert/update) |
+| `trader_verification_events` | `0197` | `db/sellerCompliance` (insert) |
+| `listing_trader_safety` | `0197` | `db/sellerCompliance` (insert) |
+| `illegal_product_notices` | `0197` | `db/sellerCompliance` (insert) |
 
 ### Organization migration evidence
 
@@ -1393,23 +1426,24 @@ moved. Every one of these is re-derived on each run and floored by the gate.
 
 | Fact | Value |
 |---|---|
-| Tables in the population | 116 |
-| Modules they are grouped into | 35 |
-| Foreign keys out of an epic table | 217 |
+| Tables in the population | 121 |
+| Modules they are grouped into | 36 |
+| Foreign keys out of an epic table | 219 |
 | Foreign keys into one, from outside the epic | 3 |
 | Pre-existing tables the epic attaches to | 28 |
-| Relationships the schema proves are 1:1 | 10 |
+| Relationships the schema proves are 1:1 | 11 |
 | Relationships whose parent is optional (nullable FK) | 87 |
-| Directories that write an epic table | 29 |
+| Directories that write an epic table | 30 |
 | Tables written from more than one directory | 5 |
 | Tables no application code writes | 5 |
 
-`ON DELETE` across those 217 foreign keys: **67** `cascade`, **2** `no action`, **143** `restrict`, **5** `set null`.
+`ON DELETE` across those 219 foreign keys: **68** `cascade`, **2** `no action`, **144** `restrict`, **5** `set null`.
 
 ### The relationships the schema proves are 1:1
 
 - `digital_purchase_orders` → `digital_fulfilments` on `purchase_order_id`, because a unique constraint covers those columns.
 - `supplier_agreements` → `digital_supply_terms` on `agreement_id`, because a unique constraint covers those columns.
+- `listings` → `listing_trader_safety` on `listing_id`, because a unique constraint covers those columns.
 - `product_variants` → `native_variant_signatures` on `variant_id`, because a unique constraint covers those columns.
 - `orders` → `order_fee_outcomes` on `order_id`, because a unique constraint covers those columns.
 - `organizations` → `organization_identity_archives` on `organization_id`, because a unique constraint covers those columns.

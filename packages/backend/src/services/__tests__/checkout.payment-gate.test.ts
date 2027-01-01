@@ -70,6 +70,12 @@ const summarizeOrders = vi.fn();
 const calculateTotals = vi.fn();
 const findProviderAccountByOwner = vi.fn();
 
+// The trader / private-seller lookups (DSA Art. 30-31) read Postgres; this suite mocks
+// its repositories, and a seller with no compliance row is exactly the unverified-legacy case.
+vi.mock('../../db/sellerCompliance/sellerComplianceRepository.js', () => ({
+  findTraderProfilesByOwners: vi.fn(async () => []),
+  findListingTraderSafetyByListingIds: vi.fn(async () => []),
+}));
 vi.mock('../cart.service.js', () => ({
   getCart: (...args: unknown[]) => getCart(...args),
   clearCart: (...args: unknown[]) => clearCart(...args),

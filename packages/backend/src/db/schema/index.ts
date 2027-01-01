@@ -388,6 +388,10 @@ export * from './retailReconciliation';
 // it, which is what keeps a merge or a catalogue correction from leaving a
 // half-finished listing describing a product under its old name.
 export * from './sellYours';
+// Seller legal type, trader identity and verification (DSA Art. 30-32). Adds no column to
+// a table above it except `seller_profiles.legal_type` (declared in `./buyers`), and
+// references `./catalog` for a listing's trader safety facts.
+export * from './sellerCompliance';
 // Guest-commerce governance (#111) is last of the guest domains and downstream
 // of all of them: it names the tables #103–#110 write in its data inventory,
 // and its retention policy versions state what each of their sweeps is FOR. It
