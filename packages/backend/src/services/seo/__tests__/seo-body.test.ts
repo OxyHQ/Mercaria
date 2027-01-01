@@ -87,7 +87,7 @@ describe('renderSeoBody', () => {
     const product = document.structuredData.find((node) => node['@type'] === 'Product');
     const offer = product?.offers as { price: string; priceCurrency: string };
     expect(offer.price).toBe('1.49');
-    expect(html).toContain(`<td>${offer.price} ${offer.priceCurrency}</td>`);
+    expect(html).toContain(`<td>${offer.price}</td><td>${offer.priceCurrency}</td>`);
     expect(html).toContain('<td>GOG.com</td>');
     expect(html).toContain('<td>New</td>');
     expect(html).toContain('Sold on www.gog.com');

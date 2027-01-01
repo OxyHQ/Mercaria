@@ -48,11 +48,13 @@ import {
   canonicalFieldProvenance,
   canonicalImages,
   canonicalProducts,
+  canonicalVariants,
   canonicalProductSourceLinks,
   productIdentifiers,
 } from '../schema/canonicalCatalog.js';
 import { categories, listings } from '../schema/catalog.js';
 import { listingIsDemoExpression } from '../catalog/demoInventoryRepository.js';
+import { offers } from '../schema/offers.js';
 import { catalogSourceConfigs, catalogSourcePolicies } from '../schema/ingestion.js';
 import { brands } from '../schema/organizations.js';
 import { merchants } from '../schema/merchants.js';
@@ -352,6 +354,46 @@ export async function findProductSeoFacts(
     indexRightGranted: row.indexRightGranted,
     isDemo: row.isDemo,
   };
+}
+
+/** One product, as a related-products link needs it. */
+export interface RelatedProductRow {
+  readonly slug: string;
+  readonly name: string;
+}
+
+/**
+ * Other products worth linking from a product page (SEO M3): the same category,
+ * active, real (not demo), and with at least one ACTIVE offer — a related link
+ * to a product nobody sells is a dead end for a shopper and a thin page for a
+ * crawler.
+ *
+ * Ordered by the most recently confirmed first, then id, so the block is stable
+ * between two crawls unless the catalogue moved.
+ */
+export async function listRelatedProductsForSeo(
+  db: DatabaseOrTransaction,
+  input: { readonly productId: string; readonly categoryId: string; readonly limit: number },
+): Promise<RelatedProductRow[]> {
+  return db
+    .select({ slug: canonicalProducts.slug, name: canonicalProducts.name })
+    .from(canonicalProducts)
+    .where(
+      and(
+        eq(canonicalProducts.categoryId, input.categoryId),
+        eq(canonicalProducts.status, 'active'),
+        eq(canonicalProducts.isDemo, false),
+        sql`${canonicalProducts.id} <> ${input.productId}`,
+        sql`exists (
+          select 1 from ${canonicalVariants}
+          join ${offers} on ${qualified(offers.canonicalVariantId)} = ${qualified(canonicalVariants.id)}
+          where ${qualified(canonicalVariants.productId)} = ${qualified(canonicalProducts.id)}
+            and ${qualified(offers.status)} = 'active'
+        )`,
+      ),
+    )
+    .orderBy(sql`${canonicalProducts.lastSeenAt} desc nulls last`, asc(canonicalProducts.id))
+    .limit(input.limit);
 }
 
 /**

@@ -53,6 +53,7 @@ import {
   findCategorySeoRow,
   findProductSeoFacts,
   listCategoryBreadcrumb,
+  listRelatedProductsForSeo,
 } from '../../db/seo/seoRepository.js';
 import { getPublicBrand } from '../canonical/brand.service.js';
 import { getPublicProductFamily } from '../canonical/product-family.service.js';
@@ -63,6 +64,9 @@ import { readCanonicalProductPage } from '../product-page/product-page.service.j
 import { resolveOfferComparisonMode } from '../backfill/read-mode.js';
 import { DEFAULT_PRESENTMENT_CURRENCY } from '../user-preference.service.js';
 import { composeDocument } from './document.js';
+import { readProductHistory } from './product-history.js';
+import { buildHistorySections, buildRelatedSection, firstRecordedDay } from './product-sections.js';
+import { readProductSpecifications } from './specifications.js';
 import {
   brandDescription,
   categoryDescription,
@@ -442,28 +446,80 @@ async function resolveCanonicalProduct(
     };
   }
 
+  const db = getDb();
+  const now = new Date();
   const brand = await readBrand(product.brandId);
-  const allFacts = productPageFacts(page, brand);
-  // An offer projected from a demo listing or demo store is never part of what a
-  // crawler is told (SEO M1): the page may show it, the facts may not.
-  const demoOfferIds = await findDemoOfferIds(
-    getDb(),
-    allFacts.offers.map((offer) => offer.offerId),
+
+  // An offer projected from a demo listing or a demo store is never part of what
+  // a crawler is told (SEO M1): the page may show it, the facts may not — and it
+  // is dropped BEFORE the title, the snippet and every bound are composed.
+  const demoOfferIds = page.offers.available
+    ? await findDemoOfferIds(
+        db,
+        page.offers.rows.map((row) => row.offer.id),
+      )
+    : new Set<string>();
+
+  const [categoryTrail, specifications, history, related] = await Promise.all([
+    readCategoryTrail(product.categoryId),
+    readProductSpecifications(product.id),
+    readProductHistory(product.id, now),
+    product.categoryId === undefined
+      ? Promise.resolve([])
+      : listRelatedProductsForSeo(db, {
+          productId: product.id,
+          categoryId: product.categoryId,
+          limit: RELATED_PRODUCT_LIMIT,
+        }),
+  ]);
+
+  const relatedSection = buildRelatedSection(
+    related.map((entry) => ({
+      name: entry.name,
+      path: buildRoutePath('canonical_product', entry.slug),
+    })),
   );
-  const facts =
-    demoOfferIds.size === 0
-      ? allFacts
-      : {
-          ...allFacts,
-          offers: allFacts.offers.filter((offer) => !demoOfferIds.has(offer.offerId)),
-        };
-  const seoFacts = await findProductSeoFacts(getDb(), product.id);
+  const sections = [
+    // `undefined` means the read FAILED, and the section is omitted rather than
+    // saying "no price history" about a product we could not look up.
+    ...(history === undefined ? [] : buildHistorySections(history.groups, history.period)),
+    ...(relatedSection === undefined ? [] : [relatedSection]),
+  ];
+
+  const facts = productPageFacts(page, brand, {
+    categoryTrail,
+    specifications,
+    sections,
+    excludeOfferIds: demoOfferIds,
+    ...(history === undefined || firstRecordedDay(history.groups) === undefined
+      ? {}
+      : { historySince: firstRecordedDay(history.groups) }),
+  });
+  const seoFacts = await findProductSeoFacts(db, product.id);
+
+  // A DISCONTINUED product keeps its page only while it still tells a shopper
+  // something: a current offer, or a price recorded in the history window. Past
+  // that it is permanently gone — 410, not a redirect to the home page (there is
+  // no modelled successor to send it to) and not a 200 shell of nothing.
+  const hasRecordedHistory = (history?.groups ?? []).some((group) => group.points.length > 0);
+  if (
+    product.status === 'discontinued' &&
+    facts.offers.length === 0 &&
+    history !== undefined &&
+    !hasRecordedHistory
+  ) {
+    return { resolution: { outcome: 'gone' } };
+  }
 
   const verdict = decideIndexability({
     routeAvailability: 'live',
     indexingPermitted: indexingPermittedFor(product.categoryId ?? null),
     identity: 'canonical',
-    moderation: product.status === 'active' ? 'clear' : 'suppressed',
+    // `discontinued` is a lifecycle fact, not a moderation one: a discontinued
+    // product that still has offers or recorded history is an informative page
+    // (and is still judged on content and offers below).
+    moderation:
+      product.status === 'active' || product.status === 'discontinued' ? 'clear' : 'suppressed',
     inventory: seoFacts?.isDemo === true ? 'demo' : 'real',
     sourceIndexRight: seoFacts?.indexRightGranted === false ? 'withheld' : 'granted',
     content: assessVisibleContent(facts),
@@ -1024,6 +1080,25 @@ function catalogueDiagnosis(input: CatalogueDiagnosisInput): SeoDiagnosis {
 async function readBrand(brandId: string | undefined): Promise<Brand | undefined> {
   if (brandId === undefined) return undefined;
   return getPublicBrand(brandId);
+}
+
+/** How many related products a product page links to. */
+const RELATED_PRODUCT_LIMIT = 8;
+
+/**
+ * The trail of a product's category, root first and INCLUDING the category
+ * itself — only for a category that is published and active, because a crumb to
+ * a withdrawn shelf is a link to a 404.
+ */
+async function readCategoryTrail(
+  categoryId: string | undefined,
+): Promise<readonly { readonly slug: string; readonly name: string }[]> {
+  if (categoryId === undefined) return [];
+  const db = getDb();
+  const category = await findCategorySeoRow(db, categoryId);
+  if (!category || category.lifecycle !== 'published' || !category.isActive) return [];
+  const ancestors = await listCategoryBreadcrumb(db, category.ancestorIds);
+  return [...ancestors, category].map((step) => ({ slug: step.slug, name: step.name }));
 }
 
 /** One canonical product's slug, for the legacy listing's canonical tag. */

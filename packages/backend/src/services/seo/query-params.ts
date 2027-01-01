@@ -95,7 +95,12 @@ export function classifyQueryParam(name: string): SeoQueryKind {
 const CANONICAL_PARAMS_BY_ROUTE: Readonly<Record<PublicRouteId, readonly SeoCanonicalQueryKind[]>> =
   Object.freeze({
     home: [],
-    canonical_product: ['variant'],
+    // `?variant=` canonicalizes to the PARENT product (M3). A configuration has
+    // no distinct demand or content of its own yet: its offers are a subset of
+    // the parent's and its page says the same thing, so a self-canonical
+    // variant URL would be a thin near-duplicate. The day a variant earns its own
+    // demand it is approved by adding it back HERE and to the sitemap together.
+    canonical_product: [],
     product_family: ['page'],
     brand: ['page'],
     merchant: ['page'],

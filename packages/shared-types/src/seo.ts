@@ -426,6 +426,23 @@ export interface SeoVisibleOffer {
   readonly sellerName?: string;
   /** The #90 condition key the row is grouped under, when the source published one. */
   readonly conditionKey?: string;
+  /** The seller's hub page (`/stores/:handle`, `/merchants/:slug`), when it has one. */
+  readonly sellerPath?: string;
+  /**
+   * What delivery costs, in the currency the seller published it in — or that
+   * nobody published it. `known: false` is rendered "unknown", never "free".
+   */
+  readonly shipping?:
+    | { readonly known: false }
+    | { readonly known: true; readonly amount: number; readonly currency: CurrencyCode };
+  /** When the offer was last seen or confirmed, an ISO-8601 instant. */
+  readonly lastCheckedAt?: string;
+  /**
+   * `stale` when the observation is past its freshness warning. A stale offer is
+   * shown, labeled with the date it was last seen, and is EXCLUDED from the
+   * JSON-LD offers and from every aggregate bound (`current` is the default).
+   */
+  readonly freshness?: 'current' | 'stale';
 }
 
 /** One crawlable link the page renders. Always an `<a href>` to a canonical path. */
@@ -444,6 +461,16 @@ export interface SeoBodyTable {
   readonly rows: readonly (readonly string[])[];
 }
 
+/** A small line chart rendered as inline SVG, with its data beside it as a table. */
+export interface SeoBodyChart {
+  /** The accessible name of the chart. */
+  readonly title: string;
+  /** What it shows, in a sentence — the chart's text alternative. */
+  readonly description: string;
+  /** The recorded values in date order. Never interpolated. */
+  readonly values: readonly number[];
+}
+
 /**
  * One titled block of the page body: prose, links, a table, or any of them.
  *
@@ -459,6 +486,7 @@ export interface SeoBodySection {
   readonly paragraphs?: readonly string[];
   readonly links?: readonly SeoBodyLink[];
   readonly table?: SeoBodyTable;
+  readonly chart?: SeoBodyChart;
 }
 
 /** One crumb of the trail the page renders. */
@@ -514,6 +542,17 @@ export interface SeoVisibleFacts {
   readonly variantNames: readonly string[];
   /** Further titled blocks the page renders: hub links, history tables, related items. */
   readonly sections?: readonly SeoBodySection[];
+  /**
+   * The complete `<title>` when a route composes its own ("… prices and price
+   * history | Mercaria"). Absent, the title is `Name — Mercaria`.
+   */
+  readonly documentTitle?: string;
+  /** The brand's hub page, when the brand has one. */
+  readonly brandPath?: string;
+  /** A sentence for the meta description when it differs from the page's own prose. */
+  readonly metaDescription?: string;
+  /** The specifications the page displays, as label/value pairs. */
+  readonly specifications?: readonly { readonly name: string; readonly value: string }[];
 }
 
 /* ────────────────────────────────────────────────────────────────────────── */
@@ -612,6 +651,13 @@ export type SeoResolution =
   | { readonly outcome: 'document'; readonly document: SeoDocument }
   | { readonly outcome: 'redirect'; readonly redirect: SeoRedirect }
   | { readonly outcome: 'not_found' }
+  /**
+   * The address named a thing that existed and is permanently gone — a
+   * discontinued product with no offer and no recorded price history, a sold
+   * second-hand listing with no successor (SEO M3/M6). HTTP 410, which a crawler
+   * treats as "drop this" faster than a 404. Never a redirect to the home page.
+   */
+  | { readonly outcome: 'gone' }
   | { readonly outcome: 'no_document' };
 
 /* ────────────────────────────────────────────────────────────────────────── */
