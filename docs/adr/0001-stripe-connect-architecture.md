@@ -11,6 +11,10 @@
 
 - **Status:** Accepted (rail superseded by ADR 0009; D1 and D3–D12 stand,
   **except that D1, D3 and D4 no longer describe a NEW card sale — see below**)
+- **D9's readiness conjunction is restated by [ADR 0022](0022-card-sales-are-direct-charges.md)
+  D8 (2027-01-02):** for a direct charge, card payments active, charges enabled and the
+  current payment terms replace the transfers capability and `payable` named below, which
+  now matter only to a transfer of a payment opened before ADR 0022.
 - **Amended 2027-01-01 by [ADR 0022](0022-card-sales-are-direct-charges.md):** a
   marketplace seller's card sale is now a **direct charge on the seller's own
   account** (Peable ADR 0015 §2, Oxy Terms of Service 24.3.5), so for every payment

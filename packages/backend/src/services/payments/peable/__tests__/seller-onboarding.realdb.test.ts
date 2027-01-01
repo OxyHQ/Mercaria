@@ -524,3 +524,96 @@ describe("a seller's payouts", () => {
     expect(rows[0]).toMatchObject({ status: 'failed', failureCode: 'account_closed' });
   });
 });
+
+describe('a direct-charge account becomes ready on what a direct charge needs (ADR 0022 D8)', () => {
+  /** An opened, accepted account, then finished the way a direct-charge account is. */
+  async function openDirect() {
+    const owner = store();
+    await accounts.createSellerOnboardingLink({ owner, country: 'US', acceptance: TICKED });
+    const row = await rowFor(owner);
+    const accountId = String(row?.providerAccountId);
+    gateway.completeDirectOnboarding(accountId);
+    return { owner, accountId, key: `store:${owner.ownerId}` };
+  }
+
+  it('is ready with card payments active and NO transfers capability, and checkout admits it', async () => {
+    const { owner, accountId, key } = await openDirect();
+    expect(gateway.account(accountId).transfersCapability).toBeNull();
+
+    await deliverAccountUpdated(renderAccount(gateway.account(accountId)));
+
+    expect(await rowFor(owner)).toMatchObject({
+      onboardingState: 'ready',
+      chargesEnabled: true,
+      payoutsEnabled: true,
+    });
+    expect(await isSellerPaymentReady(key, 'card')).toBe(true);
+  });
+
+  it('is not ready while the card-payments capability is pending or inactive', async () => {
+    for (const cardPaymentsCapability of ['pending', 'inactive', null] as const) {
+      const { owner, accountId, key } = await openDirect();
+      gateway.updateAccount(accountId, { cardPaymentsCapability });
+      await deliverAccountUpdated(renderAccount(gateway.account(accountId)));
+      expect((await rowFor(owner))?.onboardingState, String(cardPaymentsCapability)).not.toBe(
+        'ready',
+      );
+      expect(await isSellerPaymentReady(key, 'card')).toBe(false);
+    }
+  });
+
+  it('is not ready when charges are disabled, or when Peable says direct charges are not ready', async () => {
+    const charges = await openDirect();
+    gateway.updateAccount(charges.accountId, { chargesEnabled: false });
+    await deliverAccountUpdated(renderAccount(gateway.account(charges.accountId)));
+    expect(await isSellerPaymentReady(charges.key, 'card')).toBe(false);
+
+    const stated = await openDirect();
+    gateway.updateAccount(stated.accountId, { directChargesReady: false });
+    await deliverAccountUpdated(renderAccount(gateway.account(stated.accountId)));
+    expect(await isSellerPaymentReady(stated.key, 'card')).toBe(false);
+  });
+
+  it('is not ready on an older terms version, however healthy the account is', async () => {
+    const { owner, accountId, key } = await openDirect();
+    gateway.updateAccount(accountId, { termsVersion: '2020-01-01.0' });
+    await deliverAccountUpdated(renderAccount(gateway.account(accountId)));
+    expect((await rowFor(owner))?.onboardingState).not.toBe('ready');
+    expect(await isSellerPaymentReady(key, 'card')).toBe(false);
+  });
+
+  it('refreshes a stale stored verdict when the seller opens their settings, and only ever applies what the gateway reports', async () => {
+    const { owner, accountId } = await openDirect();
+    // The row still carries the verdict an older rule derived, and it is old.
+    const row = await rowFor(owner);
+    await db
+      .update(paymentSchema.providerAccounts)
+      .set({ onboardingState: 'action_required', lastSyncedAt: new Date(Date.now() - 3_600_000) })
+      .where(eq(paymentSchema.providerAccounts.id, String(row?.id)));
+
+    const healed = await accounts.readSellerPaymentSettings(owner);
+    expect(healed.account.onboardingState).toBe('ready');
+    expect((await rowFor(owner))?.onboardingState).toBe('ready');
+
+    // An account that has NOT accepted the current terms is re-read to the same
+    // `action_required`, however stale: a re-read can make no seller ready on its own.
+    const unaccepted = store();
+    await accounts.createSellerOnboardingLink({
+      owner: unaccepted,
+      country: 'US',
+      acceptance: TICKED,
+    });
+    const unacceptedRow = await rowFor(unaccepted);
+    const unacceptedId = String(unacceptedRow?.providerAccountId);
+    gateway.completeDirectOnboarding(unacceptedId);
+    gateway.updateAccount(unacceptedId, { termsVersion: undefined });
+    await db
+      .update(paymentSchema.providerAccounts)
+      .set({ onboardingState: 'action_required', lastSyncedAt: new Date(Date.now() - 3_600_000) })
+      .where(eq(paymentSchema.providerAccounts.id, String(unacceptedRow?.id)));
+    const still = await accounts.readSellerPaymentSettings(unaccepted);
+    expect(still.account.onboardingState).toBe('action_required');
+    expect(still.terms.accepted).toBe(false);
+    expect(accountId).toBeTruthy();
+  });
+});

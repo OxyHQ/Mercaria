@@ -25,8 +25,10 @@ function readySnapshot(overrides: Partial<AccountSnapshot> = {}): AccountSnapsho
     cardOpened: true,
     chargesEnabled: true,
     payoutsEnabled: true,
-    transfersCapability: 'active',
-    payable: true,
+    // A DIRECT-charge account (ADR 0022 D8): it can take cards, and carries NO transfers
+    // capability at all — which must not make it unready.
+    cardPaymentsCapability: 'active',
+    payable: false,
     // The seller accepted the CURRENT payment terms (ADR 0022 D6).
     termsVersion: PEABLE_MERCHANT_TERMS_VERSION,
     currentlyDue: 0,
@@ -55,10 +57,11 @@ describe('isPaymentReady — ADR 0001 D9', () => {
 
   it.each([
     ['payouts are disabled', { payoutsEnabled: false }],
-    ['the transfers capability is pending', { transfersCapability: 'pending' as const }],
-    ['the transfers capability is inactive', { transfersCapability: 'inactive' as const }],
-    ['the transfers capability was never requested', { transfersCapability: undefined }],
-    ['the gateway does not call the account payable', { payable: false }],
+    ['the account cannot charge cards', { chargesEnabled: false }],
+    ['the card-payments capability is pending', { cardPaymentsCapability: 'pending' as const }],
+    ['the card-payments capability is inactive', { cardPaymentsCapability: 'inactive' as const }],
+    ['the card-payments capability was never reported', { cardPaymentsCapability: undefined }],
+    ['the gateway says direct charges are not ready', { directChargesReady: false }],
     ['the seller never accepted the payment terms', { termsVersion: undefined }],
     ['the seller accepted an OLDER version of the payment terms', { termsVersion: '2020-01-01.0' }],
     ['a requirement is currently due', { currentlyDue: 1 }],
@@ -68,10 +71,26 @@ describe('isPaymentReady — ADR 0001 D9', () => {
     expect(isPaymentReady(readySnapshot(overrides))).toBe(false);
   });
 
-  it('does not consult charges_enabled, which D3 makes irrelevant', () => {
-    // The connected account never charges a card under separate charges and
-    // transfers, so a seller whose account cannot charge can still be paid.
-    expect(isPaymentReady(readySnapshot({ chargesEnabled: false }))).toBe(true);
+  it('is ready for a card-only direct-charge account with no transfers capability (ADR 0022 D8)', () => {
+    const direct = readySnapshot({ transfersCapability: undefined, payable: false });
+    expect(isPaymentReady(direct)).toBe(true);
+    expect(isPaymentReady(readySnapshot({ transfersCapability: 'inactive', payable: false }))).toBe(
+      true,
+    );
+  });
+
+  it('does not depend on the platform-charge model’s transfers capability or payable verdict', () => {
+    for (const transfersCapability of ['active', 'pending', 'inactive', undefined] as const) {
+      for (const payable of [true, false]) {
+        expect(isPaymentReady(readySnapshot({ transfersCapability, payable }))).toBe(true);
+      }
+    }
+  });
+
+  it('takes the gateway’s own direct-charge verdict as authoritative when it states one', () => {
+    expect(isPaymentReady(readySnapshot({ directChargesReady: true }))).toBe(true);
+    // Present and false beats every part that looks fine; absent leaves the parts to decide.
+    expect(isPaymentReady(readySnapshot({ directChargesReady: false }))).toBe(false);
   });
 
   it('ignores eventually-due requirements, which are collected but not blocking', () => {
@@ -95,9 +114,7 @@ describe('deriveOnboardingState', () => {
 
   it('is restricted when something is past due, and that beats review', () => {
     expect(
-      deriveOnboardingState(
-        readySnapshot({ pastDue: 1, disabledReasonCodes: ['under_review'], payable: false }),
-      ),
+      deriveOnboardingState(readySnapshot({ pastDue: 1, disabledReasonCodes: ['under_review'] })),
     ).toBe('restricted');
   });
 
@@ -113,9 +130,9 @@ describe('deriveOnboardingState', () => {
     expect(
       deriveOnboardingState(readySnapshot({ pendingVerification: 2, payoutsEnabled: false })),
     ).toBe('under_review');
-    expect(
-      deriveOnboardingState(readySnapshot({ transfersCapability: 'pending', payable: false })),
-    ).toBe('under_review');
+    expect(deriveOnboardingState(readySnapshot({ cardPaymentsCapability: 'pending' }))).toBe(
+      'under_review',
+    );
   });
 
   it('is action required for a freshly opened account with requirements due', () => {
@@ -124,7 +141,7 @@ describe('deriveOnboardingState', () => {
         cardOpened: true,
         chargesEnabled: false,
         payoutsEnabled: false,
-        transfersCapability: 'inactive',
+        cardPaymentsCapability: 'inactive',
         payable: false,
         currentlyDue: 3,
         eventuallyDue: 3,
@@ -155,7 +172,6 @@ describe('toAccountState', () => {
     expect(state).toMatchObject({
       onboardingState: 'ready',
       payoutsEnabled: true,
-      transfersCapability: 'active',
       defaultCurrency: 'EUR',
       syncedAt,
     });

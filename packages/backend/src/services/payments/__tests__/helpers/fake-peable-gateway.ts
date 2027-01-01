@@ -180,6 +180,10 @@ export interface FakeAccount {
   cardOpened?: boolean;
   /** The agreement version the seller accepted for card payments, once they did. */
   termsVersion?: string;
+  /** Overrides the card-payments capability the fake derives from `chargesEnabled`. */
+  cardPaymentsCapability?: 'active' | 'inactive' | 'pending' | null;
+  /** Peable's own "a direct charge can be made here" verdict, when the account states one. */
+  directChargesReady?: boolean;
   /** The FairCoin half (ADR 0019 D2), when one was opened. */
   faircoin?: {
     network: string;
@@ -458,7 +462,15 @@ export function renderAccount(account: FakeAccount): Record<string, unknown> {
     payouts_enabled: account.payoutsEnabled,
     charges_enabled: account.chargesEnabled,
     transfers_capability: account.transfersCapability,
-    card_payments_capability: account.chargesEnabled ? 'active' : 'pending',
+    card_payments_capability:
+      account.cardPaymentsCapability !== undefined
+        ? account.cardPaymentsCapability
+        : account.chargesEnabled
+          ? 'active'
+          : 'pending',
+    ...(account.directChargesReady === undefined
+      ? {}
+      : { direct_charges_ready: account.directChargesReady }),
     requirements: {
       currently_due: [...account.currentlyDue],
       eventually_due: [...account.eventuallyDue],
@@ -1249,6 +1261,27 @@ export function createFakePeableGateway() {
         payoutsEnabled: true,
         chargesEnabled: true,
         transfersCapability: 'active',
+        currentlyDue: [],
+        eventuallyDue: [],
+        pastDue: [],
+        pendingVerification: [],
+        disabledReason: null,
+      } satisfies Partial<FakeAccount>);
+    },
+
+    /**
+     * An account opened for DIRECT charges, finished: it can take cards and be paid out,
+     * and carries NO transfers capability and is not `payable` in the transfer sense
+     * (ADR 0022 D8) — the shape whose readiness the platform-charge rule denied.
+     */
+    completeDirectOnboarding(id: string, defaultCurrency = 'USD'): void {
+      Object.assign(accountOf(id), {
+        defaultCurrency,
+        payable: false,
+        payoutsEnabled: true,
+        chargesEnabled: true,
+        transfersCapability: null,
+        cardPaymentsCapability: 'active',
         currentlyDue: [],
         eventuallyDue: [],
         pastDue: [],

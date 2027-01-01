@@ -210,6 +210,12 @@ async function seedSettledOrder(
      * that books nothing and settles nothing.
      */
     direct?: boolean;
+    /**
+     * A ready card account with NO transfers capability — what a direct-charge seller
+     * is (ADR 0022 D8). On a PLATFORM charge it can be ready and still cannot be paid a
+     * transfer.
+     */
+    noTransfersCapability?: boolean;
   } = {},
 ): Promise<Fixture[]> {
   const suffix = `${label}-${RUN}-${uuidv7()}`;
@@ -260,7 +266,7 @@ async function seedSettledOrder(
       onboardingState: 'ready',
       chargesEnabled: true,
       payoutsEnabled: true,
-      transfersCapability: 'active',
+      ...(options.noTransfersCapability ? {} : { transfersCapability: 'active' as const }),
       requirementsCurrentlyDue: 0,
       requirementsEventuallyDue: 0,
       requirementsPastDue: 0,
@@ -754,6 +760,20 @@ describe('a merchant refund on a settled Peable order', () => {
     expect(gateway.state.refundCalls).toHaveLength(1);
     expect(gateway.state.reversalCalls).toHaveLength(1);
     expect(await ledgerBalance(fixture.paymentId)).toEqual({ EUR: 0n });
+  });
+});
+
+describe('a legacy platform charge to a seller whose account has no transfers capability (ADR 0022 D8)', () => {
+  it('withholds the transfer for an operator instead of sending it to a gateway that would refuse it', async () => {
+    const [fixture] = await seedSettledOrder('legacy-no-transfers', {
+      noTransfersCapability: true,
+    });
+    // The seller is `ready` for direct charges, and the charge succeeded and paid the order…
+    const held = await transferFor(fixture.paymentId, fixture.orderId);
+    expect(held?.providerObjectId ?? null).toBeNull();
+    // …but no transfer was attempted, and the withheld exception names why.
+    expect(gateway.state.transferCalls).toEqual([]);
+    expect(await outboxTypesFor(fixture.paymentId)).toContain('transfer_withheld');
   });
 });
 

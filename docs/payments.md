@@ -719,6 +719,15 @@ be deduplicated after the fact, and a provider account cannot be un-created.
 
 ### Readiness is ONE stored verdict
 
+> **Restated for a direct charge (ADR 0022 D8).** The conjunction below names the
+> transfers capability and `payable`, which were the platform-charge model's. For a direct
+> charge it is: card payments active, `charges_enabled`, Peable's `direct_charges_ready`
+> where stated, the current terms version, payouts enabled, nothing due or past due, and no
+> disabling reason — every part failing closed. The transfers capability now matters only
+> to a transfer of a payment opened before ADR 0022 (`settleOneOrder` withholds one for an
+> account without it). A not-ready card account is re-read from the gateway when its
+> settings are opened and its stored verdict is over a minute old.
+
 The D9 conjunction is collapsed into `onboarding_state`
 (`not_connected | action_required | under_review | ready | restricted |
 disabled`). There is deliberately no `ready` boolean beside it: two

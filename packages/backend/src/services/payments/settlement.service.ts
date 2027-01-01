@@ -225,6 +225,19 @@ async function settleOneOrder(input: {
   // checked before the buyer paid, and it can be lost in between. The buyer's
   // order stays paid — the goods are theirs — and the seller's money waits for a
   // person to decide between a recovered account and a refund (#50).
+  // A transfer needs the TRANSFERS capability, which readiness no longer does (ADR 0022
+  // D8): a direct-charge account is ready without it, and such an account cannot be paid
+  // a transfer. It is withheld, for the operator and the release sweep, rather than
+  // sent to a gateway that would refuse it.
+  if (account?.onboardingState === 'ready' && account.transfersCapability !== 'active') {
+    await recordWithheld({
+      payment,
+      order,
+      amount,
+      reason: "the seller's account cannot receive a transfer (no active transfers capability)",
+    });
+    return 'withheld';
+  }
   if (account?.onboardingState !== 'ready') {
     await recordWithheld({
       payment,
