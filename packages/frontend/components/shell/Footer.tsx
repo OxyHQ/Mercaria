@@ -80,10 +80,17 @@ const FOOTER_LINKS = [
 ] as const;
 
 /**
- * The price tracker hub (SEO M3), on every page so it is one tap from anywhere.
- * Its label is the hub's own title, so there is one translation of it.
+ * The catalogue's own hubs (SEO M4) — on every page, so every hub is one tap from
+ * anywhere and the internal link graph has no orphan. Each is a `Link`, so the
+ * web draws a real `<a href>`. Labels reuse the hubs' own titles, so there is one
+ * translation of each name.
  */
-const BROWSE_LINKS = [{ labelKey: 'priceTracker.title', href: '/price-tracker' }] as const;
+const BROWSE_LINKS = [
+  { labelKey: 'nav.explore', href: '/explore' },
+  { labelKey: 'directory.brandsTitle', href: '/brands' },
+  { labelKey: 'directory.storesTitle', href: '/stores' },
+  { labelKey: 'priceTracker.title', href: '/price-tracker' },
+] as const;
 
 /** A company name and its address, the same in every language. */
 const MAKER = { name: 'Oxy', url: 'https://oxy.so/' } as const;

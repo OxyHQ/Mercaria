@@ -300,7 +300,7 @@ describe('the home page', () => {
       origin: ORIGIN,
       indexability: INDEXABLE,
     });
-    vi.stubGlobal('fetch', async () =>
+    stubGlobal('fetch', async () =>
       apiJson({ outcome: 'document', document: homeDocument, head: renderSeoHead(homeDocument) }),
     );
     const html = await (await runWorker(navigation('/'))).text();
@@ -316,7 +316,7 @@ describe('the home page', () => {
 
 describe('status and robots', () => {
   it('a gone thing is a 410 with noindex, never a redirect home', async () => {
-    vi.stubGlobal('fetch', async () => apiJson({ outcome: 'gone' }));
+    stubGlobal('fetch', async () => apiJson({ outcome: 'gone' }));
     const response = await runWorker(navigation('/p/discontinued-thing'));
     expect(response.status).toBe(410);
     expect(response.headers.get('x-robots-tag')).toBe('noindex');
@@ -324,7 +324,7 @@ describe('status and robots', () => {
   });
 
   it('a seller profile is noindex by default yet stays crawlable (200)', async () => {
-    vi.stubGlobal('fetch', async () => apiJson({ outcome: 'no_document' }));
+    stubGlobal('fetch', async () => apiJson({ outcome: 'no_document' }));
     const response = await runWorker(navigation('/sellers/oxy-user-1'));
     expect(response.status).toBe(200);
     expect(response.headers.get('x-robots-tag')).toBe('noindex');

@@ -318,7 +318,7 @@ export async function listMerchantSitemapPage(
       description: merchants.description,
       // The products the merchant has an active offer for — what its page lists.
       offerCount: sql<number>`(
-        select count(distinct ${canonicalProducts.id})::int from ${canonicalProducts}
+        select count(distinct ${qualified(canonicalProducts.id)})::int from ${canonicalProducts}
         join ${canonicalVariants} on ${qualified(canonicalVariants.productId)} = ${qualified(canonicalProducts.id)}
         join ${offers} on ${qualified(offers.canonicalVariantId)} = ${qualified(canonicalVariants.id)}
         where ${qualified(offers.merchantId)} = ${qualified(merchants.id)}
