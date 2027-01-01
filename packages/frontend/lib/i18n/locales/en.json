@@ -1749,8 +1749,6 @@
         "removeStore": "Remove my store",
         "sourceCode": "Source code",
         "mention": "Mention",
-        "buyerTerms": "Buyer Terms",
-        "sellerTerms": "Seller Terms",
         "priceTrackerNotice": "Price Tracker Notice"
       },
       "madeBy": "Mercaria is made by %{maker}."
@@ -2150,7 +2148,6 @@
       "sensitiveAttributes": "Sensitive personal attributes"
     },
     "paidBody": "If a result is paid placement, it is labelled as such.",
-    "termsLink": "Read the Buyer Terms",
     "howItWorksLink": "How ranking works"
   }
 }

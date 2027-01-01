@@ -59,8 +59,6 @@ const FOOTER_LINKS = [
     labelKey: 'shell.footer.links.terms',
     url: 'https://oxy.so/transparency/legal/terms/',
   },
-  { labelKey: 'shell.footer.links.buyerTerms', url: '/terms/buyers' },
-  { labelKey: 'shell.footer.links.sellerTerms', url: '/terms/sellers' },
   { labelKey: 'shell.footer.links.priceTrackerNotice', url: '/terms/price-tracker' },
   { labelKey: 'ranking.howItWorksLink', url: '/ranking' },
   {
