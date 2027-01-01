@@ -14,7 +14,7 @@
     }
   },
   "home": {
-    "title": "Mercaria: compra y vende artículos nuevos y de segunda mano",
+    "title": "Mercaria: compara precios, compra nuevo y de segunda mano",
     "loadingProducts": "Cargando productos",
     "loadError": "No se han podido cargar los productos. Desliza para actualizar o inténtalo de nuevo.",
     "keepShopping": "Sigue comprando",
@@ -2283,5 +2283,16 @@
     "trackedNote": "%{count} observaciones desde el %{since}",
     "categoriesTitle": "Explorar por categoría",
     "loadError": "No se pudo cargar el seguimiento de precios."
+  },
+  "directory": {
+    "brandsTitle": "Marcas",
+    "brandsDocumentTitle": "%{title} — Mercaria",
+    "brandsIntro": "Todas las marcas de Mercaria con productos para comparar, cada una con el precio de cada vendedor en una sola página.",
+    "storesTitle": "Tiendas",
+    "storesIntro": "Las tiendas que venden en Mercaria: artículos nuevos de tiendas, cada una con su stock actual.",
+    "empty": "Todavía no hay nada aquí.",
+    "loadError": "No se pudo cargar esta lista.",
+    "brandCount": "%{count} productos",
+    "storeCount": "%{count} artículos"
   }
 }

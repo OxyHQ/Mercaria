@@ -14,7 +14,7 @@
     }
   },
   "home": {
-    "title": "Mercaria: नया और पुराना सामान खरीदें और बेचें",
+    "title": "Mercaria: कीमतों की तुलना करें, नया और पुराना खरीदें",
     "loadingProducts": "उत्पाद लोड हो रहे हैं",
     "loadError": "उत्पाद लोड नहीं हो सके। रिफ़्रेश करने के लिए खींचें या दोबारा कोशिश करें।",
     "keepShopping": "खरीदारी जारी रखें",
@@ -2266,5 +2266,16 @@
     "trackedNote": "%{since} से %{count} अवलोकन",
     "categoriesTitle": "श्रेणी के अनुसार देखें",
     "loadError": "मूल्य ट्रैकर लोड नहीं हो सका।"
+  },
+  "directory": {
+    "brandsTitle": "ब्रांड",
+    "brandsDocumentTitle": "%{title} — Mercaria",
+    "brandsIntro": "Mercaria के सभी ब्रांड, तुलना के लिए उत्पादों के साथ — हर विक्रेता की कीमत एक ही पेज पर।",
+    "storesTitle": "दुकानें",
+    "storesIntro": "Mercaria पर बेचने वाली दुकानें: दुकानों के नए सामान, हर एक के मौजूदा स्टॉक के साथ।",
+    "empty": "यहाँ अभी कुछ सूचीबद्ध नहीं है।",
+    "loadError": "यह सूची लोड नहीं हो सकी।",
+    "brandCount": "%{count} उत्पाद",
+    "storeCount": "%{count} वस्तुएँ"
   }
 }

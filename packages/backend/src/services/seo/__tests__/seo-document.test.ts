@@ -91,6 +91,8 @@ describe('which schema.org type each route emits', () => {
     category_index: ['BreadcrumbList'],
     native_store_legacy: ['BreadcrumbList'],
     price_tracker: ['BreadcrumbList'],
+    brand_index: ['BreadcrumbList'],
+    store_index: ['BreadcrumbList'],
     // The same as `category_index`, for the same reason: one page, no entity
     // node of its own to emit.
     deals: ['BreadcrumbList'],

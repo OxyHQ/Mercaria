@@ -118,6 +118,9 @@ const CANONICAL_PARAMS_BY_ROUTE: Readonly<Record<PublicRouteId, readonly SeoCano
     deals: [],
     // One document; its lists are bounded and there is no second page.
     price_tracker: [],
+    // Bounded single-document directories: no second page for `?page=` to name.
+    brand_index: [],
+    store_index: [],
   });
 
 /** The canonical parameter kinds one route recognises. */

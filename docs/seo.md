@@ -44,7 +44,7 @@ same read the page renders.
 
 ## The route registry
 
-`services/seo/routes.ts` is the ONE place a public path is spelled. Thirteen
+`services/seo/routes.ts` is the ONE place a public path is spelled. Fifteen
 patterns, each with its identity scheme, its availability, the expo-router
 screen that renders it and its sitemap collection.
 
@@ -63,6 +63,8 @@ screen that renders it and its sitemap collection.
 | `category_index` | `/categories` | — | live | — |
 | `deals` | `/deals` | — | live | — |
 | `price_tracker` | `/price-tracker` | — | live | — |
+| `brand_index` | `/brands` | — | live | — |
+| `store_index` | `/stores` | — | live | — |
 
 **`availability` is the honesty column.** A `planned` pattern is recorded and
 reserved and is never indexable, never in a sitemap and never served metadata:
@@ -330,6 +332,52 @@ over active non-demo products (`priceTrackerRepository.ts`). The screen reads
 `GET /seo/price-tracker`, the same `readPriceTracker` the SEO document uses. It
 is indexable only while at least two products are tracked. Personal alerts stay
 at the private `/price-alerts`.
+
+## Hubs and internal links (M4)
+
+A hub IS its assortment, rendered as plain `<a href>` to canonical URLs
+(`hubRepository.ts`, `hubs.ts`). Three rules hold every list: **real inventory
+only** (demo products and every listing of a demo store are never listed),
+**something to buy** (a product needs an ACTIVE offer, a listing must be
+`active`), and **canonical URLs** (a listing attached to a canonical product is
+not listed separately: its address is the product's).
+
+| Page | Lists | Indexable from |
+|---|---|---|
+| `/categories/:handle` | subcategories, its products (descendants count), unattached listings | 3 entries |
+| `/brands/:handle` | its products with an offer | 3 products |
+| `/stores/:handle` | its main categories and real active listings | 2 listings |
+| `/merchants/:handle` | the products it has an active offer for | 3 products |
+| `/explore` | every published category, one level under its parent | 1 |
+| `/brands`, `/stores` | only brands / shops that clear their own threshold | 1 entry |
+| `/` | every top-level category, the hubs, a selection of real products | always |
+
+The counts a page is judged by are the counts its sitemap row carries (a
+correlated SQL count in `seoRepository.ts`), so a brand is never in a sitemap
+while its page says `noindex`. **Hysteresis is not implemented**: the spec's
+"index at 3, withdraw below 2" needs the previous verdict persisted, and this
+domain owns no table; the threshold is a single number until that is decided
+(see `HANDOFF.md`).
+
+Hubs emit `CollectionPage` → `ItemList` (URLs and names only — the pages that
+own the offers own the prices) and `BreadcrumbList`. Shops emit `OnlineStore`
+with a stable `@id`.
+
+**One URL per business.** A merchant that is a native Mercaria shop (a verified
+`native_store_links` row) lives at `/stores/:handle`: `/merchants/:handle` answers
+a 301 to it, its sitemap row is withdrawn, and a product's seller links go to
+`/stores/:handle`. An external merchant with no native shop keeps
+`/merchants/:handle`. A **closed** shop is **410**; a **suspended** one is
+excluded at once and answers as though it did not exist. Private seller pages
+(`/sellers/:oxyUserId`) carry `X-Robots-Tag: noindex` (crawlable, so the directive
+is read) and publish no location or contact.
+
+The home page keeps the Worker's own head and copy (`public/_seo.js`); the API
+contributes a `sectionsOnly` body of crawlable links beside it, so the front page
+links to every top-level category, `/explore`, `/brands`, `/stores`,
+`/price-tracker`, `/deals` and a selection of real products. Its `<title>` now
+includes price comparison ("Mercaria — compare prices, buy new and secondhand";
+`WebSite.name` stays "Mercaria").
 
 ## Structured data
 
