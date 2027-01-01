@@ -270,8 +270,14 @@ describe('migration 0196 purges scraped Shopify storefront content and nothing e
     expect(when('0198_strip_scraped_shopify_payload')).toBeGreaterThan(
       when('0196_purge_scraped_shopify_content'),
     );
-    for (const entry of journal.entries.filter((e) => e.tag > '0196')) {
-      if (entry.tag === '0198_strip_scraped_shopify_payload') continue;
+    // Only what landed BETWEEN the two: a migration generated after the strip is
+    // necessarily newer than it, and is reachable either way once the strip has
+    // been applied. (A later `pre` migration that ships in the SAME deploy as the
+    // strip would make it unreachable — so the direct-charge migration, 0199,
+    // deploys after 0198 has been applied, which ADR 0022 records.)
+    for (const entry of journal.entries.filter(
+      (e) => e.tag > '0196' && e.tag < '0198_strip_scraped_shopify_payload',
+    )) {
       expect(when('0198_strip_scraped_shopify_payload')).toBeGreaterThan(entry.when);
     }
   });
