@@ -3,6 +3,7 @@ import { Link } from 'expo-router';
 import { Text } from '@mercaria/ui';
 import { Logo } from '@/components/Logo';
 import { useTranslation } from '@/lib/i18n';
+import { storeRemovalHref } from '@/lib/legal-contact';
 
 /**
  * The footer's outbound policy links.
@@ -57,6 +58,14 @@ const FOOTER_LINKS = [
   {
     labelKey: 'shell.footer.links.terms',
     url: 'https://oxy.so/transparency/legal/terms/',
+  },
+  {
+    // "Remove my store": the way out for a store Mercaria lists from public
+    // sources (the legal ruling). A `mailto:` like every other row here is a
+    // `Link`, so the web draws a real `<a href>`; it is also served before the
+    // app mounts (`public/_seo.js`).
+    labelKey: 'shell.footer.links.removeStore',
+    url: storeRemovalHref(),
   },
   {
     labelKey: 'shell.footer.links.sourceCode',

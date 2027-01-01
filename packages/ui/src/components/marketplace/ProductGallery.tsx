@@ -27,12 +27,12 @@ import { Text } from '../ui/text';
 import { useColorScheme } from '../../lib/useColorScheme';
 import { cn } from '../../lib/cn';
 import { useSharedUiTranslation } from '../../i18n/ui-translation';
+import { NoPhotoPlaceholder } from './NoPhotoPlaceholder';
 import { useShopCarouselArrowButtonProps } from '../../lib/shelf-carousel';
 import {
   GALLERY_NEXT_KEY,
   GALLERY_PREVIOUS_KEY,
   GALLERY_VIEW_IMAGE_KEY,
-  MARKETPLACE_NO_IMAGE_KEY,
 } from '../../lib/marketplace-labels';
 
 export interface ProductGalleryImage {
@@ -400,11 +400,9 @@ export function ProductGallery({
       ) : items.length === 0 ? (
         <View
           style={{ height: frameHeight }}
-          className="items-center justify-center rounded-radius-28 bg-bg-fill-secondary"
+          className="overflow-hidden rounded-radius-28 bg-bg-fill-secondary"
         >
-          <Text className="text-shop-bodySmall text-text-tertiary">
-            {t(MARKETPLACE_NO_IMAGE_KEY)}
-          </Text>
+          <NoPhotoPlaceholder showDetail />
         </View>
       ) : (
         <View

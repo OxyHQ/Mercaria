@@ -238,6 +238,12 @@ describe('reconciling the declared sources', () => {
     expect(policy?.extractionMode).toBe('disallowed');
     expect(policy?.extractionMaxRequestsPerDay ?? null).toBeNull();
     expect(policy?.maySeedCatalog).toBe(true);
+    // The legal ruling: the name, price, availability and link are kept; the
+    // store's photographs are not, so the media right is withheld in the
+    // PUBLISHED policy too (and the outbound link right stays).
+    expect(policy?.mayDisplayMedia).toBe(false);
+    expect(policy?.mayLinkOut).toBe(true);
+    expect(policy?.mayDisplayPrice).toBe(true);
     expect((await configOf(result?.sourceId ?? ''))?.status).toBe('active');
   });
 

@@ -1,5 +1,5 @@
 import { Pressable, View } from 'react-native';
-import { Image } from '@mercaria/ui';
+import { Image, NoPhotoPlaceholder } from '@mercaria/ui';
 import { useImageResolver } from '@oxy.so/bloom/image-resolver';
 import { ALL_CURRENCY_CODES } from '@mercaria/shared-types';
 import type { CurrencyCode, MerchantCatalogEntry, Money } from '@mercaria/shared-types';
@@ -76,7 +76,10 @@ export function MerchantProductCard({
             style={{ width: '100%', height: '100%' }}
             transition={150}
           />
-        ) : null}
+        ) : (
+          // No authorized photo: the same tile every other product surface draws.
+          <NoPhotoPlaceholder />
+        )}
       </View>
 
       {entry.brand ? (

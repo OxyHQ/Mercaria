@@ -29,6 +29,19 @@ describe('the declared open-data sources', () => {
       expect(chains).toContain(chain);
   });
 
+  it('withholds the media right from every Shopify store, whatever else it grants (legal ruling)', () => {
+    const stores = DECLARED_OPEN_DATA_SOURCES.filter(
+      (source) => source.provider === 'shopify_storefront',
+    );
+    expect(stores.length).toBeGreaterThan(0);
+    for (const store of stores) {
+      expect(store.rights.mayDisplayMedia, store.name).toBe(false);
+      // What is kept: the price and the link back to the store.
+      expect(store.rights.mayDisplayPrice, store.name).toBe(true);
+      expect(store.rights.mayLinkOut, store.name).toBe(true);
+    }
+  });
+
   it('has unique names, and one source per (provider, account ref)', () => {
     const names = DECLARED_OPEN_DATA_SOURCES.map((source) => source.name);
     expect(new Set(names).size).toBe(names.length);

@@ -93,6 +93,8 @@ describe('what the Worker serves', () => {
       'https://oxy.so/transparency/legal/privacy/',
       'https://oxy.so/transparency/legal/health-privacy/',
       'https://oxy.so/transparency/legal/terms/',
+      // The way out for a store Mercaria lists from public sources.
+      'mailto:legal@oxy.so',
       'https://github.com/OxyHQ/Mercaria',
     ]) {
       expect(footer).toContain(`href="${href}"`);

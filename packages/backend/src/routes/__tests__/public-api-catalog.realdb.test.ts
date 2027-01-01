@@ -482,8 +482,20 @@ describe('@mercaria.co/sdk against this server', () => {
     const raw = await call(`/catalog/products/${ids.active}`);
     const byId = await sdk.catalog.get(ids.active);
     const byRef = await sdk.catalog.resolveRef(catalogProductRef(ids.active));
-    expect(byId).toEqual(raw.body);
-    expect(byRef).toEqual(byId);
+    // The outbound redirect is ON by default, so each read of an external offer
+    // mints its OWN `/out/<token>` path: a token carries a fresh nonce on purpose
+    // (two tokens for one offer must differ, `services/outbound/token.ts`). Every
+    // other byte of the three reads must be identical.
+    const withoutNonce = (value: unknown): unknown =>
+      JSON.parse(
+        JSON.stringify(value, (key, inner: unknown) =>
+          key === 'path' && typeof inner === 'string' && /^\/out\/mox_/u.test(inner)
+            ? '/out/<token>'
+            : inner,
+        ),
+      );
+    expect(withoutNonce(byId)).toEqual(withoutNonce(raw.body));
+    expect(withoutNonce(byRef)).toEqual(withoutNonce(byId));
     for (const offer of byId.offers ?? []) {
       // The backend compiles `strict: false`, like Clarity: the offer it was
       // handed is accepted as it is.
