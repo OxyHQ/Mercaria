@@ -28,6 +28,7 @@ import {
   useSellerFeeSchedule,
   useSellerPaymentSettings,
 } from '@/lib/hooks/use-seller-payments';
+import { SellerInformationLink } from '@/components/legal/LegalLinks';
 import { SellerFeeTermsCard, isFeeTermsPending } from './seller-fee-terms';
 
 /**
@@ -74,6 +75,7 @@ export function PaymentsSettingsPage() {
       ) : fees.data ? (
         <SellerFeeTermsCard view={fees.data} />
       ) : null}
+      <SellerInformationLink />
       <FaircoinCard settings={data} />
       <PaymentsPanel settings={data} fees={fees.data} />
     </View>

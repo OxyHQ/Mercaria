@@ -31,8 +31,11 @@ import {
   ConditionBadge,
   MerchantHeader,
   PriceDisplay,
+  PrivateSellerNotice,
   ProductCarousel,
   PurchaseOptions,
+  SellerTypeBadge,
+  TraderIdentityBlock,
   ShopDetailIcon,
   useRatingDisplay,
   ReviewSummaryCard,
@@ -149,21 +152,25 @@ function ListingMerchantHeader({
       ? { pathname: '/sellers/[oxyUserId]', params: { oxyUserId: listing.seller.oxyUserId } }
       : undefined;
   return (
-    <MerchantHeader
-      {...identity}
-      renderLink={
-        href
-          ? (child) => (
-              <Link href={href} asChild>
-                {child}
-              </Link>
-            )
-          : undefined
-      }
-      visitLabel={listing.seller ? t('sellers.linkCard.visitProfile') : undefined}
-      moreAction={moreAction}
-      size={size}
-    />
+    <View className="gap-space-4">
+      <MerchantHeader
+        {...identity}
+        renderLink={
+          href
+            ? (child) => (
+                <Link href={href} asChild>
+                  {child}
+                </Link>
+              )
+            : undefined
+        }
+        visitLabel={listing.seller ? t('sellers.linkCard.visitProfile') : undefined}
+        moreAction={moreAction}
+        size={size}
+      />
+      {/* Trader or private seller, beside the name (DSA Art. 30-31; Omnibus Directive). */}
+      <SellerTypeBadge sellerType={listing.sellerType} />
+    </View>
   );
 }
 
@@ -685,6 +692,12 @@ function ProductBody({ listing }: ProductBodyProps) {
               </View>
             </View>
 
+            {/* A private seller's sale carries no consumer-law rights: said before the button. */}
+            {listing.sellerType === 'private' &&
+            selectedVariant?.commercial?.mode !== 'mercaria_retail' ? (
+              <PrivateSellerNotice />
+            ) : null}
+
             {/* Preview actions are isolated from the real commerce callbacks. */}
             {previewScenario ? (
               <PurchasePlanPreview
@@ -708,6 +721,11 @@ function ProductBody({ listing }: ProductBodyProps) {
                 }}
               />
             )}
+
+            {/* Who the trader is, on the listing rather than a click away (DSA Art. 31). */}
+            {listing.sellerType === 'trader' && listing.trader ? (
+              <TraderIdentityBlock trader={listing.trader} safety={listing.traderSafety} />
+            ) : null}
 
             {/*
               Add-to-cart had NO error surface at all: signed out, the button was

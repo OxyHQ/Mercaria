@@ -143,7 +143,7 @@ show the box through one shared component (`SellerTermsAcceptance`).
    platform-charge model). If Peable's direct-charge accounts do not carry it, no seller
    becomes ready: verify in test mode, and relax the condition to the card capability if
    so.
-4. **Migration order.** `0199_peable_direct_charges` is a `pre` migration generated after
+4. **Migration order.** `0200_peable_direct_charges` is a `pre` migration generated after
    `0198_strip_scraped_shopify_payload` (`post`). The migrator skips a `post` migration
    whose journal time is older than a `pre` one of the same deploy, so 0198 must already
    have been applied when this deploys — ship it first, or re-time one of them.
@@ -152,7 +152,7 @@ show the box through one shared component (`SellerTermsAcceptance`).
 
 ## Consequences
 
-- Migration 0199 (`pre`): ten provider CHECKs widened, `payments.seller_key` with its
+- Migration 0200 (`pre`): ten provider CHECKs widened, `payments.seller_key` with its
   two unique indexes and a CHECK that `peable_direct` names a seller, the frozen-column
   trigger gains `seller_key`, `order_fee_outcomes.method` gains `card_direct`, and
   `provider_accounts.terms_version`.

@@ -286,6 +286,27 @@ export const ID_COLUMNS_WITHOUT_FOREIGN_KEY: readonly { column: string; reason: 
   { column: 'supervised_purchase_operations.approval_id', reason: OXY_PURCHASE_APPROVAL },
   // ── Oxy account ids ───────────────────────────────────────────────────────
   { column: 'abuse_reports.reporter_oxy_user_id', reason: OXY_ACCOUNT },
+  // Seller legal type (DSA Art. 30-32): declarations, verification actors and the
+  // operator who published an illegal-product notice are people, read from Oxy.
+  { column: 'seller_type_declarations.oxy_user_id', reason: OXY_ACCOUNT },
+  { column: 'seller_type_declarations.actor_oxy_user_id', reason: OXY_ACCOUNT },
+  { column: 'trader_verification_events.actor_oxy_user_id', reason: OXY_ACCOUNT },
+  { column: 'illegal_product_notices.operator_oxy_user_id', reason: OXY_ACCOUNT },
+  {
+    column: 'trader_profiles.owner_id',
+    reason:
+      'Polymorphic by owner_type — a store id or an Oxy account id, exactly as ' +
+      'provider_accounts.owner_id is, and one of those two key spaces is not in this database ' +
+      'at all. A trader profile outlives the store record it names: Art. 30(5) retains it for ' +
+      'six months after the relationship ends.',
+  },
+  {
+    column: 'illegal_product_notices.listing_id',
+    reason:
+      'A published notice outlives the listing it is about (Art. 32(2): six months), so the ' +
+      'listing may be deleted while the notice must stay. The notice snapshots the title and ' +
+      'the trader name instead of joining.',
+  },
   // Donated materials: owners, requesters and acting accounts are people or
   // organizations; current membership is read from Oxy on every action.
   { column: 'material_offers.owner_account_id', reason: OXY_ACCOUNT },

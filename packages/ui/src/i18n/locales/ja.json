@@ -1107,6 +1107,31 @@
         "confirm": "Peable で確認"
       },
       "setupUnavailable": "この環境ではまだ FairCoin の設定を開始できません。"
+    },
+    "sellerType": {
+      "trader": "事業者",
+      "private": "個人出品者",
+      "a11y": "販売者の種類：%{type}",
+      "privateNotice": "個人の出品者による販売です。14日間の撤回権や法定保証など、消費者の権利は適用されません。",
+      "privateNoticeLink": "購入者向け規約"
+    },
+    "traderIdentity": {
+      "heading": "販売者情報",
+      "legalName": "名称",
+      "tradeName": "屋号",
+      "address": "住所",
+      "phone": "電話番号",
+      "email": "メールアドレス",
+      "register": "商業登記",
+      "registerEntry": "%{registerName}、番号 %{registerNumber}",
+      "noRegister": "商業登記には登録されていません",
+      "safetyHeading": "製品の安全性",
+      "manufacturer": "製造業者",
+      "manufacturerContact": "製造業者の連絡先",
+      "euResponsiblePerson": "EU 域内の責任者",
+      "warnings": "警告",
+      "safetyInformation": "安全に関する情報",
+      "identifiers": "製品識別子"
     }
   }
 }

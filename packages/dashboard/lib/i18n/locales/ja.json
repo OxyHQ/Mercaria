@@ -1564,6 +1564,21 @@
       "video": "動画",
       "unavailable": "この動画を読み込めませんでした。",
       "title": "写真と動画"
+    },
+    "safety": {
+      "heading": "商品の安全情報",
+      "description": "購入者に出品ページで表示されます。事業者は、法律で求められる製造者、安全情報、識別子を記載する必要があります。",
+      "loadFailed": "商品の安全情報を読み込めませんでした",
+      "manufacturerNameLabel": "製造者名",
+      "manufacturerContactLabel": "製造者の連絡先（住所またはメール）",
+      "euResponsiblePersonLabel": "EU 域内の責任者（製造者が域外にある場合）",
+      "warningsLabel": "警告",
+      "safetyInformationLabel": "安全情報",
+      "identifiersLabel": "商品識別子（GTIN、型番、ロット。1 行に 1 つ）",
+      "identifiersRequired": "商品識別子を 1 つ以上追加してください",
+      "save": "安全情報を保存",
+      "saved": "商品の安全情報を保存しました",
+      "saveFailed": "商品の安全情報を保存できませんでした"
     }
   },
   "replenishment": {
@@ -2242,6 +2257,10 @@
       "exports": {
         "label": "データのエクスポート",
         "description": "注文・商品・顧客を CSV でダウンロード"
+      },
+      "trader": {
+        "label": "法的情報・事業者情報",
+        "description": "販売者としての情報。購入者に表示され、販売前に確認されます"
       }
     },
     "store": {
@@ -2280,7 +2299,75 @@
       "subtitle": "チェックアウトで適用される税率",
       "title": "税金"
     },
-    "title": "設定"
+    "title": "設定",
+    "trader": {
+      "documentTitle": "法的情報・事業者情報 | Wholesale by Mercaria",
+      "title": "法的情報・事業者情報",
+      "subtitle": "これらの情報は出品ページで購入者に表示されます。消費者に販売できるようになる前に、確認を行います。",
+      "loadFailed": "事業者情報を読み込めませんでした",
+      "status": {
+        "heading": "確認の状況",
+        "draft": "まだ提出されていません",
+        "pending": "確認待ち",
+        "verified": "確認済み",
+        "correctionRequested": "修正が必要です",
+        "suspended": "停止中",
+        "correctionDue": "%{date} までに修正を送信してください。送信がない場合、消費者への販売は停止されます。",
+        "suspendedBody": "消費者への販売は停止されています。legal@oxy.so までご連絡ください。",
+        "unverifiedNotice": "情報が確認されるまで、消費者への販売が停止されることがあります。"
+      },
+      "method": {
+        "officialDatabase": "公的データベース",
+        "supportingDocuments": "証明書類",
+        "eid": "電子識別",
+        "manualReview": "手動審査"
+      },
+      "result": {
+        "reliable": "信頼できる",
+        "unreliable": "信頼できない",
+        "inconclusive": "判定不能"
+      },
+      "verification": {
+        "summary": "%{date} に %{method} で確認しました。結果: %{result}。"
+      },
+      "missing": {
+        "heading": "未入力の項目",
+        "productComplianceCertified": "商品が EU 法に適合していることを証明してください",
+        "register": "商業登記の情報を追加するか、登記がないことを宣言してください",
+        "other": "必須情報の一部"
+      },
+      "legalNameLabel": "法的名称",
+      "tradeNameLabel": "屋号（任意）",
+      "addressHeading": "住所",
+      "line1Label": "住所 1 行目",
+      "line2Label": "住所 2 行目（任意）",
+      "cityLabel": "市区町村",
+      "regionLabel": "地域（任意）",
+      "postalCodeLabel": "郵便番号",
+      "countryLabel": "国コード（例: ES）",
+      "phoneLabel": "電話番号",
+      "emailLabel": "メールアドレス",
+      "idDocumentLabel": "身分証明書または eID の参照番号",
+      "idDocumentHelp": "スキャンではなく参照番号を入力してください。Mercaria は書類の画像を保存しません。",
+      "registerHeading": "商業登記",
+      "inRegisterLabel": "商業登記に登録されています",
+      "registerNameLabel": "登記簿の名称",
+      "registerNumberLabel": "登録番号",
+      "noRegisterHelp": "商業登記がない場合は、登記がないと宣言したことを記録します。",
+      "certifyLabel": "適用される EU 法の規則に適合する商品のみを提供することを証明します。",
+      "editAfterVerified": "確認後にこれらの情報を変更すると、再度確認に回されます。",
+      "save": "保存",
+      "submit": "確認のために提出",
+      "saved": "事業者情報を保存しました",
+      "saveFailed": "事業者情報を保存できませんでした",
+      "submitted": "確認のために提出しました",
+      "submitFailed": "提出できませんでした。不足している情報を入力して、もう一度お試しください",
+      "errors": {
+        "required": "必須です",
+        "country": "2 文字の国コードを使用してください",
+        "email": "有効なメールアドレスを入力してください"
+      }
+    }
   },
   "stores": {
     "create": {

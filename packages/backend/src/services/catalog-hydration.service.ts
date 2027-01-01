@@ -29,6 +29,7 @@
  * read in another is a wrong number, not a partial migration.
  */
 
+import { loadPublicSellerFacts, resolveSellerType } from './seller-compliance/public-identity.js';
 import type { OxyServices } from '@oxy.so/core';
 import type {
   CategoryTile,
@@ -276,6 +277,7 @@ function toSeller(
     username: oxyProfile?.username ?? oxyUserId,
     avatar: isOxyFileId(oxyProfile?.avatar) ? oxyProfile.avatar : null,
     isVerified: profile?.isVerified ?? false,
+    ...(profile?.legalType ? { sellerType: profile.legalType } : {}),
   };
   if (profile && profile.reviewCount > 0) {
     seller.rating = profile.rating;
@@ -633,9 +635,11 @@ export async function hydrateListings(
     ),
   ];
 
-  const [sellerProfileRows, storeDocs] = await Promise.all([
+  const [sellerProfileRows, storeDocs, sellerFacts] = await Promise.all([
     findSellerProfilesByUserIds(userOwnerIds),
     storeIds.length > 0 ? findStoresByIds(storeIds) : Promise.resolve([] as StoreRow[]),
+    // DSA Art. 31: who is selling, and the trader's safety facts, in the same page load.
+    loadPublicSellerFacts(userOwnerIds, storeIds, listingIds),
   ]);
 
   const sellerProfileByUser = new Map<string, SellerProfileRecord>();
@@ -808,6 +812,18 @@ export async function hydrateListings(
         max: { amount: listing.priceRangeMaxAmount, currency: listing.priceRangeMaxCurrency },
       };
     }
+
+    const ownerKey =
+      listing.ownerType === 'store' ? `store:${listing.storeId}` : `user:${listing.oxyUserId}`;
+    const sellerType = resolveSellerType(
+      listing.ownerType,
+      listing.oxyUserId ? sellerProfileByUser.get(listing.oxyUserId)?.legalType : undefined,
+    );
+    if (sellerType) dto.sellerType = sellerType;
+    const traderIdentity = sellerFacts.traderByOwnerKey.get(ownerKey);
+    if (traderIdentity) dto.trader = traderIdentity;
+    const traderSafety = sellerFacts.safetyByListingId.get(id);
+    if (traderSafety) dto.traderSafety = traderSafety;
 
     if (listing.ownerType === 'user' && listing.oxyUserId) {
       const oxyUserId = listing.oxyUserId;

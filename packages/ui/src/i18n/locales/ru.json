@@ -1121,6 +1121,31 @@
         "confirm": "Подтвердить в Peable"
       },
       "setupUnavailable": "Настройку FairCoin пока нельзя начать в этой установке."
+    },
+    "sellerType": {
+      "trader": "Профессиональный продавец",
+      "private": "Частный продавец",
+      "a11y": "Тип продавца: %{type}",
+      "privateNotice": "Продаётся частным продавцом. Права потребителей, такие как 14-дневное право на отказ от договора и законная гарантия, не применяются.",
+      "privateNoticeLink": "Условия для покупателей"
+    },
+    "traderIdentity": {
+      "heading": "Сведения о продавце",
+      "legalName": "Имя",
+      "tradeName": "Торговое наименование",
+      "address": "Адрес",
+      "phone": "Телефон",
+      "email": "Электронная почта",
+      "register": "Торговый реестр",
+      "registerEntry": "%{registerName}, № %{registerNumber}",
+      "noRegister": "Не внесён в торговый реестр",
+      "safetyHeading": "Безопасность товара",
+      "manufacturer": "Производитель",
+      "manufacturerContact": "Контакты производителя",
+      "euResponsiblePerson": "Ответственное лицо в ЕС",
+      "warnings": "Предупреждения",
+      "safetyInformation": "Информация о безопасности",
+      "identifiers": "Идентификаторы товара"
     }
   }
 }

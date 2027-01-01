@@ -18,7 +18,13 @@ import {
   type CheckoutPaymentStatus,
   type CheckoutResult,
 } from '@mercaria/shared-types';
-import { Text, CommercialDisclosure, commercialSellerLabel } from '@mercaria/ui';
+import {
+  Text,
+  CommercialDisclosure,
+  PrivateSellerNotice,
+  SellerTypeBadge,
+  commercialSellerLabel,
+} from '@mercaria/ui';
 import { DigitalSupplyConsent } from '@/components/checkout/CheckoutDestinationForm';
 import { fetchAddresses } from '@/lib/api/addresses';
 import { postCheckout } from '@/lib/api/checkout';
@@ -184,7 +190,16 @@ export function PrepareCartPayment({
         {selection.groups.map((group) => (
           <View key={group.sellerKey} className="gap-2">
             <Text className="font-semibold">{commercialSellerLabel(t, group.commercial)}</Text>
+            {/* Trader or private seller, beside the seller's name at the last step before
+                paying (DSA Art. 30; Omnibus Directive). Mercaria's own sales carry neither. */}
+            {group.commercial.mode === 'connected_marketplace' ? (
+              <SellerTypeBadge sellerType={group.vendor.sellerType} />
+            ) : null}
             <CommercialDisclosure presentation={group.commercial} showExplanations />
+            {group.commercial.mode === 'connected_marketplace' &&
+            group.vendor.sellerType === 'private' ? (
+              <PrivateSellerNotice />
+            ) : null}
           </View>
         ))}
         {actor && (addresses.isError || legacy.isError || profile.isError) ? (

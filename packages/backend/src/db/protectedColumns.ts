@@ -48,6 +48,12 @@
 import type { ProtectedColumnRegistry } from '@oxy.so/db/assert';
 
 export const PROTECTED_COLUMNS = {
+  /**
+   * The reference to a trader's identification document or eID (DSA Art. 30(1)(b)).
+   * The buyer-facing trader identity (name, address, contact, register) is public by
+   * Art. 31; the document reference and the verification trail are not.
+   */
+  trader_profiles: ['idDocumentRef'],
   material_offers: ['pickupInstructions'],
   /**
    * A POS walk-in's contact details. `customer.service` upserts these from what

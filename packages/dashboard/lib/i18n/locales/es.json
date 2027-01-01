@@ -1582,6 +1582,21 @@
       "video": "Vídeo",
       "unavailable": "No se pudo cargar este vídeo.",
       "title": "Fotos y vídeos"
+    },
+    "safety": {
+      "heading": "Información de seguridad del producto",
+      "description": "Los compradores la ven en tu anuncio. Los comerciantes deben indicar el fabricante, la información de seguridad y los identificadores que exige la ley.",
+      "loadFailed": "No se pudo cargar la información de seguridad del producto",
+      "manufacturerNameLabel": "Nombre del fabricante",
+      "manufacturerContactLabel": "Contacto del fabricante (dirección o correo electrónico)",
+      "euResponsiblePersonLabel": "Persona responsable en la UE (si el fabricante está fuera de ella)",
+      "warningsLabel": "Advertencias",
+      "safetyInformationLabel": "Información de seguridad",
+      "identifiersLabel": "Identificadores del producto (GTIN, modelo o lote, uno por línea)",
+      "identifiersRequired": "Añade al menos un identificador del producto",
+      "save": "Guardar información de seguridad",
+      "saved": "Información de seguridad del producto guardada",
+      "saveFailed": "No se pudo guardar la información de seguridad del producto"
     }
   },
   "replenishment": {
@@ -2263,6 +2278,10 @@
       "exports": {
         "label": "Exportar datos",
         "description": "Descarga tus pedidos, productos y clientes en CSV"
+      },
+      "trader": {
+        "label": "Información legal y de comerciante",
+        "description": "Quién eres como vendedor, visible para los compradores y verificado antes de vender"
       }
     },
     "store": {
@@ -2301,7 +2320,75 @@
       "subtitle": "Tipos impositivos aplicados al finalizar la compra",
       "title": "Impuestos"
     },
-    "title": "Ajustes"
+    "title": "Ajustes",
+    "trader": {
+      "documentTitle": "Información legal y de comerciante | Wholesale by Mercaria",
+      "title": "Información legal y de comerciante",
+      "subtitle": "Los compradores ven estos datos en tus anuncios. Los verificamos antes de que puedas vender a consumidores.",
+      "loadFailed": "No se pudo cargar tu información de comerciante",
+      "status": {
+        "heading": "Estado de la verificación",
+        "draft": "Aún no enviada",
+        "pending": "Pendiente de verificación",
+        "verified": "Verificada",
+        "correctionRequested": "Hay que corregir datos",
+        "suspended": "Suspendida",
+        "correctionDue": "Envía las correcciones antes del %{date} o se suspenderán las ventas a consumidores.",
+        "suspendedBody": "Las ventas a consumidores están suspendidas. Escribe a legal@oxy.so.",
+        "unverifiedNotice": "Mientras no se verifique tu información, se pueden suspender las ventas a consumidores."
+      },
+      "method": {
+        "officialDatabase": "una base de datos oficial",
+        "supportingDocuments": "documentos justificativos",
+        "eid": "identificación electrónica",
+        "manualReview": "una revisión manual"
+      },
+      "result": {
+        "reliable": "fiable",
+        "unreliable": "no fiable",
+        "inconclusive": "no concluyente"
+      },
+      "verification": {
+        "summary": "Comprobado con %{method} el %{date}. Resultado: %{result}."
+      },
+      "missing": {
+        "heading": "Aún falta",
+        "productComplianceCertified": "Certifica que tus productos cumplen el Derecho de la Unión",
+        "register": "Añade tu inscripción en el registro mercantil o declara que no tienes ninguna",
+        "other": "Alguna información obligatoria"
+      },
+      "legalNameLabel": "Denominación legal",
+      "tradeNameLabel": "Nombre comercial (opcional)",
+      "addressHeading": "Dirección",
+      "line1Label": "Dirección, línea 1",
+      "line2Label": "Dirección, línea 2 (opcional)",
+      "cityLabel": "Ciudad",
+      "regionLabel": "Región (opcional)",
+      "postalCodeLabel": "Código postal",
+      "countryLabel": "Código de país (por ejemplo, ES)",
+      "phoneLabel": "Número de teléfono",
+      "emailLabel": "Correo electrónico",
+      "idDocumentLabel": "Documento de identificación o referencia de eID",
+      "idDocumentHelp": "Indica la referencia, no una copia escaneada. Mercaria no guarda la imagen del documento.",
+      "registerHeading": "Registro mercantil",
+      "inRegisterLabel": "Estoy inscrito en un registro mercantil",
+      "registerNameLabel": "Nombre del registro",
+      "registerNumberLabel": "Número de inscripción",
+      "noRegisterHelp": "Si no tienes inscripción en un registro mercantil, guardamos que declaraste no tener ninguna.",
+      "certifyLabel": "Certifico que solo ofreceré productos que cumplan las normas aplicables del Derecho de la Unión.",
+      "editAfterVerified": "Si cambias estos datos después de la verificación, se enviarán de nuevo a verificar.",
+      "save": "Guardar",
+      "submit": "Enviar a verificar",
+      "saved": "Información de comerciante guardada",
+      "saveFailed": "No se pudo guardar tu información de comerciante",
+      "submitted": "Enviada a verificar",
+      "submitFailed": "No se pudo enviar: completa la información que falta e inténtalo de nuevo",
+      "errors": {
+        "required": "Obligatorio",
+        "country": "Usa un código de país de 2 letras",
+        "email": "Introduce un correo electrónico válido"
+      }
+    }
   },
   "stores": {
     "create": {

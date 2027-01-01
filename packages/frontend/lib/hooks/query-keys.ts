@@ -51,6 +51,13 @@ export const queryKeys = {
   addresses: {
     all: ['addresses'] as const,
   },
+  /** The signed-in seller's trader / private declaration, trader profile and product-safety facts (DSA Art. 30-31). */
+  sellerCompliance: {
+    all: ['seller', 'compliance'] as const,
+    declarations: ['seller', 'compliance', 'declarations'] as const,
+    listings: ['seller', 'compliance', 'listings'] as const,
+    safety: (listingId: string) => ['seller', 'compliance', 'safety', listingId] as const,
+  },
   /** The signed-in P2P seller's own Peable payment account. */
   sellerPayments: {
     all: ['seller', 'payments'] as const,

@@ -14,6 +14,11 @@ import type { ListingMedia } from './catalog-media';
 import type { Timestamps } from './common';
 import type { Money } from './money';
 import type { Seller } from './seller';
+import type {
+  ListingTraderSafetyInput,
+  PublicTraderIdentity,
+  SellerLegalType,
+} from './seller-compliance';
 import type { StoreSummary } from './product';
 import type { ProductVariantDTO } from './variant';
 import type { ProductBundleContents } from './product-page';
@@ -312,6 +317,15 @@ export interface ListingBundleRecommendation {
 export interface Listing extends Timestamps {
   /** Stable listing id. */
   id: string;
+  /**
+   * Trader or private seller, as the seller declared it (a store is always a trader).
+   * Absent only for an individual who has not declared yet.
+   */
+  sellerType?: SellerLegalType;
+  /** The trader's identity (DSA Art. 31), for a trader whose profile has been submitted. */
+  trader?: PublicTraderIdentity;
+  /** The trader's product-safety facts for this listing (DSA Art. 31; GPSR). */
+  traderSafety?: ListingTraderSafetyInput;
   /** Whether this listing is owned by a user or a store. */
   ownerType: ListingOwnerType;
   /** Short, human-readable title. */

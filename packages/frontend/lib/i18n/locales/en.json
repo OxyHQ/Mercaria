@@ -2152,6 +2152,106 @@
     "paidBody": "If a result is paid placement, it is labelled as such.",
     "howItWorksLink": "How ranking works"
   },
+  "sellerCompliance": {
+    "type": {
+      "trader": "Trader",
+      "private": "Private seller"
+    },
+    "declaration": {
+      "heading": "Are you a trader or a private seller?",
+      "intro": "Tell buyers who they are buying from. You can change this later in your seller information.",
+      "reprompt": "Your selling activity suggests you may be a trader. Please confirm whether you are a trader or a private seller.",
+      "current": "You are currently declared as: %{type}",
+      "trader": {
+        "title": "Trader",
+        "body": "I sell for my trade, business, craft or profession, or on behalf of one. Buyers get EU consumer rights such as the 14-day withdrawal right."
+      },
+      "private": {
+        "title": "Private seller",
+        "body": "I sell my own belongings outside any trade or business. Consumer rights such as the 14-day withdrawal right do not apply to my sales."
+      },
+      "regularNote": "If you sell regularly, or buy or make items to resell, you are a trader.",
+      "confirm": "Confirm",
+      "saveFailed": "We could not save your declaration. Please try again."
+    },
+    "screen": {
+      "documentTitle": "Seller information | Mercaria",
+      "heading": "Seller information",
+      "signIn": "Sign in to manage your seller information.",
+      "loadFailed": "We could not load your seller information. Please try again.",
+      "changeDeclaration": "Change my declaration",
+      "link": "Seller information"
+    },
+    "history": {
+      "heading": "Declaration history",
+      "entry": "%{type} · %{date} · Seller Terms version %{version}",
+      "empty": "You have not made a declaration yet."
+    },
+    "trader": {
+      "heading": "Trader details",
+      "intro": "Before you can offer items to consumers, we need to verify who you are. Buyers see your name, address and contact details on your listings.",
+      "statusLabel": "Verification status: %{status}",
+      "status": {
+        "draft": "Not submitted",
+        "pending": "Under review",
+        "verified": "Verified",
+        "correctionRequested": "Correction requested",
+        "suspended": "Suspended"
+      },
+      "correctionDue": "Please correct your details by %{date}, or selling to consumers will be suspended.",
+      "suspendedNotice": "Selling to consumers is suspended. Contact legal@oxy.so.",
+      "field": {
+        "legalName": "Legal name",
+        "tradeName": "Trade name (optional)",
+        "addressLine1": "Address line 1",
+        "addressLine2": "Address line 2 (optional)",
+        "city": "City",
+        "region": "Region (optional)",
+        "postalCode": "Postal code",
+        "country": "Country (2-letter code)",
+        "phone": "Phone",
+        "email": "Email",
+        "idDocumentRef": "ID document or eID reference",
+        "registerName": "Trade register name",
+        "registerNumber": "Registration number"
+      },
+      "noRegister": "I am not entered in a trade register",
+      "certify": "I confirm that I will only offer products that comply with the applicable rules of EU law.",
+      "missingHeading": "Still missing",
+      "missing": {
+        "productComplianceCertified": "Confirm the product-compliance statement.",
+        "register": "Enter your trade register details, or declare that you have none."
+      },
+      "save": "Save",
+      "submit": "Submit for verification",
+      "saved": "Saved.",
+      "saveFailed": "We could not save your details. Please check the fields and try again.",
+      "submitFailed": "We could not submit your details. Please check the fields marked as missing and try again."
+    },
+    "safety": {
+      "heading": "Product safety information",
+      "intro": "Traders must show who made a product and how to use it safely. Choose a listing to add or edit this information.",
+      "noListings": "You have no listings yet.",
+      "field": {
+        "manufacturerName": "Manufacturer name",
+        "manufacturerContact": "Manufacturer contact (address or email)",
+        "euResponsiblePerson": "Responsible person in the EU (optional)",
+        "warnings": "Warnings (optional)",
+        "safetyInformation": "Safety information (optional)",
+        "identifiers": "Product identifiers (GTIN, model, batch), separated by commas"
+      },
+      "save": "Save product safety information",
+      "saved": "Saved.",
+      "saveFailed": "We could not save the product safety information. Please try again."
+    },
+    "blocked": {
+      "declaration": "Tell us whether you are a trader or a private seller before you list an item.",
+      "reprompt": "Your selling activity suggests you may be a trader. Please confirm whether you are a trader or a private seller.",
+      "verification": "Traders must complete verification before offering items to consumers.",
+      "suspended": "Your ability to sell to consumers is suspended. Contact legal@oxy.so.",
+      "action": "Go to seller information"
+    }
+  },
   "priceTracker": {
     "title": "Price tracker",
     "documentTitle": "%{title} — Mercaria",

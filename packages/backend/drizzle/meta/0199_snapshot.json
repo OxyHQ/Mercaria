@@ -1,5 +1,5 @@
 {
-  "id": "59c6e689-7671-4180-9631-b566c434a401",
+  "id": "2c5f6035-111a-4032-a956-673803608b61",
   "prevId": "9032295f-304c-4045-8add-d3d568bcc3a3",
   "version": "7",
   "dialect": "postgresql",
@@ -8063,7 +8063,7 @@
         },
         "orders_payment_provider_check": {
           "name": "orders_payment_provider_check",
-          "value": "\"orders\".\"payment_provider\" in ('external', 'manual_pos', 'mock', 'peable', 'peable_direct', 'peable_faircoin')"
+          "value": "\"orders\".\"payment_provider\" in ('external', 'manual_pos', 'mock', 'peable', 'peable_faircoin')"
         },
         "orders_shipping_cost_shop_currency_check": {
           "name": "orders_shipping_cost_shop_currency_check",
@@ -8656,7 +8656,7 @@
         },
         "refunds_provider_check": {
           "name": "refunds_provider_check",
-          "value": "\"refunds\".\"provider\" in ('external', 'manual_pos', 'mock', 'peable', 'peable_direct', 'peable_faircoin')"
+          "value": "\"refunds\".\"provider\" in ('external', 'manual_pos', 'mock', 'peable', 'peable_faircoin')"
         },
         "refunds_provider_state_check": {
           "name": "refunds_provider_state_check",
@@ -9669,7 +9669,7 @@
       "checkConstraints": {
         "disputes_provider_check": {
           "name": "disputes_provider_check",
-          "value": "\"disputes\".\"provider\" in ('external', 'manual_pos', 'mock', 'peable', 'peable_direct', 'peable_faircoin')"
+          "value": "\"disputes\".\"provider\" in ('external', 'manual_pos', 'mock', 'peable', 'peable_faircoin')"
         },
         "disputes_status_check": {
           "name": "disputes_status_check",
@@ -9852,7 +9852,7 @@
       "checkConstraints": {
         "payment_attempts_provider_check": {
           "name": "payment_attempts_provider_check",
-          "value": "\"payment_attempts\".\"provider\" in ('external', 'manual_pos', 'mock', 'peable', 'peable_direct', 'peable_faircoin')"
+          "value": "\"payment_attempts\".\"provider\" in ('external', 'manual_pos', 'mock', 'peable', 'peable_faircoin')"
         },
         "payment_attempts_status_check": {
           "name": "payment_attempts_status_check",
@@ -10317,7 +10317,7 @@
       "checkConstraints": {
         "payment_provider_events_provider_check": {
           "name": "payment_provider_events_provider_check",
-          "value": "\"payment_provider_events\".\"provider\" in ('external', 'manual_pos', 'mock', 'peable', 'peable_direct', 'peable_faircoin')"
+          "value": "\"payment_provider_events\".\"provider\" in ('external', 'manual_pos', 'mock', 'peable', 'peable_faircoin')"
         },
         "payment_provider_events_status_check": {
           "name": "payment_provider_events_status_check",
@@ -10445,12 +10445,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "seller_key": {
-          "name": "seller_key",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
         "created_at": {
           "name": "created_at",
           "type": "timestamp with time zone",
@@ -10494,29 +10488,7 @@
             }
           ],
           "isUnique": true,
-          "where": "\"payments\".\"provider\" <> 'external' and \"payments\".\"seller_key\" is null",
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "payments_checkout_group_seller_key_key": {
-          "name": "payments_checkout_group_seller_key_key",
-          "columns": [
-            {
-              "expression": "checkout_group_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "seller_key",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "where": "\"payments\".\"seller_key\" is not null",
+          "where": "\"payments\".\"provider\" <> 'external'",
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -10609,11 +10581,7 @@
       "checkConstraints": {
         "payments_provider_check": {
           "name": "payments_provider_check",
-          "value": "\"payments\".\"provider\" in ('external', 'manual_pos', 'mock', 'peable', 'peable_direct', 'peable_faircoin')"
-        },
-        "payments_direct_seller_key_check": {
-          "name": "payments_direct_seller_key_check",
-          "value": "\"payments\".\"provider\" <> 'peable_direct' or \"payments\".\"seller_key\" is not null"
+          "value": "\"payments\".\"provider\" in ('external', 'manual_pos', 'mock', 'peable', 'peable_faircoin')"
         },
         "payments_status_check": {
           "name": "payments_status_check",
@@ -10788,7 +10756,7 @@
       "checkConstraints": {
         "payouts_provider_check": {
           "name": "payouts_provider_check",
-          "value": "\"payouts\".\"provider\" in ('external', 'manual_pos', 'mock', 'peable', 'peable_direct', 'peable_faircoin')"
+          "value": "\"payouts\".\"provider\" in ('external', 'manual_pos', 'mock', 'peable', 'peable_faircoin')"
         },
         "payouts_status_check": {
           "name": "payouts_status_check",
@@ -10974,12 +10942,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "terms_version": {
-          "name": "terms_version",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
         "created_at": {
           "name": "created_at",
           "type": "timestamp with time zone",
@@ -11094,7 +11056,7 @@
       "checkConstraints": {
         "provider_accounts_provider_check": {
           "name": "provider_accounts_provider_check",
-          "value": "\"provider_accounts\".\"provider\" in ('external', 'manual_pos', 'mock', 'peable', 'peable_direct', 'peable_faircoin')"
+          "value": "\"provider_accounts\".\"provider\" in ('external', 'manual_pos', 'mock', 'peable', 'peable_faircoin')"
         },
         "provider_accounts_owner_type_check": {
           "name": "provider_accounts_owner_type_check",
@@ -11352,7 +11314,7 @@
       "checkConstraints": {
         "transfers_provider_check": {
           "name": "transfers_provider_check",
-          "value": "\"transfers\".\"provider\" in ('external', 'manual_pos', 'mock', 'peable', 'peable_direct', 'peable_faircoin')"
+          "value": "\"transfers\".\"provider\" in ('external', 'manual_pos', 'mock', 'peable', 'peable_faircoin')"
         },
         "transfers_status_check": {
           "name": "transfers_status_check",
@@ -11487,7 +11449,7 @@
       "checkConstraints": {
         "order_fee_outcomes_method_check": {
           "name": "order_fee_outcomes_method_check",
-          "value": "\"order_fee_outcomes\".\"method\" in ('card', 'card_direct', 'faircoin')"
+          "value": "\"order_fee_outcomes\".\"method\" in ('card', 'faircoin')"
         },
         "order_fee_outcomes_fee_currency_check": {
           "name": "order_fee_outcomes_fee_currency_check",
@@ -12115,7 +12077,7 @@
         },
         "payment_discrepancies_provider_check": {
           "name": "payment_discrepancies_provider_check",
-          "value": "\"payment_discrepancies\".\"provider\" in ('external', 'manual_pos', 'mock', 'peable', 'peable_direct', 'peable_faircoin')"
+          "value": "\"payment_discrepancies\".\"provider\" in ('external', 'manual_pos', 'mock', 'peable', 'peable_faircoin')"
         },
         "payment_discrepancies_correlation_key_check": {
           "name": "payment_discrepancies_correlation_key_check",
@@ -15879,6 +15841,24 @@
           "primaryKey": false,
           "notNull": false
         },
+        "legal_type": {
+          "name": "legal_type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "legal_type_declared_at": {
+          "name": "legal_type_declared_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "reprompt_required_at": {
+          "name": "reprompt_required_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
         "created_at": {
           "name": "created_at",
           "type": "timestamp with time zone",
@@ -15915,7 +15895,12 @@
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
-      "checkConstraints": {},
+      "checkConstraints": {
+        "seller_profiles_legal_type_check": {
+          "name": "seller_profiles_legal_type_check",
+          "value": "\"seller_profiles\".\"legal_type\" in ('trader', 'private')"
+        }
+      },
       "isRLSEnabled": false
     },
     "public.user_preferences": {
@@ -82852,6 +82837,731 @@
         "seller_listing_drafts_published_check": {
           "name": "seller_listing_drafts_published_check",
           "value": "(\"seller_listing_drafts\".\"status\" = 'published') = (\"seller_listing_drafts\".\"published_at\" is not null)"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.illegal_product_notices": {
+      "name": "illegal_product_notices",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "listing_id": {
+          "name": "listing_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "product_title": {
+          "name": "product_title",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "trader_name": {
+          "name": "trader_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "reason": {
+          "name": "reason",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "redress": {
+          "name": "redress",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "buyers_found": {
+          "name": "buyers_found",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "buyers_notified": {
+          "name": "buyers_notified",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "operator_oxy_user_id": {
+          "name": "operator_oxy_user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "published_at": {
+          "name": "published_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "expires_at": {
+          "name": "expires_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "date_trunc('milliseconds', now())"
+        }
+      },
+      "indexes": {
+        "illegal_product_notices_expires_at_idx": {
+          "name": "illegal_product_notices_expires_at_idx",
+          "columns": [
+            {
+              "expression": "expires_at",
+              "isExpression": false,
+              "asc": false,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "illegal_product_notices_listing_id_idx": {
+          "name": "illegal_product_notices_listing_id_idx",
+          "columns": [
+            {
+              "expression": "listing_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "illegal_product_notices_counts_check": {
+          "name": "illegal_product_notices_counts_check",
+          "value": "\"illegal_product_notices\".\"buyers_found\" >= \"illegal_product_notices\".\"buyers_notified\" and \"illegal_product_notices\".\"buyers_notified\" >= 0"
+        },
+        "illegal_product_notices_window_check": {
+          "name": "illegal_product_notices_window_check",
+          "value": "\"illegal_product_notices\".\"expires_at\" > \"illegal_product_notices\".\"published_at\""
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.listing_trader_safety": {
+      "name": "listing_trader_safety",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "listing_id": {
+          "name": "listing_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "manufacturer_name": {
+          "name": "manufacturer_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "manufacturer_contact": {
+          "name": "manufacturer_contact",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "eu_responsible_person": {
+          "name": "eu_responsible_person",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "warnings": {
+          "name": "warnings",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "safety_information": {
+          "name": "safety_information",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "product_identifiers": {
+          "name": "product_identifiers",
+          "type": "text[]",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "date_trunc('milliseconds', now())"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "date_trunc('milliseconds', now())"
+        }
+      },
+      "indexes": {
+        "listing_trader_safety_listing_id_key": {
+          "name": "listing_trader_safety_listing_id_key",
+          "columns": [
+            {
+              "expression": "listing_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "listing_trader_safety_listing_id_listings_id_fk": {
+          "name": "listing_trader_safety_listing_id_listings_id_fk",
+          "tableFrom": "listing_trader_safety",
+          "tableTo": "listings",
+          "columnsFrom": [
+            "listing_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "listing_trader_safety_identifiers_present_check": {
+          "name": "listing_trader_safety_identifiers_present_check",
+          "value": "array_length(\"listing_trader_safety\".\"product_identifiers\", 1) >= 1"
+        },
+        "listing_trader_safety_text_length_check": {
+          "name": "listing_trader_safety_text_length_check",
+          "value": "length(\"listing_trader_safety\".\"manufacturer_name\") <= 500\n        and length(\"listing_trader_safety\".\"manufacturer_contact\") <= 500\n        and (\"listing_trader_safety\".\"warnings\" is null or length(\"listing_trader_safety\".\"warnings\") <= 4000)\n        and (\"listing_trader_safety\".\"safety_information\" is null or length(\"listing_trader_safety\".\"safety_information\") <= 4000)"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.seller_type_declarations": {
+      "name": "seller_type_declarations",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "oxy_user_id": {
+          "name": "oxy_user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "seller_type": {
+          "name": "seller_type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "previous_type": {
+          "name": "previous_type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "source": {
+          "name": "source",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "terms_version": {
+          "name": "terms_version",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "actor_oxy_user_id": {
+          "name": "actor_oxy_user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "date_trunc('milliseconds', now())"
+        }
+      },
+      "indexes": {
+        "seller_type_declarations_user_created_at_idx": {
+          "name": "seller_type_declarations_user_created_at_idx",
+          "columns": [
+            {
+              "expression": "oxy_user_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": false,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "seller_type_declarations_seller_type_check": {
+          "name": "seller_type_declarations_seller_type_check",
+          "value": "\"seller_type_declarations\".\"seller_type\" in ('trader', 'private')"
+        },
+        "seller_type_declarations_previous_type_check": {
+          "name": "seller_type_declarations_previous_type_check",
+          "value": "\"seller_type_declarations\".\"previous_type\" in ('trader', 'private')"
+        },
+        "seller_type_declarations_source_check": {
+          "name": "seller_type_declarations_source_check",
+          "value": "\"seller_type_declarations\".\"source\" in ('first_listing', 'settings', 'reprompt', 'operator')"
+        },
+        "seller_type_declarations_operator_actor_check": {
+          "name": "seller_type_declarations_operator_actor_check",
+          "value": "(\"seller_type_declarations\".\"source\" = 'operator') = (\"seller_type_declarations\".\"actor_oxy_user_id\" is not null)"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.trader_profiles": {
+      "name": "trader_profiles",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "owner_type": {
+          "name": "owner_type",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "owner_id": {
+          "name": "owner_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'draft'"
+        },
+        "legal_name": {
+          "name": "legal_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "trade_name": {
+          "name": "trade_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "address_line1": {
+          "name": "address_line1",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "address_line2": {
+          "name": "address_line2",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "address_city": {
+          "name": "address_city",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "address_region": {
+          "name": "address_region",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "address_postal_code": {
+          "name": "address_postal_code",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "address_country": {
+          "name": "address_country",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "phone": {
+          "name": "phone",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "email": {
+          "name": "email",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "id_document_ref": {
+          "name": "id_document_ref",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "register_name": {
+          "name": "register_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "register_number": {
+          "name": "register_number",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "no_register_declared": {
+          "name": "no_register_declared",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "product_compliance_certified_at": {
+          "name": "product_compliance_certified_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "verification_method": {
+          "name": "verification_method",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "verification_result": {
+          "name": "verification_result",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "verified_at": {
+          "name": "verified_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "correction_due_at": {
+          "name": "correction_due_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "relationship_ended_at": {
+          "name": "relationship_ended_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "retain_until": {
+          "name": "retain_until",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "date_trunc('milliseconds', now())"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "date_trunc('milliseconds', now())"
+        }
+      },
+      "indexes": {
+        "trader_profiles_owner_key": {
+          "name": "trader_profiles_owner_key",
+          "columns": [
+            {
+              "expression": "owner_type",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "owner_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "trader_profiles_status_updated_at_idx": {
+          "name": "trader_profiles_status_updated_at_idx",
+          "columns": [
+            {
+              "expression": "status",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "updated_at",
+              "isExpression": false,
+              "asc": false,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "trader_profiles_owner_type_check": {
+          "name": "trader_profiles_owner_type_check",
+          "value": "\"trader_profiles\".\"owner_type\" in ('user', 'store')"
+        },
+        "trader_profiles_status_check": {
+          "name": "trader_profiles_status_check",
+          "value": "\"trader_profiles\".\"status\" in ('draft', 'pending', 'verified', 'correction_requested', 'suspended')"
+        },
+        "trader_profiles_verification_method_check": {
+          "name": "trader_profiles_verification_method_check",
+          "value": "\"trader_profiles\".\"verification_method\" in ('official_database', 'supporting_documents', 'eid', 'manual_review')"
+        },
+        "trader_profiles_verification_result_check": {
+          "name": "trader_profiles_verification_result_check",
+          "value": "\"trader_profiles\".\"verification_result\" in ('reliable', 'unreliable', 'inconclusive')"
+        },
+        "trader_profiles_register_check": {
+          "name": "trader_profiles_register_check",
+          "value": "(\"trader_profiles\".\"no_register_declared\" and \"trader_profiles\".\"register_name\" is null and \"trader_profiles\".\"register_number\" is null)\n        or (not \"trader_profiles\".\"no_register_declared\" and \"trader_profiles\".\"register_name\" is not null and \"trader_profiles\".\"register_number\" is not null)\n        or (not \"trader_profiles\".\"no_register_declared\" and \"trader_profiles\".\"register_name\" is null and \"trader_profiles\".\"register_number\" is null)"
+        },
+        "trader_profiles_verification_trio_check": {
+          "name": "trader_profiles_verification_trio_check",
+          "value": "(\"trader_profiles\".\"verification_method\" is null) = (\"trader_profiles\".\"verification_result\" is null)\n        and (\"trader_profiles\".\"verification_method\" is null) = (\"trader_profiles\".\"verified_at\" is null)"
+        },
+        "trader_profiles_verified_reliable_check": {
+          "name": "trader_profiles_verified_reliable_check",
+          "value": "\"trader_profiles\".\"status\" <> 'verified' or \"trader_profiles\".\"verification_result\" = 'reliable'"
+        },
+        "trader_profiles_retention_check": {
+          "name": "trader_profiles_retention_check",
+          "value": "(\"trader_profiles\".\"relationship_ended_at\" is null) = (\"trader_profiles\".\"retain_until\" is null)"
+        },
+        "trader_profiles_text_length_check": {
+          "name": "trader_profiles_text_length_check",
+          "value": "length(\"trader_profiles\".\"legal_name\") <= 500\n        and length(\"trader_profiles\".\"phone\") <= 500\n        and length(\"trader_profiles\".\"email\") <= 500"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.trader_verification_events": {
+      "name": "trader_verification_events",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "trader_profile_id": {
+          "name": "trader_profile_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "kind": {
+          "name": "kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "actor_kind": {
+          "name": "actor_kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "actor_oxy_user_id": {
+          "name": "actor_oxy_user_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "method": {
+          "name": "method",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "result": {
+          "name": "result",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "detail": {
+          "name": "detail",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "date_trunc('milliseconds', now())"
+        }
+      },
+      "indexes": {
+        "trader_verification_events_profile_created_at_idx": {
+          "name": "trader_verification_events_profile_created_at_idx",
+          "columns": [
+            {
+              "expression": "trader_profile_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": false,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "trader_verification_events_trader_profile_id_trader_profiles_id_fk": {
+          "name": "trader_verification_events_trader_profile_id_trader_profiles_id_fk",
+          "tableFrom": "trader_verification_events",
+          "tableTo": "trader_profiles",
+          "columnsFrom": [
+            "trader_profile_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "restrict",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "trader_verification_events_kind_check": {
+          "name": "trader_verification_events_kind_check",
+          "value": "\"trader_verification_events\".\"kind\" in ('submitted', 'verified', 'correction_requested', 'corrected', 'suspended', 'reinstated', 'relationship_ended')"
+        },
+        "trader_verification_events_actor_kind_check": {
+          "name": "trader_verification_events_actor_kind_check",
+          "value": "\"trader_verification_events\".\"actor_kind\" in ('seller', 'operator', 'system')"
+        },
+        "trader_verification_events_method_check": {
+          "name": "trader_verification_events_method_check",
+          "value": "\"trader_verification_events\".\"method\" in ('official_database', 'supporting_documents', 'eid', 'manual_review')"
+        },
+        "trader_verification_events_result_check": {
+          "name": "trader_verification_events_result_check",
+          "value": "\"trader_verification_events\".\"result\" in ('reliable', 'unreliable', 'inconclusive')"
+        },
+        "trader_verification_events_detail_length_check": {
+          "name": "trader_verification_events_detail_length_check",
+          "value": "\"trader_verification_events\".\"detail\" is null or length(\"trader_verification_events\".\"detail\") <= 4000"
         }
       },
       "isRLSEnabled": false

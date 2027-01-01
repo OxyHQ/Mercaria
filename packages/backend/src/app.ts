@@ -99,6 +99,7 @@ import internalOfferFreshnessRouter from './routes/internal-offer-freshness.js';
 import offerComparisonRouter from './routes/offer-comparison.js';
 import comparisonRouter from './routes/comparison.js';
 import internalRankingRouter from './routes/internal-ranking.js';
+import internalComplianceRouter from './routes/internal-compliance.js';
 import internalFeedImportsRouter from './routes/internal-feed-imports.js';
 import internalEbayRouter from './routes/internal-ebay.js';
 import internalAwinRouter from './routes/internal-awin.js';
@@ -990,6 +991,7 @@ export function createApp({ traffic }: { traffic?: EcosystemTraffic } = {}): exp
    * publication impossible.
    */
   app.use('/internal/ranking', internalRankingRouter);
+  app.use('/internal/compliance', internalComplianceRouter);
   /**
    * The feed importer's operator surface (#63), on the SAME key and
    * mounted while `FEED_IMPORT_ENABLED` is off — for `/internal/backfill`'s

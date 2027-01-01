@@ -1114,6 +1114,31 @@
         "confirm": "Confirma a Peable"
       },
       "setupUnavailable": "La configuració de FairCoin encara no es pot iniciar en aquesta instal·lació."
+    },
+    "sellerType": {
+      "trader": "Comerciant",
+      "private": "Venedor particular",
+      "a11y": "Tipus de venedor: %{type}",
+      "privateNotice": "Venut per un venedor particular. Els drets dels consumidors, com el dret de desistiment de 14 dies i la garantia legal, no s'apliquen.",
+      "privateNoticeLink": "Condicions per a compradors"
+    },
+    "traderIdentity": {
+      "heading": "Informació del venedor",
+      "legalName": "Nom",
+      "tradeName": "Nom comercial",
+      "address": "Adreça",
+      "phone": "Telèfon",
+      "email": "Correu electrònic",
+      "register": "Registre mercantil",
+      "registerEntry": "%{registerName}, núm. %{registerNumber}",
+      "noRegister": "No inscrit en un registre mercantil",
+      "safetyHeading": "Seguretat del producte",
+      "manufacturer": "Fabricant",
+      "manufacturerContact": "Contacte del fabricant",
+      "euResponsiblePerson": "Persona responsable a la UE",
+      "warnings": "Advertiments",
+      "safetyInformation": "Informació de seguretat",
+      "identifiers": "Identificadors del producte"
     }
   }
 }

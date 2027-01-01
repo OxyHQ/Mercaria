@@ -275,6 +275,8 @@ function toStoreVendor(store: StoreRow): CartVendor {
     brandColor: store.brandColor,
     rating: store.rating,
     reviewCount: store.reviewCount,
+    // A store is a trader by definition (DSA Art. 30; Omnibus Directive).
+    sellerType: 'trader',
   };
   if (store.logoFileId) {
     vendor.logoUrl = resolveMedia(store.logoFileId);
@@ -298,6 +300,7 @@ function toSellerVendor(
     id: oxyUserId,
     username: oxyProfile?.username ?? oxyUserId,
     name: oxyProfile?.displayName ?? oxyUserId,
+    ...(profile?.legalType ? { sellerType: profile.legalType } : {}),
   };
   if (oxyProfile?.avatar) {
     vendor.logoUrl = resolveMedia(oxyProfile.avatar);

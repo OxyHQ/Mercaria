@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { Link } from 'expo-router';
 import { Pressable, View } from 'react-native';
 import { Field } from '@oxy.so/bloom/field';
 import { Loading } from '@oxy.so/bloom/loading';
@@ -10,6 +11,8 @@ import { Text, formatDateTime } from '@mercaria/ui';
 import type { SellerDraftEntryPath } from '@mercaria/shared-types';
 import { ScreenShell } from '@/components/shell/ScreenShell';
 import { SellerFeeTermsNotice } from '@/components/settings/seller-fee-terms';
+import { SellerDeclarationForm } from '@/components/seller-compliance/SellerDeclarationForm';
+import { useSellerCompliance } from '@/lib/hooks/use-seller-compliance';
 import { useTranslation } from '@/lib/i18n';
 import {
   useMatchCandidates,
@@ -58,6 +61,13 @@ export default function SellIndexScreen() {
   const [query, setQuery] = useState('');
   const [scanned, setScanned] = useState('');
 
+  const compliance = useSellerCompliance();
+  // A seller who has not said whether they are a trader or a private seller (or who is
+  // asked to say it again) declares BEFORE anything else: a draft started now could not
+  // be published, and arriving from a product page starts one automatically.
+  const needsDeclaration =
+    compliance.data !== undefined &&
+    (compliance.data.sellerType === null || compliance.data.repromptRequired);
   const start = useStartSellerDraft();
   const drafts = useSellerDrafts();
   const candidates = useMatchCandidates(
@@ -67,7 +77,16 @@ export default function SellIndexScreen() {
   const arrivedFromProduct = Boolean(params.canonicalProductId);
 
   useEffect(() => {
-    if (!isAuthenticated || !arrivedFromProduct || start.isPending || start.isSuccess) return;
+    if (
+      !isAuthenticated ||
+      !arrivedFromProduct ||
+      needsDeclaration ||
+      compliance.isPending ||
+      start.isPending ||
+      start.isSuccess
+    ) {
+      return;
+    }
     start.mutate(
       {
         clientDraftKey,
@@ -80,6 +99,8 @@ export default function SellIndexScreen() {
   }, [
     isAuthenticated,
     arrivedFromProduct,
+    needsDeclaration,
+    compliance.isPending,
     clientDraftKey,
     params.canonicalProductId,
     params.canonicalVariantId,
@@ -120,6 +141,16 @@ export default function SellIndexScreen() {
 
         {/* The marketplace fee, before the first card sale (ADR 0018 D3). */}
         <SellerFeeTermsNotice />
+
+        {needsDeclaration && compliance.data ? (
+          <SellerDeclarationForm
+            current={compliance.data.sellerType}
+            reprompt={compliance.data.repromptRequired}
+          />
+        ) : null}
+        <Link href="/sell/compliance" accessibilityRole="link" className="self-start underline">
+          <Text className="text-sm text-muted-foreground">{t('sellerCompliance.screen.link')}</Text>
+        </Link>
 
         {arrivedFromProduct ? (
           <View className="flex-row items-center gap-3">

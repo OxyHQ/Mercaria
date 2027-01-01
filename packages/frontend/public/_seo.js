@@ -59,6 +59,7 @@ export const APP_ROUTES = [
   '/search',
   '/sell',
   '/sell/:draftId',
+  '/sell/compliance',
   '/sellers/:oxyUserId',
   '/settings',
   '/settings/addresses',

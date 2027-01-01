@@ -27,3 +27,15 @@ export function PriceTrackerNoticeLink({ className }: { className?: string }) {
     </Link>
   );
 }
+
+/** The seller's own information screen (declaration, trader details, tax, statements of reasons). */
+export function SellerInformationLink({ className }: { className?: string }) {
+  const { t } = useTranslation();
+  return (
+    <Link href="/sell/compliance" accessibilityRole="link" className={className ?? 'underline'}>
+      <Text className="text-shop-caption text-text-secondary">
+        {t('sellerCompliance.screen.link')}
+      </Text>
+    </Link>
+  );
+}

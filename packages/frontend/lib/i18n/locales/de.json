@@ -2152,6 +2152,106 @@
     "paidBody": "Ist ein Ergebnis eine bezahlte Platzierung, ist es entsprechend gekennzeichnet.",
     "howItWorksLink": "So funktioniert das Ranking"
   },
+  "sellerCompliance": {
+    "type": {
+      "trader": "Gewerblicher Verkäufer",
+      "private": "Privater Verkäufer"
+    },
+    "declaration": {
+      "heading": "Bist du gewerblicher oder privater Verkäufer?",
+      "intro": "Sag Käufern, von wem sie kaufen. Du kannst das später in deinen Verkäuferangaben ändern.",
+      "reprompt": "Deine Verkaufsaktivität deutet darauf hin, dass du gewerblich handeln könntest. Bitte bestätige, ob du gewerblicher oder privater Verkäufer bist.",
+      "current": "Du bist derzeit angegeben als: %{type}",
+      "trader": {
+        "title": "Gewerblicher Verkäufer",
+        "body": "Ich verkaufe im Rahmen meines Gewerbes, Geschäfts, Handwerks oder Berufs oder im Auftrag eines solchen. Käufer haben EU-Verbraucherrechte wie das 14-tägige Widerrufsrecht."
+      },
+      "private": {
+        "title": "Privater Verkäufer",
+        "body": "Ich verkaufe meine eigenen Sachen außerhalb jeder gewerblichen Tätigkeit. Verbraucherrechte wie das 14-tägige Widerrufsrecht gelten für meine Verkäufe nicht."
+      },
+      "regularNote": "Wenn du regelmäßig verkaufst oder Artikel zum Weiterverkauf kaufst oder herstellst, bist du gewerblicher Verkäufer.",
+      "confirm": "Bestätigen",
+      "saveFailed": "Wir konnten deine Angabe nicht speichern. Bitte versuche es erneut."
+    },
+    "screen": {
+      "documentTitle": "Verkäuferangaben | Mercaria",
+      "heading": "Verkäuferangaben",
+      "signIn": "Melde dich an, um deine Verkäuferangaben zu verwalten.",
+      "loadFailed": "Wir konnten deine Verkäuferangaben nicht laden. Bitte versuche es erneut.",
+      "changeDeclaration": "Meine Angabe ändern",
+      "link": "Verkäuferangaben"
+    },
+    "history": {
+      "heading": "Verlauf der Angaben",
+      "entry": "%{type} · %{date} · Verkäuferbedingungen, Version %{version}",
+      "empty": "Du hast noch keine Angabe gemacht."
+    },
+    "trader": {
+      "heading": "Angaben als gewerblicher Verkäufer",
+      "intro": "Bevor du Verbrauchern Artikel anbieten kannst, müssen wir prüfen, wer du bist. Käufer sehen deinen Namen, deine Adresse und deine Kontaktdaten in deinen Anzeigen.",
+      "statusLabel": "Prüfstatus: %{status}",
+      "status": {
+        "draft": "Nicht eingereicht",
+        "pending": "In Prüfung",
+        "verified": "Geprüft",
+        "correctionRequested": "Korrektur angefordert",
+        "suspended": "Gesperrt"
+      },
+      "correctionDue": "Bitte korrigiere deine Angaben bis zum %{date}, sonst wird der Verkauf an Verbraucher gesperrt.",
+      "suspendedNotice": "Der Verkauf an Verbraucher ist gesperrt. Schreibe an legal@oxy.so.",
+      "field": {
+        "legalName": "Firmenname / Name",
+        "tradeName": "Handelsname (optional)",
+        "addressLine1": "Adresszeile 1",
+        "addressLine2": "Adresszeile 2 (optional)",
+        "city": "Stadt",
+        "region": "Region (optional)",
+        "postalCode": "Postleitzahl",
+        "country": "Land (2-Buchstaben-Code)",
+        "phone": "Telefon",
+        "email": "E-Mail",
+        "idDocumentRef": "Ausweisdokument oder eID-Referenz",
+        "registerName": "Name des Handelsregisters",
+        "registerNumber": "Registernummer"
+      },
+      "noRegister": "Ich bin in keinem Handelsregister eingetragen",
+      "certify": "Ich bestätige, dass ich nur Produkte anbiete, die den geltenden Vorschriften des EU-Rechts entsprechen.",
+      "missingHeading": "Noch offen",
+      "missing": {
+        "productComplianceCertified": "Bestätige die Erklärung zur Produktkonformität.",
+        "register": "Gib deine Handelsregisterdaten ein oder erkläre, dass du keine hast."
+      },
+      "save": "Speichern",
+      "submit": "Zur Prüfung einreichen",
+      "saved": "Gespeichert.",
+      "saveFailed": "Wir konnten deine Angaben nicht speichern. Bitte prüfe die Felder und versuche es erneut.",
+      "submitFailed": "Wir konnten deine Angaben nicht einreichen. Bitte prüfe die als fehlend markierten Felder und versuche es erneut."
+    },
+    "safety": {
+      "heading": "Produktsicherheitsangaben",
+      "intro": "Gewerbliche Verkäufer müssen angeben, wer ein Produkt hergestellt hat und wie man es sicher verwendet. Wähle eine Anzeige, um diese Angaben hinzuzufügen oder zu bearbeiten.",
+      "noListings": "Du hast noch keine Anzeigen.",
+      "field": {
+        "manufacturerName": "Name des Herstellers",
+        "manufacturerContact": "Kontakt des Herstellers (Adresse oder E-Mail)",
+        "euResponsiblePerson": "Verantwortliche Person in der EU (optional)",
+        "warnings": "Warnhinweise (optional)",
+        "safetyInformation": "Sicherheitsinformationen (optional)",
+        "identifiers": "Produktkennungen (GTIN, Modell, Charge), durch Kommas getrennt"
+      },
+      "save": "Produktsicherheitsangaben speichern",
+      "saved": "Gespeichert.",
+      "saveFailed": "Wir konnten die Produktsicherheitsangaben nicht speichern. Bitte versuche es erneut."
+    },
+    "blocked": {
+      "declaration": "Sag uns, ob du gewerblicher oder privater Verkäufer bist, bevor du einen Artikel einstellst.",
+      "reprompt": "Deine Verkaufsaktivität deutet darauf hin, dass du gewerblich handeln könntest. Bitte bestätige, ob du gewerblicher oder privater Verkäufer bist.",
+      "verification": "Gewerbliche Verkäufer müssen die Prüfung abschließen, bevor sie Verbrauchern Artikel anbieten.",
+      "suspended": "Dein Verkauf an Verbraucher ist gesperrt. Schreibe an legal@oxy.so.",
+      "action": "Zu den Verkäuferangaben"
+    }
+  },
   "priceTracker": {
     "title": "Preisverlauf",
     "documentTitle": "%{title} — Mercaria",
