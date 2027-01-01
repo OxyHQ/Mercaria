@@ -1773,7 +1773,8 @@
         "terms": "Условия",
         "sourceCode": "Исходный код",
         "buyerTerms": "Условия для покупателей",
-        "sellerTerms": "Условия для продавцов"
+        "sellerTerms": "Условия для продавцов",
+        "priceTrackerNotice": "Уведомление о сравнении цен"
       },
       "madeBy": "Mercaria — продукт компании %{maker}."
     },

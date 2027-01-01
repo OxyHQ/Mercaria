@@ -1756,7 +1756,8 @@
         "terms": "Términos",
         "sourceCode": "Código fuente",
         "buyerTerms": "Condiciones para compradores",
-        "sellerTerms": "Condiciones para vendedores"
+        "sellerTerms": "Condiciones para vendedores",
+        "priceTrackerNotice": "Aviso del comparador de precios"
       },
       "madeBy": "Mercaria es un producto de %{maker}."
     },

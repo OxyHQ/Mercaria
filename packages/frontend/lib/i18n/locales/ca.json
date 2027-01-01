@@ -1756,7 +1756,8 @@
         "terms": "Termes",
         "sourceCode": "Codi font",
         "buyerTerms": "Condicions per a compradors",
-        "sellerTerms": "Condicions per a venedors"
+        "sellerTerms": "Condicions per a venedors",
+        "priceTrackerNotice": "Avís del comparador de preus"
       },
       "madeBy": "Mercaria és un producte de %{maker}."
     },

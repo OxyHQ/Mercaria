@@ -1739,7 +1739,8 @@
         "terms": "AGB",
         "sourceCode": "Quellcode",
         "buyerTerms": "Käuferbedingungen",
-        "sellerTerms": "Verkäuferbedingungen"
+        "sellerTerms": "Verkäuferbedingungen",
+        "priceTrackerNotice": "Hinweis zum Preisvergleich"
       },
       "madeBy": "Mercaria ist ein Produkt von %{maker}."
     },

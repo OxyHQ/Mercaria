@@ -1738,7 +1738,8 @@
         "terms": "条款",
         "sourceCode": "源代码",
         "buyerTerms": "买家条款",
-        "sellerTerms": "卖家条款"
+        "sellerTerms": "卖家条款",
+        "priceTrackerNotice": "价格追踪说明"
       },
       "madeBy": "Mercaria 由 %{maker} 打造。"
     },

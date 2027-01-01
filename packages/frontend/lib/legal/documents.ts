@@ -1,6 +1,9 @@
 import { BUYER_TERMS_CA } from './buyer-terms.ca';
 import { BUYER_TERMS_EN } from './buyer-terms.en';
 import { BUYER_TERMS_ES } from './buyer-terms.es';
+import { PRICE_TRACKER_NOTICE_CA } from './price-tracker-notice.ca';
+import { PRICE_TRACKER_NOTICE_EN } from './price-tracker-notice.en';
+import { PRICE_TRACKER_NOTICE_ES } from './price-tracker-notice.es';
 import { SELLER_TERMS_CA } from './seller-terms.ca';
 import { SELLER_TERMS_EN } from './seller-terms.en';
 import { SELLER_TERMS_ES } from './seller-terms.es';
@@ -20,7 +23,7 @@ import { SELLER_TERMS_ES } from './seller-terms.es';
  * Adding a language is adding its text here; changing a text is a legal change
  * and bumps `version`.
  */
-export type LegalDocumentId = 'buyer-terms' | 'seller-terms';
+export type LegalDocumentId = 'buyer-terms' | 'seller-terms' | 'price-tracker-notice';
 
 /** The language a document falls back to, and the one that prevails in a conflict. */
 export const LEGAL_FALLBACK_LANGUAGE = 'en';
@@ -40,6 +43,14 @@ export const LEGAL_DOCUMENTS: Readonly<Record<LegalDocumentId, LegalDocumentSour
   'seller-terms': {
     version: '0.1',
     texts: { en: SELLER_TERMS_EN, es: SELLER_TERMS_ES, ca: SELLER_TERMS_CA },
+  },
+  'price-tracker-notice': {
+    version: '0.1',
+    texts: {
+      en: PRICE_TRACKER_NOTICE_EN,
+      es: PRICE_TRACKER_NOTICE_ES,
+      ca: PRICE_TRACKER_NOTICE_CA,
+    },
   },
 };
 

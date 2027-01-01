@@ -1739,7 +1739,8 @@
         "terms": "Terms",
         "sourceCode": "Source code",
         "buyerTerms": "Buyer Terms",
-        "sellerTerms": "Seller Terms"
+        "sellerTerms": "Seller Terms",
+        "priceTrackerNotice": "Price Tracker Notice"
       },
       "madeBy": "Mercaria is made by %{maker}."
     },

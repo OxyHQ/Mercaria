@@ -1738,7 +1738,8 @@
         "terms": "利用規約",
         "sourceCode": "ソースコード",
         "buyerTerms": "購入者向け規約",
-        "sellerTerms": "販売者向け規約"
+        "sellerTerms": "販売者向け規約",
+        "priceTrackerNotice": "価格トラッカーに関するお知らせ"
       },
       "madeBy": "Mercaria は %{maker} が提供しています。"
     },

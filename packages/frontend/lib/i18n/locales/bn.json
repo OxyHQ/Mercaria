@@ -1739,7 +1739,8 @@
         "terms": "শর্তাবলি",
         "sourceCode": "সোর্স কোড",
         "buyerTerms": "ক্রেতার শর্তাবলী",
-        "sellerTerms": "বিক্রেতার শর্তাবলী"
+        "sellerTerms": "বিক্রেতার শর্তাবলী",
+        "priceTrackerNotice": "মূল্য ট্র্যাকার বিজ্ঞপ্তি"
       },
       "madeBy": "Mercaria তৈরি করেছে %{maker}।"
     },

@@ -1743,7 +1743,8 @@
         "terms": "الشروط",
         "sourceCode": "الشيفرة المصدرية",
         "buyerTerms": "شروط المشترين",
-        "sellerTerms": "شروط البائعين"
+        "sellerTerms": "شروط البائعين",
+        "priceTrackerNotice": "إشعار مقارن الأسعار"
       },
       "madeBy": "Mercaria منتج من %{maker}."
     },

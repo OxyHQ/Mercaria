@@ -1739,7 +1739,8 @@
         "terms": "शर्तें",
         "sourceCode": "सोर्स कोड",
         "buyerTerms": "खरीदार की शर्तें",
-        "sellerTerms": "विक्रेता की शर्तें"
+        "sellerTerms": "विक्रेता की शर्तें",
+        "priceTrackerNotice": "मूल्य ट्रैकर सूचना"
       },
       "madeBy": "Mercaria को %{maker} ने बनाया है।"
     },

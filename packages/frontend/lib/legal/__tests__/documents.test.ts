@@ -23,7 +23,7 @@ describe('resolveLegalDocument', () => {
   });
 });
 
-const DOCUMENT_IDS = ['buyer-terms', 'seller-terms'] as const;
+const DOCUMENT_IDS = ['buyer-terms', 'seller-terms', 'price-tracker-notice'] as const;
 
 describe.each(DOCUMENT_IDS)('the %s translations', (id) => {
   const clauseNumbers = (text: string) =>

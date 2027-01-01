@@ -39,3 +39,15 @@ export function SellerTermsLink({ className }: { className?: string }) {
     </Link>
   );
 }
+
+/** The Price Tracker Notice, linked from every price comparison. */
+export function PriceTrackerNoticeLink({ className }: { className?: string }) {
+  const { t } = useTranslation();
+  return (
+    <Link href="/terms/price-tracker" accessibilityRole="link" className={className ?? 'underline'}>
+      <Text className="text-shop-caption text-text-secondary">
+        {t('shell.footer.links.priceTrackerNotice')}
+      </Text>
+    </Link>
+  );
+}
