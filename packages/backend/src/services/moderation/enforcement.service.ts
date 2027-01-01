@@ -68,6 +68,7 @@ import { config } from '../../config/index.js';
 import { log } from '../../lib/logger.js';
 import { planEnforcement, type PlannedEnforcementAction } from './enforcement-plan.js';
 import { notifySellerOfRequestedChanges } from './seller-notification.js';
+import { issueEnforcementStatement } from '../dsa-notices/enforcement-statement.js';
 import { requestNativeOfferSync } from '../offers/native-offer.service.js';
 
 export interface EnforcementSubject {
@@ -121,7 +122,7 @@ type EffectResult =
     }
   | { changed: false; reason: string };
 
-async function restrictListing(listingId: string): Promise<EffectResult> {
+export async function restrictListing(listingId: string): Promise<EffectResult> {
   // `isLiveEntityId`, NOT a 24-hex ObjectId check: a listing created today
   // carries a uuid v7, which an ObjectId check REJECTS — so that guard would
   // refuse to enforce against every new listing while reporting a tidy "not a
@@ -150,7 +151,7 @@ async function restrictListing(listingId: string): Promise<EffectResult> {
   return { changed: true, previousState: { listingStatus: listing.status } };
 }
 
-async function requestListingChanges(listingId: string): Promise<EffectResult> {
+export async function requestListingChanges(listingId: string): Promise<EffectResult> {
   // See `restrictListing` for why this is not an ObjectId check.
   if (!isLiveEntityId(listingId)) {
     return { changed: false, reason: 'The reported listing id is not a valid id' };
@@ -191,7 +192,7 @@ async function requestListingChanges(listingId: string): Promise<EffectResult> {
   return { changed: true, previousState: { listingStatus: listing.status } };
 }
 
-async function hideReview(reviewId: string): Promise<EffectResult> {
+export async function hideReview(reviewId: string): Promise<EffectResult> {
   // `isLiveEntityId` for the same reason as `restrictListing`: a review written
   // after the cutover carries a uuid v7, and the old ObjectId check would have
   // refused to hide any of them while reporting a tidy "not a valid id".
@@ -513,6 +514,8 @@ async function enforceOne(
   }
 
   await markModerationEnforcementApplied(claim.id, effect.previousState ?? {});
+  // Art. 17: the seller is told WHY, not only that something changed. Best-effort.
+  await issueEnforcementStatement(planned.action, subject);
 
   log.moderation.info(
     {

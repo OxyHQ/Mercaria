@@ -51,6 +51,11 @@ export const queryKeys = {
   addresses: {
     all: ['addresses'] as const,
   },
+  /** Notice and action (DSA Art. 16, 17, 20). */
+  notices: {
+    status: (reference: string) => ['notices', 'status', reference] as const,
+    statements: ['seller', 'statements'] as const,
+  },
   /** The signed-in seller's trader / private declaration, trader profile and product-safety facts (DSA Art. 30-31). */
   sellerCompliance: {
     all: ['seller', 'compliance'] as const,

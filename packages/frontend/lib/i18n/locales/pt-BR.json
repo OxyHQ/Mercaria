@@ -2284,6 +2284,125 @@
     "categoriesTitle": "Navegar por categoria",
     "loadError": "Não foi possível carregar o monitor de preços."
   },
+  "notices": {
+    "action": {
+      "reportIllegal": "Denunciar conteúdo ilegal",
+      "send": "Enviar notificação",
+      "sending": "Enviando…",
+      "close": "Fechar"
+    },
+    "dialog": {
+      "title": "Enviar uma notificação sobre %{name}",
+      "description": "Use este formulário para nos avisar sobre conteúdo que você acredita ser ilegal ou que vai contra as regras da Mercaria. Você não precisa de uma conta."
+    },
+    "reason": {
+      "label": "Qual é o problema?",
+      "illegal": "Este conteúdo é ilegal",
+      "rules": "Este conteúdo vai contra as regras da Mercaria"
+    },
+    "field": {
+      "explanation": "Por que você pensa isso?",
+      "explanationHelp": "Explique claramente o que está errado e por quê, para que possamos avaliar.",
+      "url": "Endereço exato (URL) do conteúdo",
+      "name": "Seu nome",
+      "email": "Seu e-mail"
+    },
+    "csam": {
+      "label": "Este é material de abuso sexual infantil",
+      "note": "Em denúncias de abuso infantil, seu nome e seu e-mail são opcionais."
+    },
+    "goodFaith": "Confirmo, de boa-fé, que as informações desta notificação são precisas e completas.",
+    "error": {
+      "explanation": "Explique o que está errado (até 5.000 caracteres).",
+      "exactUrl": "Informe o endereço completo do conteúdo, começando por https://.",
+      "reporterName": "Informe seu nome.",
+      "reporterEmail": "Informe um e-mail válido.",
+      "goodFaith": "Confirme a declaração para enviar a notificação.",
+      "generic": "Não foi possível enviar sua notificação. Tente novamente."
+    },
+    "receipt": {
+      "title": "Recebemos sua notificação",
+      "referenceLabel": "Sua referência",
+      "copy": "Copiar referência",
+      "copied": "Referência copiada",
+      "followUp": "Não enviamos e-mails. Guarde esta referência: você pode acompanhar o resultado da sua notificação a qualquer momento.",
+      "follow": "Acompanhar sua notificação"
+    },
+    "status": {
+      "documentTitle": "Sua notificação | Mercaria",
+      "heading": "Sua notificação",
+      "reference": "Referência %{reference}",
+      "received": "Recebida em %{date}",
+      "decidedOn": "Decidida em %{date}",
+      "notFound": "Não encontramos nenhuma notificação com esta referência. Confira e tente novamente.",
+      "loadFailed": "Não foi possível carregar sua notificação. Tente novamente.",
+      "state": {
+        "received": "Recebida. Ainda não começamos a analisá-la.",
+        "underReview": "Estamos analisando sua notificação.",
+        "decided": "Tomamos uma decisão."
+      }
+    },
+    "statement": {
+      "heading": "Declaração de motivos",
+      "reference": "Referência da declaração %{reference}",
+      "issued": "Emitida em %{date}",
+      "decisionLabel": "Decisão",
+      "factsLabel": "Fatos e circunstâncias",
+      "groundLabel": "Fundamento da decisão",
+      "automatedDetection": "Meios automatizados foram usados para detectar o conteúdo: %{answer}",
+      "automatedDecision": "A decisão foi tomada por meios automatizados: %{answer}",
+      "redressHeading": "Como contestar esta decisão",
+      "redressInternal": "Envie uma reclamação, gratuitamente, em até %{months} meses, pelo formulário desta página ou por e-mail para %{email}.",
+      "redressOutOfCourt": "Use um órgão certificado de resolução extrajudicial de litígios, nos termos do artigo 21 da Lei de Serviços Digitais.",
+      "redressCourt": "Recorra à Justiça.",
+      "decision": {
+        "removed": "O conteúdo foi removido.",
+        "restricted": "O conteúdo foi restringido e não está mais disponível para os compradores.",
+        "changesRequested": "O vendedor foi solicitado a alterar o conteúdo.",
+        "noAction": "Nenhuma medida foi tomada."
+      },
+      "ground": {
+        "illegalContent": "O conteúdo é ilegal.",
+        "terms": "O conteúdo é incompatível com os termos e condições."
+      }
+    },
+    "common": {
+      "yes": "Sim",
+      "no": "Não"
+    },
+    "complaint": {
+      "heading": "Contestar esta decisão",
+      "intro": "Conte por que você discorda. Analisamos cada reclamação com diligência, e é gratuito.",
+      "explanation": "Por que você discorda?",
+      "emailHelp": "Use o e-mail que você informou na notificação.",
+      "send": "Enviar reclamação",
+      "sent": "Reclamação recebida. Referência %{reference}.",
+      "error": {
+        "forbidden": "Esta decisão não foi dirigida a você. Entre com a conta para a qual ela foi enviada ou use o e-mail da sua notificação.",
+        "windowClosed": "O prazo para reclamar desta decisão passou. Escreva para %{email}.",
+        "notFound": "Não encontramos esta declaração de motivos.",
+        "invalid": "Confira sua explicação e seu e-mail e tente novamente.",
+        "generic": "Não foi possível enviar sua reclamação. Tente novamente."
+      }
+    },
+    "statements": {
+      "documentTitle": "Declarações de motivos | Mercaria",
+      "heading": "Declarações de motivos",
+      "intro": "Sempre que a Mercaria remove ou restringe seu conteúdo ou sua conta, você recebe aqui uma declaração de motivos.",
+      "empty": "Você não tem declarações de motivos.",
+      "signIn": "Entre para ver as declarações de motivos sobre seus anúncios.",
+      "loadFailed": "Não foi possível carregar suas declarações de motivos. Tente novamente.",
+      "about": "Sobre %{type}",
+      "challenge": "Contestar esta decisão",
+      "link": "Declarações de motivos"
+    },
+    "subjectType": {
+      "listing": "um anúncio",
+      "review": "uma avaliação",
+      "seller": "sua conta de vendedor",
+      "store": "sua loja"
+    }
+  },
   "directory": {
     "brandsTitle": "Marcas",
     "brandsDocumentTitle": "%{title} — Mercaria",

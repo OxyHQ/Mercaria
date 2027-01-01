@@ -2267,6 +2267,125 @@
     "categoriesTitle": "Nach Kategorie stöbern",
     "loadError": "Der Preisverlauf konnte nicht geladen werden."
   },
+  "notices": {
+    "action": {
+      "reportIllegal": "Rechtswidrigen Inhalt melden",
+      "send": "Meldung senden",
+      "sending": "Wird gesendet…",
+      "close": "Schließen"
+    },
+    "dialog": {
+      "title": "Meldung zu %{name} senden",
+      "description": "Mit diesem Formular kannst du uns Inhalte melden, die du für rechtswidrig hältst oder die gegen die Regeln von Mercaria verstoßen. Du brauchst dafür kein Konto."
+    },
+    "reason": {
+      "label": "Worin besteht das Problem?",
+      "illegal": "Dieser Inhalt ist rechtswidrig",
+      "rules": "Dieser Inhalt verstößt gegen die Regeln von Mercaria"
+    },
+    "field": {
+      "explanation": "Warum denkst du das?",
+      "explanationHelp": "Erkläre klar, was falsch ist und warum, damit wir es prüfen können.",
+      "url": "Genaue Adresse (URL) des Inhalts",
+      "name": "Dein Name",
+      "email": "Deine E-Mail-Adresse"
+    },
+    "csam": {
+      "label": "Dies ist Material über sexuellen Missbrauch von Kindern",
+      "note": "Bei Meldungen zu Kindesmissbrauch sind dein Name und deine E-Mail-Adresse optional."
+    },
+    "goodFaith": "Ich bestätige nach bestem Wissen und Gewissen, dass die Angaben in dieser Meldung richtig und vollständig sind.",
+    "error": {
+      "explanation": "Erkläre, was falsch ist (höchstens 5.000 Zeichen).",
+      "exactUrl": "Gib die vollständige Adresse des Inhalts ein, beginnend mit https://.",
+      "reporterName": "Gib deinen Namen ein.",
+      "reporterEmail": "Gib eine gültige E-Mail-Adresse ein.",
+      "goodFaith": "Bestätige die Erklärung, um die Meldung zu senden.",
+      "generic": "Wir konnten deine Meldung nicht senden. Bitte versuche es erneut."
+    },
+    "receipt": {
+      "title": "Wir haben deine Meldung erhalten",
+      "referenceLabel": "Deine Referenz",
+      "copy": "Referenz kopieren",
+      "copied": "Referenz kopiert",
+      "followUp": "Wir senden keine E-Mails. Bewahre diese Referenz auf: Du kannst das Ergebnis deiner Meldung jederzeit einsehen.",
+      "follow": "Deine Meldung verfolgen"
+    },
+    "status": {
+      "documentTitle": "Deine Meldung | Mercaria",
+      "heading": "Deine Meldung",
+      "reference": "Referenz %{reference}",
+      "received": "Eingegangen am %{date}",
+      "decidedOn": "Entschieden am %{date}",
+      "notFound": "Wir haben keine Meldung mit dieser Referenz gefunden. Prüfe sie und versuche es erneut.",
+      "loadFailed": "Wir konnten deine Meldung nicht laden. Bitte versuche es erneut.",
+      "state": {
+        "received": "Eingegangen. Wir haben noch nicht mit der Prüfung begonnen.",
+        "underReview": "Wir prüfen deine Meldung.",
+        "decided": "Wir haben entschieden."
+      }
+    },
+    "statement": {
+      "heading": "Begründung",
+      "reference": "Referenz der Begründung %{reference}",
+      "issued": "Ausgestellt am %{date}",
+      "decisionLabel": "Entscheidung",
+      "factsLabel": "Sachverhalt und Umstände",
+      "groundLabel": "Grundlage der Entscheidung",
+      "automatedDetection": "Der Inhalt wurde mit automatisierten Mitteln erkannt: %{answer}",
+      "automatedDecision": "Die Entscheidung wurde mit automatisierten Mitteln getroffen: %{answer}",
+      "redressHeading": "So kannst du diese Entscheidung anfechten",
+      "redressInternal": "Reiche kostenlos innerhalb von %{months} Monaten eine Beschwerde ein, mit dem Formular auf dieser Seite oder per E-Mail an %{email}.",
+      "redressOutOfCourt": "Nutze eine zertifizierte außergerichtliche Streitbeilegungsstelle nach Artikel 21 des Gesetzes über digitale Dienste.",
+      "redressCourt": "Rufe ein Gericht an.",
+      "decision": {
+        "removed": "Der Inhalt wurde entfernt.",
+        "restricted": "Der Inhalt wurde eingeschränkt und ist für Käufer nicht mehr verfügbar.",
+        "changesRequested": "Der Verkäufer wurde gebeten, den Inhalt zu ändern.",
+        "noAction": "Es wurde keine Maßnahme ergriffen."
+      },
+      "ground": {
+        "illegalContent": "Der Inhalt ist rechtswidrig.",
+        "terms": "Der Inhalt ist mit den Geschäftsbedingungen unvereinbar."
+      }
+    },
+    "common": {
+      "yes": "Ja",
+      "no": "Nein"
+    },
+    "complaint": {
+      "heading": "Diese Entscheidung anfechten",
+      "intro": "Sag uns, warum du nicht einverstanden bist. Wir prüfen jede Beschwerde sorgfältig, und sie ist kostenlos.",
+      "explanation": "Warum bist du nicht einverstanden?",
+      "emailHelp": "Verwende die E-Mail-Adresse, die du bei deiner Meldung angegeben hast.",
+      "send": "Beschwerde senden",
+      "sent": "Beschwerde eingegangen. Referenz %{reference}.",
+      "error": {
+        "forbidden": "Diese Entscheidung war nicht an dich gerichtet. Melde dich mit dem Konto an, an das sie gesendet wurde, oder verwende die E-Mail-Adresse aus deiner Meldung.",
+        "windowClosed": "Die Frist, diese Entscheidung zu beanstanden, ist abgelaufen. Schreibe an %{email}.",
+        "notFound": "Wir haben diese Begründung nicht gefunden.",
+        "invalid": "Prüfe deine Erklärung und deine E-Mail-Adresse und versuche es erneut.",
+        "generic": "Wir konnten deine Beschwerde nicht senden. Bitte versuche es erneut."
+      }
+    },
+    "statements": {
+      "documentTitle": "Begründungen | Mercaria",
+      "heading": "Begründungen",
+      "intro": "Jedes Mal, wenn Mercaria deine Inhalte oder dein Konto entfernt oder einschränkt, erhältst du hier eine Begründung.",
+      "empty": "Du hast keine Begründungen.",
+      "signIn": "Melde dich an, um die Begründungen zu deinen Angeboten zu sehen.",
+      "loadFailed": "Wir konnten deine Begründungen nicht laden. Bitte versuche es erneut.",
+      "about": "Betrifft %{type}",
+      "challenge": "Diese Entscheidung anfechten",
+      "link": "Begründungen"
+    },
+    "subjectType": {
+      "listing": "ein Angebot",
+      "review": "eine Bewertung",
+      "seller": "dein Verkäuferkonto",
+      "store": "deinen Shop"
+    }
+  },
   "directory": {
     "brandsTitle": "Marken",
     "brandsDocumentTitle": "%{title} — Mercaria",
