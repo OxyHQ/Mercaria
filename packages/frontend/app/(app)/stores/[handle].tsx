@@ -10,6 +10,7 @@ import { Image } from '@mercaria/ui';
 import { LinearGradient } from 'expo-linear-gradient';
 import Head from 'expo-router/head';
 import { useLocalSearchParams } from 'expo-router';
+import { CatalogHead } from '@/components/seo/CatalogHead';
 import { Check, ChevronDown, Search, SlidersHorizontal } from 'lucide-react-native';
 import {
   ProductCard,
@@ -728,13 +729,22 @@ export default function StoreScreen() {
   useStoreMerchandising(handle ?? '');
 
   const head = (
-    <Head>
-      <title>
-        {data?.store.name
-          ? t('store.documentTitle', { store: data.store.name })
-          : t('store.documentTitleFallback')}
-      </title>
-    </Head>
+    <>
+      <Head>
+        <title>
+          {data?.store.name
+            ? t('store.documentTitle', { store: data.store.name })
+            : t('store.documentTitleFallback')}
+        </title>
+      </Head>
+      <CatalogHead
+        path={
+          handle === undefined || handle === ''
+            ? undefined
+            : `/stores/${encodeURIComponent(handle)}`
+        }
+      />
+    </>
   );
 
   // Loading / error states render inside the shell on the default `bg-card`

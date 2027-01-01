@@ -69,7 +69,7 @@ describe('a non-indexable document carries NO structured data', () => {
   it('and the head it renders carries no ld+json block', () => {
     const head = renderSeoHead(compose('canonical_product', REFUSED));
     expect(head).not.toContain('application/ld+json');
-    expect(head).toContain('<meta name="robots" content="noindex,follow">');
+    expect(head).toContain('<meta data-rh="true" name="robots" content="noindex,follow">');
   });
 });
 

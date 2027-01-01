@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { EmptyState } from '@oxy.so/bloom/empty-state';
 import { Pressable, View } from 'react-native';
 import Head from 'expo-router/head';
+import { CatalogHead } from '@/components/seo/CatalogHead';
 import { Badge } from '@oxy.so/bloom/badge';
 import { useDialogControl } from '@oxy.so/bloom/dialog';
 import { useOxy } from '@oxy.so/services/ui/client';
@@ -195,13 +196,22 @@ export default function MerchantScreen() {
   }, [page]);
 
   const head = (
-    <Head>
-      <title>
-        {page
-          ? t('merchants.meta.title', { name: page.merchant.name })
-          : t('merchants.meta.fallbackTitle')}
-      </title>
-    </Head>
+    <>
+      <Head>
+        <title>
+          {page
+            ? t('merchants.meta.title', { name: page.merchant.name })
+            : t('merchants.meta.fallbackTitle')}
+        </title>
+      </Head>
+      <CatalogHead
+        path={
+          idOrSlug === undefined || idOrSlug === ''
+            ? undefined
+            : `/merchants/${encodeURIComponent(idOrSlug)}`
+        }
+      />
+    </>
   );
 
   if (isLoading && !page) {
