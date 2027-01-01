@@ -14,7 +14,7 @@
     }
   },
   "home": {
-    "title": "Mercaria : achetez et vendez des articles neufs et d’occasion",
+    "title": "Mercaria : comparez les prix, achetez neuf et d’occasion",
     "loadingProducts": "Chargement des produits",
     "loadError": "Impossible de charger les produits. Tirez pour actualiser ou réessayez.",
     "keepShopping": "Continuez vos achats",
@@ -2402,5 +2402,16 @@
       "seller": "votre compte vendeur",
       "store": "votre boutique"
     }
+  },
+  "directory": {
+    "brandsTitle": "Marques",
+    "brandsDocumentTitle": "%{title} — Mercaria",
+    "brandsIntro": "Toutes les marques de Mercaria avec des produits à comparer, chacune avec le prix de chaque vendeur sur une seule page.",
+    "storesTitle": "Boutiques",
+    "storesIntro": "Les boutiques qui vendent sur Mercaria : des articles neufs de boutiques, chacune avec son stock actuel.",
+    "empty": "Rien n'est encore listé ici.",
+    "loadError": "Cette liste n'a pas pu être chargée.",
+    "brandCount": "%{count} produits",
+    "storeCount": "%{count} articles"
   }
 }

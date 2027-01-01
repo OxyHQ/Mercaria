@@ -14,7 +14,7 @@
     }
   },
   "home": {
-    "title": "Mercaria: compra i ven articles nous i de segona mà",
+    "title": "Mercaria: compara preus, compra nou i de segona mà",
     "loadingProducts": "Carregant productes",
     "loadError": "No s'han pogut carregar els productes. Llisca per actualitzar o torna-ho a provar.",
     "keepShopping": "Continua comprant",
@@ -2402,5 +2402,16 @@
       "seller": "el teu compte de venedor",
       "store": "la teva botiga"
     }
+  },
+  "directory": {
+    "brandsTitle": "Marques",
+    "brandsDocumentTitle": "%{title} — Mercaria",
+    "brandsIntro": "Totes les marques de Mercaria amb productes per comparar, cadascuna amb el preu de cada venedor en una sola pàgina.",
+    "storesTitle": "Botigues",
+    "storesIntro": "Les botigues que venen a Mercaria: articles nous de botigues, cadascuna amb el seu estoc actual.",
+    "empty": "Encara no hi ha res aquí.",
+    "loadError": "No s'ha pogut carregar aquesta llista.",
+    "brandCount": "%{count} productes",
+    "storeCount": "%{count} articles"
   }
 }

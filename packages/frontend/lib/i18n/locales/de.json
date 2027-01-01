@@ -14,7 +14,7 @@
     }
   },
   "home": {
-    "title": "Mercaria: Neues und Gebrauchtes kaufen und verkaufen",
+    "title": "Mercaria: Preise vergleichen, Neues und Gebrauchtes kaufen",
     "loadingProducts": "Produkte werden geladen",
     "loadError": "Produkte konnten nicht geladen werden. Zum Aktualisieren ziehen oder es erneut versuchen.",
     "keepShopping": "Weiter einkaufen",
@@ -2385,5 +2385,16 @@
       "seller": "dein Verkäuferkonto",
       "store": "deinen Shop"
     }
+  },
+  "directory": {
+    "brandsTitle": "Marken",
+    "brandsDocumentTitle": "%{title} — Mercaria",
+    "brandsIntro": "Alle Marken auf Mercaria mit Produkten zum Vergleichen, jede mit dem Preis jedes Verkäufers auf einer Seite.",
+    "storesTitle": "Shops",
+    "storesIntro": "Die Shops, die auf Mercaria verkaufen: neue Artikel von Shops, jeder mit seinem aktuellen Bestand.",
+    "empty": "Hier ist noch nichts aufgelistet.",
+    "loadError": "Diese Liste konnte nicht geladen werden.",
+    "brandCount": "%{count} Produkte",
+    "storeCount": "%{count} Artikel"
   }
 }

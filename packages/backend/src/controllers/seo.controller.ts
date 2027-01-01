@@ -31,6 +31,7 @@ import { config } from '../config/index.js';
 import { renderSeoHead } from '../services/seo/head.js';
 import { renderApiRobotsTxt, renderRobotsTxt } from '../services/seo/robots.js';
 import { resolveSeoUrl } from '../services/seo/seo.service.js';
+import { readBrandDirectory, readStoreDirectory } from '../services/seo/directory.js';
 import { readPriceTracker } from '../services/seo/price-tracker.js';
 import { readSitemapIndex, readSitemapPage } from '../services/seo/sitemap.service.js';
 import { isSitemapCollection, renderSitemapIndex, renderUrlset } from '../services/seo/sitemap.js';
@@ -91,6 +92,26 @@ export async function seoPriceTrackerHandler(_req: Request, res: Response): Prom
     sendSuccess(res, await readPriceTracker());
   } catch (error) {
     respondWithError(res, error, 'Failed to read the price tracker');
+  }
+}
+
+/** `GET /seo/directory/brands` — the data behind `/brands`. */
+export async function seoBrandDirectoryHandler(_req: Request, res: Response): Promise<void> {
+  try {
+    res.setHeader('Cache-Control', documentCacheControl());
+    sendSuccess(res, await readBrandDirectory());
+  } catch (error) {
+    respondWithError(res, error, 'Failed to read the brand directory');
+  }
+}
+
+/** `GET /seo/directory/stores` — the data behind `/stores`. */
+export async function seoStoreDirectoryHandler(_req: Request, res: Response): Promise<void> {
+  try {
+    res.setHeader('Cache-Control', documentCacheControl());
+    sendSuccess(res, await readStoreDirectory());
+  } catch (error) {
+    respondWithError(res, error, 'Failed to read the shop directory');
   }
 }
 

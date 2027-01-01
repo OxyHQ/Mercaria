@@ -1,4 +1,9 @@
-import type { ApiResponse, PriceTrackerRead, SeoResolution } from '@mercaria/shared-types';
+import type {
+  ApiResponse,
+  PriceTrackerRead,
+  SeoDirectoryRead,
+  SeoResolution,
+} from '@mercaria/shared-types';
 import apiClient from './client';
 
 /**
@@ -41,6 +46,15 @@ export async function fetchPriceTracker(): Promise<PriceTrackerRead> {
   const { data } = await apiClient.get<ApiResponse<PriceTrackerRead>>('/seo/price-tracker');
   if (!data.success || !data.data) {
     throw new Error(data.error ?? data.message ?? 'Failed to load the price tracker');
+  }
+  return data.data;
+}
+
+/** `GET /seo/directory/:kind` — the data behind `/brands` and `/stores`. */
+export async function fetchDirectory(kind: 'brands' | 'stores'): Promise<SeoDirectoryRead> {
+  const { data } = await apiClient.get<ApiResponse<SeoDirectoryRead>>(`/seo/directory/${kind}`);
+  if (!data.success || !data.data) {
+    throw new Error(data.error ?? data.message ?? 'Failed to load the directory');
   }
   return data.data;
 }

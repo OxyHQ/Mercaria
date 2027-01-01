@@ -189,19 +189,19 @@ describe('a catalogue page is judged by its catalogue', () => {
     ]);
   });
 
-  it('refuses a brand with one product, and accepts one with two', () => {
+  it('refuses a brand with two products, and accepts one with three', () => {
     // Through `sitemapEntriesFor` directly now the route is live — the
     // 'drops a merchant whose catalogue is too small' precedent above.
     expect(
       sitemapEntriesFor(
         'brands',
-        [brandRow({ slug: 'solo', catalogueEntryCount: 1 })],
+        [brandRow({ slug: 'solo', catalogueEntryCount: 2 })],
         ORIGIN,
         INDEXING_ON,
       ),
     ).toEqual([]);
     expect(
-      sitemapEntriesFor('brands', [brandRow({ catalogueEntryCount: 2 })], ORIGIN, INDEXING_ON),
+      sitemapEntriesFor('brands', [brandRow({ catalogueEntryCount: 3 })], ORIGIN, INDEXING_ON),
     ).toEqual([{ loc: 'https://mercaria.co/brands/apple', lastmod: LASTMOD.toISOString() }]);
   });
 });

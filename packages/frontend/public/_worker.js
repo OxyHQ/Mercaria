@@ -33,7 +33,7 @@
  * explicit, successfully-parsed answer.
  */
 
-import { HOME_HEAD, injectHomeBody, isAppRoute, isPrivatePath } from './_seo.js';
+import { HOME_HEAD, injectHomeBody, isAppRoute, isNoindexPath, isPrivatePath } from './_seo.js';
 
 const STATIC_EXTENSIONS = new Set([
   '.css',
@@ -481,10 +481,15 @@ const assetWorker = {
       return new Response(assetResponse.body, { status: 404, headers });
     }
 
-    if (isPrivatePath(pathname)) headers.set('X-Robots-Tag', 'noindex');
+    if (isPrivatePath(pathname) || isNoindexPath(pathname)) {
+      headers.set('X-Robots-Tag', 'noindex');
+    }
 
+    // The front page keeps its own head (`HOME_HEAD`: the Organization, WebSite
+    // and SoftwareApplication graph) — the API supplies only the crawlable
+    // links beside it — so the API's lighter head never replaces it.
     const head =
-      resolution?.outcome === 'document' && typeof resolution.head === 'string'
+      pathname !== '/' && resolution?.outcome === 'document' && typeof resolution.head === 'string'
         ? resolution.head
         : '';
     if (pathname !== '/' && head === '') {
@@ -492,14 +497,12 @@ const assetWorker = {
     }
 
     let html = await assetResponse.text();
-    if (pathname === '/') html = injectHomeBody(injectSeoHead(html, HOME_HEAD));
     const body =
-      pathname !== '/' &&
-      resolution?.outcome === 'document' &&
-      typeof resolution.document?.bodyHtml === 'string'
+      resolution?.outcome === 'document' && typeof resolution.document?.bodyHtml === 'string'
         ? resolution.document.bodyHtml
         : '';
-    const page = injectSeoBody(injectSeoHead(html, head), body);
+    if (pathname === '/') html = injectHomeBody(injectSeoHead(html, HOME_HEAD), body);
+    const page = pathname === '/' ? html : injectSeoBody(injectSeoHead(html, head), body);
     // The body is now per-URL rather than the shared shell, so it must not be
     // cached under the shell's key. The API's own metadata response is what is
     // cached; this document is composed per request from it.
