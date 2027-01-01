@@ -570,11 +570,11 @@ Also names, from outside the epic: `listings`.
 
 | Table | Created by | Written by |
 |---|---|---|
-| `seller_type_declarations` | `0197` | `db/sellerCompliance` (insert) |
-| `trader_profiles` | `0197` | `db/sellerCompliance` (insert/update) |
-| `trader_verification_events` | `0197` | `db/sellerCompliance` (insert) |
-| `listing_trader_safety` | `0197` | `db/sellerCompliance` (insert) |
-| `illegal_product_notices` | `0197` | `db/sellerCompliance` (insert) |
+| `seller_type_declarations` | `0198` | `db/sellerCompliance` (insert) |
+| `trader_profiles` | `0198` | `db/sellerCompliance` (insert/update) |
+| `trader_verification_events` | `0198` | `db/sellerCompliance` (insert) |
+| `listing_trader_safety` | `0198` | `db/sellerCompliance` (insert) |
+| `illegal_product_notices` | `0198` | `db/sellerCompliance` (insert) |
 
 ### Organization migration evidence
 
