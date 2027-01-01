@@ -598,10 +598,10 @@ erDiagram
 
 | Table | Created by | Written by |
 |---|---|---|
-| `dsa_notices` | `0198` | `db/dsaNotices` (insert/update) |
-| `trusted_flaggers` | `0198` | `db/dsaNotices` (insert/update) |
-| `dsa_statements_of_reasons` | `0198` | `db/dsaNotices` (insert) |
-| `dsa_complaints` | `0198` | `db/dsaNotices` (insert/update) |
+| `dsa_notices` | `0200` | `db/dsaNotices` (insert/update) |
+| `trusted_flaggers` | `0200` | `db/dsaNotices` (insert/update) |
+| `dsa_statements_of_reasons` | `0200` | `db/dsaNotices` (insert) |
+| `dsa_complaints` | `0200` | `db/dsaNotices` (insert/update) |
 
 ### Organization migration evidence
 
