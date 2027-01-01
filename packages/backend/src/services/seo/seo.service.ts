@@ -279,10 +279,12 @@ function resolveHome(origin: string): SeoDiagnosis {
   const facts = homeFacts(HOME_TAGLINE);
   const verdict = decideIndexability({
     routeAvailability: 'live',
-    // The home page belongs to no category, so `canary` withholds it — the same
-    // fail-closed answer every uncategorised entity gets. A canary that
-    // published the front page would not be a canary.
-    indexingPermitted: indexingPermittedFor(null),
+    // The front page is always indexable. It is not catalogue inventory, the
+    // static page the worker serves with no API is already `index`, and the
+    // rollout levers govern the CATALOGUE: switching a lever must never make
+    // the home page flip to `noindex` on the way to (or back from) the
+    // catalogue being published.
+    indexingPermitted: true,
     identity: 'canonical',
     moderation: 'clear',
     inventory: 'real',

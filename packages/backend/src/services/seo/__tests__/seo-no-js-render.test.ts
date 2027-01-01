@@ -151,9 +151,9 @@ describe('rendering one product page without JavaScript', () => {
     expect(bodyOpen).toBeGreaterThan(headClose);
     const beforeBody = rendered.slice(0, bodyOpen);
     expect(beforeBody).toContain('id="seo-prerender-hide"');
-    expect(beforeBody).toContain('#seo-home{display:none!important}');
+    expect(beforeBody).toContain('#seo-home,#seo-content{display:none!important}');
     expect(beforeBody).toContain('<noscript>');
-    expect(beforeBody).toContain('#seo-home{display:flex!important}');
+    expect(beforeBody).toContain('#seo-home,#seo-content{display:flex!important}');
     expect(beforeBody).toContain('</style>');
   });
 

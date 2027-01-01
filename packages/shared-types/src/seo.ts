@@ -428,6 +428,39 @@ export interface SeoVisibleOffer {
   readonly conditionKey?: string;
 }
 
+/** One crawlable link the page renders. Always an `<a href>` to a canonical path. */
+export interface SeoBodyLink {
+  readonly name: string;
+  /** An absolute-path URL on this origin. Never a redirecting id. */
+  readonly path: string;
+  /** A short visible qualifier beside the link, e.g. a product count. */
+  readonly note?: string;
+}
+
+/** A table the page renders (an offer table, a price-history table). */
+export interface SeoBodyTable {
+  readonly caption: string;
+  readonly headers: readonly string[];
+  readonly rows: readonly (readonly string[])[];
+}
+
+/**
+ * One titled block of the page body: prose, links, a table, or any of them.
+ *
+ * Generic on purpose. A hub is a list of links, a product's price history is a
+ * table, a related-products block is links with a note; one shape means one
+ * renderer and one escape, and a new page type never needs a new code path
+ * that could forget to escape.
+ */
+export interface SeoBodySection {
+  /** The anchor (`#price-history`) the block can be linked to. */
+  readonly id?: string;
+  readonly heading: string;
+  readonly paragraphs?: readonly string[];
+  readonly links?: readonly SeoBodyLink[];
+  readonly table?: SeoBodyTable;
+}
+
 /** One crumb of the trail the page renders. */
 export interface SeoBreadcrumb {
   readonly name: string;
@@ -479,6 +512,8 @@ export interface SeoVisibleFacts {
   readonly offers: readonly SeoVisibleOffer[];
   /** Configurations the page's selector lists, when it has one. */
   readonly variantNames: readonly string[];
+  /** Further titled blocks the page renders: hub links, history tables, related items. */
+  readonly sections?: readonly SeoBodySection[];
 }
 
 /* ────────────────────────────────────────────────────────────────────────── */
@@ -544,6 +579,13 @@ export interface SeoDocument {
   readonly breadcrumbs: readonly SeoBreadcrumb[];
   readonly localeAlternates: readonly SeoLocaleAlternate[];
   readonly structuredData: readonly SeoJsonLdNode[];
+  /**
+   * The page's visible content as escaped HTML: H1, description, images with
+   * alt text, offers, sections and crawlable links. Built from the SAME
+   * {@link SeoVisibleFacts} as the head and the JSON-LD, so what a crawler
+   * reads without JavaScript is what the shopper reads.
+   */
+  readonly bodyHtml: string;
 }
 
 /**

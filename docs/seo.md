@@ -436,8 +436,8 @@ would fail on the day somebody legitimately edits it.
 
 | Variable | Default | What it gates |
 |---|---|---|
-| `SEO_ROUTES_ENABLED` | `false` | Whether `/seo/*` is MOUNTED at all |
-| `SEO_INDEXING_MODE` | `off` | `off \| canary \| on` — whether anything may be indexed |
+| `SEO_ROUTES_ENABLED` | `true` | Whether `/seo/*` is MOUNTED at all |
+| `SEO_INDEXING_MODE` | `on` | `off \| canary \| on` — whether the catalogue may be indexed (the home page always may) |
 | `SEO_CANARY_CATEGORY_IDS` | empty | Which categories `canary` indexes |
 | `SEO_SITEMAP_PAGE_SIZE` | 25,000 | URLs per sitemap page |
 | `SEO_DOCUMENT_CACHE_SECONDS` | 300 | `Cache-Control` on a document |

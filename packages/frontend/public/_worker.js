@@ -83,6 +83,66 @@ const CRAWL_ARTEFACTS = new Map([
 const SITEMAP_PREFIX = '/sitemaps/';
 
 /**
+ * The paths whose page IS catalogue data: a product, a listing, a store, a
+ * merchant, a brand, a family, a category. When the API that knows them cannot
+ * answer, serving the empty app shell as a 200 would tell a crawler "this page
+ * exists and has no content", so these get a cached copy or a 503 instead.
+ */
+const CATALOG_PATH = /^\/(p|products|stores|merchants|brands|categories|families)\/[^/]+\/?$/;
+
+export function isCatalogPath(pathname) {
+  return CATALOG_PATH.test(pathname);
+}
+
+/** How long a rendered page or sitemap is kept as the last known good copy. */
+const LAST_KNOWN_GOOD_SECONDS = 7 * 24 * 60 * 60;
+
+/** How long a crawler is told to wait before asking again after a 503. */
+const RETRY_AFTER_SECONDS = 120;
+
+/**
+ * The last-known-good store. `caches.default` is per colo and may be absent
+ * (tests, other runtimes), so every use tolerates both.
+ */
+function lastKnownGoodCache() {
+  try {
+    return typeof caches !== 'undefined' && caches.default ? caches.default : null;
+  } catch {
+    return null;
+  }
+}
+
+function lastKnownGoodKey(url, kind) {
+  return new Request(`${url.origin}/__lkg__/${kind}${url.pathname}`, { method: 'GET' });
+}
+
+async function readLastKnownGood(url, kind) {
+  const cache = lastKnownGoodCache();
+  if (cache === null) return null;
+  try {
+    return (await cache.match(lastKnownGoodKey(url, kind))) || null;
+  } catch {
+    return null;
+  }
+}
+
+function keepLastKnownGood(ctx, url, kind, bodyInit, extraHeaders) {
+  const cache = lastKnownGoodCache();
+  if (cache === null || !ctx || typeof ctx.waitUntil !== 'function') return;
+  try {
+    const copy = new Response(bodyInit, {
+      headers: new Headers({
+        ...(extraHeaders || {}),
+        'cache-control': `public, max-age=${LAST_KNOWN_GOOD_SECONDS}`,
+      }),
+    });
+    ctx.waitUntil(cache.put(lastKnownGoodKey(url, kind), copy).catch(() => {}));
+  } catch {
+    // A cache that will not take a copy is not a reason to fail the request.
+  }
+}
+
+/**
  * A partner's referral link, `mercaria.co/r/<token>` (ADR 0005 D3).
  *
  * REDIRECTED to the API's `GET /r/:token`, never proxied. That route sets the
@@ -162,8 +222,8 @@ function isReplacedLink(tag) {
  * Placed in `<head>` before `</head>` so the browser applies it on first paint.
  */
 const PRERENDER_HIDE_STYLE =
-  '<style id="seo-prerender-hide">#seo-home{display:none!important}</style>' +
-  '<noscript><style>#seo-home{display:flex!important}</style></noscript>';
+  '<style id="seo-prerender-hide">#seo-home,#seo-content{display:none!important}</style>' +
+  '<noscript><style>#seo-home,#seo-content{display:flex!important}</style></noscript>';
 
 /**
  * Splice a rendered `<head>` fragment into the shell.
@@ -189,6 +249,21 @@ export function injectSeoHead(html, head) {
   return stripped.slice(0, closing) + PRERENDER_HIDE_STYLE + head + stripped.slice(closing);
 }
 
+/**
+ * Put the page's server-rendered BODY inside `#root`, where React replaces it
+ * when the app mounts (the home page's pattern). The body is built by the API
+ * from the same facts as the head (`services/seo/body.ts`), so it is escaped
+ * there; this file performs one string splice. A shell with no empty
+ * `#root` is returned UNCHANGED, and a body already present is not doubled.
+ *
+ * Exported for the backend's no-JavaScript render test.
+ */
+export function injectSeoBody(html, body) {
+  if (typeof html !== 'string' || typeof body !== 'string' || body === '') return html;
+  if (html.includes('id="seo-content"')) return html;
+  return html.replace('<div id="root"></div>', () => `<div id="root">${body}</div>`);
+}
+
 /** The API URL that answers what one storefront path is. */
 function resolveEndpoint(apiOrigin, url) {
   const endpoint = new URL('/seo/resolve', apiOrigin);
@@ -199,8 +274,16 @@ function resolveEndpoint(apiOrigin, url) {
 /**
  * Ask the API about one path.
  *
- * Returns `null` on ANY failure. The caller then serves the shell, which is the
- * behaviour this file had before #75.
+ * Three answers, because the worker must treat them differently:
+ *
+ *  - `{ kind: 'ok', payload }` — a parsed outcome.
+ *  - `{ kind: 'disabled' }` — the API answered 404: `SEO_ROUTES_ENABLED` is off
+ *    and the routes are not mounted. That is the deliberate rollback lever, so
+ *    the storefront is served exactly as it was before the metadata layer.
+ *  - `{ kind: 'failed' }` — a timeout, a network error, a 5xx, unparseable
+ *    JSON. The API is supposed to answer and did not. For a catalog page the
+ *    worker serves a recent cached copy of the same page or a 503 with
+ *    `Retry-After`; it never serves an empty shell as a 200.
  */
 async function fetchResolution(apiOrigin, url) {
   try {
@@ -211,12 +294,15 @@ async function fetchResolution(apiOrigin, url) {
       // it is what stops a crawl becoming one API request per page view.
       cf: { cacheEverything: true },
     });
-    if (!response.ok) return null;
+    if (response.status === 404) return { kind: 'disabled' };
+    if (!response.ok) return { kind: 'failed' };
     const body = await response.json();
     const payload = body?.data;
-    return payload && typeof payload.outcome === 'string' ? payload : null;
+    return payload && typeof payload.outcome === 'string'
+      ? { kind: 'ok', payload }
+      : { kind: 'failed' };
   } catch {
-    return null;
+    return { kind: 'failed' };
   }
 }
 
@@ -234,7 +320,7 @@ async function fetchCrawlArtefact(apiOrigin, apiPath) {
 }
 
 const assetWorker = {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const pathname = url.pathname;
     const extension = getExtension(pathname);
@@ -263,15 +349,23 @@ const assetWorker = {
      */
     if (apiOrigin !== '') {
       const artefact = CRAWL_ARTEFACTS.get(pathname);
-      if (artefact !== undefined) {
-        const proxied = await fetchCrawlArtefact(apiOrigin, artefact);
-        if (proxied) return proxied;
-      } else if (pathname.startsWith(SITEMAP_PREFIX)) {
-        const proxied = await fetchCrawlArtefact(apiOrigin, `/seo${pathname}`);
-        if (proxied) return proxied;
+      const isSitemapPage = artefact === undefined && pathname.startsWith(SITEMAP_PREFIX);
+      if (artefact !== undefined || isSitemapPage) {
+        const proxied = await fetchCrawlArtefact(apiOrigin, artefact ?? `/seo${pathname}`);
+        if (proxied) {
+          // Keep the last good copy: a sitemap fetch that fails later is then
+          // answered with the previous sitemap instead of an error or a
+          // one-URL static file that would tell a crawler the catalogue vanished.
+          keepLastKnownGood(ctx, url, 'crawl', proxied.clone().body, {
+            'content-type': proxied.headers.get('content-type') || 'application/xml',
+          });
+          return proxied;
+        }
+        const stale = await readLastKnownGood(url, 'crawl');
+        if (stale) return stale;
         // A sitemap page has no static fallback. Answering 404 is honest: the
         // index that named it came from the same API.
-        return new Response('Not Found', { status: 404 });
+        if (isSitemapPage) return new Response('Not Found', { status: 404 });
       }
     }
 
@@ -280,8 +374,10 @@ const assetWorker = {
      * be preceded by rendering the page it redirects away from.
      */
     let resolution = null;
+    let lookup = null;
     if (apiOrigin !== '' && isDocumentRequest(request, pathname)) {
-      resolution = await fetchResolution(apiOrigin, url);
+      lookup = await fetchResolution(apiOrigin, url);
+      resolution = lookup.kind === 'ok' ? lookup.payload : null;
       if (resolution && resolution.outcome === 'redirect' && resolution.redirect) {
         const location = resolution.redirect.location;
         const status = resolution.redirect.status;
@@ -336,6 +432,34 @@ const assetWorker = {
     headers.delete('etag');
 
     /**
+     * The API that knows this catalogue page was supposed to answer and did
+     * not. Serving the empty shell here would be a 200 with no content — a soft
+     * error a crawler indexes. The last rendered copy of the SAME page is
+     * served when there is one; otherwise a 503 says "try again", which every
+     * crawler treats as temporary. (A 404 from the API means the routes are
+     * switched off, which is the rollback lever and serves the shell as before.)
+     */
+    if (lookup?.kind === 'failed' && isCatalogPath(pathname)) {
+      const stale = await readLastKnownGood(url, 'page');
+      if (stale) {
+        const staleHeaders = new Headers(stale.headers);
+        staleHeaders.set('X-Seo-Cache', 'stale');
+        staleHeaders.set('Cache-Control', 'public, max-age=0, must-revalidate');
+        return new Response(request.method === 'HEAD' ? null : stale.body, {
+          status: 200,
+          headers: staleHeaders,
+        });
+      }
+      headers.set('Retry-After', String(RETRY_AFTER_SECONDS));
+      headers.set('Cache-Control', 'no-store');
+      headers.set('X-Robots-Tag', 'noindex');
+      return new Response(request.method === 'HEAD' ? null : assetResponse.body, {
+        status: 503,
+        headers,
+      });
+    }
+
+    /**
      * Two ways to be a 404: no screen claims the path, or the API matched it
      * against a live route and the thing it names does not exist. The SPA still
      * renders its own not-found screen; the STATUS is what stops a crawler
@@ -358,15 +482,22 @@ const assetWorker = {
 
     let html = await assetResponse.text();
     if (pathname === '/') html = injectHomeBody(injectSeoHead(html, HOME_HEAD));
+    const body =
+      pathname !== '/' && resolution?.outcome === 'document' && typeof resolution.body === 'string'
+        ? resolution.body
+        : '';
+    const page = injectSeoBody(injectSeoHead(html, head), body);
     // The body is now per-URL rather than the shared shell, so it must not be
     // cached under the shell's key. The API's own metadata response is what is
     // cached; this document is composed per request from it.
     headers.set('Cache-Control', 'public, max-age=0, must-revalidate');
     headers.delete('content-length');
-    return new Response(request.method === 'HEAD' ? null : injectSeoHead(html, head), {
-      status: 200,
-      headers,
-    });
+    if (request.method === 'GET' && isCatalogPath(pathname) && body !== '') {
+      keepLastKnownGood(ctx, url, 'page', page, {
+        'content-type': headers.get('content-type') || 'text/html; charset=utf-8',
+      });
+    }
+    return new Response(request.method === 'HEAD' ? null : page, { status: 200, headers });
   },
 };
 

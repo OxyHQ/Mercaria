@@ -847,13 +847,15 @@ function resolveCanonicalReadMode(
 /**
  * `SEO_INDEXING_MODE` → whether public pages may be indexed (#75 acceptance 8).
  *
- * Defaults to `off`, and that IS today's behaviour: the SEO layer is new, so a
- * deployment that adopts this image without a decision keeps serving what it
- * served yesterday. An unrecognised value falls back to `off` rather than to
- * the value that publishes a catalogue.
+ * Defaults to `on` since SEO M2: the rendered metadata, the server-rendered
+ * body and the inventory quality gate (`is_demo`, M1) all ship, so a
+ * deployment that sets nothing publishes the real catalogue and withholds the
+ * demo data. The lever stays for an incident: `off` noindexes every catalogue
+ * page and empties every sitemap. An unrecognised value still falls back to
+ * `off` — the safe direction — rather than to the value that publishes.
  */
 function resolveSeoIndexingMode(): SeoIndexingMode {
-  const raw = strEnv('SEO_INDEXING_MODE', 'off').trim().toLowerCase();
+  const raw = strEnv('SEO_INDEXING_MODE', 'on').trim().toLowerCase();
   const mode = SEO_INDEXING_MODES.find((candidate) => candidate === raw);
   if (mode !== undefined) return mode;
   log.general.error(
@@ -4017,7 +4019,7 @@ export const config: AppConfig = Object.freeze({
     traceLimit: intEnv('PRICE_SIGNAL_TRACE_LIMIT', 200),
   }),
   seo: Object.freeze({
-    routesEnabled: boolEnv('SEO_ROUTES_ENABLED', false),
+    routesEnabled: boolEnv('SEO_ROUTES_ENABLED', true),
     indexingMode: resolveSeoIndexingMode(),
     canaryCategoryIds: Object.freeze(resolveSeoCanaryCategoryIds()),
     // Half of the 50,000-URL sitemap limit, so a collection can double before
