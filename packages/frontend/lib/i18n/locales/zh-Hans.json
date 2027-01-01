@@ -1736,7 +1736,8 @@
         "privacy": "隐私",
         "healthPrivacy": "Consumer Health Data Privacy",
         "terms": "条款",
-        "sourceCode": "源代码"
+        "sourceCode": "源代码",
+        "mention": "Mention"
       },
       "madeBy": "Mercaria 由 %{maker} 打造。"
     },

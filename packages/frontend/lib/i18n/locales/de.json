@@ -1737,7 +1737,8 @@
         "privacy": "Datenschutz",
         "healthPrivacy": "Consumer Health Data Privacy",
         "terms": "AGB",
-        "sourceCode": "Quellcode"
+        "sourceCode": "Quellcode",
+        "mention": "Mention"
       },
       "madeBy": "Mercaria ist ein Produkt von %{maker}."
     },

@@ -1737,7 +1737,8 @@
         "privacy": "গোপনীয়তা",
         "healthPrivacy": "Consumer Health Data Privacy",
         "terms": "শর্তাবলি",
-        "sourceCode": "সোর্স কোড"
+        "sourceCode": "সোর্স কোড",
+        "mention": "Mention"
       },
       "madeBy": "Mercaria তৈরি করেছে %{maker}।"
     },
