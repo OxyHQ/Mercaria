@@ -2164,7 +2164,6 @@
     "trackedEmpty": "目前还没有商品记录了价格历史。",
     "trackedNote": "自 %{since} 起共 %{count} 次观察",
     "categoriesTitle": "按类别浏览",
-    "alertsLink": "管理你的价格提醒",
     "loadError": "无法加载价格追踪。"
   }
 }

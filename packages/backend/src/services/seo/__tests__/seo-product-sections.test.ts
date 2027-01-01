@@ -12,7 +12,7 @@ import {
   type ProductHistoryGroup,
 } from '../product-sections.js';
 
-const PERIOD = { from: '2026-10-03', to: '2027-01-01' };
+const PERIOD = { from: '2026-09-20', to: '2026-12-20' };
 
 function group(
   segment: ProductHistoryGroup['segment'],
@@ -61,7 +61,7 @@ describe('several recorded points', () => {
   it('computes lowest, highest and change ONLY from the recorded points, naming the period', () => {
     const [lowHigh, change] = summarizePoints(points, PERIOD);
     expect(lowHigh).toBe(
-      'Between 2026-10-03 and 2027-01-01: lowest recorded 110.00 EUR on 2026-11-20, highest recorded 150.00 EUR on 2026-11-01.',
+      'Between 2026-09-20 and 2026-12-20: lowest recorded 110.00 EUR on 2026-11-20, highest recorded 150.00 EUR on 2026-11-01.',
     );
     expect(change).toBe(
       'First recorded 150.00 EUR on 2026-11-01, latest 130.00 EUR on 2026-12-15 (−20.00 EUR, −13.3%).',

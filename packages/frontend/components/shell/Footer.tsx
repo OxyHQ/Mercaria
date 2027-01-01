@@ -79,6 +79,12 @@ const FOOTER_LINKS = [
   },
 ] as const;
 
+/**
+ * The price tracker hub (SEO M3), on every page so it is one tap from anywhere.
+ * Its label is the hub's own title, so there is one translation of it.
+ */
+const BROWSE_LINKS = [{ labelKey: 'priceTracker.title', href: '/price-tracker' }] as const;
+
 /** A company name and its address, the same in every language. */
 const MAKER = { name: 'Oxy', url: 'https://oxy.so/' } as const;
 
@@ -110,6 +116,20 @@ export function Footer() {
         </Link>
         {afterMaker}
       </Text>
+
+      <View className="mt-4 flex-row flex-wrap items-center gap-4">
+        {BROWSE_LINKS.map((link) => (
+          <Link key={link.labelKey} href={link.href} asChild>
+            <Pressable
+              accessibilityRole="link"
+              accessibilityLabel={t(link.labelKey)}
+              className="active:opacity-70"
+            >
+              <Text className="text-sm font-medium text-foreground">{t(link.labelKey)}</Text>
+            </Pressable>
+          </Link>
+        ))}
+      </View>
 
       <View className="mt-4 flex-row flex-wrap items-center gap-4">
         {FOOTER_LINKS.map((link) => (

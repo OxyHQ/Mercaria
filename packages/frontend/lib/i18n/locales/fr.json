@@ -2182,7 +2182,6 @@
     "trackedEmpty": "Aucun produit n'a encore d'historique de prix enregistré.",
     "trackedNote": "%{count} observations depuis le %{since}",
     "categoriesTitle": "Parcourir par catégorie",
-    "alertsLink": "Gérer vos alertes de prix",
     "loadError": "Le suivi des prix n'a pas pu être chargé."
   }
 }

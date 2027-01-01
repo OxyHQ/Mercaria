@@ -2182,7 +2182,6 @@
     "trackedEmpty": "Encara cap producte té historial de preus registrat.",
     "trackedNote": "%{count} observacions des del %{since}",
     "categoriesTitle": "Explora per categoria",
-    "alertsLink": "Gestiona les teves alertes de preu",
     "loadError": "No s'ha pogut carregar el seguiment de preus."
   }
 }

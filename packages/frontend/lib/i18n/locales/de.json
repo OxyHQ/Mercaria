@@ -2165,7 +2165,6 @@
     "trackedEmpty": "Noch kein Produkt hat einen erfassten Preisverlauf.",
     "trackedNote": "%{count} Beobachtungen seit %{since}",
     "categoriesTitle": "Nach Kategorie stöbern",
-    "alertsLink": "Ihre Preisalarme verwalten",
     "loadError": "Der Preisverlauf konnte nicht geladen werden."
   }
 }

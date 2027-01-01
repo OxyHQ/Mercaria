@@ -64,13 +64,6 @@ export default function PriceTrackerScreen() {
           <Text className="text-shop-body text-text-secondary">{t('priceTracker.howRecord')}</Text>
           <Text className="text-shop-body text-text-secondary">{t('priceTracker.howShown')}</Text>
           <Text className="text-shop-body text-text-secondary">{t('priceTracker.howAlerts')}</Text>
-          <Link href="/price-alerts" asChild>
-            <Pressable accessibilityRole="link">
-              <Text className="text-shop-body text-text underline">
-                {t('priceTracker.alertsLink')}
-              </Text>
-            </Pressable>
-          </Link>
         </View>
 
         {query.isLoading ? (
