@@ -1755,8 +1755,6 @@
         "removeStore": "إزالة متجري",
         "sourceCode": "الشيفرة المصدرية",
         "mention": "Mention",
-        "buyerTerms": "شروط المشترين",
-        "sellerTerms": "شروط البائعين",
         "priceTrackerNotice": "إشعار مقارن الأسعار"
       },
       "madeBy": "Mercaria منتج من %{maker}."
@@ -2156,7 +2154,6 @@
       "sensitiveAttributes": "السمات الشخصية الحساسة"
     },
     "paidBody": "إذا كانت النتيجة موضعًا مدفوعًا، فإنها تُوسَم بذلك.",
-    "termsLink": "اقرأ شروط المشترين",
     "howItWorksLink": "كيف يعمل الترتيب"
   }
 }

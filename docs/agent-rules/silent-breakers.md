@@ -46,8 +46,8 @@ Moved from the root `AGENTS.md`. Backend and catalog invariants whose violation 
   `services/goway/`; a location shows only while its place names it back);
   **stores are crawled by Clarity** (ADR 0017, `services/clarity/`).
 - **A crawled Shopify storefront keeps FACTS only — name, price, availability and the
-  link back — never its photographs or written description** (legal ruling; migration
-  0196 purged the old rows). `open-data/scraped-content.ts` is the one list of providers;
+  link back — never its photographs or written description** (legal ruling; migrations
+  0196/0198 purged the old rows). `open-data/scraped-content.ts` is the one list of providers;
   the provider mapping, the ingestion boundary, the image gates in `reference_products`/
   `reference_promotion` and the declared rights all read it. Its products are minted and
   promoted imageless and render `NoPhotoPlaceholder`; do not "fix" a missing image by

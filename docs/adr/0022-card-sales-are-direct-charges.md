@@ -148,7 +148,7 @@ show the box through one shared component (`SellerTermsAcceptance`).
 
 ## Consequences
 
-- Migration 0198 (`pre`): ten provider CHECKs widened, `payments.seller_key` with its
+- Migration 0199 (`pre`): ten provider CHECKs widened, `payments.seller_key` with its
   two unique indexes and a CHECK that `peable_direct` names a seller, the frozen-column
   trigger gains `seller_key`, `order_fee_outcomes.method` gains `card_direct`, and
   `provider_accounts.terms_version`.

@@ -1751,8 +1751,6 @@
         "removeStore": "আমার স্টোর সরান",
         "sourceCode": "সোর্স কোড",
         "mention": "Mention",
-        "buyerTerms": "ক্রেতার শর্তাবলী",
-        "sellerTerms": "বিক্রেতার শর্তাবলী",
         "priceTrackerNotice": "মূল্য ট্র্যাকার বিজ্ঞপ্তি"
       },
       "madeBy": "Mercaria তৈরি করেছে %{maker}।"
@@ -2152,7 +2150,6 @@
       "sensitiveAttributes": "সংবেদনশীল ব্যক্তিগত বৈশিষ্ট্য"
     },
     "paidBody": "কোনো ফলাফল পেইড প্লেসমেন্ট হলে সেটি সেভাবেই চিহ্নিত করা হয়।",
-    "termsLink": "ক্রেতার শর্তাবলী পড়ুন",
     "howItWorksLink": "র‍্যাঙ্কিং কীভাবে কাজ করে"
   }
 }
