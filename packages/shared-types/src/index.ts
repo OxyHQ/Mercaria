@@ -20,6 +20,7 @@ export * from './seller';
 // Mercaria person identity" and "no contact, location or payment data" values a
 // gate can fail the build on. PRECEDES `./listing`, which carries `Seller`.
 export * from './seller-profile';
+export * from './seller-compliance';
 
 // Product variant DTO (ProductVariantDTO, VariantOptionValue).
 export * from './variant';

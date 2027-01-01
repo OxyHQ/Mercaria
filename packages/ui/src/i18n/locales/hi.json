@@ -1101,6 +1101,31 @@
         "confirm": "Peable में पुष्टि करें"
       },
       "setupUnavailable": "इस डिप्लॉयमेंट पर अभी FairCoin सेटअप शुरू नहीं किया जा सकता।"
+    },
+    "sellerType": {
+      "trader": "व्यापारी",
+      "private": "निजी विक्रेता",
+      "a11y": "विक्रेता का प्रकार: %{type}",
+      "privateNotice": "यह एक निजी विक्रेता द्वारा बेचा जा रहा है। 14 दिन के वापसी के अधिकार और कानूनी गारंटी जैसे उपभोक्ता अधिकार लागू नहीं होते।",
+      "privateNoticeLink": "खरीदार की शर्तें"
+    },
+    "traderIdentity": {
+      "heading": "विक्रेता की जानकारी",
+      "legalName": "नाम",
+      "tradeName": "व्यापारिक नाम",
+      "address": "पता",
+      "phone": "फ़ोन",
+      "email": "ईमेल",
+      "register": "व्यापार रजिस्टर",
+      "registerEntry": "%{registerName}, क्रमांक %{registerNumber}",
+      "noRegister": "किसी व्यापार रजिस्टर में दर्ज नहीं",
+      "safetyHeading": "उत्पाद सुरक्षा",
+      "manufacturer": "निर्माता",
+      "manufacturerContact": "निर्माता का संपर्क",
+      "euResponsiblePerson": "यूरोपीय संघ में ज़िम्मेदार व्यक्ति",
+      "warnings": "चेतावनियाँ",
+      "safetyInformation": "सुरक्षा जानकारी",
+      "identifiers": "उत्पाद पहचानकर्ता"
     }
   }
 }

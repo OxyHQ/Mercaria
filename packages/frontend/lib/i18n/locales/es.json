@@ -2167,6 +2167,106 @@
     "paidBody": "Si un resultado es posicionamiento de pago, se etiqueta como tal.",
     "howItWorksLink": "Cómo funciona la clasificación"
   },
+  "sellerCompliance": {
+    "type": {
+      "trader": "Comerciante",
+      "private": "Vendedor particular"
+    },
+    "declaration": {
+      "heading": "¿Eres comerciante o vendedor particular?",
+      "intro": "Indica a los compradores a quién compran. Puedes cambiarlo más adelante en tu información de vendedor.",
+      "reprompt": "Tu actividad de venta sugiere que podrías ser comerciante. Confirma si eres comerciante o vendedor particular.",
+      "current": "Actualmente figuras como: %{type}",
+      "trader": {
+        "title": "Comerciante",
+        "body": "Vendo por mi actividad comercial, negocio, oficio o profesión, o en nombre de uno. Los compradores tienen los derechos de consumo de la UE, como el derecho de desistimiento de 14 días."
+      },
+      "private": {
+        "title": "Vendedor particular",
+        "body": "Vendo mis propias pertenencias fuera de cualquier actividad comercial o negocio. Los derechos de los consumidores, como el derecho de desistimiento de 14 días, no se aplican a mis ventas."
+      },
+      "regularNote": "Si vendes con regularidad, o compras o fabricas artículos para revenderlos, eres comerciante.",
+      "confirm": "Confirmar",
+      "saveFailed": "No pudimos guardar tu declaración. Inténtalo de nuevo."
+    },
+    "screen": {
+      "documentTitle": "Información del vendedor | Mercaria",
+      "heading": "Información del vendedor",
+      "signIn": "Inicia sesión para gestionar tu información de vendedor.",
+      "loadFailed": "No pudimos cargar tu información de vendedor. Inténtalo de nuevo.",
+      "changeDeclaration": "Cambiar mi declaración",
+      "link": "Información del vendedor"
+    },
+    "history": {
+      "heading": "Historial de declaraciones",
+      "entry": "%{type} · %{date} · Condiciones para vendedores, versión %{version}",
+      "empty": "Todavía no has hecho ninguna declaración."
+    },
+    "trader": {
+      "heading": "Datos del comerciante",
+      "intro": "Antes de ofrecer artículos a consumidores, necesitamos verificar quién eres. Los compradores ven tu nombre, dirección y datos de contacto en tus anuncios.",
+      "statusLabel": "Estado de verificación: %{status}",
+      "status": {
+        "draft": "No enviado",
+        "pending": "En revisión",
+        "verified": "Verificado",
+        "correctionRequested": "Corrección solicitada",
+        "suspended": "Suspendido"
+      },
+      "correctionDue": "Corrige tus datos antes del %{date}, o se suspenderá la venta a consumidores.",
+      "suspendedNotice": "La venta a consumidores está suspendida. Escribe a legal@oxy.so.",
+      "field": {
+        "legalName": "Nombre legal",
+        "tradeName": "Nombre comercial (opcional)",
+        "addressLine1": "Dirección, línea 1",
+        "addressLine2": "Dirección, línea 2 (opcional)",
+        "city": "Ciudad",
+        "region": "Región (opcional)",
+        "postalCode": "Código postal",
+        "country": "País (código de 2 letras)",
+        "phone": "Teléfono",
+        "email": "Correo electrónico",
+        "idDocumentRef": "Documento de identidad o referencia de eID",
+        "registerName": "Nombre del registro mercantil",
+        "registerNumber": "Número de inscripción"
+      },
+      "noRegister": "No estoy inscrito en un registro mercantil",
+      "certify": "Confirmo que solo ofreceré productos conformes con las normas aplicables del Derecho de la UE.",
+      "missingHeading": "Aún falta",
+      "missing": {
+        "productComplianceCertified": "Confirma la declaración de conformidad de los productos.",
+        "register": "Introduce los datos de tu registro mercantil o declara que no tienes ninguno."
+      },
+      "save": "Guardar",
+      "submit": "Enviar para verificación",
+      "saved": "Guardado.",
+      "saveFailed": "No pudimos guardar tus datos. Revisa los campos e inténtalo de nuevo.",
+      "submitFailed": "No pudimos enviar tus datos. Revisa los campos marcados como pendientes e inténtalo de nuevo."
+    },
+    "safety": {
+      "heading": "Información de seguridad del producto",
+      "intro": "Los comerciantes deben indicar quién fabricó un producto y cómo usarlo con seguridad. Elige un anuncio para añadir o editar esta información.",
+      "noListings": "Todavía no tienes anuncios.",
+      "field": {
+        "manufacturerName": "Nombre del fabricante",
+        "manufacturerContact": "Contacto del fabricante (dirección o correo electrónico)",
+        "euResponsiblePerson": "Persona responsable en la UE (opcional)",
+        "warnings": "Advertencias (opcional)",
+        "safetyInformation": "Información de seguridad (opcional)",
+        "identifiers": "Identificadores del producto (GTIN, modelo, lote), separados por comas"
+      },
+      "save": "Guardar la información de seguridad del producto",
+      "saved": "Guardado.",
+      "saveFailed": "No pudimos guardar la información de seguridad del producto. Inténtalo de nuevo."
+    },
+    "blocked": {
+      "declaration": "Indica si eres comerciante o vendedor particular antes de publicar un artículo.",
+      "reprompt": "Tu actividad de venta sugiere que podrías ser comerciante. Confirma si eres comerciante o vendedor particular.",
+      "verification": "Los comerciantes deben completar la verificación antes de ofrecer artículos a consumidores.",
+      "suspended": "Tu posibilidad de vender a consumidores está suspendida. Escribe a legal@oxy.so.",
+      "action": "Ir a la información de vendedor"
+    }
+  },
   "priceTracker": {
     "title": "Seguimiento de precios",
     "documentTitle": "%{title} — Mercaria",

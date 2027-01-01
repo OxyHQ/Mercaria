@@ -15,6 +15,7 @@ import { Rating } from '@oxy.so/bloom/rating';
 import {
   CartLineItem,
   CommercialDisclosure,
+  SellerTypeBadge,
   PriceDisplay,
   ProductShelf,
   SectionHeader,
@@ -157,6 +158,11 @@ function CartGroupCard({
         <Text numberOfLines={1} className="text-base font-bold text-foreground">
           {sellerName}
         </Text>
+        {/* A group Mercaria sells itself is not a trader or private sale; only a marketplace
+            group carries the seller's declaration (DSA Art. 30; Omnibus Directive). */}
+        {commercial.mode === 'connected_marketplace' ? (
+          <SellerTypeBadge sellerType={vendor.sellerType} />
+        ) : null}
         {showRating ? (
           // Named scope (#76 UI rule 6): this is the SELLER's service
           // rating, not a rating of what is in the basket.

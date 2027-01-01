@@ -16,6 +16,8 @@
  * already has and which authorizes nothing.
  */
 
+import type { SellerLegalType } from './seller-compliance';
+
 import type { CommercialPresentation } from './commercial-presentation';
 import type { CurrencyCode, Money } from './money';
 
@@ -43,6 +45,8 @@ export interface CartVendor {
   rating?: number;
   /** Number of reviews contributing to `rating`. */
   reviewCount?: number;
+  /** Trader or private seller (a store is always a trader); absent when an individual has not declared. */
+  sellerType?: SellerLegalType;
 }
 
 /**

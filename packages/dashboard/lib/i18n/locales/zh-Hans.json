@@ -1561,6 +1561,21 @@
       "video": "视频",
       "unavailable": "无法加载此视频。",
       "title": "照片和视频"
+    },
+    "safety": {
+      "heading": "产品安全信息",
+      "description": "买家会在您的商品页面看到这些信息。经营者必须提供法律要求的制造商、安全信息和标识符。",
+      "loadFailed": "无法加载产品安全信息",
+      "manufacturerNameLabel": "制造商名称",
+      "manufacturerContactLabel": "制造商联系方式（地址或电子邮件）",
+      "euResponsiblePersonLabel": "欧盟境内责任人（如制造商在欧盟以外）",
+      "warningsLabel": "警示信息",
+      "safetyInformationLabel": "安全信息",
+      "identifiersLabel": "产品标识符（GTIN、型号或批次，每行一个）",
+      "identifiersRequired": "请至少添加一个产品标识符",
+      "save": "保存安全信息",
+      "saved": "产品安全信息已保存",
+      "saveFailed": "无法保存产品安全信息"
     }
   },
   "replenishment": {
@@ -2238,6 +2253,10 @@
       "exports": {
         "label": "导出数据",
         "description": "以 CSV 下载订单、商品和客户"
+      },
+      "trader": {
+        "label": "法律与经营者信息",
+        "description": "您作为卖家的身份信息，向买家展示，并在销售前核实"
       }
     },
     "store": {
@@ -2276,7 +2295,75 @@
       "subtitle": "结账时适用的税率",
       "title": "税费"
     },
-    "title": "设置"
+    "title": "设置",
+    "trader": {
+      "documentTitle": "法律与经营者信息 | Wholesale by Mercaria",
+      "title": "法律与经营者信息",
+      "subtitle": "买家会在您的商品页面看到这些信息。在您向消费者销售之前，我们会先核实。",
+      "loadFailed": "无法加载您的经营者信息",
+      "status": {
+        "heading": "核实状态",
+        "draft": "尚未提交",
+        "pending": "等待核实",
+        "verified": "已核实",
+        "correctionRequested": "需要更正",
+        "suspended": "已暂停",
+        "correctionDue": "请在 %{date} 前提交更正，否则将暂停向消费者销售。",
+        "suspendedBody": "向消费者销售已暂停。请联系 legal@oxy.so。",
+        "unverifiedNotice": "在您的信息核实之前，向消费者销售可能会被暂停。"
+      },
+      "method": {
+        "officialDatabase": "官方数据库",
+        "supportingDocuments": "证明文件",
+        "eid": "电子身份识别",
+        "manualReview": "人工审核"
+      },
+      "result": {
+        "reliable": "可靠",
+        "unreliable": "不可靠",
+        "inconclusive": "无法确定"
+      },
+      "verification": {
+        "summary": "已于 %{date} 通过%{method}核查。结果：%{result}。"
+      },
+      "missing": {
+        "heading": "仍缺少",
+        "productComplianceCertified": "请声明您的产品符合欧盟法律",
+        "register": "请添加商业登记信息，或声明您没有登记",
+        "other": "部分必填信息"
+      },
+      "legalNameLabel": "法定名称",
+      "tradeNameLabel": "商号（选填）",
+      "addressHeading": "地址",
+      "line1Label": "地址第 1 行",
+      "line2Label": "地址第 2 行（选填）",
+      "cityLabel": "城市",
+      "regionLabel": "地区（选填）",
+      "postalCodeLabel": "邮政编码",
+      "countryLabel": "国家代码（例如 ES）",
+      "phoneLabel": "电话号码",
+      "emailLabel": "电子邮件地址",
+      "idDocumentLabel": "身份证件或 eID 参考编号",
+      "idDocumentHelp": "请填写参考编号，而不是扫描件。Mercaria 不保存证件图像。",
+      "registerHeading": "商业登记",
+      "inRegisterLabel": "我已在商业登记处登记",
+      "registerNameLabel": "登记处名称",
+      "registerNumberLabel": "登记号",
+      "noRegisterHelp": "如果没有商业登记，我们会记录您已声明没有登记。",
+      "certifyLabel": "我声明，我只会提供符合欧盟法律适用规定的产品。",
+      "editAfterVerified": "核实后修改这些信息，将重新提交核实。",
+      "save": "保存",
+      "submit": "提交核实",
+      "saved": "经营者信息已保存",
+      "saveFailed": "无法保存您的经营者信息",
+      "submitted": "已提交核实",
+      "submitFailed": "无法提交：请补全缺少的信息后重试",
+      "errors": {
+        "required": "必填",
+        "country": "请使用 2 位字母的国家代码",
+        "email": "请输入有效的电子邮件地址"
+      }
+    }
   },
   "stores": {
     "create": {

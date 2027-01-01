@@ -1561,6 +1561,21 @@
       "video": "Video",
       "unavailable": "This video could not be loaded.",
       "title": "Media"
+    },
+    "safety": {
+      "heading": "Product safety information",
+      "description": "Buyers see this on your listing. Traders must give the manufacturer, safety information and identifiers the law requires.",
+      "loadFailed": "Couldn't load the product safety information",
+      "manufacturerNameLabel": "Manufacturer name",
+      "manufacturerContactLabel": "Manufacturer contact (address or email)",
+      "euResponsiblePersonLabel": "Responsible person in the EU (if the manufacturer is outside it)",
+      "warningsLabel": "Warnings",
+      "safetyInformationLabel": "Safety information",
+      "identifiersLabel": "Product identifiers (GTIN, model or batch, one per line)",
+      "identifiersRequired": "Add at least one product identifier",
+      "save": "Save safety information",
+      "saved": "Product safety information saved",
+      "saveFailed": "Couldn't save the product safety information"
     }
   },
   "replenishment": {
@@ -2239,6 +2254,10 @@
       "exports": {
         "label": "Export data",
         "description": "Download your orders, products and customers as CSV"
+      },
+      "trader": {
+        "label": "Legal and trader information",
+        "description": "Who you are as a seller, shown to buyers and verified before you sell"
       }
     },
     "store": {
@@ -2277,7 +2296,75 @@
       "subtitle": "Tax rates applied at checkout",
       "title": "Taxes"
     },
-    "title": "Settings"
+    "title": "Settings",
+    "trader": {
+      "documentTitle": "Legal and trader information | Wholesale by Mercaria",
+      "title": "Legal and trader information",
+      "subtitle": "Buyers see these details on your listings. We verify them before you can sell to consumers.",
+      "loadFailed": "Couldn't load your trader information",
+      "status": {
+        "heading": "Verification status",
+        "draft": "Not submitted yet",
+        "pending": "Waiting for verification",
+        "verified": "Verified",
+        "correctionRequested": "Correction needed",
+        "suspended": "Suspended",
+        "correctionDue": "Send the corrections before %{date}, or consumer sales are suspended.",
+        "suspendedBody": "Consumer sales are suspended. Contact legal@oxy.so.",
+        "unverifiedNotice": "Until your information is verified, consumer sales may be suspended."
+      },
+      "method": {
+        "officialDatabase": "an official database",
+        "supportingDocuments": "supporting documents",
+        "eid": "electronic identification",
+        "manualReview": "a manual review"
+      },
+      "result": {
+        "reliable": "reliable",
+        "unreliable": "unreliable",
+        "inconclusive": "inconclusive"
+      },
+      "verification": {
+        "summary": "Checked with %{method} on %{date}. Result: %{result}."
+      },
+      "missing": {
+        "heading": "Still missing",
+        "productComplianceCertified": "Certify that your products comply with Union law",
+        "register": "Add your trade register entry, or declare that you have none",
+        "other": "Some required information"
+      },
+      "legalNameLabel": "Legal name",
+      "tradeNameLabel": "Trade name (optional)",
+      "addressHeading": "Address",
+      "line1Label": "Address line 1",
+      "line2Label": "Address line 2 (optional)",
+      "cityLabel": "City",
+      "regionLabel": "Region (optional)",
+      "postalCodeLabel": "Postal code",
+      "countryLabel": "Country code (for example ES)",
+      "phoneLabel": "Phone number",
+      "emailLabel": "Email address",
+      "idDocumentLabel": "ID document or eID reference",
+      "idDocumentHelp": "Enter the reference, not a scan. Mercaria does not store the document image.",
+      "registerHeading": "Trade register",
+      "inRegisterLabel": "I am entered in a trade register",
+      "registerNameLabel": "Register name",
+      "registerNumberLabel": "Registration number",
+      "noRegisterHelp": "Without a trade register entry, we record that you declared having none.",
+      "certifyLabel": "I certify that I will only offer products that comply with the applicable rules of Union law.",
+      "editAfterVerified": "Changing these details after verification sends them for verification again.",
+      "save": "Save",
+      "submit": "Submit for verification",
+      "saved": "Trader information saved",
+      "saveFailed": "Couldn't save your trader information",
+      "submitted": "Submitted for verification",
+      "submitFailed": "Couldn't submit: complete the missing information and try again",
+      "errors": {
+        "required": "Required",
+        "country": "Use a 2-letter country code",
+        "email": "Enter a valid email address"
+      }
+    }
   },
   "stores": {
     "create": {

@@ -12,6 +12,7 @@
  */
 
 import { Router } from 'express';
+import { listPublicIllegalNoticesHandler } from '../controllers/seller-compliance.controller.js';
 import {
   CURRENT_MERCHANT_PLAN_TERMS_VERSION,
   findMerchantPlanTerms,
@@ -38,5 +39,8 @@ router.get('/merchant-plan-terms/:version', (req, res) => {
     .type('html')
     .send(renderMerchantPlanTermsHtml(terms));
 });
+
+/** GET — the public six-month notices of illegal products (DSA Art. 32(2)). */
+router.get('/illegal-product-notices', listPublicIllegalNoticesHandler);
 
 export default router;

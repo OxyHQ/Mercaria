@@ -21,6 +21,21 @@ import {
   getSellerActivationPoliciesHandler,
 } from '../controllers/merchant-activation.controller.js';
 import { getMyProfile, updateMyProfile } from '../controllers/seller-profile.controller.js';
+import { requireMayPublish } from '../middleware/seller-publish-gate.js';
+import {
+  declareSellerTypeSchema,
+  listingTraderSafetySchema,
+  traderProfileSchema,
+} from '../middleware/seller-compliance-schemas.js';
+import {
+  declareMySellerTypeHandler,
+  getMyComplianceHandler,
+  getMyListingSafetyHandler,
+  listMyDeclarationsHandler,
+  saveMyListingSafetyHandler,
+  saveMyTraderProfileHandler,
+  submitMyTraderProfileHandler,
+} from '../controllers/seller-compliance.controller.js';
 import {
   createSellerOnboardingLinkHandler,
   getSellerPaymentAccountHandler,
@@ -98,6 +113,34 @@ router.use(authenticateToken);
 
 // Seller profile.
 router.get('/me', makeRateLimiter('stores'), getMyProfile);
+
+// Seller legal type and trader identity (DSA Art. 30-31; Omnibus Directive).
+router.get('/compliance', makeRateLimiter('stores'), getMyComplianceHandler);
+router.post(
+  '/compliance/declaration',
+  makeRateLimiter('stores'),
+  validateBody(declareSellerTypeSchema),
+  declareMySellerTypeHandler,
+);
+router.get('/compliance/declarations', makeRateLimiter('stores'), listMyDeclarationsHandler);
+router.put(
+  '/compliance/trader',
+  makeRateLimiter('stores'),
+  validateBody(traderProfileSchema),
+  saveMyTraderProfileHandler,
+);
+router.post('/compliance/trader/submit', makeRateLimiter('stores'), submitMyTraderProfileHandler);
+router.get(
+  '/compliance/listings/:listingId/safety',
+  makeRateLimiter('listings'),
+  getMyListingSafetyHandler,
+);
+router.put(
+  '/compliance/listings/:listingId/safety',
+  makeRateLimiter('listings'),
+  validateBody(listingTraderSafetySchema),
+  saveMyListingSafetyHandler,
+);
 router.patch('/me', makeRateLimiter('stores'), validateBody(sellerPrefsSchema), updateMyProfile);
 
 /**
@@ -160,6 +203,7 @@ router.get('/listings', makeRateLimiter('listings'), listMyListings);
 router.post(
   '/listings',
   makeRateLimiter('listings'),
+  requireMayPublish,
   validateBody(createP2PListingSchema),
   createMyListing,
 );
@@ -282,7 +326,13 @@ if (config.sellYours.enabled) {
     patchDraft,
   );
   router.delete('/drafts/:id', makeRateLimiter('listings'), validateId('id'), deleteDraft);
-  router.post('/drafts/:id/publish', makeRateLimiter('listings'), validateId('id'), publishDraft);
+  router.post(
+    '/drafts/:id/publish',
+    makeRateLimiter('listings'),
+    requireMayPublish,
+    validateId('id'),
+    publishDraft,
+  );
 }
 // Local discovery (#93 P2P) — a coarse AREA, opted into per listing. The write
 // accepts a precise position and the server rounds it to a cell before storing;

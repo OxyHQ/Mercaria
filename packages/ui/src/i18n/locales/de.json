@@ -1101,6 +1101,31 @@
         "confirm": "In Peable bestätigen"
       },
       "setupUnavailable": "Die FairCoin-Einrichtung kann in dieser Installation noch nicht gestartet werden."
+    },
+    "sellerType": {
+      "trader": "Gewerblicher Verkäufer",
+      "private": "Privater Verkäufer",
+      "a11y": "Verkäufertyp: %{type}",
+      "privateNotice": "Verkauf durch einen privaten Verkäufer. Verbraucherrechte wie das 14-tägige Widerrufsrecht und die gesetzliche Gewährleistung gelten nicht.",
+      "privateNoticeLink": "Käuferbedingungen"
+    },
+    "traderIdentity": {
+      "heading": "Angaben zum Verkäufer",
+      "legalName": "Name",
+      "tradeName": "Handelsname",
+      "address": "Adresse",
+      "phone": "Telefon",
+      "email": "E-Mail",
+      "register": "Handelsregister",
+      "registerEntry": "%{registerName}, Nr. %{registerNumber}",
+      "noRegister": "Nicht im Handelsregister eingetragen",
+      "safetyHeading": "Produktsicherheit",
+      "manufacturer": "Hersteller",
+      "manufacturerContact": "Kontakt des Herstellers",
+      "euResponsiblePerson": "Verantwortliche Person in der EU",
+      "warnings": "Warnhinweise",
+      "safetyInformation": "Sicherheitsinformationen",
+      "identifiers": "Produktkennungen"
     }
   }
 }

@@ -2149,6 +2149,106 @@
     "paidBody": "如果某个结果是付费展示位，会予以标注。",
     "howItWorksLink": "排序如何运作"
   },
+  "sellerCompliance": {
+    "type": {
+      "trader": "商家",
+      "private": "私人卖家"
+    },
+    "declaration": {
+      "heading": "您是商家还是私人卖家？",
+      "intro": "请告诉买家他们是从谁那里购买。您之后可以在卖家信息中更改。",
+      "reprompt": "您的销售活动表明您可能是商家。请确认您是商家还是私人卖家。",
+      "current": "您当前申报为：%{type}",
+      "trader": {
+        "title": "商家",
+        "body": "我因自己的贸易、业务、手工或职业而销售，或代表其销售。买家享有欧盟消费者权利，例如14天撤销权。"
+      },
+      "private": {
+        "title": "私人卖家",
+        "body": "我在任何贸易或业务之外出售自己的物品。14天撤销权等消费者权利不适用于我的销售。"
+      },
+      "regularNote": "如果您经常销售，或购买、制作商品用于转售，您就是商家。",
+      "confirm": "确认",
+      "saveFailed": "无法保存您的申报。请重试。"
+    },
+    "screen": {
+      "documentTitle": "卖家信息 | Mercaria",
+      "heading": "卖家信息",
+      "signIn": "请登录以管理您的卖家信息。",
+      "loadFailed": "无法加载您的卖家信息。请重试。",
+      "changeDeclaration": "更改我的申报",
+      "link": "卖家信息"
+    },
+    "history": {
+      "heading": "申报记录",
+      "entry": "%{type} · %{date} · 卖家条款版本 %{version}",
+      "empty": "您还没有做过申报。"
+    },
+    "trader": {
+      "heading": "商家详情",
+      "intro": "在向消费者提供商品之前，我们需要核实您的身份。买家会在您的商品信息中看到您的名称、地址和联系方式。",
+      "statusLabel": "验证状态：%{status}",
+      "status": {
+        "draft": "未提交",
+        "pending": "审核中",
+        "verified": "已验证",
+        "correctionRequested": "要求更正",
+        "suspended": "已暂停"
+      },
+      "correctionDue": "请在 %{date} 之前更正您的信息，否则将暂停向消费者销售。",
+      "suspendedNotice": "向消费者销售已暂停。请联系 legal@oxy.so。",
+      "field": {
+        "legalName": "法定名称",
+        "tradeName": "商号（选填）",
+        "addressLine1": "地址第1行",
+        "addressLine2": "地址第2行（选填）",
+        "city": "城市",
+        "region": "地区（选填）",
+        "postalCode": "邮政编码",
+        "country": "国家（两位字母代码）",
+        "phone": "电话",
+        "email": "电子邮件",
+        "idDocumentRef": "身份证件或 eID 参考",
+        "registerName": "商业登记名称",
+        "registerNumber": "登记编号"
+      },
+      "noRegister": "我未在任何商业登记处登记",
+      "certify": "我确认只提供符合欧盟法律适用规定的产品。",
+      "missingHeading": "仍缺少",
+      "missing": {
+        "productComplianceCertified": "请确认产品合规声明。",
+        "register": "请填写您的商业登记信息，或声明您没有登记。"
+      },
+      "save": "保存",
+      "submit": "提交验证",
+      "saved": "已保存。",
+      "saveFailed": "无法保存您的信息。请检查各字段后重试。",
+      "submitFailed": "无法提交您的信息。请检查标记为缺失的字段后重试。"
+    },
+    "safety": {
+      "heading": "产品安全信息",
+      "intro": "商家必须说明产品由谁制造以及如何安全使用。请选择一个商品来添加或编辑这些信息。",
+      "noListings": "您还没有商品。",
+      "field": {
+        "manufacturerName": "制造商名称",
+        "manufacturerContact": "制造商联系方式（地址或电子邮件）",
+        "euResponsiblePerson": "欧盟境内责任人（选填）",
+        "warnings": "警告（选填）",
+        "safetyInformation": "安全信息（选填）",
+        "identifiers": "产品标识（GTIN、型号、批次），以逗号分隔"
+      },
+      "save": "保存产品安全信息",
+      "saved": "已保存。",
+      "saveFailed": "无法保存产品安全信息。请重试。"
+    },
+    "blocked": {
+      "declaration": "在发布商品之前，请告诉我们您是商家还是私人卖家。",
+      "reprompt": "您的销售活动表明您可能是商家。请确认您是商家还是私人卖家。",
+      "verification": "商家必须先完成验证，才能向消费者提供商品。",
+      "suspended": "您向消费者销售的资格已被暂停。请联系 legal@oxy.so。",
+      "action": "前往卖家信息"
+    }
+  },
   "priceTracker": {
     "title": "价格追踪",
     "documentTitle": "%{title} — Mercaria",

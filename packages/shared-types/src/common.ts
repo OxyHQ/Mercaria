@@ -5,6 +5,8 @@
 
 import type { FaircoinUnavailableReason } from './payment';
 
+import type { SellerPublishBlock } from './seller-compliance';
+
 /** ISO-8601 timestamps present on every persisted entity. */
 export interface Timestamps {
   /** ISO-8601 creation time. */
@@ -98,8 +100,18 @@ export interface FaircoinCheckoutUnavailableErrorDetails {
   sellers: RefusedCheckoutSeller[];
 }
 
+/**
+ * A publication refused because the seller has not yet declared trader or private
+ * seller, or is a trader who is not (or no longer) verified (DSA Art. 30).
+ */
+export interface SellerPublishBlockedErrorDetails {
+  reason: 'seller_publish_blocked';
+  blockedBy: SellerPublishBlock;
+}
+
 /** Every structured error detail the API emits, discriminated by `reason`. */
 export type ApiErrorDetails =
+  | SellerPublishBlockedErrorDetails
   | SellersNotPaymentReadyErrorDetails
   | SellersNotActivatedErrorDetails
   | FaircoinCheckoutUnavailableErrorDetails;

@@ -12,6 +12,7 @@ import {
   Sparkles,
   Receipt,
   FileDown,
+  ShieldCheck,
   ChevronRight,
   type LucideIcon,
 } from 'lucide-react-native';
@@ -110,6 +111,16 @@ const ITEMS: SettingsItem[] = [
     descriptionKey: 'settings.sections.fees.description',
     icon: Receipt,
     href: '/settings/fees',
+    permission: 'store:manage',
+  },
+  // Who the store is as a trader, shown to buyers and verified before it sells to
+  // consumers (DSA Art. 30-31). The store's legal identity, so `store:manage`.
+  {
+    key: 'trader',
+    labelKey: 'settings.sections.trader.label',
+    descriptionKey: 'settings.sections.trader.description',
+    icon: ShieldCheck,
+    href: '/settings/trader',
     permission: 'store:manage',
   },
   // Exporting the store's own data is free for every store and never part of a

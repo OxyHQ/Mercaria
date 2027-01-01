@@ -1101,6 +1101,31 @@
         "confirm": "Confirm in Peable"
       },
       "setupUnavailable": "FairCoin setup cannot be started on this deployment yet."
+    },
+    "sellerType": {
+      "trader": "Trader",
+      "private": "Private seller",
+      "a11y": "Seller type: %{type}",
+      "privateNotice": "Sold by a private seller. Consumer rights such as the 14-day withdrawal right and the legal guarantee do not apply.",
+      "privateNoticeLink": "Buyer Terms"
+    },
+    "traderIdentity": {
+      "heading": "Seller information",
+      "legalName": "Name",
+      "tradeName": "Trade name",
+      "address": "Address",
+      "phone": "Phone",
+      "email": "Email",
+      "register": "Trade register",
+      "registerEntry": "%{registerName}, no. %{registerNumber}",
+      "noRegister": "Not entered in a trade register",
+      "safetyHeading": "Product safety",
+      "manufacturer": "Manufacturer",
+      "manufacturerContact": "Manufacturer contact",
+      "euResponsiblePerson": "Responsible person in the EU",
+      "warnings": "Warnings",
+      "safetyInformation": "Safety information",
+      "identifiers": "Product identifiers"
     }
   }
 }

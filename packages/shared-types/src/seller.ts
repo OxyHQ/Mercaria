@@ -6,6 +6,8 @@
  * the frontend renders directly without a second lookup.
  */
 
+import type { SellerLegalType } from './seller-compliance';
+
 /** Public seller identity attached to listings. */
 export interface Seller {
   /** Stable seller id (Mercaria-scoped). */
@@ -20,6 +22,8 @@ export interface Seller {
   avatar?: string | null;
   /** Whether the seller's identity has been verified. */
   isVerified: boolean;
+  /** Trader or private seller, when the seller has declared. */
+  sellerType?: SellerLegalType;
   /** Aggregate rating in the range 0–5, when the seller has reviews. */
   rating?: number;
   /** Total number of reviews contributing to `rating`. */

@@ -34,6 +34,7 @@
  */
 
 import type { ScopedRatingAggregate } from './review';
+import type { PublicTraderIdentity, SellerLegalType } from './seller-compliance';
 
 /**
  * What a viewer may see of a seller, as a closed set.
@@ -267,6 +268,10 @@ export interface PublicSellerMarketplace {
   salesCount: number;
   /** Mercaria's own seller verification flag. NOT a trust score and never derived from one. */
   isVerified: boolean;
+  /** Trader or private seller, as declared; absent until the seller has declared. */
+  sellerType?: SellerLegalType;
+  /** The trader's identity (DSA Art. 31), once submitted. */
+  trader?: PublicTraderIdentity;
 }
 
 /**

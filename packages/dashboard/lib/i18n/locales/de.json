@@ -1561,6 +1561,21 @@
       "video": "Video",
       "unavailable": "Dieses Video konnte nicht geladen werden.",
       "title": "Fotos und Videos"
+    },
+    "safety": {
+      "heading": "Produktsicherheitsinformationen",
+      "description": "Käufer sehen dies bei deinem Angebot. Händler müssen den Hersteller, Sicherheitsinformationen und die gesetzlich vorgeschriebenen Kennungen angeben.",
+      "loadFailed": "Die Produktsicherheitsinformationen konnten nicht geladen werden",
+      "manufacturerNameLabel": "Name des Herstellers",
+      "manufacturerContactLabel": "Kontakt des Herstellers (Anschrift oder E-Mail)",
+      "euResponsiblePersonLabel": "Verantwortliche Person in der EU (wenn der Hersteller außerhalb sitzt)",
+      "warningsLabel": "Warnhinweise",
+      "safetyInformationLabel": "Sicherheitsinformationen",
+      "identifiersLabel": "Produktkennungen (GTIN, Modell oder Charge, eine pro Zeile)",
+      "identifiersRequired": "Füge mindestens eine Produktkennung hinzu",
+      "save": "Sicherheitsinformationen speichern",
+      "saved": "Produktsicherheitsinformationen gespeichert",
+      "saveFailed": "Die Produktsicherheitsinformationen konnten nicht gespeichert werden"
     }
   },
   "replenishment": {
@@ -2239,6 +2254,10 @@
       "exports": {
         "label": "Daten exportieren",
         "description": "Bestellungen, Produkte und Kunden als CSV herunterladen"
+      },
+      "trader": {
+        "label": "Rechtliche Angaben und Händlerdaten",
+        "description": "Wer du als Verkäufer bist, für Käufer sichtbar und vor dem Verkauf geprüft"
       }
     },
     "store": {
@@ -2277,7 +2296,75 @@
       "subtitle": "Steuersätze, die beim Checkout angewendet werden",
       "title": "Steuern"
     },
-    "title": "Einstellungen"
+    "title": "Einstellungen",
+    "trader": {
+      "documentTitle": "Rechtliche Angaben und Händlerdaten | Wholesale by Mercaria",
+      "title": "Rechtliche Angaben und Händlerdaten",
+      "subtitle": "Käufer sehen diese Angaben bei deinen Angeboten. Wir prüfen sie, bevor du an Verbraucher verkaufen darfst.",
+      "loadFailed": "Deine Händlerdaten konnten nicht geladen werden",
+      "status": {
+        "heading": "Status der Prüfung",
+        "draft": "Noch nicht eingereicht",
+        "pending": "Wartet auf Prüfung",
+        "verified": "Geprüft",
+        "correctionRequested": "Korrektur erforderlich",
+        "suspended": "Gesperrt",
+        "correctionDue": "Sende die Korrekturen vor dem %{date}, sonst werden Verkäufe an Verbraucher ausgesetzt.",
+        "suspendedBody": "Verkäufe an Verbraucher sind ausgesetzt. Schreibe an legal@oxy.so.",
+        "unverifiedNotice": "Solange deine Angaben nicht geprüft sind, können Verkäufe an Verbraucher ausgesetzt werden."
+      },
+      "method": {
+        "officialDatabase": "einer amtlichen Datenbank",
+        "supportingDocuments": "Nachweisen",
+        "eid": "elektronischer Identifizierung",
+        "manualReview": "einer manuellen Prüfung"
+      },
+      "result": {
+        "reliable": "zuverlässig",
+        "unreliable": "nicht zuverlässig",
+        "inconclusive": "nicht eindeutig"
+      },
+      "verification": {
+        "summary": "Am %{date} anhand von %{method} geprüft. Ergebnis: %{result}."
+      },
+      "missing": {
+        "heading": "Noch fehlt",
+        "productComplianceCertified": "Bestätige, dass deine Produkte dem Unionsrecht entsprechen",
+        "register": "Trage deinen Handelsregistereintrag ein oder erkläre, dass du keinen hast",
+        "other": "Einige Pflichtangaben"
+      },
+      "legalNameLabel": "Rechtlicher Name",
+      "tradeNameLabel": "Handelsname (optional)",
+      "addressHeading": "Anschrift",
+      "line1Label": "Adresszeile 1",
+      "line2Label": "Adresszeile 2 (optional)",
+      "cityLabel": "Ort",
+      "regionLabel": "Region (optional)",
+      "postalCodeLabel": "Postleitzahl",
+      "countryLabel": "Ländercode (zum Beispiel ES)",
+      "phoneLabel": "Telefonnummer",
+      "emailLabel": "E-Mail-Adresse",
+      "idDocumentLabel": "Ausweisdokument oder eID-Referenz",
+      "idDocumentHelp": "Gib die Referenz an, keinen Scan. Mercaria speichert das Bild des Dokuments nicht.",
+      "registerHeading": "Handelsregister",
+      "inRegisterLabel": "Ich bin in ein Handelsregister eingetragen",
+      "registerNameLabel": "Name des Registers",
+      "registerNumberLabel": "Registernummer",
+      "noRegisterHelp": "Ohne Handelsregistereintrag halten wir fest, dass du erklärt hast, keinen zu haben.",
+      "certifyLabel": "Ich bestätige, dass ich nur Produkte anbiete, die den geltenden Vorschriften des Unionsrechts entsprechen.",
+      "editAfterVerified": "Änderungen dieser Angaben nach der Prüfung werden erneut zur Prüfung eingereicht.",
+      "save": "Speichern",
+      "submit": "Zur Prüfung einreichen",
+      "saved": "Händlerdaten gespeichert",
+      "saveFailed": "Deine Händlerdaten konnten nicht gespeichert werden",
+      "submitted": "Zur Prüfung eingereicht",
+      "submitFailed": "Einreichen nicht möglich: Ergänze die fehlenden Angaben und versuche es erneut",
+      "errors": {
+        "required": "Pflichtfeld",
+        "country": "Verwende einen Ländercode mit 2 Buchstaben",
+        "email": "Gib eine gültige E-Mail-Adresse ein"
+      }
+    }
   },
   "stores": {
     "create": {

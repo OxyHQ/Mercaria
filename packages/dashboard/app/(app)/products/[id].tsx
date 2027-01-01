@@ -38,6 +38,7 @@ import { VariantPrice } from '@/components/products/VariantPrice';
 import { RemoveVariantButton } from '@/components/products/RemoveVariantButton';
 import { CreateVariantForm } from '@/components/products/CreateVariantForm';
 import { ProductPhotoEditor } from '@/components/products/ProductPhotoEditor';
+import { ProductSafety } from '@/components/products/ProductSafety';
 import { DetailContent } from '@/components/shell/DetailContent';
 import { RequireStore } from '@/components/shell/RequireStore';
 import {
@@ -435,6 +436,9 @@ function ProductEditor({ storeId, product }: { storeId: string; product: Listing
           disabled={!canWrite || restricted}
           busy={busy}
         />
+        <View className="mt-4">
+          <ProductSafety storeId={storeId} listingId={product.id} canWrite={canWrite} />
+        </View>
       </View>
     </View>
   );

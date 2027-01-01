@@ -90,6 +90,7 @@ import { getDb } from '../../db/postgres.js';
 import { findFeeScheduleAcceptance } from '../../db/fees/feeScheduleRepository.js';
 import { readMerchantActivationSettings } from '../../db/merchantActivation/activationSettingsRepository.js';
 import { log } from '../../lib/logger.js';
+import { findSuspendedSellerKeys } from '../seller-compliance/trader-gate.js';
 import { checkoutRefusal } from '../checkout/refusal.js';
 import { nameRefusedSellers } from '../payments/provider-account.service.js';
 import {
@@ -170,6 +171,19 @@ export async function assertSellerGroupsActivated(
       outcome.state === 'satisfied' ? [] : [outcome.reason],
     );
     if (reasons.length > 0) refused.push({ sellerKey: group.sellerKey, reasons });
+  }
+
+  // DSA Art. 30: a trader whose verification was found unreliable, or whose
+  // correction window ran out, may not sell to consumers. It joins the existing
+  // `seller_not_activated` refusal rather than adding a reason: the remedy for the
+  // buyer is identical (deselect the seller), and a client that varied one input at
+  // a time could otherwise read out who is under a compliance suspension.
+  const suspended = new Set(await findSuspendedSellerKeys(owners.map((group) => group.sellerKey)));
+  for (const group of owners) {
+    if (!suspended.has(group.sellerKey)) continue;
+    const existing = refused.find((entry) => entry.sellerKey === group.sellerKey);
+    if (existing) existing.reasons.push('trader_suspended');
+    else refused.push({ sellerKey: group.sellerKey, reasons: ['trader_suspended'] });
   }
   if (refused.length === 0) return;
 

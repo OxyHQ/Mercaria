@@ -2149,6 +2149,106 @@
     "paidBody": "結果が有料の掲載枠である場合は、その旨を表示します。",
     "howItWorksLink": "ランキングの仕組み"
   },
+  "sellerCompliance": {
+    "type": {
+      "trader": "事業者",
+      "private": "個人出品者"
+    },
+    "declaration": {
+      "heading": "あなたは事業者ですか、個人出品者ですか？",
+      "intro": "購入者に、誰から買うのかをお知らせください。後から販売者情報で変更できます。",
+      "reprompt": "販売状況から、あなたは事業者である可能性があります。事業者か個人出品者かをご確認ください。",
+      "current": "現在の申告：%{type}",
+      "trader": {
+        "title": "事業者",
+        "body": "自分の事業、営業、手工業または職業のため、またはそれらに代わって販売しています。購入者は、14日間の撤回権など EU の消費者の権利を有します。"
+      },
+      "private": {
+        "title": "個人出品者",
+        "body": "事業とは無関係に、自分の持ち物を販売しています。14日間の撤回権などの消費者の権利は、私の販売には適用されません。"
+      },
+      "regularNote": "定期的に販売している場合、または転売目的で商品を購入・製造している場合は、事業者です。",
+      "confirm": "確認する",
+      "saveFailed": "申告を保存できませんでした。もう一度お試しください。"
+    },
+    "screen": {
+      "documentTitle": "販売者情報 | Mercaria",
+      "heading": "販売者情報",
+      "signIn": "販売者情報を管理するにはサインインしてください。",
+      "loadFailed": "販売者情報を読み込めませんでした。もう一度お試しください。",
+      "changeDeclaration": "申告を変更する",
+      "link": "販売者情報"
+    },
+    "history": {
+      "heading": "申告の履歴",
+      "entry": "%{type} · %{date} · 販売者向け規約 バージョン %{version}",
+      "empty": "まだ申告していません。"
+    },
+    "trader": {
+      "heading": "事業者の詳細",
+      "intro": "消費者に商品を提供する前に、あなたが誰であるかを確認する必要があります。購入者には、出品にあなたの名称、住所、連絡先が表示されます。",
+      "statusLabel": "確認状況：%{status}",
+      "status": {
+        "draft": "未提出",
+        "pending": "審査中",
+        "verified": "確認済み",
+        "correctionRequested": "訂正の依頼あり",
+        "suspended": "停止中"
+      },
+      "correctionDue": "%{date}までに情報を訂正してください。訂正がない場合、消費者への販売は停止されます。",
+      "suspendedNotice": "消費者への販売は停止されています。legal@oxy.so までご連絡ください。",
+      "field": {
+        "legalName": "正式名称",
+        "tradeName": "屋号（任意）",
+        "addressLine1": "住所1行目",
+        "addressLine2": "住所2行目（任意）",
+        "city": "市区町村",
+        "region": "地域（任意）",
+        "postalCode": "郵便番号",
+        "country": "国（2文字のコード）",
+        "phone": "電話番号",
+        "email": "メールアドレス",
+        "idDocumentRef": "本人確認書類または eID の参照情報",
+        "registerName": "商業登記の名称",
+        "registerNumber": "登録番号"
+      },
+      "noRegister": "商業登記に登録されていません",
+      "certify": "EU法の適用される規則に適合する製品のみを提供することを確認します。",
+      "missingHeading": "未入力の項目",
+      "missing": {
+        "productComplianceCertified": "製品の適合に関する宣言を確認してください。",
+        "register": "商業登記の情報を入力するか、登録がないことを申告してください。"
+      },
+      "save": "保存",
+      "submit": "確認のために提出",
+      "saved": "保存しました。",
+      "saveFailed": "情報を保存できませんでした。入力内容を確認して、もう一度お試しください。",
+      "submitFailed": "情報を提出できませんでした。未入力とされた項目を確認して、もう一度お試しください。"
+    },
+    "safety": {
+      "heading": "製品の安全性に関する情報",
+      "intro": "事業者は、製品の製造者と安全な使い方を示す必要があります。情報を追加・編集する出品を選んでください。",
+      "noListings": "まだ出品がありません。",
+      "field": {
+        "manufacturerName": "製造業者名",
+        "manufacturerContact": "製造業者の連絡先（住所またはメールアドレス）",
+        "euResponsiblePerson": "EU域内の責任者（任意）",
+        "warnings": "警告（任意）",
+        "safetyInformation": "安全に関する情報（任意）",
+        "identifiers": "製品識別子（GTIN、型番、ロット）をカンマ区切りで"
+      },
+      "save": "製品の安全性情報を保存",
+      "saved": "保存しました。",
+      "saveFailed": "製品の安全性情報を保存できませんでした。もう一度お試しください。"
+    },
+    "blocked": {
+      "declaration": "商品を出品する前に、事業者か個人出品者かをお知らせください。",
+      "reprompt": "販売状況から、あなたは事業者である可能性があります。事業者か個人出品者かをご確認ください。",
+      "verification": "事業者は、消費者に商品を提供する前に確認を完了する必要があります。",
+      "suspended": "消費者への販売が停止されています。legal@oxy.so までご連絡ください。",
+      "action": "販売者情報へ移動"
+    }
+  },
   "priceTracker": {
     "title": "価格トラッカー",
     "documentTitle": "%{title} — Mercaria",

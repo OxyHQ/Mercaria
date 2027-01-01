@@ -270,8 +270,11 @@ describe('migration 0196 purges scraped Shopify storefront content and nothing e
     expect(when('0198_strip_scraped_shopify_payload')).toBeGreaterThan(
       when('0196_purge_scraped_shopify_content'),
     );
-    for (const entry of journal.entries.filter((e) => e.tag > '0196')) {
-      if (entry.tag === '0198_strip_scraped_shopify_payload') continue;
+    // "In between" is the window this test is about: a migration numbered AFTER the
+    // strip is generated later and is correctly newer than it, so it is not in scope.
+    for (const entry of journal.entries.filter(
+      (e) => e.tag > '0196' && e.tag < '0198_strip_scraped_shopify_payload',
+    )) {
       expect(when('0198_strip_scraped_shopify_payload')).toBeGreaterThan(entry.when);
     }
   });
