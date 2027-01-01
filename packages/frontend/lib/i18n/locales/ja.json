@@ -2491,5 +2491,17 @@
     "loadError": "この一覧を読み込めませんでした。",
     "brandCount": "%{count} 商品",
     "storeCount": "%{count} 点"
+  },
+  "secondHand": {
+    "title": "中古品",
+    "categoryTitle": "中古の%{category}",
+    "documentTitle": "%{title} — Mercaria",
+    "intro": "Mercaria の個人やショップが出品する中古品・整備済み品。それぞれ固有の写真・状態・価格を掲載しています。",
+    "categoryIntro": "Mercaria の中古の%{category}。それぞれ固有の写真・状態・価格を掲載しています。",
+    "categoriesTitle": "カテゴリ別の中古品",
+    "listingsTitle": "新着の出品",
+    "count": "%{count} 件の出品",
+    "empty": "まだ何も掲載されていません。",
+    "loadError": "この一覧を読み込めませんでした。"
   }
 }

@@ -32,6 +32,7 @@ import { renderSeoHead } from '../services/seo/head.js';
 import { renderApiRobotsTxt, renderRobotsTxt } from '../services/seo/robots.js';
 import { resolveSeoUrl } from '../services/seo/seo.service.js';
 import { readBrandDirectory, readStoreDirectory } from '../services/seo/directory.js';
+import { readSecondHandForHandle } from '../services/seo/second-hand.js';
 import { readPriceTracker } from '../services/seo/price-tracker.js';
 import { readSitemapIndex, readSitemapPage } from '../services/seo/sitemap.service.js';
 import { isSitemapCollection, renderSitemapIndex, renderUrlset } from '../services/seo/sitemap.js';
@@ -48,6 +49,15 @@ function documentCacheControl(): string {
 /** The `Cache-Control` a sitemap or `robots.txt` response carries. */
 function sitemapCacheControl(): string {
   return `public, max-age=${config.seo.sitemapCacheSeconds}`;
+}
+
+/**
+ * A LISTING sitemap page is cached for minutes, not an hour (SEO M6): a listing
+ * that sells or is moderated must leave the sitemap quickly, and this deployment
+ * cannot purge the edge, so a short lifetime is what "immediately" costs.
+ */
+function listingSitemapCacheControl(): string {
+  return `public, max-age=${Math.min(config.seo.sitemapCacheSeconds, 300)}`;
 }
 
 /**
@@ -115,6 +125,26 @@ export async function seoStoreDirectoryHandler(_req: Request, res: Response): Pr
   }
 }
 
+/**
+ * `GET /seo/second-hand[?category=handle]` — the data behind `/second-hand` and
+ * `/second-hand/:handle`: the SAME read the SEO document is composed from. An
+ * unknown or withdrawn category answers 404, exactly as the page does.
+ */
+export async function seoSecondHandHandler(req: Request, res: Response): Promise<void> {
+  try {
+    const category = typeof req.query.category === 'string' ? req.query.category : undefined;
+    const read = await readSecondHandForHandle(category);
+    if (read === undefined) {
+      sendError(res, ErrorCodes.NOT_FOUND, 'Not found', 404);
+      return;
+    }
+    res.setHeader('Cache-Control', documentCacheControl());
+    sendSuccess(res, read);
+  } catch (error) {
+    respondWithError(res, error, 'Failed to read the second-hand listings');
+  }
+}
+
 /** `GET /seo/sitemap.xml` — the index over every collection. */
 export async function seoSitemapIndexHandler(_req: Request, res: Response): Promise<void> {
   try {
@@ -155,7 +185,10 @@ export async function seoSitemapPageHandler(req: Request, res: Response): Promis
     }
 
     res.setHeader('Content-Type', 'application/xml; charset=utf-8');
-    res.setHeader('Cache-Control', sitemapCacheControl());
+    res.setHeader(
+      'Cache-Control',
+      collection === 'listings' ? listingSitemapCacheControl() : sitemapCacheControl(),
+    );
     res.status(200).send(renderUrlset(entries));
   } catch (error) {
     respondWithError(res, error, 'Failed to build the sitemap page');

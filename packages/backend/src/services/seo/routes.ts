@@ -91,7 +91,7 @@ export const PUBLIC_ROUTES: readonly PublicRoute[] = Object.freeze([
     identity: 'handle',
     availability: 'live',
     screen: 'app/(app)/merchants/[idOrSlug].tsx',
-    sitemapCollection: 'merchants',
+    sitemapCollection: 'shops',
   },
   /**
    * A NATIVE Mercaria store. Its handle is deliberately NOT adoptable by
@@ -104,6 +104,7 @@ export const PUBLIC_ROUTES: readonly PublicRoute[] = Object.freeze([
     identity: 'handle',
     availability: 'live',
     screen: 'app/(app)/stores/[handle].tsx',
+    sitemapCollection: 'shops',
   },
   /**
    * The historical native-store address. Redirect only, and permanently: the
@@ -130,6 +131,7 @@ export const PUBLIC_ROUTES: readonly PublicRoute[] = Object.freeze([
     identity: 'id',
     availability: 'live',
     screen: 'app/(app)/products/[id].tsx',
+    sitemapCollection: 'listings',
   },
   {
     id: 'seller',
@@ -223,6 +225,25 @@ export const PUBLIC_ROUTES: readonly PublicRoute[] = Object.freeze([
     identity: 'none',
     availability: 'live',
     screen: 'app/(app)/stores/index.tsx',
+  },
+  /**
+   * The second-hand hub (SEO M6) and its category pages. NO `sitemapCollection`:
+   * the hub is one page, and category pages are approved single-facet landings
+   * that reach a crawler through the hub's own links and the static sitemap.
+   */
+  {
+    id: 'second_hand',
+    pattern: '/second-hand',
+    identity: 'none',
+    availability: 'live',
+    screen: 'app/(app)/second-hand/index.tsx',
+  },
+  {
+    id: 'second_hand_category',
+    pattern: '/second-hand/:handle',
+    identity: 'handle',
+    availability: 'live',
+    screen: 'app/(app)/second-hand/[handle].tsx',
   },
 ] satisfies readonly PublicRoute[]);
 

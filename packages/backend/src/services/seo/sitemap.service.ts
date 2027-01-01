@@ -19,17 +19,19 @@ import {
   countBrandsForSitemap,
   countCategoriesForSitemap,
   countCanonicalProductsForSitemap,
-  countMerchantsForSitemap,
+  countListingsForSitemap,
+  countShopsForSitemap,
   latestProductLastmod,
   listBrandSitemapPage,
   listCategorySitemapPage,
   listCanonicalProductSitemapPage,
-  listMerchantSitemapPage,
+  listListingSitemapPage,
+  listShopSitemapPage,
   type SeoSitemapCandidateRow,
 } from '../../db/seo/seoRepository.js';
 import { indexingPermittedFor } from './rollout.js';
-import { routeServesDocument } from './seo.service.js';
-import { publicRoute } from './routes.js';
+import { resolveSeoUrl, routeServesDocument } from './seo.service.js';
+import { buildRoutePath, publicRoute } from './routes.js';
 import {
   classifySitemapRows,
   ROUTE_BY_COLLECTION,
@@ -73,6 +75,10 @@ function readerFor(collection: SeoSitemapCollection): CollectionReader | null {
   if (!routeServesDocument(ROUTE_BY_COLLECTION[collection])) return null;
   const db = getDb();
   switch (collection) {
+    case 'static':
+      // The static hubs are not database rows; they are read by resolving each
+      // one (`readStaticEntries`), so there is no row reader.
+      return null;
     case 'products':
       return {
         count: () => countCanonicalProductsForSitemap(db),
@@ -83,10 +89,15 @@ function readerFor(collection: SeoSitemapCollection): CollectionReader | null {
         count: () => countBrandsForSitemap(db),
         page: (offset, limit) => listBrandSitemapPage(db, offset, limit),
       };
-    case 'merchants':
+    case 'shops':
       return {
-        count: () => countMerchantsForSitemap(db),
-        page: (offset, limit) => listMerchantSitemapPage(db, offset, limit),
+        count: () => countShopsForSitemap(db),
+        page: (offset, limit) => listShopSitemapPage(db, offset, limit),
+      };
+    case 'listings':
+      return {
+        count: () => countListingsForSitemap(db),
+        page: (offset, limit) => listListingSitemapPage(db, offset, limit),
       };
     case 'categories':
       return {
@@ -94,6 +105,49 @@ function readerFor(collection: SeoSitemapCollection): CollectionReader | null {
         page: (offset, limit) => listCategorySitemapPage(db, offset, limit),
       };
   }
+}
+
+/**
+ * The static hubs a sitemap lists: the home page, `/explore`, `/brands`,
+ * `/stores`, the second-hand hub and the price tracker.
+ *
+ * Each is judged by RESOLVING it — the document's own verdict — so a hub that is
+ * `noindex` today (an empty directory, a tracker with nothing tracked yet) is
+ * simply absent until it qualifies, and a sitemap never advertises a page its own
+ * `<head>` refuses. `/deals` is not listed: whether it has a real deal is a
+ * discovery-feed read this collection does not make, and it is linked from the
+ * home page.
+ */
+const STATIC_ROUTES = [
+  'home',
+  'category_index',
+  'brand_index',
+  'store_index',
+  'second_hand',
+  'price_tracker',
+] as const;
+
+export async function readStaticEntries(origin: string): Promise<SeoSitemapEntry[]> {
+  const entries: SeoSitemapEntry[] = [];
+  for (const routeId of STATIC_ROUTES) {
+    const resolution = await resolveSeoUrl({
+      pathname: buildRoutePath(routeId),
+      query: new URLSearchParams(),
+    });
+    if (resolution.outcome !== 'document' || !resolution.document.indexable) continue;
+    entries.push({ loc: new URL(buildRoutePath(routeId), origin).toString() });
+  }
+  return entries;
+}
+
+/** A listing sitemap page is smaller, so it can be refreshed on its own. */
+const LISTING_PAGE_SIZE = 5_000;
+
+/** URLs per page for one collection. */
+export function pageSizeFor(collection: SeoSitemapCollection): number {
+  return collection === 'listings'
+    ? Math.min(config.seo.sitemapPageSize, LISTING_PAGE_SIZE)
+    : config.seo.sitemapPageSize;
 }
 
 /**
@@ -135,10 +189,13 @@ export async function readSitemapPage(
   page: number,
   origin: string,
 ): Promise<readonly SeoSitemapEntry[] | undefined> {
+  if (collection === 'static') {
+    return page === 1 ? readStaticEntries(origin) : undefined;
+  }
   const reader = readerFor(collection);
   if (reader === null) return undefined;
 
-  const pageSize = config.seo.sitemapPageSize;
+  const pageSize = pageSizeFor(collection);
   if (page < 1) return undefined;
 
   const total = await reader.count();
@@ -162,14 +219,21 @@ export async function readSitemapPage(
  * `<urlset>`, which is valid and honest.
  */
 export async function readSitemapIndex(origin: string): Promise<SeoSitemapIndexEntry[]> {
-  const pageSize = config.seo.sitemapPageSize;
   const lastmod = await latestProductLastmod(getDb());
   const entries: SeoSitemapIndexEntry[] = [];
 
   for (const collection of SEO_SITEMAP_COLLECTIONS) {
+    if (collection === 'static') {
+      entries.push({
+        collection,
+        page: 1,
+        loc: new URL(sitemapPagePath(collection, 1), origin).toString(),
+      });
+      continue;
+    }
     const reader = readerFor(collection);
     if (reader === null) continue;
-    const pages = sitemapPageCount(await reader.count(), pageSize);
+    const pages = sitemapPageCount(await reader.count(), pageSizeFor(collection));
     for (let page = 1; page <= pages; page += 1) {
       entries.push({
         collection,
@@ -232,7 +296,7 @@ export async function readSitemapCoverage(
   const reader = readerFor(collection);
   if (reader === null || page < 1) return undefined;
 
-  const pageSize = config.seo.sitemapPageSize;
+  const pageSize = pageSizeFor(collection);
   const totalRows = await reader.count();
   const totalPages = sitemapPageCount(totalRows, pageSize);
   if (page > totalPages) return undefined;

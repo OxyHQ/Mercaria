@@ -89,6 +89,7 @@ const BROWSE_LINKS = [
   { labelKey: 'nav.explore', href: '/explore' },
   { labelKey: 'directory.brandsTitle', href: '/brands' },
   { labelKey: 'directory.storesTitle', href: '/stores' },
+  { labelKey: 'secondHand.title', href: '/second-hand' },
   { labelKey: 'priceTracker.title', href: '/price-tracker' },
 ] as const;
 

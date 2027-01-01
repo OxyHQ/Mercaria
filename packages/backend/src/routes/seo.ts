@@ -27,6 +27,7 @@ import {
   seoPriceTrackerHandler,
   seoStoreDirectoryHandler,
   seoRobotsHandler,
+  seoSecondHandHandler,
   seoSitemapIndexHandler,
   seoSitemapPageHandler,
 } from '../controllers/seo.controller.js';
@@ -51,6 +52,9 @@ router.get('/directory/brands', seoBrandDirectoryHandler);
 
 /** GET /seo/directory/stores — the shop directory's data. */
 router.get('/directory/stores', seoStoreDirectoryHandler);
+
+/** GET /seo/second-hand — the second-hand hub's data. */
+router.get('/second-hand', seoSecondHandHandler);
 
 /** GET /seo/robots.txt — the crawl rules, from the ONE disallow list. */
 router.get('/robots.txt', seoRobotsHandler);

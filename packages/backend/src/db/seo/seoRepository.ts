@@ -52,9 +52,15 @@ import {
   canonicalProductSourceLinks,
   productIdentifiers,
 } from '../schema/canonicalCatalog.js';
-import { categories, listings } from '../schema/catalog.js';
-import { listingIsDemoExpression } from '../catalog/demoInventoryRepository.js';
-import { countCategoryListings, countCategoryProducts, hasActiveOffer } from './hubRepository.js';
+import { categories, listingImages, listings } from '../schema/catalog.js';
+import { LISTING_EXPIRY_DAYS, listingIsPubliclyLive } from '../catalog/listingVisibility.js';
+import { offerPriceSnapshots } from '../schema/priceHistory.js';
+import {
+  countCategoryListings,
+  countCategoryProducts,
+  hasActiveOffer,
+  listingMayConsolidate,
+} from './hubRepository.js';
 import { nativeStoreLinks } from '../schema/merchants.js';
 import { stores } from '../schema/stores.js';
 import { offers } from '../schema/offers.js';
@@ -90,6 +96,15 @@ export interface SeoSitemapCandidateRow {
   readonly identifierCount: number;
   /** Products beneath a brand or merchant. Zero for a product row. */
   readonly catalogueEntryCount: number;
+  /** The route this row's URL is built from, when it is not its collection's own. */
+  readonly routeId?: import('@mercaria/shared-types').PublicRouteId;
+  /**
+   * `false` when this page canonicalizes to ANOTHER page, so it is a duplicate
+   * and not a sitemap URL. Absent means self-canonical.
+   */
+  readonly selfCanonical?: boolean;
+  /** Whether the listing has a real asking price. Absent means it does. */
+  readonly priced?: boolean;
 }
 
 /**
@@ -115,6 +130,26 @@ function productLastmodExpression() {
       from ${canonicalImages}
       where ${qualified(canonicalImages.productId)} = ${qualified(canonicalProducts.id)}
         and ${qualified(canonicalImages.status)} = 'active' and ${qualified(canonicalImages.kind)} = 'image'
+    ),
+    -- An offer appearing or disappearing is a change a visitor sees: the first
+    -- time an offer was seen, and the moment one was retired.
+    (
+      select greatest(max(${qualified(offers.firstSeenAt)}), max(${qualified(offers.retiredAt)}))
+      from ${offers}
+      join ${canonicalVariants} on ${qualified(canonicalVariants.id)} = ${qualified(offers.canonicalVariantId)}
+      where ${qualified(canonicalVariants.productId)} = ${qualified(canonicalProducts.id)}
+    ),
+    -- A price, availability or condition CHANGE. The recorded observations are
+    -- written on change and on a daily anchor, so only the rows whose reasons say
+    -- something changed count: an unchanged re-observation and an anchor move
+    -- nothing, or every product would be "modified" every day.
+    (
+      select max(${qualified(offerPriceSnapshots.observedAt)})
+      from ${offerPriceSnapshots}
+      join ${offers} on ${qualified(offers.id)} = ${qualified(offerPriceSnapshots.offerId)}
+      join ${canonicalVariants} on ${qualified(canonicalVariants.id)} = ${qualified(offers.canonicalVariantId)}
+      where ${qualified(canonicalVariants.productId)} = ${qualified(canonicalProducts.id)}
+        and ${qualified(offerPriceSnapshots.changeReasons)} && array['initial', 'price', 'availability', 'condition']::text[]
     )
   )`;
 }
@@ -577,11 +612,7 @@ export async function countActiveListingsInCategories(
       .select({ total: count() })
       .from(listings)
       .where(
-        and(
-          eq(listings.status, 'active'),
-          sql`not ${listingIsDemoExpression()}`,
-          sql`${listings.categorySlugs} @> array[${slug}]::text[]`,
-        ),
+        and(listingIsPubliclyLive(), sql`${listings.categorySlugs} @> array[${slug}]::text[]`),
       );
     totals.set(slug, row?.total ?? 0);
   }
@@ -618,13 +649,7 @@ export async function countActiveListingsForStore(
   const [row] = await db
     .select({ total: count() })
     .from(listings)
-    .where(
-      and(
-        eq(listings.storeId, storeId),
-        eq(listings.status, 'active'),
-        sql`not ${listingIsDemoExpression()}`,
-      ),
-    );
+    .where(and(eq(listings.storeId, storeId), listingIsPubliclyLive()));
   return row?.total ?? 0;
 }
 
@@ -697,5 +722,162 @@ export async function listCategorySitemapPage(
     imageCount: 0,
     identifierCount: 0,
     catalogueEntryCount: entryCounts.get(row.id) ?? 0,
+  }));
+}
+
+/* ────────────────────────────────────────────────────────────────────────── */
+/* Shops and listings (SEO M5)                                                */
+/* ────────────────────────────────────────────────────────────────────────── */
+
+/**
+ * The live-listing predicate as SQL text for the raw `shops` query, with `alias`
+ * the listing's table alias. The twin of `listingIsPubliclyLive()` for a
+ * statement a query builder cannot express (a `union all` across two tables).
+ * Only a constant and a fixed alias are interpolated.
+ */
+function liveListingSql(alias: string) {
+  return sql.raw(
+    `${alias}.status = 'active'
+      and (${alias}.owner_type <> 'user'
+           or ${alias}.updated_at > now() - make_interval(days => ${LISTING_EXPIRY_DAYS}))
+      and not ${alias}.is_demo
+      and not exists (select 1 from stores ds where ds.id = ${alias}.store_id and ds.is_demo)`,
+  );
+}
+
+/** How many shops the sitemap lists: chosen native shops plus unlinked external merchants. */
+export async function countShopsForSitemap(db: DatabaseOrTransaction): Promise<number> {
+  const [row] = await db.execute<{ total: number }>(sql`
+    select (
+      (select count(*) from stores s where s.status = 'active' and not s.is_demo)
+      +
+      (select count(*) from merchants m
+        where not exists (
+          select 1 from native_store_links nl
+          join stores ns on ns.id = nl.store_id
+          where nl.merchant_id = m.id and nl.status = 'active' and ns.status = 'active'
+        ))
+    )::int as total
+  `);
+  return Number(row?.total ?? 0);
+}
+
+/**
+ * One page of shop sitemap candidates: native shops first, then external
+ * merchants that are NOT a native shop. One business appears once, at its chosen
+ * canonical URL (`/stores/:handle` for a native shop, `/merchants/:slug`
+ * otherwise).
+ */
+export async function listShopSitemapPage(
+  db: DatabaseOrTransaction,
+  offset: number,
+  limit: number,
+): Promise<SeoSitemapCandidateRow[]> {
+  const rows = await db.execute<{
+    kind: string;
+    id: string;
+    slug: string;
+    name: string;
+    status: string;
+    description: string | null;
+    entries: number;
+    lastmod: Date | string | null;
+  }>(sql`
+    select * from (
+      select 'native' as kind, s.id as id, s.handle as slug, s.name as name, s.status as status,
+             s.description as description,
+             (select count(*)::int from listings l where l.store_id = s.id and ${liveListingSql('l')}) as entries,
+             (select max(l.updated_at) from listings l where l.store_id = s.id and ${liveListingSql('l')}) as lastmod
+      from stores s
+      where s.status = 'active' and not s.is_demo
+      union all
+      select 'merchant' as kind, m.id as id, m.slug as slug, m.name as name, m.status as status,
+             m.description as description,
+             (select count(distinct p.id)::int
+                from canonical_products p
+                join canonical_variants v on v.product_id = p.id
+                join offers o on o.canonical_variant_id = v.id
+               where o.merchant_id = m.id and o.status = 'active'
+                 and p.status = 'active' and not p.is_demo) as entries,
+             coalesce(m.last_reviewed_at, m.updated_at) as lastmod
+      from merchants m
+      where not exists (
+        select 1 from native_store_links nl
+        join stores ns on ns.id = nl.store_id
+        where nl.merchant_id = m.id and nl.status = 'active' and ns.status = 'active'
+      )
+    ) shops
+    order by kind, id
+    offset ${offset} limit ${limit}
+  `);
+  return [...rows].map((row) => ({
+    id: row.id,
+    slug: row.slug,
+    name: row.name,
+    status: row.status,
+    categoryId: null,
+    lastmod: row.lastmod === null ? null : new Date(row.lastmod),
+    indexRightGranted: true,
+    isDemo: false,
+    descriptionLength: (row.description ?? '').trim().length,
+    imageCount: 0,
+    identifierCount: 0,
+    catalogueEntryCount: Number(row.entries),
+    routeId: row.kind === 'native' ? 'native_store' : 'merchant',
+  }));
+}
+
+/**
+ * Listings that are sitemap CANDIDATES: publicly live, and their own canonical —
+ * a second-hand listing, or a listing attached to no canonical product. A new
+ * listing attached to a product canonicalizes to it and is never a candidate.
+ */
+function listingSitemapWhere() {
+  return and(listingIsPubliclyLive(), sql`not ${listingMayConsolidate()}`);
+}
+
+export async function countListingsForSitemap(db: DatabaseOrTransaction): Promise<number> {
+  const [row] = await db.select({ total: count() }).from(listings).where(listingSitemapWhere());
+  return row?.total ?? 0;
+}
+
+export async function listListingSitemapPage(
+  db: DatabaseOrTransaction,
+  offset: number,
+  limit: number,
+): Promise<SeoSitemapCandidateRow[]> {
+  const rows = await db
+    .select({
+      id: listings.id,
+      title: listings.title,
+      status: listings.status,
+      updatedAt: listings.updatedAt,
+      descriptionLength: sql<number>`char_length(btrim(${qualified(listings.description)}))`,
+      imageCount: sql<number>`(
+        select count(*)::int from ${listingImages}
+        where ${qualified(listingImages.listingId)} = ${qualified(listings.id)}
+          and ${qualified(listingImages.kind)} = 'image'
+      )`,
+      priced: sql<boolean>`${qualified(listings.priceRangeMinAmount)} is not null`,
+    })
+    .from(listings)
+    .where(listingSitemapWhere())
+    .orderBy(asc(listings.id))
+    .limit(limit)
+    .offset(offset);
+  return rows.map((row) => ({
+    id: row.id,
+    slug: row.id,
+    name: row.title,
+    status: row.status === 'active' ? 'active' : 'suppressed',
+    categoryId: null,
+    lastmod: row.updatedAt,
+    indexRightGranted: true,
+    isDemo: false,
+    descriptionLength: Number(row.descriptionLength),
+    imageCount: Number(row.imageCount),
+    identifierCount: 0,
+    catalogueEntryCount: 0,
+    priced: row.priced,
   }));
 }

@@ -340,6 +340,18 @@ const assetWorker = {
       });
     }
 
+    // One address per page (SEO M5): no trailing slash except for `/`. A 301 in
+    // ONE hop, carrying the query string so attribution (`utm_*`) survives it.
+    if (pathname.length > 1 && pathname.endsWith('/') && isDocumentRequest(request, pathname)) {
+      const clean = pathname.replace(/\/+$/u, '') || '/';
+      if (clean !== '/' && !clean.startsWith('//')) {
+        return new Response(null, {
+          status: 301,
+          headers: { location: `${clean}${url.search}`, 'cache-control': 'public, max-age=3600' },
+        });
+      }
+    }
+
     /**
      * `robots.txt` and the sitemaps come from the API, which renders them from
      * ONE disallow list and one indexability policy. When the API cannot answer

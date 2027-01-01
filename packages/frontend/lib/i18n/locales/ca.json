@@ -2509,5 +2509,17 @@
     "loadError": "No s'ha pogut carregar aquesta llista.",
     "brandCount": "%{count} productes",
     "storeCount": "%{count} articles"
+  },
+  "secondHand": {
+    "title": "Segona mà",
+    "categoryTitle": "%{category} de segona mà",
+    "documentTitle": "%{title} — Mercaria",
+    "intro": "Articles de segona mà i reacondicionats de persones i botigues a Mercaria, cadascun amb les seves pròpies fotos, estat i preu.",
+    "categoryIntro": "%{category} de segona mà a Mercaria, cadascun amb les seves pròpies fotos, estat i preu.",
+    "categoriesTitle": "Segona mà per categoria",
+    "listingsTitle": "Darrers anuncis",
+    "count": "%{count} anuncis",
+    "empty": "Encara no hi ha res aquí.",
+    "loadError": "No s'ha pogut carregar aquesta llista."
   }
 }

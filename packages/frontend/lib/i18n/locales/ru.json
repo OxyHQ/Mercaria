@@ -2526,5 +2526,17 @@
     "loadError": "Не удалось загрузить этот список.",
     "brandCount": "Товаров: %{count}",
     "storeCount": "Позиций: %{count}"
+  },
+  "secondHand": {
+    "title": "Б/у товары",
+    "categoryTitle": "Б/у: %{category}",
+    "documentTitle": "%{title} — Mercaria",
+    "intro": "Подержанные и восстановленные товары от людей и магазинов на Mercaria — у каждого свои фото, состояние и цена.",
+    "categoryIntro": "Б/у: %{category} на Mercaria — у каждого свои фото, состояние и цена.",
+    "categoriesTitle": "Б/у по категориям",
+    "listingsTitle": "Последние объявления",
+    "count": "Объявлений: %{count}",
+    "empty": "Здесь пока ничего нет.",
+    "loadError": "Не удалось загрузить этот список."
   }
 }

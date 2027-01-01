@@ -2509,5 +2509,17 @@
     "loadError": "No se pudo cargar esta lista.",
     "brandCount": "%{count} productos",
     "storeCount": "%{count} artículos"
+  },
+  "secondHand": {
+    "title": "Segunda mano",
+    "categoryTitle": "%{category} de segunda mano",
+    "documentTitle": "%{title} — Mercaria",
+    "intro": "Artículos de segunda mano y reacondicionados de personas y tiendas en Mercaria, cada uno con sus propias fotos, estado y precio.",
+    "categoryIntro": "%{category} de segunda mano en Mercaria, cada uno con sus propias fotos, estado y precio.",
+    "categoriesTitle": "Segunda mano por categoría",
+    "listingsTitle": "Últimos anuncios",
+    "count": "%{count} anuncios",
+    "empty": "Todavía no hay nada aquí.",
+    "loadError": "No se pudo cargar esta lista."
   }
 }

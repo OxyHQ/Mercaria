@@ -59,6 +59,8 @@ export const APP_ROUTES = [
   '/referral-partner',
   '/saved',
   '/search',
+  '/second-hand',
+  '/second-hand/:handle',
   '/sell',
   '/sell/:draftId',
   '/sell/compliance',

@@ -2509,5 +2509,17 @@
     "loadError": "Cette liste n'a pas pu être chargée.",
     "brandCount": "%{count} produits",
     "storeCount": "%{count} articles"
+  },
+  "secondHand": {
+    "title": "Occasion",
+    "categoryTitle": "%{category} d'occasion",
+    "documentTitle": "%{title} — Mercaria",
+    "intro": "Articles d'occasion et reconditionnés de particuliers et de boutiques sur Mercaria, chacun avec ses propres photos, son état et son prix.",
+    "categoryIntro": "%{category} d'occasion sur Mercaria, chacun avec ses propres photos, son état et son prix.",
+    "categoriesTitle": "Occasion par catégorie",
+    "listingsTitle": "Dernières annonces",
+    "count": "%{count} annonces",
+    "empty": "Rien n'est encore listé ici.",
+    "loadError": "Cette liste n'a pas pu être chargée."
   }
 }
