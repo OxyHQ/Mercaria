@@ -2492,5 +2492,17 @@
     "loadError": "এই তালিকা লোড করা যায়নি।",
     "brandCount": "%{count}টি পণ্য",
     "storeCount": "%{count}টি আইটেম"
+  },
+  "secondHand": {
+    "title": "সেকেন্ড-হ্যান্ড",
+    "categoryTitle": "সেকেন্ড-হ্যান্ড %{category}",
+    "documentTitle": "%{title} — Mercaria",
+    "intro": "Mercaria-তে মানুষ ও দোকানের সেকেন্ড-হ্যান্ড ও রিফার্বিশড আইটেম, প্রতিটির নিজস্ব ছবি, অবস্থা ও দামসহ।",
+    "categoryIntro": "Mercaria-তে সেকেন্ড-হ্যান্ড %{category}, প্রতিটির নিজস্ব ছবি, অবস্থা ও দামসহ।",
+    "categoriesTitle": "বিভাগ অনুযায়ী সেকেন্ড-হ্যান্ড",
+    "listingsTitle": "সর্বশেষ বিজ্ঞপ্তি",
+    "count": "%{count}টি বিজ্ঞপ্তি",
+    "empty": "এখানে এখনও কিছু তালিকাভুক্ত নেই।",
+    "loadError": "এই তালিকা লোড করা যায়নি।"
   }
 }

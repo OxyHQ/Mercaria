@@ -44,7 +44,7 @@ same read the page renders.
 
 ## The route registry
 
-`services/seo/routes.ts` is the ONE place a public path is spelled. Fifteen
+`services/seo/routes.ts` is the ONE place a public path is spelled. Seventeen
 patterns, each with its identity scheme, its availability, the expo-router
 screen that renders it and its sitemap collection.
 
@@ -65,6 +65,8 @@ screen that renders it and its sitemap collection.
 | `price_tracker` | `/price-tracker` | — | live | — |
 | `brand_index` | `/brands` | — | live | — |
 | `store_index` | `/stores` | — | live | — |
+| `second_hand` | `/second-hand` | — | live | — |
+| `second_hand_category` | `/second-hand/:handle` | handle | live | — |
 
 **`availability` is the honesty column.** A `planned` pattern is recorded and
 reserved and is never indexable, never in a sitemap and never served metadata:
@@ -379,6 +381,71 @@ links to every top-level category, `/explore`, `/brands`, `/stores`,
 includes price comparison ("Mercaria — compare prices, buy new and secondhand";
 `WebSite.name` stays "Mercaria").
 
+## Sitemaps, clean URLs and statuses (M5)
+
+`/sitemap.xml` is the dynamic index over six collections, split by content type:
+
+| Collection | Holds | `lastmod` |
+|---|---|---|
+| `/sitemaps/static/1.xml` | home, `/explore`, `/brands`, `/stores`, `/second-hand`, `/price-tracker` — each only while its own page is indexable | omitted |
+| `/sitemaps/categories/N.xml` | published categories with ≥3 real entries | category `updated_at` |
+| `/sitemaps/brands/N.xml` | active brands with ≥3 real products | reviewed/updated |
+| `/sitemaps/products/N.xml` | canonical products | see below |
+| `/sitemaps/shops/N.xml` | ONE URL per business: a native shop at `/stores/:handle` (≥2 real listings), an external merchant at `/merchants/:slug` only when it is not a native shop | newest live listing / reviewed |
+| `/sitemaps/listings/N.xml` | live, self-canonical listings (second-hand, or attached to no product) with a photo, ≥60 chars and a price; 5,000 per page, cached 300 s | `updated_at` |
+
+Membership is the SAME `decideIndexability` call the page's `robots` uses, over
+the SAME counts (correlated SQL in `seoRepository.ts`), so a sitemap never names a
+page whose own head says `noindex`. `/deals` is not listed (whether it has a real
+deal is a discovery-feed read this collection does not make); it is linked from
+the home page.
+
+**Product `lastmod`** is the latest of: created, operator-reviewed, a field that
+actually changed, an active image change, an offer first seen or retired, and a
+price-history observation whose change reasons include `initial`, `price`,
+`availability` or `condition`. An unchanged re-observation and the daily anchor
+move nothing.
+
+**Clean URLs.** The Worker 301s a trailing slash to the bare path in one hop,
+carrying the query string (`utm_*` survives the redirect and never reaches a
+canonical). HTTP and `www` already 301 to the apex. An unknown entity under a known
+dynamic route is a 404 (`not_found`), a permanently removed one is a 410 (`gone`),
+a merged one a 301, and `/m/:handle` is a 301 to `/stores/:handle`.
+
+**Dashboard and POS.** Their Workers send `X-Robots-Tag: noindex` on every
+document and their `robots.txt` keeps the crawl ALLOWED so Google can read it; the
+dashboard's branded results overlapped the main storefront's.
+
+**Caches.** This deployment holds no Cloudflare purge credential, so "purge on
+sale" is a short lifetime rather than a call: documents are cached 300 s and the
+listing sitemap 300 s. A sold listing leaves the sitemap at the next read and its
+URL answers 301/410 at the next document fetch.
+
+## Second-hand listings (M6)
+
+`resolveLegacyListing` answers by lifecycle (`db/catalog/listingVisibility.ts`):
+
+| Lifecycle | Answer |
+|---|---|
+| live | 200, its own page. Second-hand (used/refurbished) is **self-canonical** with its own title (`{title} — used | Mercaria`), a `UsedCondition` offer, a `Person` seller named by public display name only, its condition details, and a link both ways to the product; a NEW listing attached to a product still canonicalizes to it |
+| sold / archived / derived-expired | 301 to the canonical product when that product is itself a page worth landing on; else 301 to the SAME seller's exact replacement (same title, same condition); else **410 Gone**. Never the home page or a generic category |
+| draft / restricted | 404: never public, never indexed, never confirmed to exist |
+| demo | `noindex`, self-canonical |
+
+There is no stored expiry: a private seller's `active` listing untouched for 180
+days is derived-`expired` (`LISTING_EXPIRY_DAYS`); a store's listing never expires
+that way. An edit moves `updated_at` and restores it, and relisting the same record
+restores the URL. Order pages render their own order data and do not link to this
+URL, which is what keeps a buyer's and a seller's history private and reachable.
+City and pickup/shipping options are not in the public listing read, so they are
+omitted rather than guessed; "reserved" is not a listing state today.
+
+`/second-hand` and `/second-hand/:handle` are approved single-facet landings:
+unique title and H1, self-canonical, indexable from five eligible listings, in no
+sitemap collection of their own but reached from the static sitemap and the home
+page. Every finer combination (condition, price, location, sort) stays
+`noindex,follow` and out of sitemaps.
+
 ## Structured data
 
 Built from `SeoVisibleFacts` and from nothing else. `document.ts` and
@@ -635,6 +702,22 @@ The web export is `output: "single"`, so the served shell is `public/index.html`
 `SEO_API_ORIGIN` is a plain `var` in `wrangler.jsonc` and not a secret: it is a
 public API origin the browser already talks to, and nothing behind it needs a
 credential.
+
+## Deliberately not built yet (M1–M6 follow-ups)
+
+- **Hysteresis** ("index at 3, withdraw below 2"): needs the previous verdict
+  persisted and this domain owns no table. Until then each threshold is one
+  number (`MIN_CATALOGUE_ENTRIES` 3, `MIN_SHOP_ENTRIES` 2, `MIN_SECOND_HAND_ENTRIES` 5).
+- **Cache purge on sale/moderation**: no Cloudflare purge credential is held
+  here, so freshness is a short lifetime (documents 300 s, listing sitemap 300 s).
+- **IndexNow / Search Console resubmission**: post-deploy SEO actions, not code.
+- **City and pickup/shipping options on a second-hand listing**, and a
+  **"reserved"** listing state: the public listing read does not carry them.
+- **`shippingDetails` / `hasMerchantReturnPolicy` JSON-LD**, **`ProductGroup`**,
+  pagination rules (`?page=1` → 301, `?page=N` self-canonical, 404 past the end),
+  the Merchant Center feed (M8) and localization (M9).
+- **`/deals` in the static sitemap**: whether it has a real deal is a
+  discovery-feed read the sitemap does not make.
 
 ## Deliberately not built
 

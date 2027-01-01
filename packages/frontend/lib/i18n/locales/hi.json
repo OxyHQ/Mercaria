@@ -2492,5 +2492,17 @@
     "loadError": "यह सूची लोड नहीं हो सकी।",
     "brandCount": "%{count} उत्पाद",
     "storeCount": "%{count} वस्तुएँ"
+  },
+  "secondHand": {
+    "title": "सेकंड-हैंड",
+    "categoryTitle": "सेकंड-हैंड %{category}",
+    "documentTitle": "%{title} — Mercaria",
+    "intro": "Mercaria पर लोगों और दुकानों के सेकंड-हैंड और रीफ़र्बिश्ड सामान, हर एक की अपनी तस्वीरों, स्थिति और कीमत के साथ।",
+    "categoryIntro": "Mercaria पर सेकंड-हैंड %{category}, हर एक की अपनी तस्वीरों, स्थिति और कीमत के साथ।",
+    "categoriesTitle": "श्रेणी के अनुसार सेकंड-हैंड",
+    "listingsTitle": "नवीनतम लिस्टिंग",
+    "count": "%{count} लिस्टिंग",
+    "empty": "यहाँ अभी कुछ सूचीबद्ध नहीं है।",
+    "loadError": "यह सूची लोड नहीं हो सकी।"
   }
 }

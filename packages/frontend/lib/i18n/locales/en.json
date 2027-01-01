@@ -2492,5 +2492,17 @@
     "loadError": "This list could not be loaded.",
     "brandCount": "%{count} products",
     "storeCount": "%{count} items"
+  },
+  "secondHand": {
+    "title": "Second-hand",
+    "categoryTitle": "Second-hand %{category}",
+    "documentTitle": "%{title} — Mercaria",
+    "intro": "Second-hand and refurbished items from people and shops on Mercaria, each with its own photos, condition and price.",
+    "categoryIntro": "Second-hand %{category} on Mercaria, each with its own photos, condition and price.",
+    "categoriesTitle": "Second-hand by category",
+    "listingsTitle": "Latest listings",
+    "count": "%{count} listings",
+    "empty": "Nothing is listed here yet.",
+    "loadError": "This list could not be loaded."
   }
 }

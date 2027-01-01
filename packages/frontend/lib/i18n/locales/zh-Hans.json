@@ -2491,5 +2491,17 @@
     "loadError": "无法加载此列表。",
     "brandCount": "%{count} 件商品",
     "storeCount": "%{count} 件"
+  },
+  "secondHand": {
+    "title": "二手",
+    "categoryTitle": "二手%{category}",
+    "documentTitle": "%{title} — Mercaria",
+    "intro": "Mercaria 上个人和店铺的二手及翻新商品，每件都有自己的照片、成色和价格。",
+    "categoryIntro": "Mercaria 上的二手%{category}，每件都有自己的照片、成色和价格。",
+    "categoriesTitle": "按类别浏览二手",
+    "listingsTitle": "最新发布",
+    "count": "%{count} 条发布",
+    "empty": "这里暂时还没有内容。",
+    "loadError": "无法加载此列表。"
   }
 }

@@ -2492,5 +2492,17 @@
     "loadError": "Diese Liste konnte nicht geladen werden.",
     "brandCount": "%{count} Produkte",
     "storeCount": "%{count} Artikel"
+  },
+  "secondHand": {
+    "title": "Gebraucht",
+    "categoryTitle": "%{category} gebraucht",
+    "documentTitle": "%{title} — Mercaria",
+    "intro": "Gebrauchte und generalüberholte Artikel von Privatpersonen und Shops auf Mercaria, jeder mit eigenen Fotos, Zustand und Preis.",
+    "categoryIntro": "%{category} gebraucht auf Mercaria, jeder mit eigenen Fotos, Zustand und Preis.",
+    "categoriesTitle": "Gebraucht nach Kategorie",
+    "listingsTitle": "Neueste Anzeigen",
+    "count": "%{count} Anzeigen",
+    "empty": "Hier ist noch nichts aufgelistet.",
+    "loadError": "Diese Liste konnte nicht geladen werden."
   }
 }

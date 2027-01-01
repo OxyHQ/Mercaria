@@ -86,8 +86,11 @@ describe('every sitemap collection resolves a document', () => {
       const routeId = ROUTE_BY_COLLECTION[collection];
       expect(PUBLIC_ROUTE_IDS).toContain(routeId);
       // And the route agrees it belongs to this collection — the map and the
-      // registry row are two statements of one fact.
-      expect(publicRoute(routeId).sitemapCollection).toBe(collection);
+      // registry row are two statements of one fact. (`static` is the hubs, each
+      // with no collection of its own, so `home` only stands for it.)
+      if (collection !== 'static') {
+        expect(publicRoute(routeId).sitemapCollection).toBe(collection);
+      }
     }
   });
 });

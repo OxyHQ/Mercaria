@@ -441,6 +441,7 @@ export const queryKeys = {
     seoPath: (path: string) => ['catalog', 'seo', path] as const,
     priceTracker: ['catalog', 'price-tracker'] as const,
     directory: (kind: string) => ['catalog', 'directory', kind] as const,
+    secondHand: (category: string) => ['catalog', 'second-hand', category] as const,
     /**
      * `GET /compatibility/fitments`, keyed on the whole SUBJECT LIST.
      *

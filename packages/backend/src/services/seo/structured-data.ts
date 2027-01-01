@@ -106,7 +106,12 @@ function offerNode(offer: SeoVisibleOffer): SeoJsonLdNode {
     node.itemCondition = SCHEMA_CONDITION[offer.conditionKey as ItemConditionKey];
   }
   if (offer.sellerName !== undefined && offer.sellerName.trim() !== '') {
-    node.seller = { '@type': 'Organization', name: offer.sellerName };
+    // A shop is an Organization; a private person is a Person and is named by
+    // their PUBLIC display name only (SEO M6) — never an address or a contact.
+    node.seller = {
+      '@type': offer.sellerKind === 'person' ? 'Person' : 'Organization',
+      name: offer.sellerName,
+    };
   }
   // The one asymmetry, and the point of the union: a Mercaria offer names the
   // address a shopper completes the purchase at, and an external one names the

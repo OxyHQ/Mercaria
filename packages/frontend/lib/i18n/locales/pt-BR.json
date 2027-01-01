@@ -2509,5 +2509,17 @@
     "loadError": "Não foi possível carregar esta lista.",
     "brandCount": "%{count} produtos",
     "storeCount": "%{count} itens"
+  },
+  "secondHand": {
+    "title": "Usados",
+    "categoryTitle": "%{category} usados",
+    "documentTitle": "%{title} — Mercaria",
+    "intro": "Itens usados e recondicionados de pessoas e lojas na Mercaria, cada um com suas próprias fotos, condição e preço.",
+    "categoryIntro": "%{category} usados na Mercaria, cada um com suas próprias fotos, condição e preço.",
+    "categoriesTitle": "Usados por categoria",
+    "listingsTitle": "Últimos anúncios",
+    "count": "%{count} anúncios",
+    "empty": "Ainda não há nada aqui.",
+    "loadError": "Não foi possível carregar esta lista."
   }
 }

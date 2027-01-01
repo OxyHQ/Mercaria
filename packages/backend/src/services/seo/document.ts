@@ -144,6 +144,8 @@ const STRUCTURED_DATA_BY_ROUTE: Readonly<Record<PublicRouteId, StructuredDataBui
     price_tracker: null,
     brand_index: null,
     store_index: null,
+    second_hand: null,
+    second_hand_category: null,
   });
 
 /** The structured-data graph for one page. */

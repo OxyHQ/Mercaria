@@ -121,7 +121,19 @@ export type PublicRouteId =
    * `/stores` — the shop directory (SEO M4): active, real shops with stock. No
    * `sitemapCollection`: one of it.
    */
-  | 'store_index';
+  | 'store_index'
+  /**
+   * `/second-hand` — the second-hand hub (SEO M6): live second-hand and
+   * refurbished listings, the target for "used X" searches. No
+   * `sitemapCollection`: one of it.
+   */
+  | 'second_hand'
+  /**
+   * `/second-hand/:handle` — second-hand listings in one category. An approved
+   * single-facet landing page: indexable only from five eligible listings, with
+   * a unique title and H1 (SEO M7).
+   */
+  | 'second_hand_category';
 
 export const PUBLIC_ROUTE_IDS: readonly PublicRouteId[] = [
   'home',
@@ -139,6 +151,8 @@ export const PUBLIC_ROUTE_IDS: readonly PublicRouteId[] = [
   'price_tracker',
   'brand_index',
   'store_index',
+  'second_hand',
+  'second_hand_category',
 ];
 
 /**
@@ -175,19 +189,28 @@ export const SEO_ROUTE_AVAILABILITIES: readonly SeoRouteAvailability[] = [
 ];
 
 /**
- * The four sitemap collections #75 §"Sitemaps and crawling" rule 1 names.
+ * The sitemap collections, by content type (SEO M5).
  *
- * Product FAMILIES are deliberately not a fifth. The issue lists four, a family
- * page is reached from its brand's page, and a collection nobody asked for is a
- * crawl budget nobody costed.
+ * `static` is the hubs (home, explore, brands, shops, second-hand, price
+ * tracker); `shops` is ONE collection of the chosen canonical URL per business —
+ * native shops at `/stores/:handle` and external merchants at
+ * `/merchants/:handle` — so a business is never listed twice; `listings` is the
+ * active, self-canonical second-hand and standalone listings, kept in its own
+ * (smaller, shorter-cached) pages so it can be refreshed independently.
+ *
+ * Product FAMILIES are deliberately not a collection: a family page is reached
+ * from its brand's page.
  */
-export type SeoSitemapCollection = 'products' | 'brands' | 'merchants' | 'categories';
+export type SeoSitemapCollection =
+  'static' | 'categories' | 'brands' | 'products' | 'shops' | 'listings';
 
 export const SEO_SITEMAP_COLLECTIONS: readonly SeoSitemapCollection[] = [
-  'products',
-  'brands',
-  'merchants',
+  'static',
   'categories',
+  'brands',
+  'products',
+  'shops',
+  'listings',
 ];
 
 /** One recorded public route pattern. */
@@ -346,12 +369,19 @@ export type SeoRedirectReason =
   /** The address named the entity by id, and its canonical spelling is the slug. */
   | 'canonical_spelling'
   /** A retired route pattern with a live successor — `/m/:handle`. */
-  | 'retired_route';
+  | 'retired_route'
+  /**
+   * A second-hand listing that sold or expired, answered with the canonical
+   * product it is an instance of, or the same seller's exact replacement
+   * (SEO M6). Never the home page, never a generic category.
+   */
+  | 'listing_removed';
 
 export const SEO_REDIRECT_REASONS: readonly SeoRedirectReason[] = [
   'merged',
   'canonical_spelling',
   'retired_route',
+  'listing_removed',
 ];
 
 /**
@@ -452,6 +482,12 @@ export interface SeoVisibleOffer {
   readonly conditionKey?: string;
   /** The seller's hub page (`/stores/:handle`, `/merchants/:slug`), when it has one. */
   readonly sellerPath?: string;
+  /**
+   * What KIND of seller: a shop or merchant is an `Organization`, a private
+   * person is a `Person` carrying only their public display name (SEO M6).
+   * Absent means an organisation, as before.
+   */
+  readonly sellerKind?: 'organization' | 'person';
   /**
    * What delivery costs, in the currency the seller published it in — or that
    * nobody published it. `known: false` is rendered "unknown", never "free".
@@ -852,4 +888,18 @@ export interface SeoDirectoryEntry {
 /** What `/brands` and `/stores` show — the page and its API read the SAME value. */
 export interface SeoDirectoryRead {
   readonly entries: readonly SeoDirectoryEntry[];
+}
+
+/** What `/second-hand` and `/second-hand/:handle` show — the page and its API read the SAME value. */
+export interface SecondHandRead {
+  /** The category, on a category page. */
+  readonly category?: { readonly slug: string; readonly name: string };
+  readonly categories: readonly {
+    readonly slug: string;
+    readonly name: string;
+    readonly count: number;
+  }[];
+  readonly listings: readonly { readonly id: string; readonly title: string }[];
+  /** How many live second-hand listings the page covers. */
+  readonly total: number;
 }

@@ -2496,5 +2496,17 @@
     "loadError": "تعذّر تحميل هذه القائمة.",
     "brandCount": "%{count} منتجات",
     "storeCount": "%{count} عناصر"
+  },
+  "secondHand": {
+    "title": "المستعمل",
+    "categoryTitle": "%{category} مستعمل",
+    "documentTitle": "%{title} — Mercaria",
+    "intro": "منتجات مستعملة ومجدَّدة من أشخاص ومتاجر على Mercaria، ولكل منتج صوره وحالته وسعره الخاص.",
+    "categoryIntro": "%{category} مستعمل على Mercaria، ولكل منتج صوره وحالته وسعره الخاص.",
+    "categoriesTitle": "المستعمل حسب الفئة",
+    "listingsTitle": "أحدث الإعلانات",
+    "count": "%{count} إعلانات",
+    "empty": "لا شيء مُدرج هنا بعد.",
+    "loadError": "تعذّر تحميل هذه القائمة."
   }
 }

@@ -47,11 +47,18 @@ import type {
 import { SEO_SITEMAP_COLLECTIONS } from '@mercaria/shared-types';
 import type { SeoSitemapCandidateRow } from '../../db/seo/seoRepository.js';
 import {
+  MIN_CATALOGUE_ENTRIES,
+  MIN_SHOP_ENTRIES,
   assessCatalogueContent,
+  assessListingContent,
   assessVisibleContent,
   decideIndexability,
 } from './indexability.js';
-import type { SeoIdentityQuality, SeoModerationState } from './indexability.js';
+import type {
+  SeoContentSufficiency,
+  SeoIdentityQuality,
+  SeoModerationState,
+} from './indexability.js';
 import { buildRoutePath, publicRoute } from './routes.js';
 
 /**
@@ -63,10 +70,16 @@ import { buildRoutePath, publicRoute } from './routes.js';
  * that drifts is the one nobody reads.
  */
 export const ROUTE_BY_COLLECTION = Object.freeze({
-  products: 'canonical_product',
-  brands: 'brand',
-  merchants: 'merchant',
+  // The static hubs are resolved one by one (`sitemap.service.ts`), each by its
+  // own route; `home` stands for the collection for the resolvability wall.
+  static: 'home',
   categories: 'category_browse',
+  brands: 'brand',
+  products: 'canonical_product',
+  // Two routes share it (`native_store` and `merchant`): a row says which, so a
+  // business is listed once, at its chosen canonical URL.
+  shops: 'native_store',
+  listings: 'legacy_listing',
 } as const);
 
 /**
@@ -126,29 +139,51 @@ export function classifySitemapRows(
   origin: string,
   indexingPermitted: IndexingPermission,
 ): SeoSitemapRowVerdict[] {
-  const routeId = ROUTE_BY_COLLECTION[collection];
-  const route = publicRoute(routeId);
-  const pageIsCatalogue = collection !== 'products';
+  const pageIsCatalogue =
+    collection === 'brands' || collection === 'categories' || collection === 'shops';
 
   const verdicts: SeoSitemapRowVerdict[] = [];
   for (const row of rows) {
-    const { identity, moderation } = classifyStatus(row.status);
-    const content = pageIsCatalogue
-      ? assessCatalogueContent(row.name, row.catalogueEntryCount)
-      : assessVisibleContent({
-          title: row.name,
-          entityName: row.name,
-          // The sitemap scan reads lengths and counts rather than the strings
-          // themselves — it is judging sufficiency, not composing a page — so a
-          // synthetic value of the right length is handed to the same assessor
-          // the document uses. The alternative is a second sufficiency rule.
-          description: 'x'.repeat(row.descriptionLength),
-          imageUrls: Array.from({ length: row.imageCount }, (_, index) => `image-${index}`),
-          gtins: Array.from({ length: row.identifierCount }, (_, index) => `gtin-${index}`),
-          breadcrumbs: [],
-          offers: [],
-          variantNames: [],
-        });
+    // A row may name its own route (`shops` holds native shops AND external
+    // merchants); otherwise the collection's is used.
+    const routeId = row.routeId ?? ROUTE_BY_COLLECTION[collection];
+    const route = publicRoute(routeId);
+    const { identity: statusIdentity, moderation } = classifyStatus(row.status);
+    // A row that is not its own canonical (a listing that consolidates into a
+    // product) is a duplicate: it is not a sitemap URL, whatever its content.
+    const identity: SeoIdentityQuality =
+      row.selfCanonical === false && statusIdentity === 'canonical' ? 'duplicate' : statusIdentity;
+
+    let content: SeoContentSufficiency;
+    if (collection === 'listings') {
+      content = assessListingContent({
+        entityName: row.name,
+        descriptionLength: row.descriptionLength,
+        imageCount: row.imageCount,
+        priced: row.priced !== false,
+      });
+    } else if (pageIsCatalogue) {
+      content = assessCatalogueContent(
+        row.name,
+        row.catalogueEntryCount,
+        routeId === 'native_store' ? MIN_SHOP_ENTRIES : MIN_CATALOGUE_ENTRIES,
+      );
+    } else {
+      content = assessVisibleContent({
+        title: row.name,
+        entityName: row.name,
+        // The sitemap scan reads lengths and counts rather than the strings
+        // themselves — it is judging sufficiency, not composing a page — so a
+        // synthetic value of the right length is handed to the same assessor
+        // the document uses. The alternative is a second sufficiency rule.
+        description: 'x'.repeat(row.descriptionLength),
+        imageUrls: Array.from({ length: row.imageCount }, (_, index) => `image-${index}`),
+        gtins: Array.from({ length: row.identifierCount }, (_, index) => `gtin-${index}`),
+        breadcrumbs: [],
+        offers: [],
+        variantNames: [],
+      });
+    }
 
     const indexability = decideIndexability({
       routeAvailability: route.availability,
@@ -163,7 +198,8 @@ export function classifySitemapRows(
       // "historically useful offer information" is exactly the case #75 policy
       // rule 3 names, and #78 keeps the history whether or not an offer is
       // current today.
-      offerInformation: pageIsCatalogue ? 'not_applicable' : 'historical',
+      offerInformation:
+        pageIsCatalogue || collection === 'listings' ? 'not_applicable' : 'historical',
       locale: 'complete',
       filterUniqueness: 'not_a_filter_page',
     });

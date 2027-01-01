@@ -164,7 +164,12 @@ describe('a catalogue page is judged by its catalogue', () => {
     // the content rule is exercised against a live route rather than argued
     // about in the abstract.
     expect(
-      sitemapEntriesFor('merchants', [brandRow({ slug: 'acme' })], ORIGIN, INDEXING_ON),
+      sitemapEntriesFor(
+        'shops',
+        [brandRow({ slug: 'acme', catalogueEntryCount: 3, routeId: 'merchant' })],
+        ORIGIN,
+        INDEXING_ON,
+      ),
     ).toEqual([{ loc: 'https://mercaria.co/merchants/acme', lastmod: LASTMOD.toISOString() }]);
   });
 
@@ -172,8 +177,29 @@ describe('a catalogue page is judged by its catalogue', () => {
     // One entry duplicates that entry's own page; two is a list.
     expect(
       sitemapEntriesFor(
-        'merchants',
-        [brandRow({ slug: 'solo', catalogueEntryCount: 1 })],
+        'shops',
+        [brandRow({ slug: 'solo', catalogueEntryCount: 2, routeId: 'merchant' })],
+        ORIGIN,
+        INDEXING_ON,
+      ),
+    ).toEqual([]);
+  });
+
+  it('lists a NATIVE shop from two real listings, at /stores/:handle', () => {
+    const rows = [
+      brandRow({ slug: 'two', catalogueEntryCount: 2, routeId: 'native_store' }),
+      brandRow({ slug: 'one', catalogueEntryCount: 1, routeId: 'native_store' }),
+    ];
+    expect(sitemapEntriesFor('shops', rows, ORIGIN, INDEXING_ON).map((e) => e.loc)).toEqual([
+      'https://mercaria.co/stores/two',
+    ]);
+  });
+
+  it('never lists a merchant that IS a native shop — its URL is the shop’s', () => {
+    expect(
+      sitemapEntriesFor(
+        'shops',
+        [brandRow({ slug: 'dup', catalogueEntryCount: 9, status: 'merged', routeId: 'merchant' })],
         ORIGIN,
         INDEXING_ON,
       ),
@@ -329,12 +355,48 @@ describe('paging', () => {
     expect(sitemapPagePath('products', 7)).toBe('/sitemaps/products/7.xml');
   });
 
-  it('recognises exactly the four collections', () => {
-    expect(isSitemapCollection('products')).toBe(true);
-    expect(isSitemapCollection('brands')).toBe(true);
-    expect(isSitemapCollection('merchants')).toBe(true);
-    expect(isSitemapCollection('categories')).toBe(true);
+  it('recognises exactly the six collections', () => {
+    for (const name of ['static', 'categories', 'brands', 'products', 'shops', 'listings']) {
+      expect(isSitemapCollection(name)).toBe(true);
+    }
+    // `merchants` became `shops`: a business is listed once, at its chosen URL.
+    expect(isSitemapCollection('merchants')).toBe(false);
     expect(isSitemapCollection('families')).toBe(false);
     expect(isSitemapCollection('../../etc/passwd')).toBe(false);
+  });
+});
+
+describe('listings', () => {
+  const listing = (overrides: Partial<SeoSitemapCandidateRow> = {}): SeoSitemapCandidateRow => ({
+    id: 'l1',
+    slug: 'l1',
+    name: 'Hand-finished ceramic mug',
+    status: 'active',
+    categoryId: null,
+    lastmod: LASTMOD,
+    indexRightGranted: true,
+    isDemo: false,
+    descriptionLength: MIN_DESCRIPTION_CHARACTERS,
+    imageCount: 1,
+    identifierCount: 0,
+    catalogueEntryCount: 0,
+    ...overrides,
+  });
+
+  it('lists a complete listing at its own address', () => {
+    expect(sitemapEntriesFor('listings', [listing()], ORIGIN, INDEXING_ON)).toEqual([
+      { loc: 'https://mercaria.co/products/l1', lastmod: LASTMOD.toISOString() },
+    ]);
+  });
+
+  it.each([
+    ['no photo', { imageCount: 0 }],
+    ['a description under the minimum', { descriptionLength: MIN_DESCRIPTION_CHARACTERS - 1 }],
+    ['no real asking price', { priced: false }],
+    ['demo inventory', { isDemo: true }],
+    ['a page that canonicalizes to a product', { selfCanonical: false }],
+    ['a sold listing', { status: 'sold' }],
+  ] as const)('drops a listing with %s', (_label, overrides) => {
+    expect(sitemapEntriesFor('listings', [listing(overrides)], ORIGIN, INDEXING_ON)).toEqual([]);
   });
 });

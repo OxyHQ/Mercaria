@@ -51,6 +51,7 @@ import {
   currentPricedOffers,
 } from './product-copy.js';
 import { buildRoutePath, routeIsLive } from './routes.js';
+import { formatSchemaPrice } from './structured-data.js';
 
 /** Does Mercaria know this currency's minor-unit precision? */
 function isKnownCurrency(code: string): code is CurrencyCode {
@@ -312,6 +313,32 @@ export function productPageFacts(
   };
 }
 
+/** What `listingPageFacts` needs beyond the listing itself. */
+export interface ListingFactsExtras {
+  /** The listing's category trail, root first, INCLUDING its own category. */
+  readonly categoryTrail?: readonly { readonly slug: string; readonly name: string }[];
+  /** The canonical product this listing is an instance of, to link both ways. */
+  readonly product?: { readonly slug: string; readonly name: string };
+}
+
+const CONDITION_DETAIL_LABELS: Readonly<Record<string, string>> = {
+  cosmetic_wear: 'Cosmetic wear',
+  functional_defect: 'Functional defect',
+  missing_accessory: 'Missing accessory',
+  original_packaging: 'Original packaging included',
+  repair_or_refurbishment: 'Repaired or refurbished',
+  warranty: 'Warranty',
+  note: 'Note',
+};
+
+/** The word a used-condition listing carries in its title and snippet. */
+function conditionWord(group: string): string | undefined {
+  if (group === 'used') return 'used';
+  if (group === 'refurbished') return 'refurbished';
+  if (group === 'for_parts') return 'for parts';
+  return undefined;
+}
+
 /**
  * Project a legacy native listing page.
  *
@@ -321,11 +348,17 @@ export function productPageFacts(
  * accurate statement: this listing is what is being bought, whatever page
  * consolidates the indexing.
  *
- * A `sold` listing is served (its page still resolves, #75 legacy rule 1) and
- * emits `OutOfStock`, because `sold` is a fact about stock and not about the
- * page.
+ * A second-hand listing is its OWN page (SEO M6): its own photos, condition,
+ * disclosed defects and asking price, a title that says it is used, and a
+ * `Person` seller named by their public display name only. City and pickup or
+ * shipping options are not published by the public listing read, so they are
+ * omitted rather than guessed. A `sold` listing is not served by this path at
+ * all: it is a 301 or a 410 (`resolveLegacyListing`).
  */
-export function listingPageFacts(listing: Listing): SeoVisibleFacts {
+export function listingPageFacts(
+  listing: Listing,
+  extras: ListingFactsExtras = {},
+): SeoVisibleFacts {
   const listingPath = buildRoutePath('legacy_listing', listing.id);
   const sellerName = listing.store?.name ?? listing.seller?.displayName;
 
@@ -341,6 +374,7 @@ export function listingPageFacts(listing: Listing): SeoVisibleFacts {
           : 'https://schema.org/OutOfStock',
     },
     ...(sellerName === undefined ? {} : { sellerName }),
+    sellerKind: listing.store === undefined ? 'person' : 'organization',
     conditionKey: listing.itemCondition.key,
   };
 
@@ -350,19 +384,64 @@ export function listingPageFacts(listing: Listing): SeoVisibleFacts {
     .map((image) => resolveMedia(image.fileId))
     .filter((value): value is string => value !== undefined);
 
+  const word = conditionWord(listing.itemCondition.group);
+  const details = listing.itemCondition.details.map((detail) => {
+    const label = CONDITION_DETAIL_LABELS[detail.kind] ?? 'Note';
+    const severity = detail.severity === undefined ? '' : ` (${detail.severity})`;
+    return `${label}${severity}${detail.note === undefined || detail.note === '' ? '' : `: ${detail.note}`}`;
+  });
+
+  const sections: SeoBodySection[] = [];
+  if (details.length > 0) {
+    sections.push({
+      id: 'condition-details',
+      heading: 'Condition details',
+      paragraphs: details,
+    });
+  }
+  sections.push({
+    id: 'listing-info',
+    heading: 'About this listing',
+    paragraphs: [`Listed on ${listing.createdAt.slice(0, 10)}.`],
+    ...(extras.product === undefined
+      ? {}
+      : {
+          links: [
+            {
+              name: `Compare every offer for ${extras.product.name}`,
+              path: buildRoutePath('canonical_product', extras.product.slug),
+            },
+          ],
+        }),
+  });
+
+  const price = `${formatSchemaPrice(listing.price.amount, listing.price.currency)} ${listing.price.currency}`;
+  const blurb = listing.description.replace(/\s+/gu, ' ').trim();
+  const breadcrumbs: SeoBreadcrumb[] = [{ name: 'Home', path: buildRoutePath('home') }];
+  if (routeIsLive('category_browse')) {
+    for (const step of extras.categoryTrail ?? []) {
+      breadcrumbs.push({ name: step.name, path: buildRoutePath('category_browse', step.slug) });
+    }
+  }
+  breadcrumbs.push({ name: listing.title, path: listingPath });
+
   return {
     title: listing.title,
     ...(listing.description === '' ? {} : { description: listing.description }),
+    // `Title — used | Mercaria` for a second-hand listing; the default
+    // `Title — Mercaria` for a new one.
+    ...(word === undefined ? {} : { documentTitle: `${listing.title} — ${word} | Mercaria` }),
+    metaDescription:
+      `${listing.title}${word === undefined ? '' : `, ${word}`}, ${price}.` +
+      (blurb === '' ? '' : ` ${blurb}`),
     imageUrls,
-    breadcrumbs: [
-      { name: 'Home', path: buildRoutePath('home') },
-      { name: listing.title, path: listingPath },
-    ],
+    breadcrumbs,
     entityName: listing.title,
     ...(listing.vendor === undefined || listing.vendor === '' ? {} : { brandName: listing.vendor }),
     gtins: [],
     offers: [offer],
     variantNames: listing.variants.map((variant) => variant.title).filter((title) => title !== ''),
+    sections,
   };
 }
 
