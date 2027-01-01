@@ -1785,6 +1785,8 @@
         "removeStore": "Удалить мой магазин",
         "sourceCode": "Исходный код",
         "mention": "Mention",
+        "buyerTerms": "Условия для покупателей",
+        "sellerTerms": "Условия для продавцов",
         "priceTrackerNotice": "Уведомление о сравнении цен"
       },
       "madeBy": "Mercaria — продукт компании %{maker}."
@@ -2184,6 +2186,7 @@
       "sensitiveAttributes": "Чувствительные личные данные"
     },
     "paidBody": "Если результат является платным размещением, он помечен как таковой.",
+    "termsLink": "Прочитать Условия для покупателей",
     "howItWorksLink": "Как работает ранжирование"
   },
   "sellerCompliance": {

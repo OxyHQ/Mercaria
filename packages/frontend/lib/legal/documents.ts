@@ -41,7 +41,7 @@ export const LEGAL_DOCUMENTS: Readonly<Record<LegalDocumentId, LegalDocumentSour
     texts: { en: BUYER_TERMS_EN, es: BUYER_TERMS_ES, ca: BUYER_TERMS_CA },
   },
   'seller-terms': {
-    version: '0.1',
+    version: '0.2',
     texts: { en: SELLER_TERMS_EN, es: SELLER_TERMS_ES, ca: SELLER_TERMS_CA },
   },
   'price-tracker-notice': {
