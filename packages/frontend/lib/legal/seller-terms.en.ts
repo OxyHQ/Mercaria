@@ -87,7 +87,7 @@ The English version prevails. Translations are provided for convenience.
 
 8.1 Listing on Mercaria is free unless a price is shown to you before you choose a paid option. Optional merchant plans are separate subscriptions, sold at the prices shown before you subscribe.
 
-8.2 **Sales commission.** On sales paid by card or another fiat method through Mercaria checkout, Oxy charges the commission in the fee schedule you accept before your first such sale. The schedule in force when these Seller Terms were drafted is 5% of the item subtotal after discounts, plus USD 0.30 per order, with card processing included; the fee never exceeds that subtotal, and it is returned in proportion when an order is refunded. Sales paid in FairCoin carry no marketplace commission. The fee schedule you accept, as shown to you, prevails over this summary.
+8.2 **Sales commission.** On sales paid by card or another fiat method through Mercaria checkout, Oxy's commission is the application fee taken through Peable, Oxy's payment platform, as set out in the fee schedule you accept before your first such sale. The schedule in force when these Seller Terms were drafted is 2% of the charge, with no fixed part. The payment provider bills its own processing fee to you separately; that fee is not part of Oxy's commission. Oxy's fee is returned in proportion when an order is refunded. Oxy does not receive or hold the payment (section 9.2). Sales paid in FairCoin carry no marketplace commission. The fee schedule you accept, as shown to you, prevails over this summary.
 
 8.3 We may change fees for future sales by telling you at least 30 days before the change applies. You may stop selling before the change takes effect.
 

@@ -1750,6 +1750,8 @@
         "removeStore": "私のストアを削除",
         "sourceCode": "ソースコード",
         "mention": "Mention",
+        "buyerTerms": "購入者向け規約",
+        "sellerTerms": "販売者向け規約",
         "priceTrackerNotice": "価格トラッカーに関するお知らせ"
       },
       "madeBy": "Mercaria は %{maker} が提供しています。"
@@ -2149,6 +2151,7 @@
       "sensitiveAttributes": "センシティブな個人属性"
     },
     "paidBody": "結果が有料の掲載枠である場合は、その旨を表示します。",
+    "termsLink": "購入者向け規約を読む",
     "howItWorksLink": "ランキングの仕組み"
   },
   "sellerCompliance": {

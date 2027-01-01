@@ -1768,6 +1768,8 @@
         "removeStore": "Remover minha loja",
         "sourceCode": "Código-fonte",
         "mention": "Mention",
+        "buyerTerms": "Termos para compradores",
+        "sellerTerms": "Termos para vendedores",
         "priceTrackerNotice": "Aviso do comparador de preços"
       },
       "madeBy": "Mercaria é um produto da %{maker}."
@@ -2167,6 +2169,7 @@
       "sensitiveAttributes": "Atributos pessoais sensíveis"
     },
     "paidBody": "Se um resultado for um posicionamento pago, ele é identificado como tal.",
+    "termsLink": "Ler os Termos para compradores",
     "howItWorksLink": "Como funciona a classificação"
   },
   "sellerCompliance": {

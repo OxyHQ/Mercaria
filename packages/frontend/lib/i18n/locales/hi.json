@@ -1751,6 +1751,8 @@
         "removeStore": "मेरा स्टोर हटाएं",
         "sourceCode": "सोर्स कोड",
         "mention": "Mention",
+        "buyerTerms": "खरीदार की शर्तें",
+        "sellerTerms": "विक्रेता की शर्तें",
         "priceTrackerNotice": "मूल्य ट्रैकर सूचना"
       },
       "madeBy": "Mercaria को %{maker} ने बनाया है।"
@@ -2150,6 +2152,7 @@
       "sensitiveAttributes": "संवेदनशील व्यक्तिगत विशेषताएँ"
     },
     "paidBody": "यदि कोई परिणाम सशुल्क स्थान है, तो उस पर ऐसा ही लेबल लगाया जाता है।",
+    "termsLink": "खरीदार की शर्तें पढ़ें",
     "howItWorksLink": "रैंकिंग कैसे काम करती है"
   },
   "sellerCompliance": {
