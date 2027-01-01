@@ -1149,10 +1149,13 @@
     "fee": {
       "heading": "平台佣金与结算",
       "fee": "平台佣金",
+      "applicationFee": "Peable 应用费",
       "processing": "银行卡处理",
       "processingIncluded": "已包含",
+      "processingDirect": "由支付服务商向你收取",
       "net": "您将收到",
       "refundNote": "未计退款。如果您为此订单退款，退款金额对应的佣金将按比例退还给您。",
+      "directNote": "这笔银行卡付款已直接进入你自己的收款账户。支付服务商在该账户中扣除处理费用，Peable 扣除其应用费；你实际收到的金额可在收款和提现中查看。",
       "none": "此订单未收取平台佣金。",
       "faircoin": "已用 FairCoin 支付：不收取平台费。买家直接付款到您的 Peable 钱包，您收到了全部金额。"
     }
@@ -2150,8 +2153,9 @@
       "title": "收款与结算",
       "fee": {
         "title": "平台佣金",
-        "summary": "银行卡销售按商品小计的 %{percent} 收取，另加每笔订单 %{fixed}。已包含银行卡处理费用。",
-        "summaryPercentOnly": "银行卡销售按商品小计的 %{percent} 收取。已包含银行卡处理费用。",
+        "summary": "银行卡销售按商品小计的 %{percent} 收取，另加每笔订单 %{fixed}。",
+        "summaryPercentOnly": "银行卡销售按商品小计的 %{percent} 收取。",
+        "directCharge": "银行卡销售的款项直接支付到你自己的收款账户。支付服务商的处理费用向你收取。",
         "faircoin": "以 FairCoin 支付的销售不收费。",
         "pending": "请先接受佣金条款，您的店铺才能接收银行卡订单。",
         "none": "目前您的销售不收取平台佣金。",

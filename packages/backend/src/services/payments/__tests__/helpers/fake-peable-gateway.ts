@@ -92,6 +92,11 @@ export interface FakeIntent {
    * converted. A refund's settled figure is its amount at this rate.
    */
   settlementRate?: number;
+  /**
+   * A DIRECT card charge (Peable ADR 0015 §2): the seller the charge was made on,
+   * and Peable's application fee on it.
+   */
+  direct?: { connectedAccount: string; applicationFee: bigint };
   /** ADR 0019: a FairCoin on-behalf intent — its seller, chain and receive address. */
   faircoin?: {
     connectedAccount: string | null;
@@ -112,6 +117,8 @@ export interface FakeSession {
   metadata: Record<string, string>;
   /** `payment_intent_data.metadata`, copied to every payment the session creates. */
   paymentMetadata: Record<string, string>;
+  /** `payment_intent_data.application_fee_amount`: the platform's fee on a direct card charge. */
+  applicationFee?: bigint | null;
   clientReferenceId: string | null;
   expiresAt: number;
   /** The CURRENT payment — the one the payer last confirmed. */
@@ -171,6 +178,8 @@ export interface FakeAccount {
   disabledReason: string | null;
   /** Whether a CARD half was opened (a FairCoin-only seller has none). */
   cardOpened?: boolean;
+  /** The agreement version the seller accepted for card payments, once they did. */
+  termsVersion?: string;
   /** The FairCoin half (ADR 0019 D2), when one was opened. */
   faircoin?: {
     network: string;
@@ -288,7 +297,8 @@ export function renderIntent(
           quote: null,
         }
       : null,
-    connected_account: intent.faircoin?.connectedAccount ?? null,
+    connected_account: intent.faircoin?.connectedAccount ?? intent.direct?.connectedAccount ?? null,
+    application_fee_amount: intent.direct ? minor(intent.direct.applicationFee) : null,
     next_action:
       intent.faircoin && intent.status === 'requires_action'
         ? {
@@ -456,6 +466,9 @@ export function renderAccount(account: FakeAccount): Record<string, unknown> {
       pending_verification: [...account.pendingVerification],
       disabled_reason: account.disabledReason,
     },
+    tos_acceptance: account.termsVersion
+      ? { date: now, terms_version: account.termsVersion }
+      : null,
     last_synced_at: now,
     created: now,
     updated_at: now,
@@ -528,6 +541,8 @@ export function createFakePeableGateway() {
      * ambiguous timeout a durable idempotency key exists to recover from.
      */
     acceptThenTimeout: false,
+    /** A seller (`ca_…`) whose direct charge the gateway refuses with `account_not_ready`. */
+    refuseSessionFor: null as string | null,
     /** ADR 0019: the `faircoin` entry's reason on Mercaria's own configuration (the network gate). */
     faircoinConfigurationReason: null as string | null,
     /** The next FairCoin intent create is refused with this Peable code (409). */
@@ -578,9 +593,13 @@ export function createFakePeableGateway() {
               connected_account?: string;
             }[];
             metadata?: Record<string, string>;
-            payment_intent_data?: { metadata?: Record<string, string> };
+            payment_intent_data?: {
+              metadata?: Record<string, string>;
+              application_fee_amount?: string;
+            };
             client_reference_id?: string;
             expires_at?: number;
+            payment_method_types?: string[];
           },
           options?: IdempotencyOptions,
         ) => {
@@ -588,6 +607,33 @@ export function createFakePeableGateway() {
           state.sessionCalls.push({ params, idempotencyKey });
           const existing = idempotencyKey ? sessionsByKey.get(idempotencyKey) : undefined;
           if (existing) return Promise.resolve(renderSession(sessionOf(existing)));
+          if (
+            state.refuseSessionFor !== null &&
+            params.line_items.some((line) => line.connected_account === state.refuseSessionFor)
+          ) {
+            return Promise.reject(
+              new PeableInvalidRequestError('This seller cannot accept direct card payments yet.', {
+                statusCode: 409,
+                code: 'account_not_ready',
+              }),
+            );
+          }
+          // Peable ADR 0015 §2: a card session offers ONE seller's direct charge. A
+          // platform groups a multi-seller cart by seller and opens one session
+          // each; only a FairCoin-only session may name several.
+          const sellers = new Set(params.line_items.map((line) => line.connected_account));
+          const faircoinOnly =
+            params.line_items[0]?.price_data.currency === 'FAIR' ||
+            (params.payment_method_types !== undefined &&
+              params.payment_method_types.every((method) => method === 'faircoin'));
+          if (sellers.size > 1 && !faircoinOnly) {
+            return Promise.reject(
+              new PeableInvalidRequestError(
+                'Card checkout needs one seller per session. Create a separate checkout for each seller.',
+                { statusCode: 409, code: 'account_not_ready' },
+              ),
+            );
+          }
           const id = nextId('cs');
           const lines = params.line_items.map((line) => ({
             name: line.price_data.product_data.name,
@@ -602,6 +648,10 @@ export function createFakePeableGateway() {
             lines,
             metadata: { ...params.metadata },
             paymentMetadata: { ...params.payment_intent_data?.metadata },
+            applicationFee:
+              params.payment_intent_data?.application_fee_amount === undefined
+                ? null
+                : BigInt(params.payment_intent_data.application_fee_amount),
             clientReferenceId: params.client_reference_id ?? null,
             expiresAt: params.expires_at ?? Math.floor(Date.now() / 1000) + 86_400,
             intentId: null,
@@ -727,7 +777,12 @@ export function createFakePeableGateway() {
     },
     refunds: {
       create: (
-        params: { payment_intent: string; external_ref?: string; amount?: string },
+        params: {
+          payment_intent: string;
+          external_ref?: string;
+          amount?: string;
+          refund_application_fee?: boolean;
+        },
         options?: IdempotencyOptions,
       ) => {
         state.refundCalls.push({ params, idempotencyKey: options?.idempotencyKey });
@@ -819,6 +874,13 @@ export function createFakePeableGateway() {
           external_ref: string;
           country?: string;
           business_type?: string;
+          tos_acceptance?: {
+            accepted: true;
+            terms_version: string;
+            date?: number;
+            ip?: string;
+            user_agent?: string;
+          };
           faircoin?: { network: string; oxy_user_id: string };
         },
         options?: IdempotencyOptions,
@@ -851,6 +913,8 @@ export function createFakePeableGateway() {
             existing.cardOpened = true;
             existing.country = params.country.toUpperCase();
           }
+          // On an open account a `tos_acceptance` records a newer acceptance.
+          if (params.tos_acceptance) existing.termsVersion = params.tos_acceptance.terms_version;
           return Promise.resolve(renderAccount(existing));
         }
         if (params.faircoin && params.country === undefined) {
@@ -903,6 +967,7 @@ export function createFakePeableGateway() {
           pastDue: [],
           pendingVerification: [],
           disabledReason: 'requirements.past_due',
+          ...(params.tos_acceptance ? { termsVersion: params.tos_acceptance.terms_version } : {}),
         };
         accounts.set(account.id, account);
         return Promise.resolve(renderAccount(account));
@@ -1058,6 +1123,17 @@ export function createFakePeableGateway() {
         metadata: { ...session.paymentMetadata },
         clientSecret: `${id}_secret_fixture`,
         payerSecret: `${id}_payer_secret_fixture`,
+        ...(method === 'card' && session.lines[0]?.connectedAccount
+          ? {
+              direct: {
+                connectedAccount: session.lines[0].connectedAccount,
+                // The platform's own fee when it supplied one (never above the
+                // charge); otherwise Peable's default, 2% rounded half up.
+                applicationFee:
+                  session.applicationFee ?? (session.amount * 200n + 5_000n) / 10_000n,
+              },
+            }
+          : {}),
         ...(method === 'faircoin'
           ? {
               faircoin: {
@@ -1271,6 +1347,7 @@ export function createFakePeableGateway() {
       state.reversalFailures.clear();
       state.unreadableIntents.clear();
       state.acceptThenTimeout = false;
+      state.refuseSessionFor = null;
     },
 
     /**

@@ -721,6 +721,8 @@
     "sheet": {
       "mismatch": "Aquest pagament ja no coincideix amb la comanda. Surt i torna a iniciar el pagament des de la comanda.",
       "orderLine": "Comanda %{numbers}",
+      "sellerStep": "Pagament %{current} de %{total}",
+      "sellerFallback": "el venedor",
       "unreadable": "Peable no ha pogut obrir aquest pagament ara. La comanda continua reservada: torna a prémer Paga d'aquí a un moment."
     }
   },

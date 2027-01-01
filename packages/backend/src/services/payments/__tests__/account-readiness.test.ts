@@ -10,6 +10,7 @@
  */
 
 import { describe, expect, it } from 'vitest';
+import { PEABLE_MERCHANT_TERMS_VERSION } from '@peable.to/contracts/vocabulary/connect';
 import {
   type AccountSnapshot,
   deriveOnboardingState,
@@ -26,6 +27,8 @@ function readySnapshot(overrides: Partial<AccountSnapshot> = {}): AccountSnapsho
     payoutsEnabled: true,
     transfersCapability: 'active',
     payable: true,
+    // The seller accepted the CURRENT payment terms (ADR 0022 D6).
+    termsVersion: PEABLE_MERCHANT_TERMS_VERSION,
     currentlyDue: 0,
     eventuallyDue: 0,
     pastDue: 0,
@@ -56,6 +59,8 @@ describe('isPaymentReady — ADR 0001 D9', () => {
     ['the transfers capability is inactive', { transfersCapability: 'inactive' as const }],
     ['the transfers capability was never requested', { transfersCapability: undefined }],
     ['the gateway does not call the account payable', { payable: false }],
+    ['the seller never accepted the payment terms', { termsVersion: undefined }],
+    ['the seller accepted an OLDER version of the payment terms', { termsVersion: '2020-01-01.0' }],
     ['a requirement is currently due', { currentlyDue: 1 }],
     ['a requirement is past due', { pastDue: 1 }],
     ['the provider gave a disabling reason', { disabledReasonCodes: ['requirements.past_due'] }],

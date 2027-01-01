@@ -191,6 +191,10 @@ function toResult(intent: PaymentIntent, stage: PaymentProviderStage): ProviderP
     providerObjectId: intent.id,
     status: toPaymentStatus(intent, stage),
     ...(clientAction ? { clientAction } : {}),
+    // Peable's own fee on a direct charge, as a canonical integer string.
+    ...(intent.application_fee_amount
+      ? { applicationFeeMinor: BigInt(intent.application_fee_amount) }
+      : {}),
   };
 }
 
@@ -244,11 +248,18 @@ export class PeablePaymentProvider
   }
 
   /**
-   * ONE checkout session for a whole cart (ADR 0021): a line per seller order,
-   * each naming its seller, embedded in Peable's sheet. Which methods the order
-   * offers is Peable's (ADR 0021 says which); the card is Mercaria's own platform
-   * charge, settled to the sellers by transfers. The payer chooses; Mercaria
-   * learns which from the gateway's events.
+   * ONE checkout session: a line per order, each naming its seller, embedded in
+   * Peable's sheet. Which methods the order offers is Peable's (ADR 0021 says
+   * which). The payer chooses; Mercaria learns which from the gateway's events.
+   *
+   * What a session IS depends on who it names (ADR 0022, Peable ADR 0015 §2): a
+   * card session names exactly ONE seller and the card is a DIRECT charge on that
+   * seller's own account — Peable stores the account on the payment and applies it
+   * to the charge, its refunds, disputes and settlement reads, so this request
+   * carries no account header, no `on_behalf_of` and no fee (Peable computes its
+   * own and refuses a caller's). A session that offers no card may name several
+   * sellers, paid in one transaction. The caller groups a card cart by seller
+   * BEFORE asking.
    */
   async openCheckoutSession(request: OpenCheckoutSessionRequest): Promise<ProviderCheckoutSession> {
     const requested = request.currency;
@@ -286,6 +297,16 @@ export class PeablePaymentProvider
               mercaria_payment_id: request.paymentId,
               mercaria_checkout_group_id: request.checkoutGroupId,
             },
+            // A direct card charge's fee is Mercaria's to state (ADR 0022 D5): an
+            // integer string in the session's currency, never above its total.
+            ...(request.applicationFeeMinor
+              ? {
+                  application_fee_amount: toGatewayAmount(
+                    { amount: request.applicationFeeMinor, currency: request.currency },
+                    'createPayment',
+                  ),
+                }
+              : {}),
           },
           expires_at: request.expiresAt,
           ...(request.paymentMethodTypes
@@ -384,6 +405,7 @@ export class PeablePaymentProvider
           payment_intent: request.providerObjectId,
           external_ref: request.refundId,
           amount: toGatewayAmount(request.amount, 'refund'),
+          ...(request.refundApplicationFee ? { refund_application_fee: true } : {}),
         },
         { idempotencyKey: request.idempotencyKey },
       ),

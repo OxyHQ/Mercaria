@@ -50,7 +50,7 @@
 import type { ProcurementSubmissionAuthorization } from '@mercaria/shared-types';
 import { getDb } from '../../db/postgres.js';
 import { findOrderById } from '../../db/orders/orderRepository.js';
-import { findNativePaymentByCheckoutGroupId } from '../../db/payments/paymentRepository.js';
+import { findPaymentForOrder } from '../../db/payments/paymentRepository.js';
 import { registerProcurementPaymentAuthorizationReader } from '../supplier-orders/payment-authorization.port.js';
 
 /**
@@ -104,7 +104,7 @@ export async function readRetailProcurementAuthorization(
     return { authorized: false, reason: 'payment_not_captured' };
   }
 
-  const payment = await findNativePaymentByCheckoutGroupId(getDb(), order.checkoutGroupId);
+  const payment = await findPaymentForOrder(getDb(), order);
   if (!payment || !CAPTURED_PAYMENT_STATUSES.includes(payment.status)) {
     return { authorized: false, reason: 'payment_not_captured' };
   }

@@ -289,6 +289,8 @@ automation and the clean-cut migration policy are documented in
 | [0018](adr/0018-marketplace-commission-on-card-sales.md) | The marketplace commission is 5% + $0.30 per store card order in USD, card processing included; no fee on FairCoin sales; the unpublished EUR schedule is retired |
 | [0019](adr/0019-faircoin-is-always-offered.md) | FairCoin is always offered: a FAIR checkout is an on-behalf FairCoin payment into the ONE seller's own Peable wallet (no key, the seller confirms), books nothing and carries no fee; activation accepts FAIR; every unavailable reason is shown |
 | [0020](adr/0020-usd-orders-payable-in-faircoin.md) | A USD order is payable in FairCoin: a FairCoin-only Peable Checkout Session for the ONE seller, completed on Peable's outcome; the marketplace fee follows the method (`faircoin_exempt`), decided once at pricing |
+| [0021](adr/0021-one-peable-checkout-per-cart.md) | One Peable Checkout Session per cart: a line per seller order, the card and FairCoin offered together, the fee decided by the method used (card sessions are per seller since ADR 0022) |
+| [0022](adr/0022-card-sales-are-direct-charges.md) | A marketplace seller's card sale is a direct charge on the seller's own account: one Peable session and payment per seller, no platform hold, no transfer; the fee outcome records what Peable took |
 
 ## Platform
 

@@ -47,12 +47,13 @@ import type {
   PaymentStatus,
 } from '@mercaria/shared-types';
 import { recordOrderFeeOutcomes } from '../../db/fees/orderFeeOutcomeRepository.js';
-import { findOrdersInCheckoutGroup as findOrdersInCheckoutGroupRows } from '../../db/orders/orderRepository.js';
+import { findOrdersFundedByPayment as findOrdersFundedByPaymentRows } from '../../db/orders/orderRepository.js';
 import { getDb, type DatabaseOrTransaction } from '../../db/postgres.js';
 import { RETENTION_SECONDS } from '../../db/expiryTargets.js';
 import {
   createOrGetPayment,
   findNativePaymentByCheckoutGroupId,
+  findNativePaymentsByCheckoutGroupId,
   findPaymentById,
   findPaymentByProviderObjectId,
   listPaymentAttempts,
@@ -89,7 +90,7 @@ import {
   paymentSucceededAfterReleaseEventId,
   paymentSucceededEventId,
 } from './payment-outbox.service.js';
-import { findOrdersInCheckoutGroup, linkPaymentToOrders } from './order-linkage.js';
+import { findOrdersFundedBy, linkPaymentToOrders } from './order-linkage.js';
 import { redactProviderMessage, redactProviderPayload } from './redact.js';
 import type { ProviderEventEnvelope } from './provider.js';
 import { log } from '../../lib/logger.js';
@@ -148,6 +149,9 @@ function sourcesFor(next: PaymentStatus): PaymentStatus[] {
  */
 const FEE_OUTCOME_METHOD: Partial<Record<PaymentProviderId, OrderFeeOutcomeMethod>> = {
   peable: 'card',
+  // ADR 0022: the seller was charged directly, so the fee outcome records what
+  // Peable took as its application fee rather than a Mercaria commission.
+  peable_direct: 'card_direct',
   peable_faircoin: 'faircoin',
 };
 
@@ -167,6 +171,14 @@ export const PROVIDER_BOOKS_LEDGER: Record<PaymentProviderId, boolean> = {
   // each seller their share, and the difference is its commission — which
   // exists nowhere but this ledger.
   peable: true,
+  // The card as a DIRECT CHARGE on the seller's own connected account (ADR 0022,
+  // Peable ADR 0015 §2, Oxy Terms 24.3.5). The charge never touches the platform
+  // balance: the provider bills its processing fee to the seller, Peable's application
+  // fee is taken by Peable, and Mercaria owes nothing and holds nothing — so
+  // booking `provider_clearing` against it would invent Mercaria cash, exactly
+  // as for `external` and FairCoin. A commission Mercaria never receives has no
+  // place in a ledger that is the ONLY record of the commission it does.
+  peable_direct: false,
   // The FairCoin rail (ADR 0019 D3). The buyer's wallet pays FAIR straight into
   // the Peable wallet of the seller's own Oxy account: the coins never reach a
   // platform balance, Mercaria owes the seller nothing and takes no commission
@@ -210,6 +222,17 @@ export interface EnsurePaymentInput {
   providerObjectId?: string;
   /** Stamp `payment.paymentId`/`provider` onto the group's orders. Default true. */
   linkOrders?: boolean;
+  /**
+   * A direct-charge payment's seller (ADR 0022) — required with `peable_direct`
+   * and the payment's key inside its group.
+   */
+  sellerKey?: string;
+  /**
+   * The orders this payment funds, when that is not the whole group — a
+   * direct-charge payment's one seller order, or a mixed cart's Mercaria-sold
+   * orders. Omitted, every order of the group (the shape before ADR 0022).
+   */
+  fundsOrderIds?: readonly string[];
 }
 
 /**
@@ -230,6 +253,7 @@ export async function ensurePayment(input: EnsurePaymentInput): Promise<PaymentR
     ...(input.orderId ? { orderId: input.orderId } : {}),
     ...(input.status ? { status: input.status } : {}),
     ...(input.providerObjectId ? { providerObjectId: input.providerObjectId } : {}),
+    ...(input.sellerKey ? { sellerKey: input.sellerKey } : {}),
   });
 
   if (input.linkOrders !== false) {
@@ -238,6 +262,7 @@ export async function ensurePayment(input: EnsurePaymentInput): Promise<PaymentR
       paymentId: payment.id,
       provider: payment.provider,
       ...(payment.providerObjectId ? { reference: payment.providerObjectId } : {}),
+      ...(input.fundsOrderIds ? { orderIds: input.fundsOrderIds } : {}),
     });
   }
   return payment;
@@ -252,6 +277,12 @@ export interface ApplyPaymentStatusInput {
   platform?: { amount: Money; rate: import('@mercaria/shared-types').FxRateSnapshot };
   /** The provider's processing fee on a success, borne by Mercaria (ADR D5). */
   feeMinor?: bigint;
+  /**
+   * Peable's application fee on a DIRECT charge, as the gateway reports it on
+   * the payment (`application_fee_amount`, ADR 0022). Recorded as the order's
+   * fee outcome; never booked, because Mercaria never receives it.
+   */
+  applicationFeeMinor?: bigint;
   /** Distinguishes repeated failures in the outbox id. */
   providerEventId?: string;
   /** Recorded on the attempt row for a failure. */
@@ -317,14 +348,19 @@ export async function applyPaymentStatus(
     // card keeps the snapshot's marketplace-card terms, FairCoin takes none.
     const method = FEE_OUTCOME_METHOD[payment.provider];
     if (input.next === 'succeeded' && method) {
-      const groupOrders = await findOrdersInCheckoutGroupRows(payment.checkoutGroupId, tx);
+      const fundedOrders = await findOrdersFundedByPaymentRows(payment.id, tx);
       await recordOrderFeeOutcomes(tx, {
         paymentId: payment.id,
         method,
-        orders: groupOrders.map((order) => ({
+        orders: fundedOrders.map((order) => ({
           id: order.id,
           presentmentCurrency: order.totalsGrandTotalPresentmentCurrency,
         })),
+        // A direct charge's fee is what Peable took (ADR 0022), read off the
+        // gateway's own payment — never recomputed here.
+        ...(input.applicationFeeMinor !== undefined
+          ? { applicationFeeMinor: input.applicationFeeMinor }
+          : {}),
       });
     }
 
@@ -522,11 +558,25 @@ export async function flagSucceededAfterRelease(input: {
  * @returns Whether Mercaria's payment moved to `canceled` in this call.
  */
 export async function cancelPaymentForCheckoutGroup(checkoutGroupId: string): Promise<boolean> {
-  const db = getDb();
-  const payment = await findNativePaymentByCheckoutGroupId(db, checkoutGroupId);
-  // No payment was ever opened — a checkout on a deployment with no rail, or one
-  // abandoned before the rail was engaged. There is nothing to cancel.
-  if (!payment) return false;
+  // Every payment of the group (ADR 0022): the group-level one and each
+  // seller's direct charge. One failing must not stop the others giving up.
+  const payments = await findNativePaymentsByCheckoutGroupId(getDb(), checkoutGroupId);
+  let moved = false;
+  for (const payment of payments) {
+    try {
+      moved = (await cancelOnePayment(payment, checkoutGroupId)) || moved;
+    } catch (error: unknown) {
+      log.general.warn(
+        { err: error, paymentId: payment.id, checkoutGroupId },
+        '[Payments] could not release one payment of an expired checkout group',
+      );
+    }
+  }
+  return moved;
+}
+
+/** One payment's half of {@link cancelPaymentForCheckoutGroup}. */
+async function cancelOnePayment(payment: PaymentRow, checkoutGroupId: string): Promise<boolean> {
   if (!canTransitionPaymentStatus(payment.status, 'canceled')) {
     await recordSupervisedCancellation(payment.id, false);
     return false;
@@ -640,7 +690,7 @@ async function bookChargeSucceeded(
   payment: PaymentRow,
   feeMinor: bigint,
 ): Promise<string | undefined> {
-  const orders = await findOrdersInCheckoutGroup(payment.checkoutGroupId);
+  const orders = await findOrdersFundedBy(payment);
   if (orders.length === 0) {
     // A payment with no orders is a correlation failure, not an accounting
     // event. Booking a charge against nobody would credit `commission_revenue`
@@ -843,7 +893,7 @@ export async function tracePayment(query: PaymentTraceQuery): Promise<PaymentTra
           .orderBy(...LEDGER_ENTRY_ORDER)
       : [];
 
-  const orders = await findOrdersInCheckoutGroup(payment.checkoutGroupId);
+  const orders = await findOrdersFundedBy(payment);
 
   // Payouts are per PROVIDER ACCOUNT, not per payment: one payout batches many
   // transfers and the rail states no link between them. #46's account mapping is
@@ -904,7 +954,12 @@ async function resolveTracedPayment(query: PaymentTraceQuery): Promise<PaymentRo
     return await findPaymentById(db, query.byPaymentId);
   }
   if ('byCheckoutGroupId' in query) {
-    return await findNativePaymentByCheckoutGroupId(db, query.byCheckoutGroupId);
+    // The group-level payment, else the first of the sellers' (ADR 0022) — a
+    // group of several direct payments has no single one to answer with.
+    return (
+      (await findNativePaymentByCheckoutGroupId(db, query.byCheckoutGroupId)) ??
+      (await findNativePaymentsByCheckoutGroupId(db, query.byCheckoutGroupId))[0]
+    );
   }
   if ('byProviderObjectId' in query) {
     return await findPaymentByProviderObjectId(

@@ -52,6 +52,7 @@ vi.mock('../provider-account.service.js', () => ({
 vi.mock('../../../db/payments/paymentRepository.js', () => ({
   attachPaymentCheckoutSession: () => Promise.resolve(undefined),
   findNativePaymentByCheckoutGroupId: () => Promise.resolve(undefined),
+  findNativePaymentsByCheckoutGroupId: () => Promise.resolve([]),
 }));
 vi.mock('../../../db/fees/orderFeeSnapshotRepository.js', () => ({
   listOrderFeeSnapshots: () => Promise.resolve(new Map()),
@@ -104,11 +105,14 @@ beforeEach(() => {
 
 describe('a FAIR checkout is ONE FairCoin-only session paying each seller (ADR 0021)', () => {
   it("opens one session whose line names the seller's account, in FAIR", async () => {
-    const handoff = await service.openCheckoutPayment({
+    const handoffs = await service.openCheckoutPayment({
       rail: 'card', // what an unnamed rail resolves to before the cart; the orders decide
       checkoutGroupId: GROUP,
       orders: fairOrders(STORE_A),
     });
+    // A FairCoin cart is ONE payment however many sellers it names (ADR 0022 leaves it).
+    expect(handoffs).toHaveLength(1);
+    const [handoff] = handoffs ?? [];
 
     expect(openCheckoutSession).toHaveBeenCalledTimes(1);
     expect(openCheckoutSession).toHaveBeenCalledWith(
@@ -122,6 +126,8 @@ describe('a FAIR checkout is ONE FairCoin-only session paying each seller (ADR 0
       }),
     );
     expect(findSellerAccount).toHaveBeenCalledWith({ ownerType: 'store', ownerId: STORE_A });
+    // A FairCoin payment carries no fee, and so the session asks for none (ADR 0022 D5).
+    expect(openCheckoutSession.mock.calls[0]?.[0]).not.toHaveProperty('applicationFeeMinor');
     // The payer's capability over the session; no card surfaces, no key.
     expect(handoff).toEqual({
       paymentId: PAYMENT_ID,

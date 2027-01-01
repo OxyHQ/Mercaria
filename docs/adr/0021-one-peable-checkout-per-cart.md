@@ -55,7 +55,13 @@ FairCoin half active. A seller of a fiat cart who cannot take FairCoin makes
 FairCoin unavailable on that order in Peable's sheet, with the reason; the
 card keeps working.
 
-### D2. The card is still Mercaria's platform charge, settled by transfers
+> **Amended 2027-01-01 by [ADR 0022](0022-card-sales-are-direct-charges.md):** D1's
+> "ONE session per cart" and D2 hold for a FairCoin-only cart and for every payment
+> opened before ADR 0022. A card cart is now one session and one payment **per
+> seller**, each a direct charge on that seller's account; the cart's FairCoin-only
+> session (D1, D3) is unchanged.
+
+### D2. The card is still Mercaria's platform charge, settled by transfers (before ADR 0022)
 
 The session's card payment carries no `on_behalf_of` and no `transfer_data`:
 it is Mercaria's own platform charge (ADR 0001 D3), booked by the ledger and

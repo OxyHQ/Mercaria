@@ -347,7 +347,7 @@ async function summarizePriorGroup(
   supervisedPurchase?: SupervisedPurchaseContext,
 ): Promise<CheckoutResult> {
   const prior = await findOrdersByCheckoutGroup(checkoutGroupId, checkoutGroupOwner(owner));
-  const payment = await openGatedCheckoutPayment({
+  const payments = await openGatedCheckoutPayment({
     actor,
     owner,
     rail,
@@ -358,7 +358,7 @@ async function summarizePriorGroup(
   return {
     checkoutGroupId,
     orders: await summarizeOrders(prior),
-    ...(payment ? { payment } : {}),
+    ...(payments?.[0] ? { payment: payments[0], payments } : {}),
   };
 }
 
@@ -387,7 +387,7 @@ async function openGatedCheckoutPayment(input: {
   checkoutGroupId: string;
   orders: readonly OrderRecord[];
   supervisedPurchase?: SupervisedPurchaseContext;
-}): Promise<CheckoutPaymentHandoff | undefined> {
+}): Promise<CheckoutPaymentHandoff[] | undefined> {
   assertGuestP2PPaymentAllowed({ actor: input.actor, orders: input.orders });
   return openCheckoutPayment({
     rail: input.rail,
@@ -1286,6 +1286,17 @@ export async function checkout(
   // no-op when no rail is engaged.
   assertCheckoutCurrencyEligible(rail, cart.currency);
 
+  // 4e-bis. A supervised purchase is approved by a guardian as ONE operation over
+  // ONE payment, and a card cart of several sellers is a direct charge per seller
+  // (ADR 0022) — so it is refused here, before any stock is reserved, with the
+  // remedy the child can act on. `openCheckoutPayment` enforces the same rule for
+  // a group that reaches it by another road.
+  if (supervisedPurchase && rail === 'card' && groups.size + (retailLines.length > 0 ? 1 : 0) > 1) {
+    throw conflict(
+      'A supervised purchase pays one seller at a time. Check out each seller separately.',
+    );
+  }
+
   // 4f. Load the marketplace-fee context (#88) and pre-run schedule SELECTION
   // for every group. Every native checkout order is a CONNECTED MARKETPLACE
   // sale; its commercial mode and fee are snapshotted with the order in step
@@ -1900,9 +1911,9 @@ export async function checkout(
   // unchanged; the orders stay `pending_payment` holding their reservations and
   // the reservation sweep releases them. Nothing is charged, which is the only
   // property that matters here.
-  let payment: CheckoutPaymentHandoff | undefined;
+  let payments: CheckoutPaymentHandoff[] | undefined;
   try {
-    payment = await openGatedCheckoutPayment({
+    payments = await openGatedCheckoutPayment({
       actor,
       owner,
       rail,
@@ -1988,6 +1999,9 @@ export async function checkout(
   return {
     checkoutGroupId,
     orders: await summarizeOrders(created),
-    ...(payment ? { payment } : {}),
+    // `payment` is the first of `payments` — the only one of every cart but a
+    // card cart of several sellers (ADR 0022), so a client written before it
+    // keeps working on every cart it could pay before.
+    ...(payments?.[0] ? { payment: payments[0], payments } : {}),
   };
 }

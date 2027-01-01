@@ -1164,10 +1164,13 @@
     "fee": {
       "heading": "Comisión del marketplace y pago",
       "fee": "Comisión del marketplace",
+      "applicationFee": "Comisión de aplicación de Peable",
       "processing": "Procesamiento de tarjetas",
       "processingIncluded": "Incluido",
+      "processingDirect": "Te la cobra el proveedor de pagos",
       "net": "Recibes",
       "refundNote": "Antes de cualquier reembolso. Si reembolsas este pedido, se te devuelve la parte proporcional de la comisión sobre el importe reembolsado.",
+      "directNote": "Este pago con tarjeta fue directamente a tu propia cuenta de pagos. El proveedor de pagos descuenta allí su comisión de procesamiento y Peable su comisión de aplicación; tus pagos y transferencias muestran lo que recibes.",
       "none": "No se cobró ninguna comisión del marketplace en este pedido.",
       "faircoin": "Pagado en FairCoin: sin comisión del marketplace. El comprador pagó directamente a tu monedero de Peable, así que recibiste el importe completo."
     }
@@ -2170,8 +2173,9 @@
       "title": "Pagos y cobros",
       "fee": {
         "title": "Comisión del marketplace",
-        "summary": "%{percent} del subtotal de los artículos más %{fixed} por pedido en ventas con tarjeta. El procesamiento de tarjetas está incluido.",
-        "summaryPercentOnly": "%{percent} del subtotal de los artículos en ventas con tarjeta. El procesamiento de tarjetas está incluido.",
+        "summary": "%{percent} del subtotal de los artículos más %{fixed} por pedido en ventas con tarjeta.",
+        "summaryPercentOnly": "%{percent} del subtotal de los artículos en ventas con tarjeta.",
+        "directCharge": "Las ventas con tarjeta se abonan directamente en tu propia cuenta de pagos. El proveedor de pagos te cobra su comisión de procesamiento.",
         "faircoin": "Las ventas pagadas en FairCoin no tienen comisión.",
         "pending": "Acepta las condiciones de la comisión para que tu tienda pueda recibir pedidos con tarjeta.",
         "none": "Hoy no se aplica ninguna comisión del marketplace a tus ventas.",

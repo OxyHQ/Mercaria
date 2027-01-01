@@ -27,7 +27,8 @@ export function usePaymentSettings(storeId: string) {
  */
 export function useCreateOnboardingLink(storeId: string) {
   return useMutation({
-    mutationFn: (input: { country?: string }) => createOnboardingLink(storeId, input.country),
+    mutationFn: (input: { country?: string; acceptTerms?: true }) =>
+      createOnboardingLink(storeId, input),
   });
 }
 

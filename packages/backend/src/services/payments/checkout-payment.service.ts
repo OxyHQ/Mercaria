@@ -38,6 +38,7 @@ import type {
   CheckoutPaymentSurfaceMethod,
   CurrencyCode,
   Money,
+  PaymentProviderId,
 } from '@mercaria/shared-types';
 import {
   assertSafeMoneyAmount,
@@ -49,7 +50,7 @@ import { listOrderFeeSnapshots } from '../../db/fees/orderFeeSnapshotRepository.
 import { getDb } from '../../db/postgres.js';
 import {
   attachPaymentCheckoutSession,
-  findNativePaymentByCheckoutGroupId,
+  findNativePaymentsByCheckoutGroupId,
 } from '../../db/payments/paymentRepository.js';
 import {
   findOrdersByCheckoutGroup,
@@ -60,9 +61,18 @@ import { conflict, notFound } from '../../lib/errors/error-codes.js';
 import { log } from '../../lib/logger.js';
 import { findGuestCheckoutIdForGroup } from './guest-correlation.js';
 import { ensurePayment } from './payment.service.js';
-import { type CheckoutSessionLine, isCheckoutSessionProvider } from './provider.js';
 import {
+  type CheckoutSessionLine,
+  type CheckoutSessionProvider,
+  isCheckoutSessionProvider,
+  type OpenCheckoutSessionRequest,
+  PaymentProviderError,
+  type ProviderCheckoutSession,
+} from './provider.js';
+import {
+  DIRECT_CARD_RAIL,
   FAIRCOIN_CURRENCY,
+  isRailConfigured,
   nativeRailPresentmentCurrencies,
   railForCurrency,
   resolveNativeRail,
@@ -240,11 +250,10 @@ export async function openCheckoutPayment(input: {
    */
   orders: readonly OrderRecord[];
   supervisedPurchase?: SupervisedPurchaseContext;
-}): Promise<CheckoutPaymentHandoff | undefined> {
+}): Promise<CheckoutPaymentHandoff[] | undefined> {
   if (input.rail === 'none') return undefined;
 
   const amount = groupPresentmentTotal(input.orders);
-  const orderIds = input.orders.map((order) => order.id);
 
   // The rail the payment row starts on (ADR 0019 D1, read off the orders): a
   // `FAIR` cart can only be paid in FairCoin; a fiat cart starts on the card and
@@ -264,71 +273,189 @@ export async function openCheckoutPayment(input: {
         : 'Card payments are not available on this deployment.',
     );
   }
-  // One line per seller order, each naming its seller — before the payment row
-  // exists, so a group that cannot be described leaves nothing behind.
-  const lines = await checkoutSessionLines(input.orders, amount, paymentRail);
 
-  const payment = await ensurePayment({
-    provider: rail,
-    checkoutGroupId: input.checkoutGroupId,
-    presentment: amount,
-    ...(input.buyerOxyUserId !== undefined ? { buyerOxyUserId: input.buyerOxyUserId } : {}),
-  });
+  // What is paid, and through which payments (ADR 0022). FairCoin pays the whole
+  // cart in ONE transaction with an output per seller. A card cart is a DIRECT
+  // charge on each seller's own account, and Peable opens a card session for
+  // exactly one seller — so it is one payment per seller of the group.
+  //
+  // Every plan's lines are built BEFORE any payment row exists, so a group that
+  // cannot be described leaves nothing behind.
+  const plans =
+    paymentRail === 'faircoin'
+      ? [
+          {
+            provider: rail,
+            sellerKey: undefined,
+            orders: input.orders,
+            amount,
+            lines: await checkoutSessionLines(input.orders, amount, paymentRail),
+          },
+        ]
+      : await directChargePlans(input.orders, amount.currency);
 
-  if (!(await permitSupervisedPayment(payment, input.orders, input.supervisedPurchase)))
-    return undefined;
+  // A supervised purchase is approved by a guardian as ONE operation over ONE
+  // payment (`supervised_purchase_operations`), which a card cart of several
+  // sellers — a payment each, ADR 0022 — cannot be. Refused before anything is
+  // opened, with the remedy the child can act on.
+  if (input.supervisedPurchase && plans.length > 1) {
+    throw conflict(
+      'A supervised purchase pays one seller at a time. Check out each seller separately.',
+    );
+  }
 
   // ADR 0006 G7's third metadata key, read from the group rather than passed in
   // by the caller, so a CONVERGING replay composes byte-identical metadata.
   const guestCheckoutId = await findGuestCheckoutIdForGroup(input.checkoutGroupId);
 
-  // An already-opened session is READ, never re-created: a buyer returning to an
-  // unpaid checkout gets the SAME session (and whatever payment they started in
-  // it), whatever the age of the idempotency key.
-  const session = payment.providerCheckoutSessionId
-    ? await sessions.readCheckoutSession(payment.providerCheckoutSessionId)
-    : await sessions.openCheckoutSession({
-        paymentId: payment.id,
-        checkoutGroupId: input.checkoutGroupId,
-        currency: amount.currency,
-        // Only the server-verified Oxy owner delegates receipt delivery to its account.
-        // Guests enter email directly through Peable's payer collection; never decrypt
-        // Mercaria's encrypted guest contact into the payment domain.
-        contactCollection: input.buyerOxyUserId ? 'merchant_account' : 'email',
-        lines,
-        idempotencyKey: `cs:${payment.id}`,
-        metadata: buildPaymentMetadata({
+  const handoffs: CheckoutPaymentHandoff[] = [];
+  for (const plan of plans) {
+    const orderIds = plan.orders.map((order) => order.id);
+    const payment = await ensurePayment({
+      provider: plan.provider,
+      checkoutGroupId: input.checkoutGroupId,
+      presentment: plan.amount,
+      ...(plan.sellerKey !== undefined
+        ? { sellerKey: plan.sellerKey, fundsOrderIds: orderIds }
+        : {}),
+      ...(input.buyerOxyUserId !== undefined ? { buyerOxyUserId: input.buyerOxyUserId } : {}),
+    });
+
+    if (!(await permitSupervisedPayment(payment, plan.orders, input.supervisedPurchase))) continue;
+
+    // An already-opened session is READ, never re-created: a buyer returning to
+    // an unpaid checkout gets the SAME session (and whatever payment they started
+    // in it), whatever the age of the idempotency key.
+    const session = payment.providerCheckoutSessionId
+      ? await sessions.readCheckoutSession(payment.providerCheckoutSessionId)
+      : await openSession(sessions, {
           paymentId: payment.id,
           checkoutGroupId: input.checkoutGroupId,
-          orderIds,
-          ...(guestCheckoutId !== undefined ? { guestCheckoutId } : {}),
-        }),
-        expiresAt: sessionExpiresAt(payment.createdAt),
-        // A fiat group priced for FairCoin (the buyer asked for it, ADR 0021 D4:
-        // `faircoin_exempt`) is a FairCoin-only session; every other fiat
-        // group's session offers the card AND FairCoin (ADR 0021).
-        ...(paymentRail === 'faircoin' && amount.currency !== FAIRCOIN_CURRENCY
-          ? { paymentMethodTypes: ['faircoin' as const] }
-          : {}),
-      });
+          currency: plan.amount.currency,
+          // Only the server-verified Oxy owner delegates receipt delivery to its account.
+          // Guests enter email directly through Peable's payer collection; never decrypt
+          // Mercaria's encrypted guest contact into the payment domain.
+          contactCollection: input.buyerOxyUserId ? 'merchant_account' : 'email',
+          lines: plan.lines,
+          idempotencyKey: `cs:${payment.id}`,
+          metadata: buildPaymentMetadata({
+            paymentId: payment.id,
+            checkoutGroupId: input.checkoutGroupId,
+            orderIds,
+            ...(guestCheckoutId !== undefined ? { guestCheckoutId } : {}),
+          }),
+          expiresAt: sessionExpiresAt(payment.createdAt),
+          // A fiat group priced for FairCoin (the buyer asked for it, ADR 0021 D4:
+          // `faircoin_exempt`) is a FairCoin-only session; every other fiat
+          // seller's session offers the card AND FairCoin (ADR 0021).
+          ...(paymentRail === 'faircoin' && plan.amount.currency !== FAIRCOIN_CURRENCY
+            ? { paymentMethodTypes: ['faircoin' as const] }
+            : {}),
+        });
 
-  if (!payment.providerCheckoutSessionId) {
-    // Attached rather than transitioned: the payment stays `created` until the
-    // gateway's events say which method the payer used and where it stands.
-    await attachPaymentCheckoutSession(getDb(), payment.id, session.sessionId);
+    if (!payment.providerCheckoutSessionId) {
+      // Attached rather than transitioned: the payment stays `created` until the
+      // gateway's events say which method the payer used and where it stands.
+      await attachPaymentCheckoutSession(getDb(), payment.id, session.sessionId);
+    }
+
+    // No key of any kind travels with the handoff: Mercaria reaches Peable with its
+    // own Oxy workload identity (ADR 0009 D20), and the session's own secret is the
+    // only material a buyer's client needs.
+    handoffs.push({
+      paymentId: payment.id,
+      provider: plan.provider,
+      checkoutSessionId: session.sessionId,
+      clientSecret: session.clientSecret,
+      amount: plan.amount,
+      methods: paymentRail === 'faircoin' ? [] : checkoutPaymentSurfaces(),
+    });
   }
+  return handoffs.length > 0 ? handoffs : undefined;
+}
 
-  // No key of any kind travels with the handoff: Mercaria reaches Peable with its
-  // own Oxy workload identity (ADR 0009 D20), and the session's own secret is the
-  // only material a buyer's client needs.
-  return {
-    paymentId: payment.id,
-    provider: rail,
-    checkoutSessionId: session.sessionId,
-    clientSecret: session.clientSecret,
-    amount,
-    methods: paymentRail === 'faircoin' ? [] : checkoutPaymentSurfaces(),
-  };
+/** One payment the checkout opens: its provider, seller, orders, total and session lines. */
+interface PaymentPlan {
+  readonly provider: PaymentProviderId;
+  /** The seller of a direct charge; absent for the group-level FairCoin payment. */
+  readonly sellerKey: string | undefined;
+  readonly orders: readonly OrderRecord[];
+  readonly amount: Money;
+  readonly lines: CheckoutSessionLine[];
+}
+
+/** The seller key (`store:<id>` / `user:<id>`) an order is sold by. */
+function orderSellerKey(order: OrderRecord): string {
+  return order.sellerType === 'store' ? `store:${order.storeId}` : `user:${order.sellerOxyUserId}`;
+}
+
+/**
+ * One direct-charge payment per seller of a card cart (ADR 0022).
+ *
+ * Peable's card session names exactly one seller (ADR 0015 §2), so a cart of
+ * several is grouped here, by seller, in the cart's own order. The seller's
+ * order is what the payment funds, and its presentment grand total — shipping,
+ * tax and discount included — is what the seller is charged.
+ *
+ * The session states NO application fee: the owners chose Peable's own rate, 2% of
+ * the charge, which Peable applies when none is sent (ADR 0022 D5). The provider
+ * adapter still carries one (`applicationFeeMinor`) for the day a different rate is
+ * chosen; nothing here computes it, so a fee schedule's snapshot — v1's 5% + $0.30
+ * before v2 is activated — can never be passed on top of the provider's fee.
+ */
+async function directChargePlans(
+  orders: readonly OrderRecord[],
+  currency: CurrencyCode,
+): Promise<PaymentPlan[]> {
+  if (!isRailConfigured(DIRECT_CARD_RAIL)) {
+    throw conflict('Card payments are not available on this deployment.');
+  }
+  const bySeller = new Map<string, OrderRecord[]>();
+  for (const order of orders) {
+    const key = orderSellerKey(order);
+    bySeller.set(key, [...(bySeller.get(key) ?? []), order]);
+  }
+  const plans: PaymentPlan[] = [];
+  for (const [sellerKey, sellerOrders] of bySeller) {
+    const total = sellerOrders.reduce(
+      (sum, order) => sum + order.totalsGrandTotalPresentmentAmount,
+      0,
+    );
+    assertSafeMoneyAmount(total, 'checkout.payment.direct.amount');
+    const amount: Money = { amount: total, currency };
+    plans.push({
+      provider: DIRECT_CARD_RAIL,
+      sellerKey,
+      orders: sellerOrders,
+      amount,
+      lines: await checkoutSessionLines(sellerOrders, amount, 'card'),
+    });
+  }
+  return plans;
+}
+
+/**
+ * Open the Peable session, translating the gateway's refusal of an unready seller.
+ *
+ * Peable rejects a direct charge for a seller whose account is missing, unowned,
+ * not yet able to take cards or without the accepted payment terms
+ * (`account_not_ready`), and a card session naming several sellers
+ * (`account_not_ready` too, which {@link directChargePlans} makes unreachable).
+ * Either way nothing has been charged, and the buyer's words are the ones a seller
+ * who is not payment-ready already gets.
+ */
+async function openSession(
+  sessions: CheckoutSessionProvider,
+  request: OpenCheckoutSessionRequest,
+): Promise<ProviderCheckoutSession> {
+  try {
+    return await sessions.openCheckoutSession(request);
+  } catch (error: unknown) {
+    if (error instanceof PaymentProviderError && error.code === 'account_not_ready') {
+      throw conflict('A seller in this checkout cannot be paid yet. Nothing has been charged.');
+    }
+    throw error;
+  }
 }
 
 /**
@@ -355,10 +482,10 @@ async function groupPaymentRail(
 /**
  * The session's lines (ADR 0021): ONE per seller order — its presentment grand
  * total, shipping, tax and discount included — naming the seller's connected
- * account. The session's total is therefore exactly the payment's, the card
- * pays Mercaria's own platform charge (settled to each seller by the transfers
- * `settlePaymentTransfers` makes), and a FairCoin payment pays each seller its
- * order's share directly, in one transaction (Peable ADR 0021 D6).
+ * account. The session's total is therefore exactly the payment's. A card
+ * session carries the lines of ONE seller and is a direct charge on that seller's
+ * account (ADR 0022); a FairCoin payment pays each seller its order's share
+ * directly, in one transaction (Peable ADR 0021 D6).
  */
 async function checkoutSessionLines(
   orders: readonly OrderRecord[],
@@ -571,7 +698,12 @@ export async function readCheckoutPaymentStatus(
     throw notFound('Checkout not found');
   }
 
-  const payment = await findNativePaymentByCheckoutGroupId(getDb(), checkoutGroupId);
+  // Every payment of the group (ADR 0022): one per seller for a direct-charge
+  // card cart, the single group-level one otherwise. `status`, `provider` and
+  // `amount` stay the FIRST payment's, which is the only one of every cart a
+  // client written before ADR 0022 could pay.
+  const payments = await findNativePaymentsByCheckoutGroupId(getDb(), checkoutGroupId);
+  const [payment] = payments;
   return {
     checkoutGroupId,
     ...(payment
@@ -582,6 +714,16 @@ export async function readCheckoutPaymentStatus(
             amount: payment.presentmentAmount,
             currency: payment.presentmentCurrency as CurrencyCode,
           },
+          payments: payments.map((row) => ({
+            paymentId: row.id,
+            status: row.status,
+            provider: row.provider,
+            amount: {
+              amount: row.presentmentAmount,
+              currency: row.presentmentCurrency as CurrencyCode,
+            },
+            orderIds: orders.filter((order) => order.paymentId === row.id).map((order) => order.id),
+          })),
         }
       : {}),
     orders: orders.map((order) => ({

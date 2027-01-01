@@ -64,9 +64,12 @@ vi.mock('../provider-account.service.js', () => ({
 vi.mock('../../../db/payments/paymentRepository.js', () => ({
   attachPaymentCheckoutSession: () => Promise.resolve(undefined),
   findNativePaymentByCheckoutGroupId: () => Promise.resolve(undefined),
+  findNativePaymentsByCheckoutGroupId: () => Promise.resolve([]),
 }));
+/** The fee snapshots `listOrderFeeSnapshots` answers for this case (none by default). */
+const feeSnapshots = vi.fn<() => Promise<Map<string, unknown>>>();
 vi.mock('../../../db/fees/orderFeeSnapshotRepository.js', () => ({
-  listOrderFeeSnapshots: () => Promise.resolve(new Map()),
+  listOrderFeeSnapshots: () => feeSnapshots(),
 }));
 vi.mock('../../../db/postgres.js', () => ({ getDb: () => ({}) }));
 // An ordinary checkout has no supervised purchase operation to guard.
@@ -76,7 +79,11 @@ vi.mock('../../supervised-shopping/purchase.service.js', () => ({
 
 let service: typeof import('../checkout-payment.service.js');
 
-/** Two seller orders in one group, the multi-seller shape ADR 0001 D4 funds. */
+/**
+ * Two seller orders in one group, the multi-seller shape of ADR 0001 D4 — paid
+ * as one direct charge PER SELLER since ADR 0022 (Peable opens a card session
+ * for exactly one seller).
+ */
 function orders(): OrderRecord[] {
   const of = (id: string, amount: number) =>
     ({
@@ -117,6 +124,8 @@ beforeEach(() => {
     payment: null,
   });
   guestCheckoutId.mockReset();
+  feeSnapshots.mockReset();
+  feeSnapshots.mockResolvedValue(new Map());
 });
 
 describe('the payment metadata (ADR 0006 G7)', () => {
@@ -129,10 +138,9 @@ describe('the payment metadata (ADR 0006 G7)', () => {
       paymentId: PAYMENT_ID,
       checkoutGroupId: GROUP,
       guestCheckoutId: GUEST_CHECKOUT_ID,
-      orderCount: '2',
-      // SORTED, so a converging replay composes a byte-identical request and
-      // the reused idempotency key stays valid.
-      orderIds: [ORDER_A, ORDER_B].sort().join(','),
+      // The FIRST seller's payment names only its own order (ADR 0022).
+      orderCount: '1',
+      orderIds: ORDER_A,
     });
   });
 
@@ -198,18 +206,23 @@ describe('the handoff (ADR 0006 G14)', () => {
   it('names the server-authoritative surfaces and carries no key', async () => {
     guestCheckoutId.mockResolvedValue(GUEST_CHECKOUT_ID);
 
-    const handoff = await service.openCheckoutPayment({
+    const handoffs = await service.openCheckoutPayment({
       rail: 'card',
       checkoutGroupId: GROUP,
       orders: orders(),
     });
+    // One direct-charge handoff per seller (ADR 0022), in the cart's order.
+    expect(handoffs).toHaveLength(2);
+    const handoff = handoffs?.[0];
 
     expect(openCheckoutSession).toHaveBeenCalledWith(
       expect.objectContaining({ contactCollection: 'email' }),
     );
     expect(openCheckoutSession.mock.calls[0]?.[0]).not.toHaveProperty('customerEmail');
     expect(handoff?.methods).toEqual(['card', 'apple_pay', 'google_pay', 'link']);
-    expect(handoff?.provider).toBe('peable');
+    expect(handoff?.provider).toBe('peable_direct');
+    expect(handoff?.amount.amount).toBe(4_000);
+    expect(handoffs?.[1]?.amount.amount).toBe(1_000);
     // The cart's checkout session and the payer's secret over it are the ONLY
     // client material: no publishable key, no Mercaria credential, no return url
     // (ADR 0009 D20, ADR 0021).
@@ -218,15 +231,19 @@ describe('the handoff (ADR 0006 G14)', () => {
     expect(Object.keys(handoff ?? {}).sort()).toEqual(
       ['amount', 'checkoutSessionId', 'clientSecret', 'methods', 'paymentId', 'provider'].sort(),
     );
-    // One line per seller order, each naming its seller, summing to the payment.
-    const [call] = openCheckoutSession.mock.calls;
-    expect(((call?.[0] ?? { lines: [] }) as { lines: unknown[] }).lines).toEqual([
+    // ONE session per seller, each with one line naming that seller and summing
+    // to that seller's payment (Peable ADR 0015 §2: a card session never names
+    // two sellers).
+    const [first, second] = openCheckoutSession.mock.calls;
+    expect(((first?.[0] ?? { lines: [] }) as { lines: unknown[] }).lines).toEqual([
       {
         orderId: ORDER_A,
         name: expect.any(String),
         amountMinor: 4_000,
         providerAccountId: `ca_store-${ORDER_A}`,
       },
+    ]);
+    expect(((second?.[0] ?? { lines: [] }) as { lines: unknown[] }).lines).toEqual([
       {
         orderId: ORDER_B,
         name: expect.any(String),
@@ -252,10 +269,34 @@ describe('the handoff (ADR 0006 G14)', () => {
       orders: orders(),
     });
 
-    expect(guest?.methods).toEqual(oxy?.methods);
+    expect(guest?.[0]?.methods).toEqual(oxy?.[0]?.methods);
     // The stronger form of the same claim: the function that answers it takes
     // no arguments at all, so buyer origin is not merely unused — it is
     // unrepresentable as an input.
     expect(service.checkoutPaymentSurfaces.length).toBe(0);
+  });
+});
+
+describe('the application fee on a direct charge (ADR 0022 D5)', () => {
+  const feeOfCall = (index: number): unknown => {
+    const request = (openCheckoutSession.mock.calls[index]?.[0] ?? {}) as {
+      applicationFeeMinor?: number;
+    };
+    return request.applicationFeeMinor;
+  };
+
+  it('states none: Peable applies its own 2% of the charge, whatever a schedule snapshot says', async () => {
+    guestCheckoutId.mockResolvedValue(undefined);
+    // Even an order carrying a fee snapshot (v1's 5% + $0.30 until v2 is active)
+    // must never be passed on top of the provider's fee.
+    feeSnapshots.mockResolvedValue(
+      new Map([[ORDER_A, { result: 'calculated', feeAmount: 530, feeCurrency: 'EUR' }]]),
+    );
+
+    await service.openCheckoutPayment({ rail: 'card', checkoutGroupId: GROUP, orders: orders() });
+
+    expect(openCheckoutSession).toHaveBeenCalledTimes(2);
+    expect(feeOfCall(0)).toBeUndefined();
+    expect(feeOfCall(1)).toBeUndefined();
   });
 });

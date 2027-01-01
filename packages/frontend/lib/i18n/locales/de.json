@@ -717,6 +717,8 @@
     "sheet": {
       "mismatch": "Diese Zahlung passt nicht mehr zu deiner Bestellung. Verlasse sie und starte die Zahlung erneut über deine Bestellung.",
       "orderLine": "Bestellung %{numbers}",
+      "sellerStep": "Zahlung %{current} von %{total}",
+      "sellerFallback": "der Verkäufer",
       "unreadable": "Peable konnte diese Zahlung gerade nicht öffnen. Deine Bestellung bleibt reserviert – tippe gleich noch einmal auf Bezahlen."
     }
   },

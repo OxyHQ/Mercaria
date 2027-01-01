@@ -467,7 +467,15 @@ check('CONTROL — an unmutated copy of the real tree is GREEN', () => {}, {
     // SEO M2: the server-rendered body — `SeoBodyLink`, `SeoBodyTable` and
     // `SeoBodySection`, `SeoVisibleFacts.sections` and `SeoDocument.bodyHtml`:
     // +3 types, +13 properties. Measured by the real guard.
-    'walked 152 contract module(s), 2543 exported type(s), 8622 property signature(s)',
+
+    // ADR 0022 (one direct-charge payment per seller): `CheckoutPaymentSummary`
+    // (+1 type, +5 properties), `CheckoutResult.payments` and
+    // `CheckoutPaymentStatus.payments` (+2 properties). Measured by the real guard.
+    // The seller's payment terms (ADR 0022 D6): `SellerTermsStatus` (+1 type, +3
+    // properties) and `SellerPaymentSettings.terms` (+1 property), and the
+    // `urls` object's three. Measured by the real guard.
+
+    'walked 152 contract module(s), 2545 exported type(s), 8636 property signature(s)',
     'check A arms exercised by real declarations: 6/9',
   ],
 });

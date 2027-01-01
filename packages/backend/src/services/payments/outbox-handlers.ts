@@ -18,13 +18,14 @@ import {
 } from '../supervised-shopping/purchase.service.js';
 import type { PaymentOutboxRow } from '../../db/payments/paymentOutboxRepository.js';
 import { getDb } from '../../db/postgres.js';
+import { findPaymentById } from '../../db/payments/paymentRepository.js';
 import { SYSTEM_ACTOR, transition } from '../order.service.js';
 import { findGuestCheckoutIdForGroup } from './guest-correlation.js';
 // #108's message queue. The ONE import the payment domain makes into the guest
 // portal, and it is deliberately the ENQUEUE and not the grant service: this
 // domain may say a confirmation is owed and may not mint a credential.
 import { enqueueGuestMessage } from '../guest-portal/message.service.js';
-import { findOrdersInCheckoutGroup, loadOrderForTransition } from './order-linkage.js';
+import { findOrdersFundedBy, loadOrderForTransition } from './order-linkage.js';
 import { enqueuePaymentEvent, guestPortalInitializationEventId } from './payment-outbox.service.js';
 import { requestRetailFulfilment, runRetailOutboxEvent } from './retail-outbox.port.js';
 import { settlePaymentTransfers } from './settlement.service.js';
@@ -117,10 +118,13 @@ function readPayload(event: PaymentOutboxRow): PaymentEventPayload {
  * A payment succeeded: every order it funds becomes `paid`, and every seller is
  * transferred their share.
  *
- * ADR 0001 D4 makes funding atomic at the GROUP level, so this transitions the
- * whole group — sibling orders of one multi-seller cart cannot have different
- * funding outcomes. Divergence between them begins only afterwards, with
- * per-order refunds, cancellations and disputes.
+ * ADR 0001 D4 made funding atomic at the GROUP level: one payment funded the
+ * whole group, so sibling orders of a multi-seller cart could not have different
+ * funding outcomes. ADR 0022 narrows that to the PAYMENT: a direct-charge cart
+ * has one payment per seller, each funds exactly its seller's order, and a cart
+ * whose buyer paid one seller and abandoned another has one order paid and the
+ * other released by the reservation sweep. A platform-charge or FairCoin
+ * payment still funds its whole group.
  *
  * ## Settlement runs AFTER the orders are paid, in this same handler
  *
@@ -159,7 +163,12 @@ async function handlePaymentSucceeded(event: PaymentOutboxRow): Promise<void> {
   if (!paymentId) throw new Error(`Payment outbox event ${event.id} carries no paymentId.`);
   await confirmSupervisedPayment(paymentId);
 
-  const orders = await findOrdersInCheckoutGroup(checkoutGroupId);
+  // The orders THIS payment funds (ADR 0022) — not the whole group: a card cart
+  // of several sellers is one direct-charge payment per seller, and one seller's
+  // success must not mark another's unpaid order paid.
+  const payment = await findPaymentById(getDb(), paymentId);
+  if (!payment) throw new Error(`Payment ${paymentId} does not exist.`);
+  const orders = await findOrdersFundedBy(payment);
   for (const order of orders) {
     if (order.status !== 'pending_payment') continue;
     const doc = await loadOrderForTransition(order.id);

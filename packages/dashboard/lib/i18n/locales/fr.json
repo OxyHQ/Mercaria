@@ -1164,10 +1164,13 @@
     "fee": {
       "heading": "Commission de la marketplace et versement",
       "fee": "Commission de la marketplace",
+      "applicationFee": "Frais d'application de Peable",
       "processing": "Traitement des cartes",
       "processingIncluded": "Inclus",
+      "processingDirect": "Facturés par le prestataire de paiement",
       "net": "Vous recevez",
       "refundNote": "Avant tout remboursement. Si vous remboursez cette commande, la commission sur le montant remboursé vous est restituée au prorata.",
+      "directNote": "Ce paiement par carte est allé directement sur ton propre compte de paiement. Le prestataire de paiement y prélève ses frais de traitement et Peable ses frais d'application ; tes paiements et virements affichent ce que tu reçois.",
       "none": "Aucune commission de la marketplace n'a été prélevée sur cette commande.",
       "faircoin": "Payé en FairCoin : aucune commission de la marketplace. L'acheteur a payé directement dans votre portefeuille Peable : vous avez reçu la totalité du montant."
     }
@@ -2170,8 +2173,9 @@
       "title": "Paiements et versements",
       "fee": {
         "title": "Commission de la marketplace",
-        "summary": "%{percent} du sous-total des articles plus %{fixed} par commande sur les ventes par carte. Le traitement des cartes est inclus.",
-        "summaryPercentOnly": "%{percent} du sous-total des articles sur les ventes par carte. Le traitement des cartes est inclus.",
+        "summary": "%{percent} du sous-total des articles plus %{fixed} par commande sur les ventes par carte.",
+        "summaryPercentOnly": "%{percent} du sous-total des articles sur les ventes par carte.",
+        "directCharge": "Les ventes par carte sont versées directement sur ton propre compte de paiement. Le prestataire de paiement te facture ses frais de traitement.",
         "faircoin": "Les ventes payées en FairCoin sont sans frais.",
         "pending": "Acceptez les conditions de la commission pour que votre boutique puisse recevoir des commandes par carte.",
         "none": "Aucune commission de la marketplace ne s'applique à vos ventes aujourd'hui.",

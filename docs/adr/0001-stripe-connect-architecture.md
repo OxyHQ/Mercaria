@@ -9,7 +9,18 @@
 > idempotency table. The last consequence of this ADR — "a future rail plugs
 > into the same seams" — is what ADR 0009 exercised.
 
-- **Status:** Accepted (rail superseded by ADR 0009; D1 and D3–D12 stand)
+- **Status:** Accepted (rail superseded by ADR 0009; D1 and D3–D12 stand,
+  **except that D1, D3 and D4 no longer describe a NEW card sale — see below**)
+- **Amended 2027-01-01 by [ADR 0022](0022-card-sales-are-direct-charges.md):** a
+  marketplace seller's card sale is now a **direct charge on the seller's own
+  account** (Peable ADR 0015 §2, Oxy Terms of Service 24.3.5), so for every payment
+  opened after ADR 0022 the seller, not Mercaria, is the merchant of record (D1),
+  there is no platform charge and no transfer (D3), and a checkout group has one
+  payment PER SELLER rather than one (D4). **D3 and D4 below remain the record of
+  every `peable` payment opened before ADR 0022**, whose ledger postings, transfers,
+  refund reversals and disputes are reconciled exactly as written here. D5–D12
+  (the ledger, idempotency, currencies) stand; D5's cost table applies to those
+  payments only.
 - **History:** the direct Stripe rail this ADR describes (adapter, Connect
   onboarding, `/webhooks/stripe`, every `STRIPE_*` setting) was deleted on
   2026-11-05 under ADR 0009 D13; Peable is the only card rail.

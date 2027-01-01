@@ -823,6 +823,16 @@ export interface CheckoutResult {
    * than being created a second time.
    */
   payment?: CheckoutPaymentHandoff;
+  /**
+   * EVERY payment this checkout needs, `payment` being the first.
+   *
+   * A card cart with several sellers is one direct charge per seller (Peable ADR
+   * 0015 §2: a card Checkout Session names exactly one seller), so the buyer pays
+   * one session after another. Carts of one seller, FairCoin-only carts and a
+   * cart's Mercaria-sold (retail) orders are one session each; a cart of those
+   * has exactly one entry. Absent when no payment was opened.
+   */
+  payments?: CheckoutPaymentHandoff[];
 }
 
 /**
@@ -849,8 +859,24 @@ export interface CheckoutPaymentStatus {
   provider?: PaymentProviderId;
   /** What the buyer is being charged, once a payment exists. */
   amount?: Money;
+  /**
+   * Every payment of the group and where it stands — one per seller for a card
+   * cart of several sellers (ADR 0022). `status`, `provider` and `amount` above
+   * stay the first payment's (and the only one's) for older clients.
+   */
+  payments?: CheckoutPaymentSummary[];
   /** The group's orders and where each one stands. */
   orders: CheckoutPaymentOrderState[];
+}
+
+/** One payment of a checkout group inside {@link CheckoutPaymentStatus}. */
+export interface CheckoutPaymentSummary {
+  paymentId: string;
+  status: PaymentStatus;
+  provider: PaymentProviderId;
+  amount: Money;
+  /** The orders this payment funds. */
+  orderIds: string[];
 }
 
 /** One order's coarse state inside {@link CheckoutPaymentStatus}. */

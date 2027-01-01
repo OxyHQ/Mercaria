@@ -721,6 +721,8 @@
     "sheet": {
       "mismatch": "Este pago ya no coincide con tu pedido. Sal y vuelve a iniciar el pago desde tu pedido.",
       "orderLine": "Pedido %{numbers}",
+      "sellerStep": "Pago %{current} de %{total}",
+      "sellerFallback": "el vendedor",
       "unreadable": "Peable no ha podido abrir este pago ahora. Tu pedido sigue reservado: vuelve a pulsar Pagar en un momento."
     }
   },

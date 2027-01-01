@@ -1595,6 +1595,57 @@ export async function linkPaymentToCheckoutGroup(
 }
 
 /**
+ * Stamp the payment pointer onto the GIVEN orders of a checkout group — ADR
+ * 0022's narrower form of {@link linkPaymentToCheckoutGroup}.
+ *
+ * A direct-charge payment funds exactly its seller's order, so stamping the
+ * whole group would point a seller's payment at another seller's order. The
+ * `checkout_group_id` predicate is a guard, not a filter: an id from another
+ * group is simply not matched.
+ */
+export async function linkPaymentToOrderIds(
+  input: {
+    checkoutGroupId: string;
+    orderIds: readonly string[];
+    paymentId: string;
+    provider: PaymentProviderId;
+    reference?: string;
+  },
+  db: DatabaseOrTransaction = getDb(),
+): Promise<number> {
+  if (input.orderIds.length === 0) return 0;
+  const rows = await db
+    .update(orders)
+    .set({
+      paymentId: input.paymentId,
+      paymentProvider: input.provider,
+      ...(input.reference ? { paymentReference: input.reference } : {}),
+      updatedAt: new Date(),
+    })
+    .where(
+      and(
+        eq(orders.checkoutGroupId, input.checkoutGroupId),
+        inArray(orders.id, [...input.orderIds]),
+      ),
+    )
+    .returning({ id: orders.id });
+  return rows.length;
+}
+
+/** Every order a payment funds — the payment-scoped read (`orders.payment_id`). */
+export async function findOrdersFundedByPayment(
+  paymentId: string,
+  db: DatabaseOrTransaction = getDb(),
+): Promise<OrderRecord[]> {
+  const rows = await db
+    .select(PUBLIC_ORDER_COLUMNS)
+    .from(orders)
+    .where(eq(orders.paymentId, paymentId))
+    .orderBy(asc(orders.createdAt), asc(orders.id));
+  return withChildren(rows, db);
+}
+
+/**
  * Stamp the payment pointer onto ONE order.
  *
  * The `external` case: an imported payment stands for exactly one order, and its

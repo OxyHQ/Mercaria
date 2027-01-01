@@ -68,7 +68,10 @@ export function resetRailPaymentProviders(): void {
  * lookup either.
  */
 export function resolvePaymentProvider(provider: PaymentProviderId): PaymentProvider | undefined {
-  if (provider === 'peable') {
+  // `peable_direct` (ADR 0022) is the SAME gateway adapter: what differs is the
+  // charge's model, which the payment row records and the settlement, refund and
+  // dispute paths read — not how a request is made.
+  if (provider === 'peable' || provider === 'peable_direct') {
     if (!isRailConfigured(provider)) return undefined;
     // One instance per process: the adapter is cheap and holds no connection —
     // its published SDK owns token caching and single-flight minting — and a

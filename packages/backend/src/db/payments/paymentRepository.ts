@@ -14,7 +14,7 @@
  * one safely.
  */
 
-import { and, desc, eq, gt, inArray, isNotNull, isNull, lte, or, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, gt, inArray, isNotNull, isNull, lte, or, sql } from 'drizzle-orm';
 import { uuidv7 } from '@oxy.so/db';
 import type {
   CurrencyCode,
@@ -57,6 +57,11 @@ export interface CreatePaymentInput {
   orderId?: string;
   status?: PaymentStatus;
   providerObjectId?: string;
+  /**
+   * The seller of a DIRECT-charge payment (ADR 0022) — required with
+   * `peable_direct`, the payment's key within its group beside the group id.
+   */
+  sellerKey?: string;
 }
 
 /**
@@ -87,6 +92,7 @@ export async function createOrGetPayment(
     ...(input.buyerOxyUserId ? { buyerOxyUserId: input.buyerOxyUserId } : {}),
     ...(input.orderId ? { orderId: input.orderId } : {}),
     ...(input.providerObjectId ? { providerObjectId: input.providerObjectId } : {}),
+    ...(input.sellerKey ? { sellerKey: input.sellerKey } : {}),
   };
 
   await db
@@ -100,15 +106,23 @@ export async function createOrGetPayment(
     .onConflictDoNothing(
       isExternal
         ? { target: payments.orderId, where: eq(payments.provider, 'external') }
-        : {
-            target: payments.checkoutGroupId,
-            where: sql`${payments.provider} <> 'external'`,
-          },
+        : input.sellerKey
+          ? {
+              // ADR 0022: a direct-charge group has one payment per seller.
+              target: [payments.checkoutGroupId, payments.sellerKey],
+              where: sql`${payments.sellerKey} is not null`,
+            }
+          : {
+              target: payments.checkoutGroupId,
+              where: sql`${payments.provider} <> 'external' and ${payments.sellerKey} is null`,
+            },
     );
 
   const existing = isExternal
     ? await findExternalPaymentByOrderId(db, input.orderId ?? '')
-    : await findNativePaymentByCheckoutGroupId(db, input.checkoutGroupId);
+    : input.sellerKey
+      ? await findSellerPaymentByCheckoutGroupId(db, input.checkoutGroupId, input.sellerKey)
+      : await findNativePaymentByCheckoutGroupId(db, input.checkoutGroupId);
   if (!existing) {
     // Unreachable in practice: the insert either wrote the row or lost to one
     // that is still there. Reaching here means the row vanished between the two
@@ -195,7 +209,7 @@ export async function attachSessionPayment(
   db: DatabaseOrTransaction,
   paymentId: string,
   providerObjectId: string,
-  provider: Extract<PaymentProviderId, 'peable' | 'peable_faircoin'>,
+  provider: Extract<PaymentProviderId, 'peable' | 'peable_direct' | 'peable_faircoin'>,
 ): Promise<PaymentRow | undefined> {
   const [row] = await db
     .update(payments)
@@ -211,7 +225,13 @@ export async function attachSessionPayment(
   return row;
 }
 
-/** The native payment funding a checkout group, if one has been opened. */
+/**
+ * The GROUP-level native payment of a checkout group, if one has been opened —
+ * the payment with no seller key: a platform charge (`peable`, the cart's
+ * Mercaria-sold orders) or a FairCoin-only cart's one transaction. The
+ * per-seller direct-charge payments of the same group are
+ * {@link findNativePaymentsByCheckoutGroupId}'s and are never returned here.
+ */
 export async function findNativePaymentByCheckoutGroupId(
   db: DatabaseOrTransaction,
   checkoutGroupId: string,
@@ -220,10 +240,67 @@ export async function findNativePaymentByCheckoutGroupId(
     .select()
     .from(payments)
     .where(
-      and(eq(payments.checkoutGroupId, checkoutGroupId), sql`${payments.provider} <> 'external'`),
+      and(
+        eq(payments.checkoutGroupId, checkoutGroupId),
+        sql`${payments.provider} <> 'external'`,
+        isNull(payments.sellerKey),
+      ),
     )
     .limit(1);
   return row;
+}
+
+/**
+ * The payment that funds ONE order (ADR 0022): the one the order points at, else
+ * its group's group-level payment — the only shape an order had before ADR 0022.
+ *
+ * What every reader that holds an ORDER must ask. `findNativePaymentByCheckoutGroupId`
+ * answers "the group's payment", a question a card cart of several sellers no
+ * longer has one answer to.
+ */
+export async function findPaymentForOrder(
+  db: DatabaseOrTransaction,
+  order: { paymentId: string | null; checkoutGroupId: string | null },
+): Promise<PaymentRow | undefined> {
+  if (order.paymentId) {
+    const pointed = await findPaymentById(db, order.paymentId);
+    if (pointed) return pointed;
+  }
+  return order.checkoutGroupId
+    ? await findNativePaymentByCheckoutGroupId(db, order.checkoutGroupId)
+    : undefined;
+}
+
+/** The direct-charge payment made to one seller of a checkout group (ADR 0022). */
+export async function findSellerPaymentByCheckoutGroupId(
+  db: DatabaseOrTransaction,
+  checkoutGroupId: string,
+  sellerKey: string,
+): Promise<PaymentRow | undefined> {
+  const [row] = await db
+    .select()
+    .from(payments)
+    .where(and(eq(payments.checkoutGroupId, checkoutGroupId), eq(payments.sellerKey, sellerKey)))
+    .limit(1);
+  return row;
+}
+
+/**
+ * EVERY native payment of a checkout group, oldest first: the group-level one
+ * and each seller's direct-charge payment (ADR 0022). What the status read, the
+ * reservation sweep and the trace take when they mean "the group's payments".
+ */
+export async function findNativePaymentsByCheckoutGroupId(
+  db: DatabaseOrTransaction,
+  checkoutGroupId: string,
+): Promise<PaymentRow[]> {
+  return await db
+    .select()
+    .from(payments)
+    .where(
+      and(eq(payments.checkoutGroupId, checkoutGroupId), sql`${payments.provider} <> 'external'`),
+    )
+    .orderBy(asc(payments.createdAt), asc(payments.id));
 }
 
 /** The `external` payment recorded for one imported order, if any. */

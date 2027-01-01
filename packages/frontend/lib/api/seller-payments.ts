@@ -34,12 +34,17 @@ export async function fetchSellerPaymentSettings(): Promise<SellerPaymentSetting
  * first time. Never cached or stored: the caller opens it at once, in the
  * SYSTEM browser.
  */
-export async function createSellerOnboardingLink(
-  country?: string,
-): Promise<ProviderOnboardingLink> {
+export async function createSellerOnboardingLink(input: {
+  country?: string;
+  /** The seller ticked the payment-terms box on this request (ADR 0022 D6). */
+  acceptTerms?: true;
+}): Promise<ProviderOnboardingLink> {
   const { data } = await apiClient.post<ApiResponse<ProviderOnboardingLink>>(
     '/seller/payments/account/onboarding-link',
-    country === undefined ? {} : { country },
+    {
+      ...(input.country === undefined ? {} : { country: input.country }),
+      ...(input.acceptTerms ? { acceptTerms: true } : {}),
+    },
   );
   return unwrap(data, 'Failed to start payment onboarding');
 }

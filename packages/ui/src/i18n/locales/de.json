@@ -325,7 +325,7 @@
         "explanation": {
           "sold_by_mercaria": "Mercaria ist der Verkäufer dieses Artikels. Ihr Vertrag, Ihre Zahlung und Ihre Rückgaben bestehen mit Mercaria.",
           "fulfilled_by_approved_partner": "Ein zugelassener Fulfilment-Partner versendet diesen Artikel aus eigenem Bestand. Verkäufer bleibt Mercaria.",
-          "sold_by_merchant": "Dieser Artikel wird von dem oben genannten Händler verkauft. Mercaria wickelt die Zahlung ab.",
+          "sold_by_merchant": "Dieser Artikel wird von dem oben genannten Händler verkauft. Sie zahlen direkt an den Händler, über Peable. Mercaria verwahrt Ihre Zahlung nicht.",
           "external_checkout": "Sie schließen diesen Kauf auf der Website des Händlers ab. Mercaria nimmt weder die Zahlung entgegen noch verwaltet sie die Bestellung oder die Rückgabe.",
           "affiliate_disclosure": "Mercaria erhält möglicherweise eine Provision, wenn Sie über diesen Link kaufen. Das ändert weder Ihren Preis noch die Reihenfolge der Angebote.",
           "referral_disclosure": "Sie sind über einen Partnerlink hierhergekommen. Das ändert weder den Preis noch den Verkäufer noch Ihre Rechte.",
@@ -1065,9 +1065,16 @@
       "taxInclusive": "Die Steuer ist in dieser Gebühr enthalten.",
       "version": "Bedingungen Version %{version}",
       "effectiveFrom": "Gültig seit %{date}",
-      "processingIncluded": "Die Kartenabwicklung ist inbegriffen. Es gibt keine separate Abwicklungsgebühr.",
+      "directCharge": "Kartenverkäufe werden direkt auf deinem eigenen Zahlungskonto abgerechnet. Der Zahlungsanbieter stellt dir die Kartenabwicklungsgebühr separat zur obigen Gebühr in Rechnung.",
       "cardSalesOnly": "Gilt für Kartenverkäufe in %{currency}.",
       "faircoinNoFee": "Für mit FairCoin bezahlte Verkäufe fällt keine Gebühr an."
+    },
+    "sellerTerms": {
+      "accept": "Ich akzeptiere die Oxy-Nutzungsbedingungen (Abschnitt 24), die Oxy-Datenschutzerklärung und die Vereinbarung für verbundene Konten des Zahlungsanbieters.",
+      "reaccept": "Kartenzahlungen für dein Konto sind pausiert, bis du die aktuellen Zahlungsbedingungen akzeptierst.",
+      "merchantTerms": "Oxy-Nutzungsbedingungen",
+      "privacyNotice": "Oxy-Datenschutzerklärung",
+      "connectedAccountAgreement": "Vereinbarung für verbundene Konten"
     },
     "faircoinSeller": {
       "title": "FairCoin",

@@ -270,7 +270,25 @@ function MarketplaceFeeCard({ order }: { order: MerchantOrder }) {
   return (
     <View className="rounded-xl border border-border bg-white p-4 dark:bg-surface">
       <Text className="mb-3 text-sm font-semibold text-foreground">{t('orders.fee.heading')}</Text>
-      {fee.result === 'calculated' && fee.fee ? (
+      {fee.result === 'calculated' && fee.fee && fee.paidWith === 'card_direct' ? (
+        // A DIRECT charge on the seller's own account (ADR 0022): the amount is
+        // what Peable took as its application fee, the provider bills its processing
+        // fee to the seller, and Mercaria held none of the money — so there is no
+        // "you receive" figure here, which only the seller's own payments show.
+        <View className="gap-2">
+          <TotalRow
+            label={t('orders.fee.applicationFee')}
+            amount={<PriceDisplay price={fee.fee} primaryClassName="text-sm" />}
+          />
+          <TotalRow
+            label={t('orders.fee.processing')}
+            amount={
+              <Text className="text-sm text-foreground">{t('orders.fee.processingDirect')}</Text>
+            }
+          />
+          <Text className="mt-1 text-xs text-muted-foreground">{t('orders.fee.directNote')}</Text>
+        </View>
+      ) : fee.result === 'calculated' && fee.fee ? (
         <View className="gap-2">
           <TotalRow
             label={t('orders.fee.fee')}
@@ -279,6 +297,8 @@ function MarketplaceFeeCard({ order }: { order: MerchantOrder }) {
           <TotalRow
             label={t('orders.fee.processing')}
             amount={
+              // A platform charge placed before ADR 0022: Mercaria paid the
+              // processor and the snapshot's fee was all the seller paid.
               <Text className="text-sm text-foreground">{t('orders.fee.processingIncluded')}</Text>
             }
           />

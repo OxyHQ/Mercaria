@@ -11,7 +11,7 @@ import {
 } from '../../db/schema/supervisedShopping.js';
 import {
   findPaymentById,
-  findNativePaymentByCheckoutGroupId,
+  findNativePaymentsByCheckoutGroupId,
   type PaymentRow,
 } from '../../db/payments/paymentRepository.js';
 import {
@@ -417,7 +417,10 @@ export async function requestCheckoutApproval(
     kind: 'oxy_user',
     oxyUserId: context.buyerOxyUserId,
   });
-  const payment = await findNativePaymentByCheckoutGroupId(getDb(), checkoutGroupId);
+  // A supervised purchase pays ONE seller (`openCheckoutPayment` refuses a cart
+  // of several, ADR 0022), so the group has exactly one payment — whichever model
+  // it was opened under.
+  const [payment] = await findNativePaymentsByCheckoutGroupId(getDb(), checkoutGroupId);
   if (!orders.length || !payment || payment.buyerOxyUserId !== context.buyerOxyUserId)
     throw notFound('Checkout not found.');
   const operation = await findOperation(payment.id);

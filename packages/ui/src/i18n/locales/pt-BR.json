@@ -327,7 +327,7 @@
         "explanation": {
           "sold_by_mercaria": "A Mercaria é a vendedora deste item. Seu contrato, seu pagamento e suas devoluções são com a Mercaria.",
           "fulfilled_by_approved_partner": "Um parceiro logístico aprovado envia este item do próprio estoque. A Mercaria continua sendo a vendedora.",
-          "sold_by_merchant": "Este item é vendido pelo lojista indicado acima. A Mercaria processa o pagamento.",
+          "sold_by_merchant": "Este item é vendido pelo lojista indicado acima. Você paga diretamente ao lojista, por meio da Peable. A Mercaria não retém o seu pagamento.",
           "external_checkout": "Você concluirá esta compra no site do próprio varejista. A Mercaria não recebe o pagamento nem cuida do pedido ou da devolução.",
           "affiliate_disclosure": "A Mercaria pode receber uma comissão se você comprar por este link. Isso não muda o preço que você paga nem a ordem das ofertas.",
           "referral_disclosure": "Você chegou por um link de parceiro. Isso não muda o preço, o vendedor nem os seus direitos.",
@@ -1072,9 +1072,16 @@
       "taxInclusive": "O imposto está incluído nesta comissão.",
       "version": "Termos versão %{version}",
       "effectiveFrom": "Em vigor desde %{date}",
-      "processingIncluded": "O processamento de cartão está incluído. Não há taxa de processamento separada.",
+      "directCharge": "As vendas com cartão são cobradas diretamente na sua própria conta de pagamento. O provedor de pagamentos cobra de você a taxa de processamento de cartão, separada da taxa acima.",
       "cardSalesOnly": "Aplica-se a vendas com cartão em %{currency}.",
       "faircoinNoFee": "Vendas pagas em FairCoin não têm taxa."
+    },
+    "sellerTerms": {
+      "accept": "Aceito os Termos de Serviço da Oxy (seção 24), a Política de Privacidade da Oxy e o contrato de conta conectada do provedor de pagamentos.",
+      "reaccept": "Os pagamentos com cartão da sua conta ficam pausados até você aceitar os termos de pagamento atuais.",
+      "merchantTerms": "Termos de Serviço da Oxy",
+      "privacyNotice": "Política de Privacidade da Oxy",
+      "connectedAccountAgreement": "Contrato de conta conectada"
     },
     "faircoinSeller": {
       "title": "FairCoin",

@@ -33,12 +33,17 @@ function effective(definition: FeeScheduleDefinition): EffectiveFeeSchedule {
   };
 }
 
-const schedules = FEE_SCHEDULE_CATALOG.map(effective);
-// The instant the newest catalogue version takes effect: derived from the
+/**
+ * The versions IN FORCE: a later version of a key is a DRAFT until an operator
+ * activates it (`catalog.ts`), and activating one supersedes the version before —
+ * so at most one version of a key is ever selectable at once, and the published
+ * commission this file pins is the lowest version of each key.
+ */
+const IN_FORCE = FEE_SCHEDULE_CATALOG.filter((entry) => entry.version === 1);
+const schedules = IN_FORCE.map(effective);
+// The instant the newest in-force version takes effect: derived from the
 // catalogue rather than a literal, so the real clock never overtakes it.
-const at = new Date(
-  Math.max(...FEE_SCHEDULE_CATALOG.map((entry) => entry.effectiveStart.getTime())),
-);
+const at = new Date(Math.max(...IN_FORCE.map((entry) => entry.effectiveStart.getTime())));
 
 function select(sellerType: OrderSellerType, currency: CurrencyCode) {
   return selectFeeSchedule({ schedules, facts: { sellerType, currency }, at });
@@ -94,16 +99,68 @@ describe('the published marketplace commission (ADR 0018)', () => {
   });
 
   it('offers a private seller the same words a store accepts', () => {
-    const [store, user] = (['store', 'user'] as const).map((type) =>
-      FEE_SCHEDULE_CATALOG.find(
-        (entry) => entry.eligibleSellerType === type && entry.eligibleCurrency === 'USD',
-      ),
-    );
-    expect(user?.merchantSummary).toBe(store?.merchantSummary);
+    for (const version of [1, 2]) {
+      const [store, user] = (['store', 'user'] as const).map((type) =>
+        FEE_SCHEDULE_CATALOG.find(
+          (entry) =>
+            entry.version === version &&
+            entry.eligibleSellerType === type &&
+            entry.eligibleCurrency === 'USD',
+        ),
+      );
+      expect(user?.merchantSummary).toBe(store?.merchantSummary);
+    }
   });
 
   it('every version is unique by key and version', () => {
     const ids = FEE_SCHEDULE_CATALOG.map((entry) => `${entry.scheduleKey}@${entry.version}`);
     expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  /**
+   * ADR 0022's terms for a direct charge: Peable's own 2%, no fixed part, chosen by
+   * the owners on 2027-01-01. The BREAK-EVEN against v1 would have been 2.1% — the
+   * seller pays the processor's fee itself now (modelled at ADR 0018's 2.9% + $0.30),
+   * so v1's fee less that is 2.1% + $0 — and the test pins the decision as exactly
+   * that distance from it: Oxy ~0.1 point worse off, the seller ~0.1 better.
+   */
+  it('publishes the direct-charge terms at the owners’ 2%, a tenth of a point under the break-even', () => {
+    const drafts = FEE_SCHEDULE_CATALOG.filter((entry) => entry.version === 2);
+    expect(drafts.map((entry) => entry.scheduleKey).sort()).toEqual([
+      'marketplace-card',
+      'marketplace-card-individual',
+    ]);
+    for (const draft of drafts) {
+      expect(draft.percentageBps).toBe(200);
+      expect(draft.fixedFee).toBeUndefined();
+      expect(draft.eligibleCurrency).toBe('USD');
+      expect(draft.merchantSummary).toMatch(/charged directly on your own payment account/);
+      expect(draft.merchantSummary).toMatch(/2% application fee on each card charge/);
+      expect(draft.merchantSummary).not.toMatch(/processing is included/i);
+      expect(draft.merchantSummary).not.toMatch(/stripe/i);
+      const v1 = FEE_SCHEDULE_CATALOG.find(
+        (entry) => entry.version === 1 && entry.scheduleKey === draft.scheduleKey,
+      );
+      expect(v1?.termsVersion).not.toBe(draft.termsVersion);
+    }
+    const v2 = drafts.map(effective);
+    const v1 = FEE_SCHEDULE_CATALOG.filter((entry) => entry.version === 1).map(effective);
+    const on = (schedule: EffectiveFeeSchedule | undefined, subtotalMinor: number) =>
+      schedule
+        ? calculateFee({
+            schedule,
+            currency: 'USD',
+            lines: [{ lineTotalMinor: subtotalMinor, discountMinor: 0 }],
+          }).feeMinor
+        : Number.NaN;
+    const pick = (list: EffectiveFeeSchedule[]) =>
+      list.find((schedule) => schedule.eligibleSellerType === 'store');
+    for (const subtotal of [2_000, 10_000, 50_000]) {
+      const processor = Math.round(subtotal * 0.029) + 30;
+      // What the seller pays all-in under v2, against v1's fee: cheaper by 0.1% of
+      // the subtotal (to within a unit of rounding).
+      const sellerSaves = on(pick(v1), subtotal) - (on(pick(v2), subtotal) + processor);
+      expect(Math.abs(sellerSaves - subtotal * 0.001)).toBeLessThanOrEqual(1);
+    }
   });
 });

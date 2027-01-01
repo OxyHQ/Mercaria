@@ -17,7 +17,7 @@ import { findPublishedReviewTargets } from '../db/reviews/reviewRepository.js';
 import { SYSTEM_ACTOR, transition } from '../services/order.service.js';
 import { accountWithBuyerAccess, orderBuyerOf } from '../services/orders/order-buyer.js';
 import { releaseCheckoutPayments } from '../services/payments/checkout-payment.service.js';
-import { findNativePaymentByCheckoutGroupId } from '../db/payments/paymentRepository.js';
+import { findPaymentForOrder } from '../db/payments/paymentRepository.js';
 import { getDb } from '../db/postgres.js';
 import { sendNotification } from '../lib/notification-service.js';
 import { config } from '../config/index.js';
@@ -208,14 +208,18 @@ export async function handleExpireReservations(): Promise<void> {
   // Peable once broadcast. Releasing its stock would sell the goods twice and
   // turn the buyer's payment into an operator exception, so it keeps its
   // reservation until the payment settles either way.
+  // Per ORDER's payment, not per group (ADR 0022): a card cart of several sellers
+  // is one payment each, and one seller's in-flight payment keeps only its own
+  // order reserved.
   const inFlight = new Map<string, boolean>();
   for (const order of stale) {
     if (order.checkoutGroupId) {
-      let processing = inFlight.get(order.checkoutGroupId);
+      const key = order.paymentId ?? order.checkoutGroupId;
+      let processing = inFlight.get(key);
       if (processing === undefined) {
-        const payment = await findNativePaymentByCheckoutGroupId(getDb(), order.checkoutGroupId);
+        const payment = await findPaymentForOrder(getDb(), order);
         processing = payment?.status === 'processing';
-        inFlight.set(order.checkoutGroupId, processing);
+        inFlight.set(key, processing);
       }
       if (processing) continue;
     }

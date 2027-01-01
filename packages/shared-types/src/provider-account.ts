@@ -259,9 +259,30 @@ export interface SellerFaircoinStatus {
   confirmedAt?: string;
 }
 
+/**
+ * The agreements a seller accepts before their card sales are charged directly
+ * on their own account (ADR 0022 D6, Peable ADR 0015 §1): the Oxy Terms of
+ * Service (section 24), the Oxy Privacy Policy and the payment provider's
+ * connected account agreement, as one versioned set.
+ */
+export interface SellerTermsStatus {
+  /** The version of the set a seller must have accepted — bumped when any of the three changes. */
+  version: string;
+  /** Whether this seller accepted exactly that version. Card payments wait on it. */
+  accepted: boolean;
+  /** Where each agreement is published. */
+  urls: {
+    merchantTerms: string;
+    privacyNotice: string;
+    connectedAccountAgreement: string;
+  };
+}
+
 export interface SellerPaymentSettings {
   /** This seller's standing, or the `not_connected` shape when there is none. */
   account: ProviderAccountStatus;
+  /** The agreements behind direct card charges, and whether this seller accepted them. */
+  terms: SellerTermsStatus;
   /** The FairCoin half (ADR 0019): always reported, payable or not. */
   faircoin: SellerFaircoinStatus;
   /**

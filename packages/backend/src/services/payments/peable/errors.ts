@@ -23,7 +23,7 @@ import { PaymentProviderError, type PaymentProviderStage } from '../provider.js'
 export function toPeableProviderError(
   stage: PaymentProviderStage,
   error: unknown,
-  provider: Extract<PaymentProviderId, 'peable' | 'peable_faircoin'> = 'peable',
+  provider: Extract<PaymentProviderId, 'peable' | 'peable_direct' | 'peable_faircoin'> = 'peable',
 ): PaymentProviderError {
   if (error instanceof PaymentProviderError) return error;
   const status = error instanceof PeableError ? error.statusCode : undefined;
@@ -45,7 +45,7 @@ export function toPeableProviderError(
 export async function callPeable<T>(
   stage: PaymentProviderStage,
   operation: () => Promise<T>,
-  provider: Extract<PaymentProviderId, 'peable' | 'peable_faircoin'> = 'peable',
+  provider: Extract<PaymentProviderId, 'peable' | 'peable_direct' | 'peable_faircoin'> = 'peable',
 ): Promise<T> {
   try {
     return await operation();

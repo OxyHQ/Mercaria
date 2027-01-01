@@ -7,6 +7,7 @@ import { ChevronLeft } from 'lucide-react-native';
 import type { ProviderOnboardingState, SellerPaymentSettings } from '@mercaria/shared-types';
 import {
   FaircoinSellerPayments,
+  SellerTermsAcceptance,
   Text,
   formatDate,
   formatRegionName,
@@ -198,6 +199,7 @@ function PaymentsPanel({
   const { account, onboardingAvailable } = settings;
   const [opening, setOpening] = useState(false);
   const [country, setCountry] = useState('');
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
   const { t, locale } = useTranslation();
   const createLink = useCreateOnboardingLink(storeId);
   const refresh = useRefreshPaymentSettings(storeId);
@@ -211,11 +213,13 @@ function PaymentsPanel({
   async function startOnboarding(): Promise<void> {
     try {
       setOpening(true);
-      const link = await createLink.mutateAsync(
+      const link = await createLink.mutateAsync({
         // Only meaningful the first time — the country is immutable at the
         // acquirer once the account exists, and the server ignores a later value.
-        needsCountry ? { country: chosenCountry } : {},
-      );
+        ...(needsCountry ? { country: chosenCountry } : {}),
+        // The owner's own acceptance of the payment terms (ADR 0022 D6).
+        ...(acceptedTerms ? { acceptTerms: true as const } : {}),
+      });
       // The SYSTEM browser, never a webview: the hosted flow does not run in
       // one. On web this opens a new tab.
       await WebBrowser.openBrowserAsync(link.url);
@@ -257,11 +261,22 @@ function PaymentsPanel({
         ) : null}
 
         {copy.actionKey !== undefined && onboardingAvailable ? (
+          <SellerTermsAcceptance
+            terms={settings.terms}
+            accepted={acceptedTerms}
+            onAcceptedChange={setAcceptedTerms}
+            reaccepting={!needsCountry}
+          />
+        ) : null}
+
+        {copy.actionKey !== undefined && onboardingAvailable ? (
           <Button
             tone="accent"
             onPress={startOnboarding}
             loading={busy}
-            disabled={needsCountry && !countryValid}
+            disabled={
+              (needsCountry && !countryValid) || (!settings.terms.accepted && !acceptedTerms)
+            }
             style={{ marginTop: 16, alignSelf: 'flex-start' }}
           >
             {t(copy.actionKey)}
@@ -366,6 +381,9 @@ function MarketplaceFeeCard({ storeId }: { storeId: string }) {
               : t('settings.payments.fee.summaryPercentOnly', {
                   percent: formatPercent(schedule.percentageBps),
                 })}
+          </Text>
+          <Text className="mt-1 text-xs text-muted-foreground">
+            {t('settings.payments.fee.directCharge')}
           </Text>
           <Text className="mt-1 text-xs text-muted-foreground">
             {t('settings.payments.fee.faircoin')}

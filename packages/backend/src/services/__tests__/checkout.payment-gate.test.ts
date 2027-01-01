@@ -658,9 +658,10 @@ describe('checkout with the Peable rail on', () => {
     // The rail is engaged by DEFAULT when it is enabled — no `paymentMethod` was
     // sent above — and the buyer's client gets exactly the client material and
     // nothing else (issue #47, backend 7).
+    expect(result.payments).toEqual([result.payment]);
     expect(result.payment).toEqual({
       paymentId: 'payment-gate',
-      provider: 'peable',
+      provider: 'peable_direct',
       // The cart's ONE checkout session and its own secret (ADR 0021).
       checkoutSessionId: 'cs_gate',
       clientSecret: 'cs_gate_secret_x',

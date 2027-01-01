@@ -327,7 +327,7 @@
         "explanation": {
           "sold_by_mercaria": "Mercaria es la vendedora de este artículo. Tu contrato, tu pago y tus devoluciones son con Mercaria.",
           "fulfilled_by_approved_partner": "Un socio logístico autorizado envía este artículo desde su propio stock. Mercaria sigue siendo la vendedora.",
-          "sold_by_merchant": "Este artículo lo vende el comercio indicado arriba. Mercaria procesa el pago.",
+          "sold_by_merchant": "Este artículo lo vende el comercio indicado arriba. Pagas directamente al comercio, a través de Peable. Mercaria no retiene tu pago.",
           "external_checkout": "Terminarás esta compra en la web del propio minorista. Mercaria no cobra el pago, ni gestiona el pedido ni la devolución.",
           "affiliate_disclosure": "Mercaria puede cobrar una comisión si compras a través de este enlace. No cambia el precio que pagas ni afecta al orden de las ofertas.",
           "referral_disclosure": "Has llegado mediante un enlace de socio. No cambia el precio, el vendedor ni tus derechos.",
@@ -1072,9 +1072,16 @@
       "taxInclusive": "Los impuestos están incluidos en esta comisión.",
       "version": "Versión de las condiciones %{version}",
       "effectiveFrom": "En vigor desde el %{date}",
-      "processingIncluded": "El procesamiento de tarjetas está incluido. No hay una comisión de procesamiento aparte.",
+      "directCharge": "Las ventas con tarjeta se cobran directamente en tu propia cuenta de pagos. El proveedor de pagos te cobra aparte su comisión de procesamiento de tarjetas, además de la comisión de arriba.",
       "cardSalesOnly": "Se aplica a las ventas con tarjeta en %{currency}.",
       "faircoinNoFee": "Las ventas pagadas con FairCoin no tienen comisión."
+    },
+    "sellerTerms": {
+      "accept": "Acepto las Condiciones del servicio de Oxy (sección 24), la Política de privacidad de Oxy y el acuerdo de cuenta conectada del proveedor de pagos.",
+      "reaccept": "Los pagos con tarjeta de tu cuenta están en pausa hasta que aceptes las condiciones de pago vigentes.",
+      "merchantTerms": "Condiciones del servicio de Oxy",
+      "privacyNotice": "Política de privacidad de Oxy",
+      "connectedAccountAgreement": "Acuerdo de cuenta conectada"
     },
     "faircoinSeller": {
       "title": "FairCoin",

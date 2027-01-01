@@ -75,7 +75,7 @@ import {
 import { insertLedgerTransaction } from '../../db/payments/ledgerRepository.js';
 import { disputeCreated, disputeLost, disputeWon, transferReversal } from './ledger-postings.js';
 import { coordinateRetailDisputeIfAny } from './retail-dispute.port.js';
-import { findLinkedOrder, findOrdersInCheckoutGroup, type LinkedOrder } from './order-linkage.js';
+import { findLinkedOrder, findOrdersFundedBy, type LinkedOrder } from './order-linkage.js';
 import { enqueuePaymentEvent, paymentDisputedEventId } from './payment-outbox.service.js';
 import { ownerTypeOf, recordReversalFailed, recoverableFrom } from './refund-execution.service.js';
 import { isRetryableProviderError, isSettlingProvider } from './provider.js';
@@ -140,7 +140,10 @@ export async function recordDispute(
   // it is attributed here. A multi-seller one is left UNATTRIBUTED on purpose:
   // the network gives no line detail, and guessing would reverse an innocent
   // seller's transfer for goods they shipped.
-  const orders = await findOrdersInCheckoutGroup(payment.checkoutGroupId);
+  // The orders THIS payment funds (ADR 0022): a direct charge funds exactly its
+  // seller's order, so its dispute is always attributed — the ambiguity above is
+  // a property of a shared platform charge and does not arise on a direct one.
+  const orders = await findOrdersFundedBy(payment);
   const soleOrder = orders.length === 1 ? orders[0] : undefined;
 
   const { row, created } = await upsertDispute(db, {
@@ -194,6 +197,13 @@ async function bookOpeningIfNeeded(row: DisputeRow, payment: PaymentRow): Promis
   return await db.transaction(async (tx) => {
     const claimed = await claimDisputeOpening(tx, row.id);
     if (!claimed) return false;
+
+    // A dispute on a DIRECT charge (ADR 0022) is the seller's: the provider debits the
+    // principal and the dispute fee from the seller's own balance and the
+    // platform balance does not move, so there is no holding entry to book. The
+    // claim above still stamps `opened_booked_at`, which is what lets the close
+    // below tell an opened dispute from an inquiry.
+    if (payment.provider === 'peable_direct') return true;
 
     const posting = disputeCreated({
       paymentId: payment.id,
@@ -253,6 +263,12 @@ export async function closeDispute(input: {
       `Dispute ${claimed.id} names payment ${claimed.paymentId}, which does not exist.`,
     );
   }
+
+  // Nothing was booked at the opening, so there is nothing to release, move or
+  // recover (ADR 0022): a won dispute returns the funds to the seller's account
+  // and a lost one was already taken from it. The dispute row itself carries the
+  // outcome for the seller and the operator.
+  if (payment.provider === 'peable_direct') return { closed: true };
 
   if (input.outcome === 'won') {
     const posting = disputeWon({

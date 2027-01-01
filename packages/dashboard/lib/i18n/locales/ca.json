@@ -1164,10 +1164,13 @@
     "fee": {
       "heading": "Comissió del marketplace i pagament",
       "fee": "Comissió del marketplace",
+      "applicationFee": "Comissió d'aplicació de Peable",
       "processing": "Processament de targetes",
       "processingIncluded": "Inclòs",
+      "processingDirect": "Te la carrega el proveïdor de pagaments",
       "net": "Reps",
       "refundNote": "Abans de qualsevol reemborsament. Si reemborses aquesta comanda, se't retorna la part proporcional de la comissió sobre l'import reemborsat.",
+      "directNote": "Aquest pagament amb targeta ha anat directament al teu propi compte de pagament. El proveïdor de pagaments hi descompta la seva comissió de processament i Peable la seva comissió d'aplicació; els teus pagaments i transferències mostren el que reps.",
       "none": "No s'ha cobrat cap comissió del marketplace en aquesta comanda.",
       "faircoin": "Pagat en FairCoin: sense comissió del marketplace. El comprador ha pagat directament al teu moneder de Peable, així que has rebut l'import sencer."
     }
@@ -2170,8 +2173,9 @@
       "title": "Pagaments i liquidacions",
       "fee": {
         "title": "Comissió del marketplace",
-        "summary": "%{percent} del subtotal dels articles més %{fixed} per comanda en vendes amb targeta. El processament de targetes està inclòs.",
-        "summaryPercentOnly": "%{percent} del subtotal dels articles en vendes amb targeta. El processament de targetes està inclòs.",
+        "summary": "%{percent} del subtotal dels articles més %{fixed} per comanda en vendes amb targeta.",
+        "summaryPercentOnly": "%{percent} del subtotal dels articles en vendes amb targeta.",
+        "directCharge": "Les vendes amb targeta s'ingressen directament al teu propi compte de pagament. El proveïdor de pagaments et carrega la seva comissió de processament.",
         "faircoin": "Les vendes pagades en FairCoin no tenen comissió.",
         "pending": "Accepta les condicions de la comissió perquè la teva botiga pugui rebre comandes amb targeta.",
         "none": "Avui no s'aplica cap comissió del marketplace a les teves vendes.",

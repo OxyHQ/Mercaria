@@ -56,7 +56,13 @@ import type {
   ProviderOnboardingState,
   SellerFaircoinStatus,
   SellerPaymentSettings,
+  SellerTermsStatus,
 } from '@mercaria/shared-types';
+import { isIP } from 'node:net';
+import {
+  PEABLE_MERCHANT_TERMS_URLS,
+  PEABLE_MERCHANT_TERMS_VERSION,
+} from '@peable.to/contracts/vocabulary/connect';
 import { type ConnectedAccount, type Peable, PeableError } from '@peable.to/sdk';
 import { config } from '../../../config/index.js';
 import { getDb } from '../../../db/postgres.js';
@@ -142,6 +148,7 @@ export function snapshotPeableAccount(account: ConnectedAccount): AccountSnapsho
     ...(account.default_currency
       ? { defaultCurrency: account.default_currency.toUpperCase() }
       : {}),
+    ...(account.tos_acceptance ? { termsVersion: account.tos_acceptance.terms_version } : {}),
   };
 }
 
@@ -244,6 +251,68 @@ async function applyAccount(input: {
 }
 
 /**
+ * What the seller's browser said when they ticked the terms box (ADR 0022 D6).
+ * Evidence only: relayed to the gateway, which keeps the address as a keyed hash.
+ */
+export interface TermsAcceptanceEvidence {
+  readonly ip?: string | undefined;
+  readonly userAgent?: string | undefined;
+}
+
+/** The IP as the gateway accepts it: a literal address, with a mapped IPv4 unwrapped. */
+function evidenceIp(ip: string | undefined): string | undefined {
+  if (!ip) return undefined;
+  const unwrapped = ip.startsWith('::ffff:') ? ip.slice('::ffff:'.length) : ip;
+  return isIP(unwrapped) === 0 ? undefined : unwrapped;
+}
+
+/**
+ * The acceptance the gateway records: the CURRENT agreement set, now, with the
+ * seller's own request as evidence. The version is the gateway's own constant —
+ * Mercaria never spells one, so a bump there is the only thing that asks sellers
+ * to accept again.
+ */
+function tosAcceptanceFor(evidence: TermsAcceptanceEvidence) {
+  const ip = evidenceIp(evidence.ip);
+  return {
+    accepted: true as const,
+    date: Math.floor(Date.now() / 1_000),
+    terms_version: PEABLE_MERCHANT_TERMS_VERSION,
+    ...(ip ? { ip } : {}),
+    ...(evidence.userAgent ? { user_agent: evidence.userAgent.slice(0, 512) } : {}),
+  };
+}
+
+/**
+ * The payment provider's own agreement, whichever one Peable lists beside the two
+ * Oxy documents. Mercaria names neither the provider nor its agreement: it relays
+ * the link Peable publishes.
+ */
+function providerAgreementUrl(): string {
+  const {
+    merchant_terms: _terms,
+    privacy_notice: _privacy,
+    ...provider
+  } = PEABLE_MERCHANT_TERMS_URLS;
+  const [url] = Object.values(provider);
+  if (url === undefined) throw new Error('Peable lists no provider agreement to show sellers');
+  return url;
+}
+
+/** The terms a seller's card payments wait on, and whether THIS seller accepted them. */
+function termsStatusOf(row: ProviderAccountRow | undefined): SellerTermsStatus {
+  return {
+    version: PEABLE_MERCHANT_TERMS_VERSION,
+    accepted: row?.termsVersion === PEABLE_MERCHANT_TERMS_VERSION,
+    urls: {
+      merchantTerms: PEABLE_MERCHANT_TERMS_URLS.merchant_terms,
+      privacyNotice: PEABLE_MERCHANT_TERMS_URLS.privacy_notice,
+      connectedAccountAgreement: providerAgreementUrl(),
+    },
+  };
+}
+
+/**
  * The seller's connected account, opening one only if they have none.
  *
  * @param country Required only when no account exists; ignored afterwards —
@@ -253,17 +322,44 @@ async function applyAccount(input: {
 async function ensureSellerAccount(
   owner: SellerAccountOwner,
   country: string | undefined,
+  acceptance: TermsAcceptanceEvidence | undefined,
 ): Promise<ProviderAccountRow> {
   const db = getDb();
   const existing = await findProviderAccountByOwner(db, { provider: 'peable', ...owner });
   // An account with a card half is the one to onboard. One opened for FairCoin
   // alone has no country yet, and gains its card half below, under the same
   // `external_ref`, as the same `ca_…`.
-  if (existing?.country) return existing;
+  if (existing?.country) {
+    if (existing.termsVersion === PEABLE_MERCHANT_TERMS_VERSION) return existing;
+    // An account that has not accepted the CURRENT terms records the acceptance
+    // now (ADR 0022 D6). The gateway converges on `external_ref` and, given a
+    // `tos_acceptance`, records a newer version on the open account.
+    if (acceptance === undefined) throw termsRequired();
+    let accepted: ConnectedAccount;
+    try {
+      accepted = await peableGateway().connectedAccounts.create(
+        {
+          external_ref: sellerKeyFor(owner),
+          country: existing.country,
+          tos_acceptance: tosAcceptanceFor(acceptance),
+        },
+        { idempotencyKey: `acct-terms:${sellerKeyFor(owner)}:${PEABLE_MERCHANT_TERMS_VERSION}` },
+      );
+    } catch (error) {
+      throw refusal(error, existing.country);
+    }
+    return await applyAccount({
+      row: existing,
+      account: accepted,
+      syncedAt: new Date(),
+      reason: 'synced',
+    });
+  }
 
   if (country === undefined) {
     throw validationError('Choose the country your business is based in to start onboarding.');
   }
+  if (acceptance === undefined) throw termsRequired();
   const normalized = country.trim().toUpperCase();
 
   let account: ConnectedAccount;
@@ -276,6 +372,9 @@ async function ensureSellerAccount(
         // refines this (a sole trader may end up an individual either way), so
         // it shortens the flow rather than asserting anything.
         business_type: owner.ownerType === 'store' ? 'company' : 'individual',
+        // The seller's own acceptance, collected by Mercaria from an unticked box
+        // and relayed with the seller's browser as evidence (ADR 0022 D6).
+        tos_acceptance: tosAcceptanceFor(acceptance),
       },
       // Peable converges on `external_ref` whatever the key; the key makes a
       // retried request replay the same answer within its window too.
@@ -327,6 +426,11 @@ function onboardingAvailable(): boolean {
   return config.payments.peable.webhooksEnabled;
 }
 
+/** A card account opens, and keeps selling, only on accepted terms (ADR 0022 D6). */
+function termsRequired() {
+  return validationError('Accept the payment terms to set up card payments.');
+}
+
 /** The seller-facing payments settings: their standing plus what this deployment can do. */
 export async function readSellerPaymentSettings(
   owner: SellerAccountOwner,
@@ -334,6 +438,7 @@ export async function readSellerPaymentSettings(
   const row = await findSellerAccount(owner);
   return {
     account: row ? toProviderAccountStatus(row) : notConnectedStatus(owner),
+    terms: termsStatusOf(row),
     faircoin: await describeSellerFaircoin(row),
     onboardingAvailable: onboardingAvailable(),
   };
@@ -480,11 +585,13 @@ async function ensureSellerFaircoinHalf(
 export async function createSellerOnboardingLink(input: {
   owner: SellerAccountOwner;
   country?: string;
+  /** Present exactly when the seller ticked the terms box on THIS request. */
+  acceptance?: TermsAcceptanceEvidence;
 }): Promise<ProviderOnboardingLink> {
   if (!onboardingAvailable()) {
     throw serviceUnavailable('Payment onboarding is not available on this deployment yet.');
   }
-  const row = await ensureSellerAccount(input.owner, input.country);
+  const row = await ensureSellerAccount(input.owner, input.country, input.acceptance);
   const url = returnUrlFor(input.owner);
   try {
     const link = await peableGateway().connectedAccounts.createAccountLink(

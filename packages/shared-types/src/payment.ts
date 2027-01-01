@@ -45,6 +45,16 @@ import type { Money } from './money';
  *    with `services/payments/peable/`, which is the whole of this set's rule —
  *    the adapter that can produce a `peable` row ships in the same change as
  *    the id and the migration widening the CHECK.
+ *  - `peable_direct` — the card rail as a DIRECT CHARGE on the seller's own
+ *    connected account (Peable ADR 0015 §2, Oxy Terms of Service 24.3.5; Mercaria
+ *    ADR 0022): the seller is the merchant of record, the provider bills its
+ *    processing fee to the seller, and Peable's application fee is the only
+ *    part that reaches Oxy. Mercaria never holds the buyer's money, so it
+ *    books NO ledger entries, makes NO transfer and reverses none — a refund
+ *    or a dispute is the seller's. One payment per SELLER of a checkout group
+ *    (Peable opens one Checkout Session per seller). Produced by
+ *    `services/payments/peable/peable-provider.ts`; `peable` rows keep the
+ *    platform-charge-and-transfer model they were created under.
  *  - `peable_faircoin` — Peable's FairCoin rail, on behalf of ONE seller (ADR
  *    0019, Peable ADR 0012 and ADR 0021): the buyer's wallet pays FAIR straight
  *    into the Peable wallet of the seller's own Oxy account. Mercaria never holds
@@ -57,7 +67,8 @@ import type { Money } from './money';
  * Nothing is authorized, captured or refunded through them, and neither books a
  * ledger entry — no Mercaria money moved.
  */
-export type PaymentProviderId = 'external' | 'manual_pos' | 'mock' | 'peable' | 'peable_faircoin';
+export type PaymentProviderId =
+  'external' | 'manual_pos' | 'mock' | 'peable' | 'peable_direct' | 'peable_faircoin';
 
 /** {@link PaymentProviderId} as the tuple the column types and CHECKs read. */
 export const PAYMENT_PROVIDER_IDS: readonly PaymentProviderId[] = [
@@ -65,6 +76,7 @@ export const PAYMENT_PROVIDER_IDS: readonly PaymentProviderId[] = [
   'manual_pos',
   'mock',
   'peable',
+  'peable_direct',
   'peable_faircoin',
 ];
 

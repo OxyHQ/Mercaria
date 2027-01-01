@@ -57,7 +57,7 @@ import {
 import { insertLedgerTransaction } from '../../db/payments/ledgerRepository.js';
 import { transferCreated } from './ledger-postings.js';
 import { deriveSellerNetShares } from './seller-net-shares.js';
-import { findOrdersInCheckoutGroup, type LinkedOrder } from './order-linkage.js';
+import { findOrdersFundedBy, type LinkedOrder } from './order-linkage.js';
 import { findSellerAccount, sellerKeyFor } from './provider-account.service.js';
 import { enqueuePaymentEvent, transferWithheldEventId } from './payment-outbox.service.js';
 import { settlementBasis } from './payment.service.js';
@@ -109,6 +109,15 @@ export async function settlePaymentTransfers(paymentId: string): Promise<Settlem
     throw new Error(`Payment ${paymentId} does not exist.`);
   }
 
+  // A direct charge (ADR 0022) is the seller's own money from the moment it is
+  // captured: the provider settles it to the seller's account, so Mercaria has nothing
+  // to transfer and no payable to close. Returned BEFORE the adapter is even
+  // resolved, because the adapter is the same one that settles `peable` rows and
+  // would happily attempt a transfer against a charge that is not the platform's.
+  if (payment.provider === 'peable_direct') {
+    return { created: 0, alreadySettled: 0, withheld: 0 };
+  }
+
   const provider = resolvePaymentProvider(payment.provider);
   if (!provider || !isSettlingProvider(provider)) {
     // Ordinary, not an error. The synthetic rail holds no seller accounts and
@@ -126,7 +135,7 @@ export async function settlePaymentTransfers(paymentId: string): Promise<Settlem
     );
   }
 
-  const orders = await findOrdersInCheckoutGroup(payment.checkoutGroupId);
+  const orders = await findOrdersFundedBy(payment);
   if (orders.length === 0) {
     log.general.error(
       { paymentId, checkoutGroupId: payment.checkoutGroupId },

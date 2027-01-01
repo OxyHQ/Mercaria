@@ -28,9 +28,21 @@ export async function recordOrderFeeOutcomes(
     readonly paymentId: string;
     readonly method: OrderFeeOutcomeMethod;
     readonly orders: readonly FeeOutcomeOrder[];
+    /**
+     * `card_direct` only: Peable's application fee on the charge, in the
+     * payment's minor units (ADR 0022). A direct charge funds exactly one seller
+     * order, so the whole fee is that order's.
+     */
+    readonly applicationFeeMinor?: bigint;
   },
 ): Promise<void> {
   if (input.orders.length === 0) return;
+  if (input.method === 'card_direct' && input.orders.length !== 1) {
+    // Splitting one application fee across orders would be an invented figure.
+    throw new Error(
+      `A direct charge funds exactly one seller order; payment ${input.paymentId} funds ${String(input.orders.length)}.`,
+    );
+  }
   const snapshots = await tx
     .select({
       orderId: orderFeeSnapshots.orderId,
@@ -50,6 +62,22 @@ export async function recordOrderFeeOutcomes(
       input.orders.map((order) => {
         const snapshot = snapshots.find((row) => row.orderId === order.id);
         const card = input.method === 'card';
+        if (input.method === 'card_direct') {
+          const application = input.applicationFeeMinor ?? 0n;
+          if (application > BigInt(Number.MAX_SAFE_INTEGER)) {
+            throw new Error('A direct charge reported an application fee beyond the safe range.');
+          }
+          return {
+            orderId: order.id,
+            paymentId: input.paymentId,
+            method: input.method,
+            // What Peable took, exactly as the gateway reported it: the seller
+            // pays the application fee and the provider's processing fee directly,
+            // and Mercaria's 5% + $0.30 snapshot is not what was charged.
+            feeAmount: Number(application),
+            feeCurrency: order.presentmentCurrency,
+          };
+        }
         return {
           orderId: order.id,
           paymentId: input.paymentId,

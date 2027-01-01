@@ -1149,10 +1149,13 @@
     "fee": {
       "heading": "Marketplace fee and payout",
       "fee": "Marketplace fee",
+      "applicationFee": "Peable application fee",
       "processing": "Card processing",
       "processingIncluded": "Included",
+      "processingDirect": "Billed to you by the payment provider",
       "net": "You receive",
       "refundNote": "Before any refund. If you refund this order, the fee on the refunded amount is returned to you in proportion.",
+      "directNote": "This card payment went straight to your own payment account. The payment provider deducts its processing fee there and Peable its application fee; your payments and payouts show what you receive.",
       "none": "No marketplace fee was charged on this order.",
       "faircoin": "Paid in FairCoin: no marketplace fee. The buyer paid straight into your Peable wallet, so you received the whole amount."
     }
@@ -2151,8 +2154,9 @@
       "title": "Payments & payouts",
       "fee": {
         "title": "Marketplace fee",
-        "summary": "%{percent} of the item subtotal plus %{fixed} per order on card sales. Card processing is included.",
-        "summaryPercentOnly": "%{percent} of the item subtotal on card sales. Card processing is included.",
+        "summary": "%{percent} of the item subtotal plus %{fixed} per order on card sales.",
+        "summaryPercentOnly": "%{percent} of the item subtotal on card sales.",
+        "directCharge": "Card sales are paid directly to your own payment account. The payment provider bills its processing fee to you.",
         "faircoin": "Sales paid in FairCoin carry no fee.",
         "pending": "Accept the fee terms before your store can take card orders.",
         "none": "No marketplace fee applies to your sales today.",

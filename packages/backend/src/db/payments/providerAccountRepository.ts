@@ -96,6 +96,8 @@ export interface ProviderAccountState {
   };
   /** The card half's country, once the account has one (it can gain one later). */
   country?: string;
+  /** The agreement version the seller accepted for card payments, when they have (ADR 0022 D6). */
+  termsVersion?: string;
   /** When the provider was READ. The ordering key — see this file's docblock. */
   syncedAt: Date;
 }
@@ -256,6 +258,7 @@ export async function applyProviderAccountState(
       faircoinNetwork: state.faircoin?.network ?? null,
       faircoinOxyAccountId: state.faircoin?.oxyAccountId ?? null,
       faircoinConfirmedAt: state.faircoin?.confirmedAt ?? null,
+      termsVersion: state.termsVersion ?? null,
       // The country is the card half's, immutable once set: an account that
       // gained a card half is recorded with it, and nothing ever clears one.
       ...(state.country !== undefined
