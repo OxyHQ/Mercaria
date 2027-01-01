@@ -77,8 +77,9 @@ describe('the operator surface is a CLOSED set of reads', () => {
 });
 
 describe('the PUBLIC surface is a closed set too', () => {
-  it('registers exactly four reads and no write', () => {
+  it('registers exactly five reads and no write', () => {
     expect(registeredRoutes(seoRouter as unknown as { stack: unknown[] })).toEqual([
+      'GET /price-tracker',
       'GET /resolve',
       'GET /robots.txt',
       'GET /sitemap.xml',

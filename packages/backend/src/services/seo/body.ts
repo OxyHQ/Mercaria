@@ -92,6 +92,7 @@ function renderSection(section: SeoBodySection): string {
   const id = section.id === undefined ? '' : ` id="${escapeHtml(section.id)}"`;
   const parts = [`<h2>${escapeHtml(section.heading)}</h2>`];
   for (const paragraph of section.paragraphs ?? []) parts.push(`<p>${escapeHtml(paragraph)}</p>`);
+  if (section.chart !== undefined) parts.push(renderChart(section.chart));
   if (section.table !== undefined) {
     const { caption, headers, rows } = section.table;
     parts.push(
@@ -106,41 +107,136 @@ function renderSection(section: SeoBodySection): string {
   return `<section${id}>${parts.join('')}</section>`;
 }
 
-/** The exact price string the JSON-LD emits for this offer, or `undefined`. */
-export function displayPrice(offer: SeoVisibleOffer): string | undefined {
+/** The exact decimal string the JSON-LD emits for this offer's price, or `undefined`. */
+export function displayAmount(offer: SeoVisibleOffer): string | undefined {
   if (!offer.price.known) return undefined;
-  return `${formatSchemaPrice(offer.price.amount, offer.price.currency)} ${offer.price.currency}`;
+  return formatSchemaPrice(offer.price.amount, offer.price.currency);
 }
 
+/**
+ * The condition headings, in the order the page shows them. A fixed list walked
+ * in order: nothing is sorted, so the display order is a statement here and not
+ * an outcome of a comparator.
+ */
+const CONDITION_GROUP_LABELS = [
+  'New',
+  'Refurbished',
+  'Used',
+  'For parts',
+  'Condition not stated',
+] as const;
+
+/** The heading an offer's condition is grouped under. */
+function conditionGroupOf(key: string | undefined): (typeof CONDITION_GROUP_LABELS)[number] {
+  if (key === 'new' || key === 'open_box') return 'New';
+  if (key === 'refurbished_manufacturer' || key === 'refurbished_seller') return 'Refurbished';
+  if (key?.startsWith('used_')) return 'Used';
+  if (key === 'for_parts') return 'For parts';
+  return 'Condition not stated';
+}
+
+/** `2026-12-01` from an ISO instant. The page states dates, never times. */
+function dateOf(iso: string | undefined): string | undefined {
+  return iso === undefined ? undefined : iso.slice(0, 10);
+}
+
+function shippingText(offer: SeoVisibleOffer): string {
+  const shipping = offer.shipping;
+  if (shipping === undefined || !shipping.known) return 'Unknown';
+  if (shipping.amount === 0) return 'Free';
+  return `${formatSchemaPrice(shipping.amount, shipping.currency)} ${shipping.currency}`;
+}
+
+function renderOfferRow(offer: SeoVisibleOffer): string {
+  const condition =
+    offer.conditionKey !== undefined && offer.conditionKey in CONDITION_LABELS
+      ? CONDITION_LABELS[offer.conditionKey as ItemConditionKey]
+      : 'Condition not stated';
+  const amount = displayAmount(offer);
+  const currency = offer.price.known ? offer.price.currency : undefined;
+  const availability = offer.availability.known
+    ? (AVAILABILITY_LABELS[offer.availability.schema] ?? 'Availability not stated')
+    : 'Availability not stated';
+  const checked = dateOf(offer.lastCheckedAt);
+  const stale = offer.freshness === 'stale';
+  const lastChecked =
+    checked === undefined ? 'Not recorded' : stale ? `Last seen ${checked} (not current)` : checked;
+  const seller = escapeHtml(offer.sellerName ?? 'Seller not named');
+  const sellerCell =
+    offer.sellerPath === undefined ? seller : link(offer.sellerPath, offer.sellerName ?? 'Seller');
+  const where =
+    offer.checkout.kind === 'mercaria'
+      ? link(offer.checkout.url, 'Buy on Mercaria')
+      : `Sold on ${escapeHtml(offer.checkout.host)}`;
+  return (
+    `<tr><td>${sellerCell}</td><td>${escapeHtml(condition)}</td>` +
+    `<td>${escapeHtml(amount ?? 'Price not published')}</td>` +
+    `<td>${escapeHtml(currency ?? '—')}</td><td>${escapeHtml(shippingText(offer))}</td>` +
+    `<td>${escapeHtml(availability)}</td><td>${escapeHtml(lastChecked)}</td><td>${where}</td></tr>`
+  );
+}
+
+const OFFER_TABLE_HEAD =
+  '<thead><tr><th scope="col">Seller</th><th scope="col">Condition</th>' +
+  '<th scope="col">Item price</th><th scope="col">Currency</th><th scope="col">Shipping</th>' +
+  '<th scope="col">Availability</th><th scope="col">Last checked</th>' +
+  '<th scope="col">Buy</th></tr></thead>';
+
+/**
+ * Offers, grouped by condition: one table per group, in a stable group order and
+ * each group in the page's own ranked order. A stale offer is listed with the
+ * date it was last seen; it is not part of the structured data.
+ */
 function renderOffers(offers: readonly SeoVisibleOffer[]): string {
   if (offers.length === 0) return '';
-  const rows = offers
-    .map((offer) => {
-      const condition =
-        offer.conditionKey !== undefined && offer.conditionKey in CONDITION_LABELS
-          ? CONDITION_LABELS[offer.conditionKey as ItemConditionKey]
-          : 'Condition not stated';
-      const price = displayPrice(offer) ?? 'Price not published';
-      const availability = offer.availability.known
-        ? (AVAILABILITY_LABELS[offer.availability.schema] ?? 'Availability not stated')
-        : 'Availability not stated';
-      const where =
-        offer.checkout.kind === 'mercaria'
-          ? link(offer.checkout.url, 'Buy on Mercaria')
-          : `Sold on ${escapeHtml(offer.checkout.host)}`;
-      return (
-        `<tr><td>${escapeHtml(offer.sellerName ?? 'Seller not named')}</td>` +
-        `<td>${escapeHtml(condition)}</td><td>${escapeHtml(price)}</td>` +
-        `<td>${escapeHtml(availability)}</td><td>${where}</td></tr>`
-      );
+  const tables = CONDITION_GROUP_LABELS.flatMap((label) => {
+    const rows = offers
+      .filter((offer) => conditionGroupOf(offer.conditionKey) === label)
+      .map((offer) => renderOfferRow(offer));
+    if (rows.length === 0) return [];
+    return [
+      `<h3>${escapeHtml(label)}</h3><table><caption>${escapeHtml(label)} offers</caption>` +
+        `${OFFER_TABLE_HEAD}<tbody>${rows.join('')}</tbody></table>`,
+    ];
+  }).join('');
+  return `<section id="offers"><h2>Offers</h2>${tables}</section>`;
+}
+
+/** A line chart as inline SVG. Recorded values only, in order, never smoothed. */
+function renderChart(chart: NonNullable<SeoBodySection['chart']>): string {
+  const { values } = chart;
+  if (values.length < 2) return '';
+  const min = Math.min(...values);
+  const max = Math.max(...values);
+  const span = max - min || 1;
+  const width = 300;
+  const height = 80;
+  const points = values
+    .map((value, index) => {
+      const x = (index / (values.length - 1)) * width;
+      const y = height - ((value - min) / span) * (height - 8) - 4;
+      return `${x.toFixed(1)},${y.toFixed(1)}`;
     })
-    .join('');
+    .join(' ');
   return (
-    '<section id="offers"><h2>Offers</h2><table><caption>Current offers</caption><thead><tr>' +
-    '<th scope="col">Seller</th><th scope="col">Condition</th><th scope="col">Price</th>' +
-    '<th scope="col">Availability</th><th scope="col">Where</th></tr></thead>' +
-    `<tbody>${rows}</tbody></table></section>`
+    `<svg role="img" aria-label="${escapeHtml(chart.title)}" viewBox="0 0 ${width} ${height}" ` +
+    `width="${width}" height="${height}"><title>${escapeHtml(chart.title)}</title>` +
+    `<desc>${escapeHtml(chart.description)}</desc>` +
+    `<polyline fill="none" stroke="currentColor" stroke-width="2" points="${points}"/></svg>`
   );
+}
+
+function renderSpecifications(
+  specifications: NonNullable<SeoVisibleFacts['specifications']>,
+): string {
+  if (specifications.length === 0) return '';
+  const rows = specifications
+    .map(
+      (entry) =>
+        `<tr><th scope="row">${escapeHtml(entry.name)}</th><td>${escapeHtml(entry.value)}</td></tr>`,
+    )
+    .join('');
+  return `<section id="specifications"><h2>Specifications</h2><table><caption>Specifications</caption><tbody>${rows}</tbody></table></section>`;
 }
 
 /**
@@ -165,7 +261,9 @@ export function renderSeoBody(facts: SeoVisibleFacts): string {
   parts.push(`<h1>${escapeHtml(facts.entityName)}</h1>`);
 
   if (facts.brandName !== undefined && facts.brandName.trim() !== '') {
-    parts.push(`<p>Brand: ${escapeHtml(facts.brandName)}</p>`);
+    parts.push(
+      `<p>Brand: ${facts.brandPath === undefined ? escapeHtml(facts.brandName) : link(facts.brandPath, facts.brandName)}</p>`,
+    );
   }
   if (facts.description !== undefined && facts.description.trim() !== '') {
     parts.push(`<p>${escapeHtml(facts.description)}</p>`);
@@ -199,6 +297,7 @@ export function renderSeoBody(facts: SeoVisibleFacts): string {
   }
 
   parts.push(renderOffers(facts.offers));
+  if (facts.specifications !== undefined) parts.push(renderSpecifications(facts.specifications));
   for (const section of facts.sections ?? []) parts.push(renderSection(section));
 
   return (

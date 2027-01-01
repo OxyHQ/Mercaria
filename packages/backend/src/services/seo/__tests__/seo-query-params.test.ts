@@ -59,14 +59,23 @@ describe('classification', () => {
 describe('the canonical URL', () => {
   it('carries only the parameters that are part of the address', () => {
     const query = new URLSearchParams({
-      variant: 'v1',
+      page: '2',
       utm_source: 'newsletter',
       currency: 'EUR',
       token: 'secret',
     });
+    expect(buildCanonicalUrl(ORIGIN, '/brands/apple', canonicalQueryOf('brand', query))).toBe(
+      'https://mercaria.co/brands/apple?page=2',
+    );
+  });
+
+  it('canonicalizes a variant URL to the PARENT product (M3)', () => {
+    // A configuration has no distinct demand or content of its own, so
+    // `/p/iphone?variant=v1` is a near-duplicate of `/p/iphone`.
+    const query = new URLSearchParams({ variant: 'v1', utm_source: 'newsletter' });
     expect(
       buildCanonicalUrl(ORIGIN, '/p/iphone', canonicalQueryOf('canonical_product', query)),
-    ).toBe('https://mercaria.co/p/iphone?variant=v1');
+    ).toBe('https://mercaria.co/p/iphone');
   });
 
   it('drops a canonical parameter the route does not recognise', () => {
@@ -80,8 +89,8 @@ describe('the canonical URL', () => {
   });
 
   it('is order-stable however the request spelled it', () => {
-    const forward = canonicalQueryOf('canonical_product', new URLSearchParams('variant=v&page=2'));
-    const reverse = canonicalQueryOf('canonical_product', new URLSearchParams('page=2&variant=v'));
+    const forward = canonicalQueryOf('brand', new URLSearchParams('sort=price&page=2'));
+    const reverse = canonicalQueryOf('brand', new URLSearchParams('page=2&sort=price'));
     expect(forward).toEqual(reverse);
   });
 

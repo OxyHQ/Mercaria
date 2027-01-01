@@ -196,6 +196,18 @@ export const PUBLIC_ROUTES: readonly PublicRoute[] = Object.freeze([
     availability: 'live',
     screen: 'app/(app)/deals.tsx',
   },
+  /**
+   * The price tracker hub (SEO M3): how tracking works, the products with real
+   * recorded history and the actual recent drops. NO `sitemapCollection` —
+   * there is one of it. Personal alerts stay at the private `/price-alerts`.
+   */
+  {
+    id: 'price_tracker',
+    pattern: '/price-tracker',
+    identity: 'none',
+    availability: 'live',
+    screen: 'app/(app)/price-tracker.tsx',
+  },
 ] satisfies readonly PublicRoute[]);
 
 /** The registry, by id — built once, so a lookup is not a scan. */

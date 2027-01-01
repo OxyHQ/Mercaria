@@ -34,6 +34,7 @@ import type {
 } from '@mercaria/shared-types';
 import { mayAppearInComparison } from '@mercaria/shared-types';
 import {
+  declaredOfferCondition,
   mapSourceCondition,
   unmappedOfferCondition,
 } from '../condition/condition-mapping.service.js';
@@ -382,6 +383,17 @@ export interface ExternalOfferObservation {
    * first ruleset for a new source writable from what it actually says.
    */
   conditionMappingProvider?: ConditionMappingProviderId;
+  /**
+   * A condition MERCARIA'S OWN adapter knows outright, because the source lists
+   * only that kind of item (an open-data provider of new games, new grocery
+   * shelf prices, a new-goods storefront). It is a first-party declaration, so
+   * the offer is recorded `declared` with no source label — exactly as a native
+   * offer's is — rather than left `unknown` beside a label nobody can map.
+   *
+   * Never set from a retailer's free text: that still goes through the
+   * versioned ruleset via `conditionSourceLabel`.
+   */
+  declaredCondition?: OfferConditionKey;
   sellerSku?: string;
   merchantTitle?: string;
   merchantVariantText?: string;
@@ -450,12 +462,14 @@ export async function recordExternalOffer(
   // adapter. A rule below the floor produces `unknown` plus a `review_pending`
   // state, so this call is also where "a low-confidence mapping is never
   // upgraded" is produced rather than merely checked.
-  const conditionColumns = observation.conditionMappingProvider
-    ? await mapSourceCondition(
-        observation.conditionMappingProvider,
-        observation.conditionSourceLabel,
-      )
-    : unmappedOfferCondition(observation.conditionSourceLabel ?? null);
+  const conditionColumns = observation.declaredCondition
+    ? declaredOfferCondition(observation.declaredCondition)
+    : observation.conditionMappingProvider
+      ? await mapSourceCondition(
+          observation.conditionMappingProvider,
+          observation.conditionSourceLabel,
+        )
+      : unmappedOfferCondition(observation.conditionSourceLabel ?? null);
 
   const qualitySignals: InsertOfferInput['qualitySignals'] = [];
   if (!observation.price) qualitySignals.push('missing_price');

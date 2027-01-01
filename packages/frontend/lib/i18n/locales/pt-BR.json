@@ -2168,5 +2168,22 @@
     },
     "paidBody": "Se um resultado for um posicionamento pago, ele é identificado como tal.",
     "howItWorksLink": "Como funciona a classificação"
+  },
+  "priceTracker": {
+    "title": "Monitor de preços",
+    "documentTitle": "%{title} — Mercaria",
+    "intro": "A Mercaria registra o preço que cada vendedor publica e guarda o histórico. Só aparecem preços realmente observados: dias sem observação são lacunas, nunca estimativas.",
+    "howTitle": "Como funciona o monitoramento de preços",
+    "howRecord": "Sempre que o preço, o estoque ou a condição de um vendedor muda, a Mercaria registra o que foi observado e quando. Os preços ficam na moeda em que o vendedor os publicou.",
+    "howShown": "A página de um produto mostra o histórico registrado em uma tabela e um gráfico para itens novos, usados e recondicionados. Nada é estimado, e um preço que o vendedor retirou nunca é apresentado como atual.",
+    "howAlerts": "Para ser avisado quando um preço cair, crie um alerta de preço pessoal em um produto. Os alertas são privados.",
+    "dropsTitle": "Quedas de preço recentes (últimos %{days} dias)",
+    "dropsEmpty": "Nenhuma queda de preço foi registrada recentemente.",
+    "dropNote": "%{from} → %{to} (−%{percent}%), de %{since} a %{until}",
+    "trackedTitle": "Produtos com histórico de preços registrado",
+    "trackedEmpty": "Nenhum produto tem histórico de preços registrado ainda.",
+    "trackedNote": "%{count} observações desde %{since}",
+    "categoriesTitle": "Navegar por categoria",
+    "loadError": "Não foi possível carregar o monitor de preços."
   }
 }
