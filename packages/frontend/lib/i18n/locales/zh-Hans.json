@@ -2265,5 +2265,124 @@
     "trackedNote": "自 %{since} 起共 %{count} 次观察",
     "categoriesTitle": "按类别浏览",
     "loadError": "无法加载价格追踪。"
+  },
+  "notices": {
+    "action": {
+      "reportIllegal": "举报违法内容",
+      "send": "发送通知",
+      "sending": "发送中…",
+      "close": "关闭"
+    },
+    "dialog": {
+      "title": "发送关于 %{name} 的通知",
+      "description": "如果您认为某些内容违法或违反 Mercaria 的规则，请通过此表单告知我们。无需账户。"
+    },
+    "reason": {
+      "label": "问题是什么？",
+      "illegal": "此内容违法",
+      "rules": "此内容违反 Mercaria 的规则"
+    },
+    "field": {
+      "explanation": "您为什么这么认为？",
+      "explanationHelp": "请清楚说明问题所在及原因，以便我们评估。",
+      "url": "内容的准确地址 (URL)",
+      "name": "您的姓名",
+      "email": "您的电子邮箱"
+    },
+    "csam": {
+      "label": "这是儿童性侵害材料",
+      "note": "举报儿童性侵害时，姓名和电子邮箱为选填。"
+    },
+    "goodFaith": "我本着诚信原则确认，本通知中的信息准确、完整。",
+    "error": {
+      "explanation": "请说明问题所在（最多 5,000 个字符）。",
+      "exactUrl": "请输入内容的完整地址，以 https:// 开头。",
+      "reporterName": "请输入您的姓名。",
+      "reporterEmail": "请输入有效的电子邮箱。",
+      "goodFaith": "请确认声明后再发送通知。",
+      "generic": "我们无法发送您的通知，请重试。"
+    },
+    "receipt": {
+      "title": "我们已收到您的通知",
+      "referenceLabel": "您的参考编号",
+      "copy": "复制参考编号",
+      "copied": "已复制参考编号",
+      "followUp": "我们不会发送电子邮件。请保存此参考编号：您可以随时查看通知的处理结果。",
+      "follow": "查看通知进展"
+    },
+    "status": {
+      "documentTitle": "您的通知 | Mercaria",
+      "heading": "您的通知",
+      "reference": "参考编号 %{reference}",
+      "received": "收到于 %{date}",
+      "decidedOn": "决定于 %{date}",
+      "notFound": "未找到此参考编号对应的通知。请检查后重试。",
+      "loadFailed": "我们无法加载您的通知，请重试。",
+      "state": {
+        "received": "已收到。我们尚未开始审核。",
+        "underReview": "我们正在审核您的通知。",
+        "decided": "我们已作出决定。"
+      }
+    },
+    "statement": {
+      "heading": "理由说明",
+      "reference": "说明参考编号 %{reference}",
+      "issued": "出具于 %{date}",
+      "decisionLabel": "决定",
+      "factsLabel": "事实与情况",
+      "groundLabel": "决定的依据",
+      "automatedDetection": "是否使用自动化手段检测该内容：%{answer}",
+      "automatedDecision": "该决定是否由自动化手段作出：%{answer}",
+      "redressHeading": "如何对此决定提出异议",
+      "redressInternal": "请在 %{months} 个月内免费投诉，可使用本页表单，或发送电子邮件至 %{email}。",
+      "redressOutOfCourt": "依据《数字服务法》第 21 条，向经认证的庭外争议解决机构求助。",
+      "redressCourt": "向法院提起诉讼。",
+      "decision": {
+        "removed": "该内容已被移除。",
+        "restricted": "该内容已受到限制，买家不再能看到。",
+        "changesRequested": "已要求卖家修改该内容。",
+        "noAction": "未采取任何措施。"
+      },
+      "ground": {
+        "illegalContent": "该内容违法。",
+        "terms": "该内容与条款和条件不符。"
+      }
+    },
+    "common": {
+      "yes": "是",
+      "no": "否"
+    },
+    "complaint": {
+      "heading": "对此决定提出异议",
+      "intro": "请告诉我们您为何不同意。我们会认真审核每一项投诉，且完全免费。",
+      "explanation": "您为什么不同意？",
+      "emailHelp": "请使用您在通知中提供的电子邮箱。",
+      "send": "发送投诉",
+      "sent": "已收到投诉。参考编号 %{reference}。",
+      "error": {
+        "forbidden": "此决定并非发送给您。请使用收到该决定的账户登录，或使用您通知中的电子邮箱。",
+        "windowClosed": "对此决定提出投诉的期限已过。请写信至 %{email}。",
+        "notFound": "未找到此理由说明。",
+        "invalid": "请检查您的说明和电子邮箱后重试。",
+        "generic": "我们无法发送您的投诉，请重试。"
+      }
+    },
+    "statements": {
+      "documentTitle": "理由说明 | Mercaria",
+      "heading": "理由说明",
+      "intro": "每当 Mercaria 移除或限制您的内容或账户时，您都会在此收到一份理由说明。",
+      "empty": "您没有任何理由说明。",
+      "signIn": "请登录以查看与您的商品相关的理由说明。",
+      "loadFailed": "我们无法加载您的理由说明，请重试。",
+      "about": "涉及%{type}",
+      "challenge": "对此决定提出异议",
+      "link": "理由说明"
+    },
+    "subjectType": {
+      "listing": "一则商品",
+      "review": "一条评价",
+      "seller": "您的卖家账户",
+      "store": "您的店铺"
+    }
   }
 }

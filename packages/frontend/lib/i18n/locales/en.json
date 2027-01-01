@@ -2266,5 +2266,124 @@
     "trackedNote": "%{count} observations since %{since}",
     "categoriesTitle": "Browse by category",
     "loadError": "The price tracker could not be loaded."
+  },
+  "notices": {
+    "action": {
+      "reportIllegal": "Report illegal content",
+      "send": "Send notice",
+      "sending": "Sending…",
+      "close": "Close"
+    },
+    "dialog": {
+      "title": "Send a notice about %{name}",
+      "description": "Use this form to tell us about content you believe is illegal or goes against Mercaria's rules. You do not need an account."
+    },
+    "reason": {
+      "label": "What is the problem?",
+      "illegal": "This content is illegal",
+      "rules": "This content goes against Mercaria's rules"
+    },
+    "field": {
+      "explanation": "Why do you think so?",
+      "explanationHelp": "Explain clearly what is wrong and why, so we can assess it.",
+      "url": "Exact address (URL) of the content",
+      "name": "Your name",
+      "email": "Your email address"
+    },
+    "csam": {
+      "label": "This is child sexual abuse material",
+      "note": "For child abuse reports, your name and email address are optional."
+    },
+    "goodFaith": "I confirm, in good faith, that the information in this notice is accurate and complete.",
+    "error": {
+      "explanation": "Explain what is wrong (up to 5,000 characters).",
+      "exactUrl": "Enter the full address of the content, starting with https://.",
+      "reporterName": "Enter your name.",
+      "reporterEmail": "Enter a valid email address.",
+      "goodFaith": "Confirm the declaration to send the notice.",
+      "generic": "We could not send your notice. Please try again."
+    },
+    "receipt": {
+      "title": "We have received your notice",
+      "referenceLabel": "Your reference",
+      "copy": "Copy reference",
+      "copied": "Reference copied",
+      "followUp": "We do not send email. Keep this reference: you can follow the outcome of your notice at any time.",
+      "follow": "Follow your notice"
+    },
+    "status": {
+      "documentTitle": "Your notice | Mercaria",
+      "heading": "Your notice",
+      "reference": "Reference %{reference}",
+      "received": "Received %{date}",
+      "decidedOn": "Decided %{date}",
+      "notFound": "We could not find a notice with this reference. Check it and try again.",
+      "loadFailed": "We could not load your notice. Please try again.",
+      "state": {
+        "received": "Received. We have not started reviewing it yet.",
+        "underReview": "We are reviewing your notice.",
+        "decided": "We have decided."
+      }
+    },
+    "statement": {
+      "heading": "Statement of reasons",
+      "reference": "Statement reference %{reference}",
+      "issued": "Issued %{date}",
+      "decisionLabel": "Decision",
+      "factsLabel": "Facts and circumstances",
+      "groundLabel": "Ground for the decision",
+      "automatedDetection": "Automated means were used to detect the content: %{answer}",
+      "automatedDecision": "The decision was taken by automated means: %{answer}",
+      "redressHeading": "How to challenge this decision",
+      "redressInternal": "Send a complaint, free of charge, within %{months} months, using the form on this page or by email to %{email}.",
+      "redressOutOfCourt": "Use a certified out-of-court dispute settlement body under Article 21 of the Digital Services Act.",
+      "redressCourt": "Go to court.",
+      "decision": {
+        "removed": "The content was removed.",
+        "restricted": "The content was restricted and is no longer available to buyers.",
+        "changesRequested": "The seller was asked to change the content.",
+        "noAction": "No action was taken."
+      },
+      "ground": {
+        "illegalContent": "The content is illegal.",
+        "terms": "The content is incompatible with the terms and conditions."
+      }
+    },
+    "common": {
+      "yes": "Yes",
+      "no": "No"
+    },
+    "complaint": {
+      "heading": "Challenge this decision",
+      "intro": "Tell us why you disagree. We review every complaint diligently, and it is free of charge.",
+      "explanation": "Why do you disagree?",
+      "emailHelp": "Use the email address you gave in your notice.",
+      "send": "Send complaint",
+      "sent": "Complaint received. Reference %{reference}.",
+      "error": {
+        "forbidden": "This decision was not addressed to you. Sign in with the account it was sent to, or use the email address from your notice.",
+        "windowClosed": "The time to complain about this decision has passed. Write to %{email}.",
+        "notFound": "We could not find this statement of reasons.",
+        "invalid": "Check your explanation and email address and try again.",
+        "generic": "We could not send your complaint. Please try again."
+      }
+    },
+    "statements": {
+      "documentTitle": "Statements of reasons | Mercaria",
+      "heading": "Statements of reasons",
+      "intro": "Each time Mercaria removes or restricts your content or your account, you get a statement of reasons here.",
+      "empty": "You have no statements of reasons.",
+      "signIn": "Sign in to see the statements of reasons about your listings.",
+      "loadFailed": "We could not load your statements of reasons. Please try again.",
+      "about": "About %{type}",
+      "challenge": "Challenge this decision",
+      "link": "Statements of reasons"
+    },
+    "subjectType": {
+      "listing": "a listing",
+      "review": "a review",
+      "seller": "your seller account",
+      "store": "your store"
+    }
   }
 }

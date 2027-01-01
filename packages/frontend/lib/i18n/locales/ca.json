@@ -2283,5 +2283,124 @@
     "trackedNote": "%{count} observacions des del %{since}",
     "categoriesTitle": "Explora per categoria",
     "loadError": "No s'ha pogut carregar el seguiment de preus."
+  },
+  "notices": {
+    "action": {
+      "reportIllegal": "Denunciar contingut il·legal",
+      "send": "Enviar notificació",
+      "sending": "Enviant…",
+      "close": "Tanca"
+    },
+    "dialog": {
+      "title": "Enviar una notificació sobre %{name}",
+      "description": "Fes servir aquest formulari per avisar-nos de contingut que creguis il·legal o que incompleixi les normes de Mercaria. No cal que tinguis un compte."
+    },
+    "reason": {
+      "label": "Quin és el problema?",
+      "illegal": "Aquest contingut és il·legal",
+      "rules": "Aquest contingut incompleix les normes de Mercaria"
+    },
+    "field": {
+      "explanation": "Per què ho creus?",
+      "explanationHelp": "Explica amb claredat què està malament i per què, perquè ho puguem valorar.",
+      "url": "Adreça exacta (URL) del contingut",
+      "name": "El teu nom",
+      "email": "El teu correu electrònic"
+    },
+    "csam": {
+      "label": "Es tracta de material d'abús sexual infantil",
+      "note": "En les denúncies d'abús infantil, el teu nom i el teu correu electrònic són opcionals."
+    },
+    "goodFaith": "Confirmo, de bona fe, que la informació d'aquesta notificació és exacta i completa.",
+    "error": {
+      "explanation": "Explica què està malament (fins a 5.000 caràcters).",
+      "exactUrl": "Introdueix l'adreça completa del contingut, començant per https://.",
+      "reporterName": "Introdueix el teu nom.",
+      "reporterEmail": "Introdueix un correu electrònic vàlid.",
+      "goodFaith": "Confirma la declaració per enviar la notificació.",
+      "generic": "No hem pogut enviar la teva notificació. Torna-ho a provar."
+    },
+    "receipt": {
+      "title": "Hem rebut la teva notificació",
+      "referenceLabel": "La teva referència",
+      "copy": "Copia la referència",
+      "copied": "Referència copiada",
+      "followUp": "No enviem correus. Guarda aquesta referència: pots consultar el resultat de la teva notificació en qualsevol moment.",
+      "follow": "Segueix la teva notificació"
+    },
+    "status": {
+      "documentTitle": "La teva notificació | Mercaria",
+      "heading": "La teva notificació",
+      "reference": "Referència %{reference}",
+      "received": "Rebuda el %{date}",
+      "decidedOn": "Resolta el %{date}",
+      "notFound": "No hem trobat cap notificació amb aquesta referència. Comprova-la i torna-ho a provar.",
+      "loadFailed": "No hem pogut carregar la teva notificació. Torna-ho a provar.",
+      "state": {
+        "received": "Rebuda. Encara no hem començat a revisar-la.",
+        "underReview": "Estem revisant la teva notificació.",
+        "decided": "Hem pres una decisió."
+      }
+    },
+    "statement": {
+      "heading": "Exposició de motius",
+      "reference": "Referència de l'exposició %{reference}",
+      "issued": "Emesa el %{date}",
+      "decisionLabel": "Decisió",
+      "factsLabel": "Fets i circumstàncies",
+      "groundLabel": "Fonament de la decisió",
+      "automatedDetection": "Es van fer servir mitjans automatitzats per detectar el contingut: %{answer}",
+      "automatedDecision": "La decisió es va prendre per mitjans automatitzats: %{answer}",
+      "redressHeading": "Com impugnar aquesta decisió",
+      "redressInternal": "Presenta una reclamació, gratuïta, en un termini de %{months} mesos, amb el formulari d'aquesta pàgina o per correu electrònic a %{email}.",
+      "redressOutOfCourt": "Acudeix a un òrgan de resolució extrajudicial de litigis certificat d'acord amb l'article 21 del Reglament de serveis digitals.",
+      "redressCourt": "Acudeix als tribunals.",
+      "decision": {
+        "removed": "Es va retirar el contingut.",
+        "restricted": "Es va restringir el contingut i ja no està disponible per als compradors.",
+        "changesRequested": "Es va demanar al venedor que canviés el contingut.",
+        "noAction": "No es va prendre cap mesura."
+      },
+      "ground": {
+        "illegalContent": "El contingut és il·legal.",
+        "terms": "El contingut és incompatible amb els termes i condicions."
+      }
+    },
+    "common": {
+      "yes": "Sí",
+      "no": "No"
+    },
+    "complaint": {
+      "heading": "Impugnar aquesta decisió",
+      "intro": "Explica'ns per què no hi estàs d'acord. Revisem cada reclamació amb diligència i és gratuït.",
+      "explanation": "Per què no hi estàs d'acord?",
+      "emailHelp": "Fes servir el correu electrònic que vas donar a la teva notificació.",
+      "send": "Enviar reclamació",
+      "sent": "Reclamació rebuda. Referència %{reference}.",
+      "error": {
+        "forbidden": "Aquesta decisió no anava adreçada a tu. Inicia la sessió amb el compte al qual es va enviar o fes servir el correu electrònic de la teva notificació.",
+        "windowClosed": "Ha passat el termini per reclamar aquesta decisió. Escriu a %{email}.",
+        "notFound": "No hem trobat aquesta exposició de motius.",
+        "invalid": "Revisa la teva explicació i el teu correu electrònic i torna-ho a provar.",
+        "generic": "No hem pogut enviar la teva reclamació. Torna-ho a provar."
+      }
+    },
+    "statements": {
+      "documentTitle": "Exposicions de motius | Mercaria",
+      "heading": "Exposicions de motius",
+      "intro": "Cada vegada que Mercaria retira o restringeix el teu contingut o el teu compte, reps aquí una exposició de motius.",
+      "empty": "No tens exposicions de motius.",
+      "signIn": "Inicia la sessió per veure les exposicions de motius sobre els teus anuncis.",
+      "loadFailed": "No hem pogut carregar les teves exposicions de motius. Torna-ho a provar.",
+      "about": "Sobre %{type}",
+      "challenge": "Impugnar aquesta decisió",
+      "link": "Exposicions de motius"
+    },
+    "subjectType": {
+      "listing": "un anunci",
+      "review": "una ressenya",
+      "seller": "el teu compte de venedor",
+      "store": "la teva botiga"
+    }
   }
 }

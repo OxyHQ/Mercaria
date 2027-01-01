@@ -8,9 +8,10 @@ import {
   type AbuseReportCategory,
   type AbuseReportedType,
 } from '@mercaria/shared-types';
-import { Dialog, type DialogControlProps } from '@oxy.so/bloom/dialog';
+import { Dialog, useDialogControl, type DialogControlProps } from '@oxy.so/bloom/dialog';
 import { Text } from '@mercaria/ui';
 import { Textarea } from '@oxy.so/bloom/textarea';
+import { NoticeDialog } from '@/components/reports/NoticeDialog';
 import { submitAbuseReport } from '@/lib/api/reports';
 import { useTranslation } from '@/lib/i18n';
 
@@ -65,6 +66,8 @@ export function AbuseReportDialog({
   const { isAuthenticated, openAccountDialog } = useOxy();
   const [selected, setSelected] = useState<AbuseReportCategory[]>([]);
   const [details, setDetails] = useState('');
+  // The account-less legal notice (DSA Art. 16) is the other door onto the same subject.
+  const noticeControl = useDialogControl();
 
   const submit = useMutation({
     mutationFn: () =>
@@ -92,69 +95,85 @@ export function AbuseReportDialog({
     );
   };
 
-  return (
-    <Dialog
-      control={control}
-      title={t('sellers.report.title', { name: displayName })}
-      description={t('sellers.report.description')}
-      actions={
-        isAuthenticated
-          ? [
-              {
-                label: submit.isPending ? t('sellers.report.sending') : t('sellers.report.send'),
-                disabled: selected.length === 0 || submit.isPending,
-                // Stays open while the report is in flight; `onSuccess` closes it,
-                // and a failure leaves the reader's choices where they were.
-                shouldCloseOnPress: false,
-                onPress: () => submit.mutate(),
-              },
-            ]
-          : [
-              // A report is attributed to its reporter server-side, so there is
-              // nothing to send without a session — and the honest affordance is
-              // the one that gets them one rather than a form that would 401 on
-              // submit.
-              {
-                label: t('sellers.report.signIn'),
-                onPress: () => openAccountDialog(),
-              },
-            ]
-      }
-    >
-      {isAuthenticated ? (
-        <View className="gap-4 pb-4">
-          <View className="flex-row flex-wrap gap-2">
-            {ABUSE_REPORT_CATEGORIES.map((category) => {
-              const active = selected.includes(category);
-              return (
-                <Pressable
-                  key={category}
-                  accessibilityRole="checkbox"
-                  accessibilityState={{ checked: active }}
-                  accessibilityLabel={t(CATEGORY_LABEL_KEYS[category])}
-                  onPress={() => toggle(category)}
-                  className={`rounded-full border px-4 py-2 ${
-                    active ? 'border-foreground bg-muted' : 'border-border'
-                  }`}
-                >
-                  <Text className="text-sm text-foreground">
-                    {t(CATEGORY_LABEL_KEYS[category])}
-                  </Text>
-                </Pressable>
-              );
-            })}
-          </View>
+  const noticeAction = {
+    label: t('notices.action.reportIllegal'),
+    onPress: () => noticeControl.open(),
+  };
 
-          <Textarea
-            value={details}
-            onValueChange={setDetails}
-            maxLength={MAX_DETAILS}
-            placeholder={t('sellers.report.detailsPlaceholder')}
-            rows={4}
-            autoResize
-          />
-        </View>
-      ) : null}
-    </Dialog>
+  return (
+    <>
+      <Dialog
+        control={control}
+        title={t('sellers.report.title', { name: displayName })}
+        description={t('sellers.report.description')}
+        actions={
+          isAuthenticated
+            ? [
+                {
+                  label: submit.isPending ? t('sellers.report.sending') : t('sellers.report.send'),
+                  disabled: selected.length === 0 || submit.isPending,
+                  // Stays open while the report is in flight; `onSuccess` closes it,
+                  // and a failure leaves the reader's choices where they were.
+                  shouldCloseOnPress: false,
+                  onPress: () => submit.mutate(),
+                },
+                noticeAction,
+              ]
+            : [
+                // A report is attributed to its reporter server-side, so there is
+                // nothing to send without a session — and the honest affordance is
+                // the one that gets them one rather than a form that would 401 on
+                // submit.
+                {
+                  label: t('sellers.report.signIn'),
+                  onPress: () => openAccountDialog(),
+                },
+                // Nobody needs an account to tell us something is illegal.
+                noticeAction,
+              ]
+        }
+      >
+        {isAuthenticated ? (
+          <View className="gap-4 pb-4">
+            <View className="flex-row flex-wrap gap-2">
+              {ABUSE_REPORT_CATEGORIES.map((category) => {
+                const active = selected.includes(category);
+                return (
+                  <Pressable
+                    key={category}
+                    accessibilityRole="checkbox"
+                    accessibilityState={{ checked: active }}
+                    accessibilityLabel={t(CATEGORY_LABEL_KEYS[category])}
+                    onPress={() => toggle(category)}
+                    className={`rounded-full border px-4 py-2 ${
+                      active ? 'border-foreground bg-muted' : 'border-border'
+                    }`}
+                  >
+                    <Text className="text-sm text-foreground">
+                      {t(CATEGORY_LABEL_KEYS[category])}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+
+            <Textarea
+              value={details}
+              onValueChange={setDetails}
+              maxLength={MAX_DETAILS}
+              placeholder={t('sellers.report.detailsPlaceholder')}
+              rows={4}
+              autoResize
+            />
+          </View>
+        ) : null}
+      </Dialog>
+      <NoticeDialog
+        subjectType={reportedType}
+        subjectId={reportedId}
+        displayName={displayName}
+        control={noticeControl}
+      />
+    </>
   );
 }

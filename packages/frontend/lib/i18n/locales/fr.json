@@ -2283,5 +2283,124 @@
     "trackedNote": "%{count} observations depuis le %{since}",
     "categoriesTitle": "Parcourir par catégorie",
     "loadError": "Le suivi des prix n'a pas pu être chargé."
+  },
+  "notices": {
+    "action": {
+      "reportIllegal": "Signaler un contenu illicite",
+      "send": "Envoyer le signalement",
+      "sending": "Envoi…",
+      "close": "Fermer"
+    },
+    "dialog": {
+      "title": "Envoyer un signalement concernant %{name}",
+      "description": "Utilisez ce formulaire pour nous signaler un contenu que vous estimez illicite ou contraire aux règles de Mercaria. Aucun compte n'est nécessaire."
+    },
+    "reason": {
+      "label": "Quel est le problème ?",
+      "illegal": "Ce contenu est illicite",
+      "rules": "Ce contenu est contraire aux règles de Mercaria"
+    },
+    "field": {
+      "explanation": "Pourquoi pensez-vous cela ?",
+      "explanationHelp": "Expliquez clairement ce qui ne va pas et pourquoi, afin que nous puissions l'examiner.",
+      "url": "Adresse exacte (URL) du contenu",
+      "name": "Votre nom",
+      "email": "Votre adresse e-mail"
+    },
+    "csam": {
+      "label": "Il s'agit de contenus relatifs à l'exploitation sexuelle d'enfants",
+      "note": "Pour les signalements d'abus sur enfants, votre nom et votre adresse e-mail sont facultatifs."
+    },
+    "goodFaith": "Je confirme, de bonne foi, que les informations de ce signalement sont exactes et complètes.",
+    "error": {
+      "explanation": "Expliquez ce qui ne va pas (5 000 caractères au maximum).",
+      "exactUrl": "Saisissez l'adresse complète du contenu, en commençant par https://.",
+      "reporterName": "Saisissez votre nom.",
+      "reporterEmail": "Saisissez une adresse e-mail valide.",
+      "goodFaith": "Confirmez la déclaration pour envoyer le signalement.",
+      "generic": "Nous n'avons pas pu envoyer votre signalement. Veuillez réessayer."
+    },
+    "receipt": {
+      "title": "Nous avons bien reçu votre signalement",
+      "referenceLabel": "Votre référence",
+      "copy": "Copier la référence",
+      "copied": "Référence copiée",
+      "followUp": "Nous n'envoyons pas d'e-mail. Conservez cette référence : vous pouvez suivre l'issue de votre signalement à tout moment.",
+      "follow": "Suivre votre signalement"
+    },
+    "status": {
+      "documentTitle": "Votre signalement | Mercaria",
+      "heading": "Votre signalement",
+      "reference": "Référence %{reference}",
+      "received": "Reçu le %{date}",
+      "decidedOn": "Décision rendue le %{date}",
+      "notFound": "Nous n'avons trouvé aucun signalement avec cette référence. Vérifiez-la et réessayez.",
+      "loadFailed": "Nous n'avons pas pu charger votre signalement. Veuillez réessayer.",
+      "state": {
+        "received": "Reçu. Nous n'avons pas encore commencé son examen.",
+        "underReview": "Nous examinons votre signalement.",
+        "decided": "Nous avons pris une décision."
+      }
+    },
+    "statement": {
+      "heading": "Exposé des motifs",
+      "reference": "Référence de l'exposé %{reference}",
+      "issued": "Émis le %{date}",
+      "decisionLabel": "Décision",
+      "factsLabel": "Faits et circonstances",
+      "groundLabel": "Fondement de la décision",
+      "automatedDetection": "Des moyens automatisés ont servi à détecter le contenu : %{answer}",
+      "automatedDecision": "La décision a été prise par des moyens automatisés : %{answer}",
+      "redressHeading": "Comment contester cette décision",
+      "redressInternal": "Déposez une plainte, gratuitement, dans un délai de %{months} mois, avec le formulaire de cette page ou par e-mail à %{email}.",
+      "redressOutOfCourt": "Faites appel à un organe certifié de règlement extrajudiciaire des litiges, conformément à l'article 21 du règlement sur les services numériques.",
+      "redressCourt": "Saisissez un tribunal.",
+      "decision": {
+        "removed": "Le contenu a été retiré.",
+        "restricted": "Le contenu a été restreint et n'est plus disponible pour les acheteurs.",
+        "changesRequested": "Le vendeur a été invité à modifier le contenu.",
+        "noAction": "Aucune mesure n'a été prise."
+      },
+      "ground": {
+        "illegalContent": "Le contenu est illicite.",
+        "terms": "Le contenu est incompatible avec les conditions générales."
+      }
+    },
+    "common": {
+      "yes": "Oui",
+      "no": "Non"
+    },
+    "complaint": {
+      "heading": "Contester cette décision",
+      "intro": "Dites-nous pourquoi vous n’êtes pas d’accord. Nous examinons chaque plainte avec diligence, et c’est gratuit.",
+      "explanation": "Pourquoi n'êtes-vous pas d'accord ?",
+      "emailHelp": "Utilisez l'adresse e-mail indiquée dans votre signalement.",
+      "send": "Envoyer la plainte",
+      "sent": "Plainte reçue. Référence %{reference}.",
+      "error": {
+        "forbidden": "Cette décision ne vous était pas adressée. Connectez-vous avec le compte auquel elle a été envoyée ou utilisez l'adresse e-mail de votre signalement.",
+        "windowClosed": "Le délai pour contester cette décision est écoulé. Écrivez à %{email}.",
+        "notFound": "Nous n'avons pas trouvé cet exposé des motifs.",
+        "invalid": "Vérifiez votre explication et votre adresse e-mail, puis réessayez.",
+        "generic": "Nous n'avons pas pu envoyer votre plainte. Veuillez réessayer."
+      }
+    },
+    "statements": {
+      "documentTitle": "Exposés des motifs | Mercaria",
+      "heading": "Exposés des motifs",
+      "intro": "Chaque fois que Mercaria retire ou restreint votre contenu ou votre compte, vous recevez ici un exposé des motifs.",
+      "empty": "Vous n'avez aucun exposé des motifs.",
+      "signIn": "Connectez-vous pour voir les exposés des motifs concernant vos annonces.",
+      "loadFailed": "Nous n'avons pas pu charger vos exposés des motifs. Veuillez réessayer.",
+      "about": "À propos de %{type}",
+      "challenge": "Contester cette décision",
+      "link": "Exposés des motifs"
+    },
+    "subjectType": {
+      "listing": "une annonce",
+      "review": "un avis",
+      "seller": "votre compte vendeur",
+      "store": "votre boutique"
+    }
   }
 }

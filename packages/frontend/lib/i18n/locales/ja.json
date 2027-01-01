@@ -2265,5 +2265,124 @@
     "trackedNote": "%{since} 以降 %{count} 件の観測",
     "categoriesTitle": "カテゴリから探す",
     "loadError": "価格トラッカーを読み込めませんでした。"
+  },
+  "notices": {
+    "action": {
+      "reportIllegal": "違法なコンテンツを報告",
+      "send": "通知を送信",
+      "sending": "送信中…",
+      "close": "閉じる"
+    },
+    "dialog": {
+      "title": "%{name} についての通知を送る",
+      "description": "違法である、または Mercaria のルールに反すると思われるコンテンツをお知らせください。アカウントは不要です。"
+    },
+    "reason": {
+      "label": "問題は何ですか？",
+      "illegal": "このコンテンツは違法です",
+      "rules": "このコンテンツは Mercaria のルールに反しています"
+    },
+    "field": {
+      "explanation": "そう考える理由は何ですか？",
+      "explanationHelp": "何が問題で、なぜそうなのかを、私たちが判断できるよう明確に説明してください。",
+      "url": "コンテンツの正確なアドレス (URL)",
+      "name": "お名前",
+      "email": "メールアドレス"
+    },
+    "csam": {
+      "label": "これは児童性的虐待に関する素材です",
+      "note": "児童虐待の報告では、お名前とメールアドレスは任意です。"
+    },
+    "goodFaith": "この通知の内容が正確かつ完全であることを、誠実に確認します。",
+    "error": {
+      "explanation": "何が問題かを説明してください（5,000 文字まで）。",
+      "exactUrl": "https:// で始まる、コンテンツの完全なアドレスを入力してください。",
+      "reporterName": "お名前を入力してください。",
+      "reporterEmail": "有効なメールアドレスを入力してください。",
+      "goodFaith": "通知を送信するには、宣言に同意してください。",
+      "generic": "通知を送信できませんでした。もう一度お試しください。"
+    },
+    "receipt": {
+      "title": "通知を受け付けました",
+      "referenceLabel": "参照番号",
+      "copy": "参照番号をコピー",
+      "copied": "参照番号をコピーしました",
+      "followUp": "メールは送信しません。この参照番号を保管してください。通知の結果はいつでも確認できます。",
+      "follow": "通知の状況を確認"
+    },
+    "status": {
+      "documentTitle": "通知の状況 | Mercaria",
+      "heading": "通知の状況",
+      "reference": "参照番号 %{reference}",
+      "received": "%{date} に受付",
+      "decidedOn": "%{date} に決定",
+      "notFound": "この参照番号の通知は見つかりませんでした。番号を確認してもう一度お試しください。",
+      "loadFailed": "通知を読み込めませんでした。もう一度お試しください。",
+      "state": {
+        "received": "受付済みです。まだ審査を始めていません。",
+        "underReview": "通知を審査しています。",
+        "decided": "決定しました。"
+      }
+    },
+    "statement": {
+      "heading": "理由の説明",
+      "reference": "説明の参照番号 %{reference}",
+      "issued": "%{date} に発行",
+      "decisionLabel": "決定",
+      "factsLabel": "事実と状況",
+      "groundLabel": "決定の根拠",
+      "automatedDetection": "コンテンツの検出に自動化された手段を使用しました：%{answer}",
+      "automatedDecision": "決定は自動化された手段で行われました：%{answer}",
+      "redressHeading": "この決定に異議を申し立てる方法",
+      "redressInternal": "%{months} か月以内に、無料で、このページのフォームまたは %{email} へのメールで苦情を申し立てられます。",
+      "redressOutOfCourt": "デジタルサービス法第 21 条に基づく、認証された裁判外紛争解決機関を利用できます。",
+      "redressCourt": "裁判所に訴えることもできます。",
+      "decision": {
+        "removed": "コンテンツは削除されました。",
+        "restricted": "コンテンツは制限され、購入者は利用できなくなりました。",
+        "changesRequested": "出品者にコンテンツの変更を求めました。",
+        "noAction": "措置は取られませんでした。"
+      },
+      "ground": {
+        "illegalContent": "コンテンツは違法です。",
+        "terms": "コンテンツは利用規約に適合していません。"
+      }
+    },
+    "common": {
+      "yes": "はい",
+      "no": "いいえ"
+    },
+    "complaint": {
+      "heading": "この決定に異議を申し立てる",
+      "intro": "同意できない理由をお知らせください。すべての苦情を丁寧に審査します。無料です。",
+      "explanation": "同意できない理由は何ですか？",
+      "emailHelp": "通知でお伝えいただいたメールアドレスを使用してください。",
+      "send": "苦情を送信",
+      "sent": "苦情を受け付けました。参照番号 %{reference}。",
+      "error": {
+        "forbidden": "この決定はあなた宛てではありませんでした。送付先のアカウントでサインインするか、通知で使用したメールアドレスを入力してください。",
+        "windowClosed": "この決定に対して苦情を申し立てられる期間は過ぎました。%{email} までご連絡ください。",
+        "notFound": "この理由の説明は見つかりませんでした。",
+        "invalid": "説明とメールアドレスを確認して、もう一度お試しください。",
+        "generic": "苦情を送信できませんでした。もう一度お試しください。"
+      }
+    },
+    "statements": {
+      "documentTitle": "理由の説明 | Mercaria",
+      "heading": "理由の説明",
+      "intro": "Mercaria があなたのコンテンツやアカウントを削除または制限するたびに、ここに理由の説明が届きます。",
+      "empty": "理由の説明はありません。",
+      "signIn": "出品に関する理由の説明を見るにはサインインしてください。",
+      "loadFailed": "理由の説明を読み込めませんでした。もう一度お試しください。",
+      "about": "対象：%{type}",
+      "challenge": "この決定に異議を申し立てる",
+      "link": "理由の説明"
+    },
+    "subjectType": {
+      "listing": "出品",
+      "review": "レビュー",
+      "seller": "あなたの出品者アカウント",
+      "store": "あなたのストア"
+    }
   }
 }
