@@ -9,6 +9,12 @@ export interface SellerTermsAcceptanceProps {
   /** Whether the seller has ticked the box on THIS screen. Never pre-ticked. */
   accepted: boolean;
   onAcceptedChange: (accepted: boolean) => void;
+  /**
+   * The seller already has a card account — they are being asked AGAIN, because the
+   * terms changed or were never recorded (every seller who sold before ADR 0022).
+   * Their card payments are paused until they accept, and the component says so.
+   */
+  reaccepting?: boolean;
 }
 
 /**
@@ -26,6 +32,7 @@ export function SellerTermsAcceptance({
   terms,
   accepted,
   onAcceptedChange,
+  reaccepting = false,
 }: SellerTermsAcceptanceProps) {
   const t = useSharedUiTranslation();
   if (terms.accepted) return null;
@@ -50,6 +57,9 @@ export function SellerTermsAcceptance({
 
   return (
     <View className="mt-4 gap-2">
+      {reaccepting ? (
+        <Text className="text-xs text-muted-foreground">{t('ui.sellerTerms.reaccept')}</Text>
+      ) : null}
       <Checkbox
         checked={accepted}
         tone="neutral"

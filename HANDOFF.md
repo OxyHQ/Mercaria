@@ -1706,21 +1706,22 @@ Still open, deliberately:
 - **M8-06/07/08/10** are owner decisions (hash-key versioning, PII key rotation,
   suppression hash surviving erasure, `purchase_orders.destination_*`).
 
-## ADR 0022 — card sales are direct charges (open, not deployable)
+## ADR 0022 — card sales are direct charges
 
-Built: `peable_direct`, a payment and Peable session per seller, no ledger and no
-transfer on it, Mercaria's own `application_fee_amount` from the fee snapshot,
-`refund_application_fee` on refunds, refunds and disputes on the seller's own charge,
-`card_direct` fee outcomes, the seller's `tos_acceptance` and a terms-gated readiness,
-the storefront's one-sheet-after-another payment, SDK 8.2.0, the copy in all twelve
-locales. Owed before it may deploy (ADR 0022 D7):
+Built and merged: `peable_direct`, a payment and Peable session per seller, no ledger and
+no transfer on it, Peable's own 2% of the charge (Mercaria states no fee;
+`applicationFeeMinor` stays in the adapter for another rate), `refund_application_fee` on
+refunds, refunds and disputes on the seller's own charge, `card_direct` fee outcomes, the
+seller's `tos_acceptance` with a terms-gated readiness and a migration that re-asks every
+existing seller, the storefront's one-sheet-after-another payment, SDK 8.2.0, the copy in
+all twelve locales. Still owed (operators):
 
-- the owners' sign-off on the commission, then activation of the DRAFT v2 schedules
-  (2.1%, no fixed part) and every store's and private seller's acceptance of them;
-- every seller who will be charged accepts the payment terms (existing sellers are
-  unready until they do) and has an account the gateway accepts for a direct charge;
-- verify in test mode that a direct-charge account becomes `ready` under
-  `isPaymentReady`, which still requires the transfers capability;
+- **Activate the v2 fee schedules** (200 bps): dispatch `publish-fee-schedules.yml` with
+  `--activate` once every payment-ready store and private seller has accepted v2;
+- sellers re-accept the payment terms (card payments are paused per seller until they do);
+- verify in test mode that a direct-charge account reaches `ready` (`isPaymentReady` still
+  requires the transfers capability) and that Peable accepts the seller for direct charges;
 - the direct-charge event types on Peable's Connect endpoint;
-- a supervised (child) cart of several sellers is refused; a guardian approval per
-  seller is the product question behind lifting it.
+- `/terms/buyers` and `/terms/sellers` stay offline until direct charges are verified live;
+- a supervised (child) cart of several sellers is refused; a guardian approval per seller is
+  the product question behind lifting it.

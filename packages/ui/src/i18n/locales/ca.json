@@ -1078,6 +1078,7 @@
     },
     "sellerTerms": {
       "accept": "Accepto les Condicions del servei d'Oxy (secció 24), la Política de privadesa d'Oxy i l'acord de compte connectat del proveïdor de pagaments.",
+      "reaccept": "Els pagaments amb targeta del teu compte estan en pausa fins que acceptis les condicions de pagament vigents.",
       "merchantTerms": "Condicions del servei d'Oxy",
       "privacyNotice": "Política de privadesa d'Oxy",
       "connectedAccountAgreement": "Acord de compte connectat"

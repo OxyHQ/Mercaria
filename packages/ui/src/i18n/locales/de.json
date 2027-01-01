@@ -1071,6 +1071,7 @@
     },
     "sellerTerms": {
       "accept": "Ich akzeptiere die Oxy-Nutzungsbedingungen (Abschnitt 24), die Oxy-Datenschutzerklärung und die Vereinbarung für verbundene Konten des Zahlungsanbieters.",
+      "reaccept": "Kartenzahlungen für dein Konto sind pausiert, bis du die aktuellen Zahlungsbedingungen akzeptierst.",
       "merchantTerms": "Oxy-Nutzungsbedingungen",
       "privacyNotice": "Oxy-Datenschutzerklärung",
       "connectedAccountAgreement": "Vereinbarung für verbundene Konten"

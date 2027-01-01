@@ -278,11 +278,6 @@ describe('the handoff (ADR 0006 G14)', () => {
 });
 
 describe('the application fee on a direct charge (ADR 0022 D5)', () => {
-  const snapshot = (feeAmount: number, feeCurrency = 'EUR') => ({
-    result: 'calculated',
-    feeAmount,
-    feeCurrency,
-  });
   const feeOfCall = (index: number): unknown => {
     const request = (openCheckoutSession.mock.calls[index]?.[0] ?? {}) as {
       applicationFeeMinor?: number;
@@ -290,29 +285,18 @@ describe('the application fee on a direct charge (ADR 0022 D5)', () => {
     return request.applicationFeeMinor;
   };
 
-  it('passes the order’s snapshot fee as the session’s application fee, per seller', async () => {
+  it('states none: Peable applies its own 2% of the charge, whatever a schedule snapshot says', async () => {
     guestCheckoutId.mockResolvedValue(undefined);
-    feeSnapshots.mockResolvedValue(new Map([[ORDER_A, snapshot(84)]]));
-
-    await service.openCheckoutPayment({ rail: 'card', checkoutGroupId: GROUP, orders: orders() });
-
-    // Seller A's 4,000 carries its 84; seller B has no snapshot and so no fee.
-    expect(feeOfCall(0)).toBe(84);
-    expect(feeOfCall(1)).toBeUndefined();
-  });
-
-  it('never asks for more than the charge, and ignores a fee in another currency', async () => {
-    guestCheckoutId.mockResolvedValue(undefined);
+    // Even an order carrying a fee snapshot (v1's 5% + $0.30 until v2 is active)
+    // must never be passed on top of the provider's fee.
     feeSnapshots.mockResolvedValue(
-      new Map([
-        [ORDER_A, snapshot(9_999)],
-        [ORDER_B, snapshot(30, 'USD')],
-      ]),
+      new Map([[ORDER_A, { result: 'calculated', feeAmount: 530, feeCurrency: 'EUR' }]]),
     );
 
     await service.openCheckoutPayment({ rail: 'card', checkoutGroupId: GROUP, orders: orders() });
 
-    expect(feeOfCall(0)).toBe(4_000);
+    expect(openCheckoutSession).toHaveBeenCalledTimes(2);
+    expect(feeOfCall(0)).toBeUndefined();
     expect(feeOfCall(1)).toBeUndefined();
   });
 });

@@ -1071,6 +1071,7 @@
     },
     "sellerTerms": {
       "accept": "I accept the Oxy Terms of Service (section 24), the Oxy Privacy Policy and the payment provider's connected account agreement.",
+      "reaccept": "Card payments for your account are paused until you accept the current payment terms.",
       "merchantTerms": "Oxy Terms of Service",
       "privacyNotice": "Oxy Privacy Policy",
       "connectedAccountAgreement": "Connected account agreement"

@@ -118,22 +118,24 @@ describe('the published marketplace commission (ADR 0018)', () => {
   });
 
   /**
-   * ADR 0022's DRAFT terms for a direct charge: break-even against v1. The seller
-   * now pays the processor's fee itself (modelled at ADR 0018's 2.9% + $0.30), so
-   * Mercaria's fee must be v1's less that fee for both sides to stay where they
-   * were — 2.1% and no fixed part.
+   * ADR 0022's terms for a direct charge: Peable's own 2%, no fixed part, chosen by
+   * the owners on 2027-01-01. The BREAK-EVEN against v1 would have been 2.1% — the
+   * seller pays the processor's fee itself now (modelled at ADR 0018's 2.9% + $0.30),
+   * so v1's fee less that is 2.1% + $0 — and the test pins the decision as exactly
+   * that distance from it: Oxy ~0.1 point worse off, the seller ~0.1 better.
    */
-  it('drafts the direct-charge terms at the break-even rate: v1 less the processor fee', () => {
+  it('publishes the direct-charge terms at the owners’ 2%, a tenth of a point under the break-even', () => {
     const drafts = FEE_SCHEDULE_CATALOG.filter((entry) => entry.version === 2);
     expect(drafts.map((entry) => entry.scheduleKey).sort()).toEqual([
       'marketplace-card',
       'marketplace-card-individual',
     ]);
     for (const draft of drafts) {
-      expect(draft.percentageBps).toBe(210);
+      expect(draft.percentageBps).toBe(200);
       expect(draft.fixedFee).toBeUndefined();
       expect(draft.eligibleCurrency).toBe('USD');
       expect(draft.merchantSummary).toMatch(/charged directly on your own payment account/);
+      expect(draft.merchantSummary).toMatch(/2% application fee on each card charge/);
       expect(draft.merchantSummary).not.toMatch(/processing is included/i);
       expect(draft.merchantSummary).not.toMatch(/stripe/i);
       const v1 = FEE_SCHEDULE_CATALOG.find(
@@ -155,12 +157,10 @@ describe('the published marketplace commission (ADR 0018)', () => {
       list.find((schedule) => schedule.eligibleSellerType === 'store');
     for (const subtotal of [2_000, 10_000, 50_000]) {
       const processor = Math.round(subtotal * 0.029) + 30;
-      const seller = (mercaria: number) => mercaria + processor;
-      // The seller's all-in cost is the same to within a unit of rounding, and so
-      // is Mercaria's net (its fee, before the processor's fee moved to the seller).
-      expect(Math.abs(seller(on(pick(v2), subtotal)) - on(pick(v1), subtotal))).toBeLessThanOrEqual(
-        1,
-      );
+      // What the seller pays all-in under v2, against v1's fee: cheaper by 0.1% of
+      // the subtotal (to within a unit of rounding).
+      const sellerSaves = on(pick(v1), subtotal) - (on(pick(v2), subtotal) + processor);
+      expect(Math.abs(sellerSaves - subtotal * 0.001)).toBeLessThanOrEqual(1);
     }
   });
 });

@@ -91,30 +91,34 @@ never computed by Mercaria. The seller's order screen shows it as "Peable
 application fee", says the payment provider bills its own processing fee to the
 seller, and shows no "you receive" figure (only the seller's own payments know it).
 
-### D5. Mercaria states its own fee on a direct charge, and takes it back on a refund
+### D5. The rate is Peable's own 2% of the charge; Mercaria states no fee of its own
 
-With `@peable.to/sdk` 8.2.0 an Oxy first-party platform passes the application fee
-itself: `payment_intent_data.application_fee_amount`, an integer string in the
-session's currency, never above the session total. Mercaria passes **the order's fee
-snapshot** — the one definition of its commission (ADR 0001, ADR 0018) — summed over
-the seller's orders and capped at the charge, and passes nothing when the snapshot is
-zero, absent or in another currency (`directChargeFee`). It is read from the
-immutable snapshot, never the outcome, so a converging replay sends the byte-identical
-request its idempotency key promises. Peable's own 2% applies only when none is sent.
-The fee outcome (`card_direct`, D4) still records what the gateway reports it took.
+**Decided 2027-01-01 by the owners (Nate): 2% of the charge, no fixed part** — the rate
+Peable applies on a direct charge when the platform states none. Mercaria therefore
+sends **no** `application_fee_amount`, and the fee is 2% of the WHOLE charge (delivery and
+tax included), computed by Peable. The fee outcome (`card_direct`, D4) records what the
+gateway says it took.
 
-A refund of a direct charge sends `refund_application_fee: true`, so the fee on the
-refunded amount is returned in proportion and ADR 0018 D1's `proportional` policy holds.
+The provider adapter still carries the capability `@peable.to/sdk` 8.2.0 added — an Oxy
+first-party platform may pass `payment_intent_data.application_fee_amount`, an integer
+string never above the session total (`OpenCheckoutSessionRequest.applicationFeeMinor`,
+wire-tested) — for the day a different rate is chosen. Nothing in checkout computes one: a
+fee read from a schedule snapshot would have been v1's 5% + $0.30 until v2 is active, on
+top of the provider's own fee, and a v2 snapshot is a percentage of the item subtotal, not
+of the charge. A direct refund sends `refund_application_fee: true`, so the application fee
+on the refunded amount comes back in proportion (ADR 0018 D1's `proportional` policy).
 
-**The rate is the owners' decision.** The schedule in force is `marketplace-card` v1
-(5% + $0.30, "processing included"), whose snapshot is what would be passed — which on
-a direct charge would have the seller pay that AND the provider's processing fee, about
-2.9% + $0.30 more. The catalogue therefore carries a **draft** v2 at **2.1%, no fixed
-part**: v1 less the processor's fee, the rate at which the seller's all-in cost and
-Mercaria's net do not move (`docs/payments.md` §"Pricing on direct charges"). It is
-drafted, not activated: activation is an operator act, supersedes v1, and needs every
-store and private seller to accept it first. Until it is activated, v1's snapshot is
-what a direct charge would pass, so **v2 must be activated BEFORE this deploys**.
+**What it costs, against the break-even.** The seller now also pays the processor's fee
+itself (modelled at ADR 0018's 2.9% + $0.30). The break-even against v1 would have been
+2.1% with no fixed part, at which neither side moves; at 2% the seller is about 0.1 point
+better off and Oxy about 0.1 point worse off (`docs/payments.md` §"Pricing on direct
+charges").
+
+The catalogue carries `marketplace-card` and `marketplace-card-individual` **v2 at
+200 bps, no fixed part**: the terms a seller accepts, describing the fee Peable takes. It
+does not set it. **Activating v2 is an operator dispatch** (`publish-fee-schedules.yml`,
+`--activate`), not a migration or a deploy: it supersedes v1, and the script refuses while
+any payment-ready store or private seller has not accepted v2.
 
 ### D6. Seller acceptance of the payment terms
 
@@ -130,10 +134,25 @@ current version**, so a version bump makes every card seller unready until they 
 again, and checkout refuses them before stock is reserved. The storefront and dashboard
 show the box through one shared component (`SellerTermsAcceptance`).
 
+**Existing sellers are re-asked by the migration.** No account has a recorded acceptance
+when this ships, and a stored `ready` is a verdict checkout trusts until the next read of
+the account, so migration 0202 sets every `ready` card seller with no recorded acceptance
+to `action_required` (`activated_at` untouched). A seller who accepts, or whose account the
+gateway already holds an acceptance for, becomes `ready` again on the next read. Until
+then checkout refuses them before stock is reserved (`seller_not_payment_ready`, "cannot be
+paid yet", nothing charged), and their settings screen shows the terms box with a notice
+that card payments are paused (`ui.sellerTerms.reaccept`, all twelve locales). Whether a
+seller's account is one the gateway accepts for a direct charge cannot be read from the
+published account (no field says so): the gateway's `account_not_ready` is the answer, and
+checkout turns it into the same message.
+
 ### D7. Release conditions (why this is not live)
 
-1. **The commission decision** (D5): the owners sign off 2.1% (or another rate), and v2
-   is activated — after every store and private seller has accepted it — before deploy.
+1. **Activate v2** (D5): an operator dispatch of `publish-fee-schedules.yml` with
+   `--activate`, after every payment-ready store and private seller has accepted v2 (the
+   script refuses otherwise). Until it is active, sellers' accepted fee terms are still
+   v1's "processing included" while direct charges take Peable's 2% — a disclosure gap
+   that activation closes. The charge itself is correct either way: no fee is stated.
 2. **Every seller who will be charged directly** has accepted the current terms (D6) and
    has an account the gateway accepts for a direct charge. Existing sellers are not
    ready until they do; Peable refuses a session for one that has not

@@ -252,6 +252,7 @@ function PaymentsPanel({
             terms={settings.terms}
             accepted={acceptedTerms}
             onAcceptedChange={setAcceptedTerms}
+            reaccepting={!needsCountry}
           />
         ) : null}
 

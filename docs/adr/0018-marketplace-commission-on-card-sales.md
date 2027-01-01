@@ -4,12 +4,11 @@
 > figures and the reasoning below describe the PLATFORM charge (ADR 0001 D3), which
 > is what every `peable` payment opened before ADR 0022 was. For a direct charge on
 > the seller's own account the provider bills its processing fee to the **seller**,
-> so "processing included" is no longer true of a new card sale. Mercaria now states
-> its own fee on the charge (`application_fee_amount`, ADR 0022 D5) from the order's
-> fee snapshot, and returns it in proportion on a refund. The seller terms
-> (`marketplace-card` v1, 5% + $0.30) would therefore make the seller pay that AND the
-> provider's fee, so a draft v2 at 2.1% with no fixed part — the break-even — is in the
-> catalogue, and must be activated, accepted afresh, before direct charges go live. The arithmetic and the decision it needs are in
+> so "processing included" is no longer true of a new card sale, and the fee Oxy takes
+> is Peable's own 2% of the charge, chosen by the owners (ADR 0022 D5) — not this ADR's
+> 5% + $0.30 — and returned in proportion on a refund. The seller terms
+> (`marketplace-card` v1) are therefore replaced by a v2 at 200 bps with no fixed part,
+> which an operator activates once sellers have accepted it. The arithmetic is in
 > [`docs/payments.md`](../payments.md) §"Pricing on direct charges".
 
 - **Status:** Accepted, 2026-11-06. Decided by the owner's delegate under the

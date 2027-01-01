@@ -345,7 +345,6 @@ export async function openCheckoutPayment(input: {
             ...(guestCheckoutId !== undefined ? { guestCheckoutId } : {}),
           }),
           expiresAt: sessionExpiresAt(payment.createdAt),
-          ...(plan.applicationFeeMinor ? { applicationFeeMinor: plan.applicationFeeMinor } : {}),
           // A fiat group priced for FairCoin (the buyer asked for it, ADR 0021 D4:
           // `faircoin_exempt`) is a FairCoin-only session; every other fiat
           // seller's session offers the card AND FairCoin (ADR 0021).
@@ -383,8 +382,6 @@ interface PaymentPlan {
   readonly orders: readonly OrderRecord[];
   readonly amount: Money;
   readonly lines: CheckoutSessionLine[];
-  /** The application fee a direct charge passes to Peable, minor units (ADR 0022 D5); 0 when none. */
-  readonly applicationFeeMinor?: number;
 }
 
 /** The seller key (`store:<id>` / `user:<id>`) an order is sold by. */
@@ -399,6 +396,12 @@ function orderSellerKey(order: OrderRecord): string {
  * several is grouped here, by seller, in the cart's own order. The seller's
  * order is what the payment funds, and its presentment grand total — shipping,
  * tax and discount included — is what the seller is charged.
+ *
+ * The session states NO application fee: the owners chose Peable's own rate, 2% of
+ * the charge, which Peable applies when none is sent (ADR 0022 D5). The provider
+ * adapter still carries one (`applicationFeeMinor`) for the day a different rate is
+ * chosen; nothing here computes it, so a fee schedule's snapshot — v1's 5% + $0.30
+ * before v2 is activated — can never be passed on top of the provider's fee.
  */
 async function directChargePlans(
   orders: readonly OrderRecord[],
@@ -426,31 +429,9 @@ async function directChargePlans(
       orders: sellerOrders,
       amount,
       lines: await checkoutSessionLines(sellerOrders, amount, 'card'),
-      applicationFeeMinor: await directChargeFee(sellerOrders, amount),
     });
   }
   return plans;
-}
-
-/**
- * The application fee Mercaria takes on one seller's direct charge (ADR 0022 D5):
- * what the orders' fee snapshots state — the ONE definition of the commission
- * (ADR 0001, ADR 0018) — and nothing Mercaria recomputes here. A snapshot in
- * another currency than the charge, or none, contributes nothing; the total is
- * capped at the charge, because Peable refuses a fee above it.
- *
- * Read from the snapshot (immutable, written at pricing) and never from the fee
- * outcome, so a converging replay composes the byte-identical request its
- * idempotency key promises.
- */
-async function directChargeFee(orders: readonly OrderRecord[], amount: Money): Promise<number> {
-  const snapshots = await listOrderFeeSnapshots(orders.map((order) => order.id));
-  let fee = 0;
-  for (const order of orders) {
-    const snapshot = snapshots.get(order.id);
-    if (snapshot?.feeCurrency === amount.currency) fee += snapshot.feeAmount ?? 0;
-  }
-  return Math.min(fee, amount.amount);
 }
 
 /**

@@ -1471,33 +1471,32 @@ Worked, for a single item with no delivery or tax:
 | $100.00 | fee $5.30, gets $94.70 | app fee $2.00 + provider $3.20, gets **$94.80** | $2.10 | **$2.00** |
 | $500.00 | fee $25.30, gets $474.70 | app fee $10.00 + provider $14.80, gets **$475.20** | $10.50 | **$10.00** |
 
-So at a 2% application fee (Peable's default, applied when a platform states none) the seller is about 0.1 point better off and Oxy about 0.1 point
-worse off than today, and the seller's all-in cost becomes 4.9% + $0.30 of the
-charge instead of 5% + $0.30 of the item subtotal. The two are equal only if the
-application fee is **2.1% of `g` with no fixed part**: the $0.30 Oxy used to add is
-exactly the processor's own fixed fee, which now lands on the seller. Since
-`@peable.to/sdk` 8.2.0 Mercaria states its fee itself, so that is expressible: the
-catalogue carries a DRAFT `marketplace-card` / `marketplace-card-individual` v2 at
-210 bps and no fixed fee (`services/fees/catalog.ts`), whose snapshot is what
-`openCheckoutPayment` passes as `payment_intent_data.application_fee_amount`
-(`directChargeFee`), and a refund sends `refund_application_fee: true`.
+So at a 2% application fee (Peable's default, applied when a platform states none) the
+seller is about 0.1 point better off and Oxy about 0.1 point worse off than today, and the
+seller's all-in cost becomes 4.9% + $0.30 of the charge instead of 5% + $0.30 of the item
+subtotal. The two would be exactly equal only at an application fee of **2.1% of `g` with
+no fixed part**: the $0.30 Oxy used to add is the processor's own fixed fee, which now
+lands on the seller. That is the break-even the owners were shown; they chose 2%.
 
-What must be decided (owners, before go-live):
+**Decided (Nate, 2027-01-01): 2% of the charge, no fixed part — Peable's own rate.**
+Mercaria states no fee of its own, so Peable applies its 2% of the whole charge
+(`provider.ts` still carries `applicationFeeMinor` for another rate); a refund sends
+`refund_application_fee: true`. Against the break-even that was 2.1%: Oxy about 0.1 point
+worse off, sellers 0.1 better, as in the table above.
 
-1. **The headline rate.** 2.1% (neither side moves; the catalogue's draft), Peable's
-   2% (Oxy −0.1 point, sellers +0.1; send no fee), or another. Either way v1's terms
-   ("processing included") are untrue on the first direct sale, so v2 (or its
-   replacement) is **activated, and accepted by every store and private seller,
-   BEFORE this deploys** — until then a direct charge would pass v1's 5% + $0.30 on
-   top of the provider's fee. The seller's screen then says the provider bills its own
-   fee separately.
-2. **The basis.** The fee is stated on the charge, and the schedule engine's only
-   basis is the discounted item subtotal (ADR 0018 D1), so the amount passed is the
-   snapshot's; delivery and tax are not charged on. The `card_direct` outcome records
-   what the gateway says it took.
-3. **What a seller accepts.** The payment terms (D6) are separate from the fee terms:
-   readiness requires the current terms version, so a version bump from Peable makes
-   every card seller unready until they tick the box again.
+What remains:
+
+1. **Activate v2** (`marketplace-card` and `-individual`, 200 bps, no fixed part): an
+   operator dispatch of `publish-fee-schedules.yml`, which refuses until every
+   payment-ready store and private seller has accepted v2. Until then sellers' accepted
+   fee terms still read v1's "processing included" while direct charges take Peable's 2% —
+   the charge is right, the disclosure lags.
+2. **The basis.** Peable's 2% is of the whole charge; the schedule engine's only basis is
+   the discounted item subtotal (ADR 0018 D1), so a snapshot taken before payment is an
+   estimate and the `card_direct` outcome recorded at payment is the fee that stood.
+3. **What a seller accepts.** The payment terms (ADR 0022 D6) are separate from the fee
+   terms: readiness requires the current terms version, migration 0202 re-asks every
+   existing card seller, and a version bump from Peable does it again.
 
 ---
 

@@ -84,17 +84,18 @@ const CARD_SALES_SUMMARY =
  * The words of the DIRECT-charge card-sales terms (ADR 0022), English only by
  * design. ONE string for a store and a private seller, as above.
  *
- * What it says is what the code does: the seller is charged directly on its own
- * payment account as merchant of record, Mercaria passes its application fee on the
- * charge (ADR 0022 D5), the payment provider bills its own processing fee to the
- * seller separately, and a refund returns the fee on the refunded amount.
+ * What it says is what happens: the seller is charged directly on its own payment
+ * account as merchant of record, Peable takes a 2% application fee on the whole
+ * charge (ADR 0022 D5 — the owners chose Peable's own rate), the payment provider
+ * bills its own processing fee to the seller separately, and a refund returns the
+ * application fee on the refunded amount.
  */
 const DIRECT_CARD_SALES_SUMMARY =
   'Card sales are charged directly on your own payment account, with you as the ' +
-  'merchant of record (Oxy Terms of Service, section 24). Mercaria takes a 2.1% ' +
-  'application fee on each card charge, worked out on item prices after discounts, ' +
-  'and the payment provider bills its card processing fee to your payment account ' +
-  'separately. Mercaria does not hold your card sales. Sales paid in FairCoin carry ' +
+  'merchant of record (Oxy Terms of Service, section 24). Peable takes a 2% ' +
+  'application fee on each card charge, on the whole charge including delivery and ' +
+  'tax, and the payment provider bills its card processing fee to your payment ' +
+  'account separately. Mercaria does not hold your card sales. Sales paid in FairCoin carry ' +
   'no fee. If you refund an order, the application fee on the refunded amount is ' +
   'returned to you in proportion.';
 
@@ -155,16 +156,18 @@ export const FEE_SCHEDULE_CATALOG: readonly FeeScheduleDefinition[] = [
     termsVersion: 'marketplace-card-individual-v1',
   },
   /**
-   * DRAFT — the direct-charge fee on STORE card sales (ADR 0022 D5). Drafted, never
-   * activated by this entry: activating supersedes v1, and every store must accept
-   * it before its next card order. It is not to be activated before the owners sign
-   * off the rate (`docs/payments.md` §"Pricing on direct charges").
+   * The direct-charge fee on STORE card sales (ADR 0022 D5): **2% of the charge, no
+   * fixed part** — Peable's own rate, chosen by the owners on 2027-01-01. Drafted
+   * here; ACTIVATING it is an operator dispatch (`publish-fee-schedules.yml`), which
+   * supersedes v1 and which the script refuses until every payment-ready store has
+   * accepted this version (`docs/payments.md` §"Pricing on direct charges").
    *
-   * 2.1% with NO fixed part is the BREAK-EVEN against v1: a direct charge makes the
-   * seller pay the processor's own fee (about 2.9% + $0.30) on top of ours, and
-   * v1's 5% + $0.30 less that fee is 2.1% + $0 — so the seller's all-in cost and
-   * Mercaria's net are unchanged. The processor's fee is the provider's, never
-   * read or computed here.
+   * The break-even against v1 would have been 2.1%: a direct charge makes the seller
+   * pay the processor's own fee (about 2.9% + $0.30) on top of ours, and v1's
+   * 5% + $0.30 less that fee is 2.1% + $0. The owners took 2% instead — Oxy −0.1
+   * point, sellers +0.1 — because it is Peable's default, so Mercaria states no fee
+   * of its own on the charge. This schedule therefore DESCRIBES the fee Peable
+   * takes (and the seller's acceptance of it); it does not set it.
    */
   {
     scheduleKey: 'marketplace-card',
@@ -174,7 +177,7 @@ export const FEE_SCHEDULE_CATALOG: readonly FeeScheduleDefinition[] = [
     effectiveStart: new Date('2027-01-01T00:00:00.000Z'),
     eligibleSellerType: 'store',
     eligibleCurrency: 'USD',
-    percentageBps: 210,
+    percentageBps: 200,
     taxTreatment: 'unknown',
     termsVersion: 'marketplace-card-v2',
   },
@@ -187,7 +190,7 @@ export const FEE_SCHEDULE_CATALOG: readonly FeeScheduleDefinition[] = [
     effectiveStart: new Date('2027-01-01T00:00:00.000Z'),
     eligibleSellerType: 'user',
     eligibleCurrency: 'USD',
-    percentageBps: 210,
+    percentageBps: 200,
     taxTreatment: 'unknown',
     termsVersion: 'marketplace-card-individual-v2',
   },

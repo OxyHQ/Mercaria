@@ -1071,6 +1071,7 @@
     },
     "sellerTerms": {
       "accept": "我接受 Oxy 服务条款（第 24 节）、Oxy 隐私政策以及支付服务商的关联账户协议。",
+      "reaccept": "在你接受当前的付款条款之前，你账户的银行卡付款已暂停。",
       "merchantTerms": "Oxy 服务条款",
       "privacyNotice": "Oxy 隐私政策",
       "connectedAccountAgreement": "关联账户协议"

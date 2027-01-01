@@ -1071,6 +1071,7 @@
     },
     "sellerTerms": {
       "accept": "Oxy 利用規約（第24条）、Oxy プライバシーポリシー、および決済事業者の連結アカウント契約に同意します。",
+      "reaccept": "現在の支払い条件に同意するまで、あなたのアカウントのカード決済は一時停止されます。",
       "merchantTerms": "Oxy 利用規約",
       "privacyNotice": "Oxy プライバシーポリシー",
       "connectedAccountAgreement": "連結アカウント契約"

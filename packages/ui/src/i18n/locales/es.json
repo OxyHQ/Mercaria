@@ -1078,6 +1078,7 @@
     },
     "sellerTerms": {
       "accept": "Acepto las Condiciones del servicio de Oxy (sección 24), la Política de privacidad de Oxy y el acuerdo de cuenta conectada del proveedor de pagos.",
+      "reaccept": "Los pagos con tarjeta de tu cuenta están en pausa hasta que aceptes las condiciones de pago vigentes.",
       "merchantTerms": "Condiciones del servicio de Oxy",
       "privacyNotice": "Política de privacidad de Oxy",
       "connectedAccountAgreement": "Acuerdo de cuenta conectada"
