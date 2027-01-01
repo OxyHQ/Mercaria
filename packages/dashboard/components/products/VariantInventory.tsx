@@ -60,7 +60,7 @@ export function VariantInventory({
         open={open}
         nativeID={panelId}
         testID="merchant-inventory-panel"
-        contentClassName="min-h-24 gap-2"
+        contentStyle={{ minHeight: 96, gap: 8 }}
       >
         <View className="min-h-7 justify-center" accessibilityLiveRegion="polite">
           {query.isFetching || mutation.isPending ? (

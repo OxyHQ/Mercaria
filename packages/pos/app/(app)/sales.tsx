@@ -61,7 +61,7 @@ function Sales({ storeId }: { storeId: string }) {
                 tone="neutral"
                 onPress={() => setPage((p) => Math.max(FIRST_PAGE, p - 1))}
                 disabled={!hasPreviousPage || isFetching}
-                className="flex-1"
+                style={{ flex: 1 }}
               >
                 {t('common.previous')}
               </Button>
@@ -73,7 +73,7 @@ function Sales({ storeId }: { storeId: string }) {
                 tone="neutral"
                 onPress={() => setPage((p) => p + 1)}
                 disabled={!hasNextPage || isFetching}
-                className="flex-1"
+                style={{ flex: 1 }}
               >
                 {t('common.next')}
               </Button>

@@ -575,7 +575,7 @@ function FulfillmentCard({ storeId, order }: { storeId: string; order: MerchantO
       {canRefund ? (
         <Button
           tone="danger"
-          className="mt-4 self-start"
+          style={{ marginTop: 16, alignSelf: 'flex-start' }}
           size="sm"
           onPress={() => setRefundOpen(true)}
         >

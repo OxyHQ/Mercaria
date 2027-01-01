@@ -1757,6 +1757,7 @@
         "healthPrivacy": "Consumer Health Data Privacy",
         "terms": "Conditions",
         "sourceCode": "Code source",
+        "mention": "Mention",
         "buyerTerms": "Conditions pour les acheteurs",
         "sellerTerms": "Conditions pour les vendeurs",
         "priceTrackerNotice": "Avis sur le comparateur de prix"

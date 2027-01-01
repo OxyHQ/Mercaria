@@ -286,7 +286,7 @@ function NewProductBody({ storeId }: { storeId: string }) {
             appearance="outline"
             tone="neutral"
             size="sm"
-            className="mt-3 self-start"
+            style={{ marginTop: 12, alignSelf: 'flex-start' }}
             leadingIcon={toBloomIcon(Plus)}
             onPress={() => setVariants((prev) => [...prev, newVariantDraft()])}
           >
@@ -298,14 +298,14 @@ function NewProductBody({ storeId }: { storeId: string }) {
           <Button
             appearance="outline"
             tone="neutral"
-            className="flex-1"
+            style={{ flex: 1 }}
             onPress={() => router.back()}
           >
             {t('common.cancel')}
           </Button>
           <Button
             tone="accent"
-            className="flex-1"
+            style={{ flex: 1 }}
             onPress={submit}
             disabled={uploadingPhoto || createProduct.isPending}
             loading={createProduct.isPending}

@@ -334,7 +334,7 @@ function OrderDetailBody({ orderId }: { orderId: string }) {
         <Button
           appearance="outline"
           tone="neutral"
-          className="mt-4"
+          style={{ marginTop: 16 }}
           onPress={() => router.replace('/orders')}
         >
           {t('orders.detail.backToOrders')}
@@ -397,7 +397,7 @@ function OrderDetailBody({ orderId }: { orderId: string }) {
           <Button
             appearance="outline"
             tone="neutral"
-            className="self-start"
+            style={{ alignSelf: 'flex-start' }}
             onPress={onCancel}
             loading={cancel.isPending}
           >

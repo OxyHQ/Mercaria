@@ -8,7 +8,7 @@ import {
   ProductRichText,
   prepareProductDescription,
   useColorScheme,
-  useShopControlClassName,
+  useShopControlProps,
 } from '@mercaria/ui';
 import { useTranslation } from '@/lib/i18n';
 
@@ -19,7 +19,7 @@ const PREVIEW_LENGTH = 340;
 export function ProductDescription({ description }: { description: string }) {
   const { t } = useTranslation();
   const { colors } = useColorScheme();
-  const controlClassName = useShopControlClassName();
+  const control = useShopControlProps()('tertiary');
   const [open, setOpen] = useState(false);
   const { html, full, preview, truncated } = useMemo(
     () => prepareProductDescription(description, PREVIEW_LENGTH),
@@ -49,11 +49,7 @@ export function ProductDescription({ description }: { description: string }) {
         ) : null}
       </View>
       {truncated ? (
-        <Button
-          material="flat"
-          onPress={() => setOpen(true)}
-          className={controlClassName('tertiary')}
-        >
+        <Button material="flat" onPress={() => setOpen(true)} {...control}>
           {t('product.readMoreDescription')}
         </Button>
       ) : null}

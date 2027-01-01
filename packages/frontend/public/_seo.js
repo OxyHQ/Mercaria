@@ -226,7 +226,7 @@ const HOME_BODY = `<div id="seo-home" style="flex:1;flex-direction:column;overfl
 </main>
 <footer>
 <p>Mercaria is made by <a href="https://oxy.so/">Oxy</a>.</p>
-<p><a href="https://oxy.so/transparency/legal/privacy/">Privacy</a> · <a href="https://oxy.so/transparency/legal/health-privacy/">Consumer Health Data Privacy</a> · <a href="https://oxy.so/transparency/legal/terms/">Terms</a> · <a href="/terms/buyers">Buyer Terms</a> · <a href="/terms/sellers">Seller Terms</a> · <a href="/terms/price-tracker">Price Tracker Notice</a> · <a href="/ranking">How ranking works</a> · <a href="https://github.com/OxyHQ/Mercaria">Source code</a></p>
+<p><a href="https://oxy.so/transparency/legal/privacy/">Privacy</a> · <a href="https://oxy.so/transparency/legal/health-privacy/">Consumer Health Data Privacy</a> · <a href="https://oxy.so/transparency/legal/terms/">Terms</a> · <a href="/terms/buyers">Buyer Terms</a> · <a href="/terms/sellers">Seller Terms</a> · <a href="/terms/price-tracker">Price Tracker Notice</a> · <a href="/ranking">How ranking works</a> · <a href="https://github.com/OxyHQ/Mercaria">Source code</a> · <a href="https://mention.org/">Mention</a></p>
 </footer>
 </div>`;
 

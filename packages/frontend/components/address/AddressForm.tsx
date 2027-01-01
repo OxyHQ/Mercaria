@@ -164,7 +164,7 @@ export function AddressForm({
       <View className="flex-row items-center gap-3">
         <Button
           tone="accent"
-          className="flex-1"
+          style={{ flex: 1 }}
           disabled={!complete}
           loading={isSubmitting}
           onPress={() => onSubmit(clean(draft))}

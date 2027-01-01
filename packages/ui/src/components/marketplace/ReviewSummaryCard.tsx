@@ -17,7 +17,7 @@ import { useInView } from '@oxy.so/bloom/viewport';
 import { useFormatters } from '../../lib/use-formatters';
 import { useRatingDisplay } from '../../lib/rating-display';
 import { ReviewCard } from './ReviewCard';
-import { REVIEW_PREVIEW_ARROW_BUTTON_PROPS, useShelfCarouselProps } from '../../lib/shelf-carousel';
+import { useShelfCarouselProps, useShopCarouselArrowButtonProps } from '../../lib/shelf-carousel';
 import { useColorScheme } from '../../lib/useColorScheme';
 
 /** Star buckets, high → low, for the rating-distribution bars. */
@@ -100,6 +100,7 @@ export function ReviewSummaryCard({
   const ratingDisplay = useRatingDisplay();
   const t = useSharedUiTranslation();
   const shelf = useShelfCarouselProps();
+  const reviewArrowProps = useShopCarouselArrowButtonProps('review');
   const { isDarkColorScheme } = useColorScheme();
   const histogramVisibility = useInView({ threshold: 1, once: true });
   // Shop's PDP summary previews three reviews; the sheet owns the full list.
@@ -217,10 +218,24 @@ export function ReviewSummaryCard({
                         label={String(bucket)}
                         labelWidth={BUCKET_LABEL_WIDTH}
                         testID={`rating-distribution-${bucket}`}
-                        className="gap-space-8"
-                        labelClassName={`text-center text-shop-badgeBold ${isDarkColorScheme ? 'text-white' : 'text-black'}`}
-                        trackClassName={`h-space-8 rounded-radius-8 ${isDarkColorScheme ? 'bg-[#ffffff0f]' : 'bg-[#183b4e0f]'}`}
-                        fillClassName={`rounded-radius-8 ${isDarkColorScheme ? 'bg-white' : 'bg-[#121212]'}`}
+                        style={{ gap: 8 }}
+                        labelStyle={{
+                          textAlign: 'center',
+                          fontSize: 10,
+                          lineHeight: 13,
+                          fontWeight: '600',
+                          letterSpacing: -0.2,
+                          color: isDarkColorScheme ? '#ffffff' : '#000000',
+                        }}
+                        trackStyle={{
+                          height: 8,
+                          borderRadius: 8,
+                          backgroundColor: isDarkColorScheme ? '#ffffff0f' : '#183b4e0f',
+                        }}
+                        fillStyle={{
+                          borderRadius: 8,
+                          backgroundColor: isDarkColorScheme ? '#ffffff' : '#121212',
+                        }}
                         value={distributionTotal > 0 ? count / distributionTotal : 0}
                         max={1}
                         reveal={{
@@ -258,7 +273,7 @@ export function ReviewSummaryCard({
               accessibilityLabel={scopeText}
               arrowsPlacement="overlay"
               arrowsVisibility="hover"
-              arrowButtonProps={REVIEW_PREVIEW_ARROW_BUTTON_PROPS}
+              arrowButtonProps={reviewArrowProps}
               showArrows={shelf.showArrows && previews.length > 1}
               testID="review-preview-carousel"
             >
@@ -279,11 +294,17 @@ export function ReviewSummaryCard({
               material="flat"
               onPress={onReadMore}
               accessibilityLabel={t(REVIEW_READ_MORE_KEY)}
-              className={`h-auto min-h-[44px] w-full items-center rounded-radius-max border-0 p-space-12 active:scale-[0.99] motion-reduce:active:scale-100 ${
-                isDarkColorScheme
-                  ? 'bg-[#2a2a2a] hover:bg-[#404040]'
-                  : 'bg-[#f2f4f5] hover:bg-[#e1e4e5]'
-              }`}
+              fill={isDarkColorScheme ? '#2a2a2a' : '#f2f4f5'}
+              hoverFill={isDarkColorScheme ? '#404040' : '#e1e4e5'}
+              style={{
+                height: 'auto',
+                minHeight: 44,
+                width: '100%',
+                alignItems: 'center',
+                borderRadius: 9999,
+                borderWidth: 0,
+                padding: 12,
+              }}
             >
               <Text
                 className={`text-shop-buttonLarge ${isDarkColorScheme ? 'text-white' : 'text-black'}`}

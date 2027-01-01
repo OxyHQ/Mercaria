@@ -103,7 +103,7 @@ function AcceptAction({ schedule }: { schedule: FeeScheduleSummary }) {
   return (
     <Button
       tone="accent"
-      className="mt-3 self-start"
+      style={{ marginTop: 12, alignSelf: 'flex-start' }}
       loading={accept.isPending}
       disabled={accept.isPending}
       onPress={onAccept}
@@ -132,7 +132,12 @@ export function SellerFeeTermsNotice() {
       <Text className="text-sm text-muted-foreground">
         {t('settings.payments.fees.notice.body')}
       </Text>
-      <Button tone="accent" size="sm" className="self-start" onPress={() => open('payments')}>
+      <Button
+        tone="accent"
+        size="sm"
+        style={{ alignSelf: 'flex-start' }}
+        onPress={() => open('payments')}
+      >
         {t('settings.payments.fees.notice.action')}
       </Button>
     </View>

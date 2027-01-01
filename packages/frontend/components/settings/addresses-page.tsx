@@ -71,7 +71,7 @@ function AddressCard({
           appearance="outline"
           tone="neutral"
           size="sm"
-          className="mt-3 self-start"
+          style={{ marginTop: 12, alignSelf: 'flex-start' }}
           disabled={isMutating}
           onPress={onSetDefault}
           leadingIcon={toBloomIcon(Check)}
@@ -168,7 +168,7 @@ export function AddressesSettingsPage() {
             <Button
               appearance="outline"
               tone="neutral"
-              className="self-start"
+              style={{ alignSelf: 'flex-start' }}
               onPress={() => setAdding(true)}
               leadingIcon={toBloomIcon(Plus)}
             >

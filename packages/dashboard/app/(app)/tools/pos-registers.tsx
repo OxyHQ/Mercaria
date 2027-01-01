@@ -288,7 +288,7 @@ function RegisterDialog({
           tone="accent"
           onPress={submit}
           loading={create.isPending || rename.isPending}
-          className="mt-1"
+          style={{ marginTop: 4 }}
         >
           {editing?.kind === 'rename' ? t('common.save') : t('common.create')}
         </Button>

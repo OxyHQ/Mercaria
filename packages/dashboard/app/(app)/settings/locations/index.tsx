@@ -217,7 +217,12 @@ function CreateLocationDialog({
             ))}
           </SegmentedControl>
         </Field>
-        <Button tone="accent" onPress={submit} loading={createLocation.isPending} className="mt-1">
+        <Button
+          tone="accent"
+          onPress={submit}
+          loading={createLocation.isPending}
+          style={{ marginTop: 4 }}
+        >
           {t('common.create')}
         </Button>
       </View>

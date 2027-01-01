@@ -248,7 +248,7 @@ function PaymentsPanel({
             onPress={startOnboarding}
             loading={createLink.isPending || opening}
             disabled={(needsCountry && !countryValid) || waitsOnFeeTerms}
-            className="mt-4 self-start"
+            style={{ marginTop: 16, alignSelf: 'flex-start' }}
           >
             {t(copy.actionKey)}
           </Button>

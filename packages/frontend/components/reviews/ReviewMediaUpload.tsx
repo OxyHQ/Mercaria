@@ -69,7 +69,7 @@ export function ReviewMediaUpload({
     setProgress(0);
     onBusyChange(true);
     try {
-      const result = await upload.mutateAsync({
+      const result = await upload.run({
         file: input,
         visibility: 'public',
         onProgress: (value) => {
@@ -77,7 +77,7 @@ export function ReviewMediaUpload({
         },
       });
       if (!live.current) return;
-      const id = (result.file ?? result.files?.[0])?.id;
+      const id = (result?.file ?? result?.files?.[0])?.id;
       if (!isOxyFileId(id)) throw new Error('Missing uploaded file ID');
       const { file: asset } = await oxyServices.assets.get(id);
       if (!live.current) return;

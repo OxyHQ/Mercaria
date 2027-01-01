@@ -95,7 +95,7 @@ export function toBloomFieldIcon(Icon: LucideIcon): React.ComponentType<BloomSvg
     const color = styleColor(style);
     return (
       <Icon
-        size={sizes[size ?? 'md']}
+        size={typeof size === 'number' ? size : sizes[size ?? 'md']}
         color={typeof color === 'string' ? color : undefined}
         pointerEvents="none"
       />

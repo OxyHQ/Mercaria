@@ -5,7 +5,7 @@ import {
   ProductRichText,
   Text,
   prepareProductDescription,
-  useShopControlClassName,
+  useShopControlProps,
 } from '@mercaria/ui';
 import { useTranslation } from '@/lib/i18n';
 
@@ -13,7 +13,7 @@ import { useTranslation } from '@/lib/i18n';
  * window or eligibility promise from its authored text. */
 export function ProductReturnPolicy({ policy }: { policy: string }) {
   const { t } = useTranslation();
-  const controlClassName = useShopControlClassName();
+  const control = useShopControlProps()('tertiary');
   const [open, setOpen] = useState(false);
   const { html, full } = useMemo(() => prepareProductDescription(policy), [policy]);
 
@@ -22,7 +22,8 @@ export function ProductReturnPolicy({ policy }: { policy: string }) {
       <Button
         testID="structured-policies-return-policy"
         material="flat"
-        className={`${controlClassName('tertiary')} min-h-space-40 ps-space-12 pe-space-16`}
+        {...control}
+        style={[control.style, { minHeight: 40, paddingStart: 12, paddingEnd: 16 }]}
         onPress={() => setOpen(true)}
       >
         <Text className="text-shop-bodyTitleSmall text-text">{t('product.returnPolicy')}</Text>

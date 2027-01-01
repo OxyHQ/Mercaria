@@ -1757,6 +1757,7 @@
         "healthPrivacy": "Privacidad de datos de salud del consumidor",
         "terms": "Términos",
         "sourceCode": "Código fuente",
+        "mention": "Mention",
         "buyerTerms": "Condiciones para compradores",
         "sellerTerms": "Condiciones para vendedores",
         "priceTrackerNotice": "Aviso del comparador de precios"

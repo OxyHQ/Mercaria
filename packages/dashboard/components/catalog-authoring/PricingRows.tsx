@@ -126,7 +126,7 @@ export function PricingRows({
           <Button
             appearance="outline"
             tone="neutral"
-            className="self-start"
+            style={{ alignSelf: 'flex-start' }}
             disabled={disabled}
             onPress={() =>
               applyToAll({

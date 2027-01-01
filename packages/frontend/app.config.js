@@ -55,7 +55,7 @@ module.exports = {
         'expo-audio',
         {
           microphonePermission:
-            'Allow $(PRODUCT_NAME) to access your microphone, to dictate messages and to talk with Alia while you shop',
+            'Allow $(PRODUCT_NAME) to access your microphone, to dictate messages and to talk with Gemies while you shop',
           recordAudioAndroid: true,
           enableBackgroundPlayback: false,
         },
@@ -64,7 +64,7 @@ module.exports = {
         'react-native-audio-api',
         {
           iosMicrophonePermission:
-            'Allow $(PRODUCT_NAME) to access your microphone, to dictate messages and to talk with Alia while you shop',
+            'Allow $(PRODUCT_NAME) to access your microphone, to dictate messages and to talk with Gemies while you shop',
           iosBackgroundMode: false,
           androidForegroundService: false,
           androidPermissions: ['android.permission.RECORD_AUDIO'],

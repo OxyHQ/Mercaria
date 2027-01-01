@@ -67,10 +67,11 @@ schema decision. `HANDOFF.md` holds deferred work.
   configure the v4 CSS pipeline.
   `shop-shadows.css` supplies the marketplace-only `shadow-shop-s/m/l` ramp;
   Bloom retains ownership of its unprefixed shadow tokens.
-  `shop-controls.css` paints the purchase/save/share Bloom buttons with Shop’s
-  marketplace recipe via `className`; `useShopControlClassName` selects hover,
-  disabled and reduced-motion classes across platforms. Bloom owns the button
-  semantics and loading state; these recipes require its className authority fix.
+  `shop-sheet.css` holds the one marketplace recipe Bloom's props cannot draw, the
+  side sheet's scroll fade. Shop's button, option and close-control recipes are
+  Bloom props instead (Bloom 23 removed `className`): `useShopControlProps` returns
+  the `style`, `fill`, `color` and `hoverFill` that paint a flat Bloom `Button`, and
+  Bloom owns its semantics, hover and press states and loading state.
 - Imported product descriptions retain safe authored HTML instead of displaying
   markup as plain text. `prepareProductDescription` uses the browser-compatible
   HTML5 parser (`parse5`) to build an allow-listed tree and truncate the preview

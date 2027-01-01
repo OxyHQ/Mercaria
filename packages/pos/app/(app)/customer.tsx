@@ -196,8 +196,7 @@ function QuickAddCustomer({
         size="lg"
         onPress={submit}
         loading={createCustomer.isPending}
-        className="mt-1"
-        style={{ height: 48 }}
+        style={{ marginTop: 4, height: 48 }}
       >
         {t('customer.addAndAttach')}
       </Button>

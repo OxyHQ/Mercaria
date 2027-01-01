@@ -1740,6 +1740,7 @@
         "healthPrivacy": "Consumer Health Data Privacy",
         "terms": "AGB",
         "sourceCode": "Quellcode",
+        "mention": "Mention",
         "buyerTerms": "Käuferbedingungen",
         "sellerTerms": "Verkäuferbedingungen",
         "priceTrackerNotice": "Hinweis zum Preisvergleich"

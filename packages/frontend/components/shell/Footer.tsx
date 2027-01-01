@@ -27,8 +27,13 @@ import { useTranslation } from '@/lib/i18n';
  * Every link is a `Link`, so the web draws a real `<a href>` a crawler follows.
  * Consumer Health Data Privacy is its own link beside Privacy, never merged into
  * it: it is a separate policy (Washington My Health My Data Act, Nevada SB 370)
- * that must be reachable on its own. The same four, and the sentence above them,
+ * that must be reachable on its own. The same five, and the sentence above them,
  * are served before the app mounts (`public/_seo.js`).
+ *
+ * Mention is part of Oxy's ecosystem and is linked as a plain followed anchor:
+ * no `rel`, so no `nofollow`. Its label is a name, so every locale carries it
+ * unchanged. The link to Oxy itself is the maker sentence below, served and
+ * drawn once, so it is not repeated here.
  *
  * About and Help were REMOVED rather than pointed somewhere. The storefront has
  * no `/about` or `/help` route, and neither has an external destination that
@@ -60,6 +65,10 @@ const FOOTER_LINKS = [
   {
     labelKey: 'shell.footer.links.sourceCode',
     url: 'https://github.com/OxyHQ/Mercaria',
+  },
+  {
+    labelKey: 'shell.footer.links.mention',
+    url: 'https://mention.org/',
   },
 ] as const;
 

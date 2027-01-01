@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { View } from 'react-native';
+import { View, type ViewStyle } from 'react-native';
 import { Button } from '@oxy.so/bloom/button';
 import { useImageResolver } from '@oxy.so/bloom/image-resolver';
 import { cn } from '../../lib/cn';
@@ -10,7 +10,6 @@ import { Text } from '../ui/text';
 import { useSharedUiTranslation } from '../../i18n/ui-translation';
 import { SWATCH_SHOW_MORE_A11Y_KEY, SWATCH_SHOW_MORE_KEY } from '../../lib/marketplace-labels';
 import { chooseListingVariant } from '../../lib/listing-variant-selection';
-import { usePrefersReducedMotion } from '@oxy.so/bloom/hooks';
 
 // Shop's option preview reserves four rows, 8px gaps and 90px for the
 // expander. Measure the actual text/artwork on each platform instead of
@@ -53,6 +52,61 @@ export interface VariantSwatchesProps {
 
 /** Stock and artwork describe the configuration that pressing the pill selects.
  * Free-text names never determine widget type or invent a colour. */
+/** React Native's `ViewStyle` does not name `cursor`; react-native-web passes it through. */
+const WEB_DEFAULT_CURSOR = { cursor: 'default' } as unknown as ViewStyle;
+
+function optionFill(dark: boolean, inStock: boolean) {
+  return inStock ? 'transparent' : dark ? '#2a2a2a' : '#f2f4f5';
+}
+
+/**
+ * Shop's text option picker (useReferralCartAlert-D46LlP2n.js, component Pt).
+ * Unavailable options stay selectable; only their label is struck through.
+ * Each state overrides the one before it, as Shop's stylesheet declared them.
+ */
+function optionStyle(
+  dark: boolean,
+  {
+    selected,
+    inStock,
+    hovered,
+    more = false,
+  }: {
+    selected: boolean;
+    inStock: boolean;
+    hovered: boolean;
+    more?: boolean;
+  },
+): ViewStyle[] {
+  const rest = dark ? '#ffffff33' : '#0000001a';
+  const ink = dark ? '#ffffff' : '#000000';
+  let borderColor = rest;
+  if (selected && inStock) borderColor = ink;
+  if (!inStock) borderColor = 'transparent';
+  if (!inStock && selected) borderColor = rest;
+  if (!selected && hovered) borderColor = ink;
+  return [
+    {
+      height: 'auto',
+      minHeight: 40,
+      maxWidth: 344,
+      minWidth: 0,
+      flexShrink: 1,
+      gap: 8,
+      paddingVertical: 0,
+      paddingHorizontal: 16,
+      borderRadius: 9999,
+      borderWidth: more ? (hovered ? 1.5 : 1) : 1.5,
+      borderStyle: 'solid',
+      borderColor,
+      boxShadow: 'none',
+      overflow: 'hidden',
+    },
+    more && hovered ? { marginHorizontal: -0.5 } : {},
+    selected ? WEB_DEFAULT_CURSOR : {},
+  ];
+}
+
 export function VariantSwatches({
   option,
   variants,
@@ -62,11 +116,11 @@ export function VariantSwatches({
 }: VariantSwatchesProps) {
   const [expanded, setExpanded] = useState(false);
   const [hoveredValue, setHoveredValue] = useState<string | null>(null);
+  const [moreHovered, setMoreHovered] = useState(false);
   const [containerWidth, setContainerWidth] = useState(0);
   const [measuredWidths, setMeasuredWidths] = useState(new Map<string, number>());
   const t = useSharedUiTranslation();
   const { isDarkColorScheme } = useColorScheme();
-  const reducedMotion = usePrefersReducedMotion();
   const resolveImage = useImageResolver();
 
   // Even an empty pill takes 35px. Probe only enough candidates to exceed
@@ -177,24 +231,14 @@ export function VariantSwatches({
               onPress={() => onSelect(value)}
               onHoverIn={() => setHoveredValue(value)}
               onHoverOut={() => setHoveredValue(null)}
-              className={cn(
-                'shop-option',
-                isDarkColorScheme && 'shop-option-dark',
-                selected &&
-                  inStock &&
-                  (isDarkColorScheme ? 'shop-option-selected-dark' : 'shop-option-selected'),
-                !inStock &&
-                  (isDarkColorScheme ? 'shop-option-unavailable-dark' : 'shop-option-unavailable'),
-                !inStock &&
-                  selected &&
-                  (isDarkColorScheme
-                    ? 'shop-option-unavailable-selected-dark'
-                    : 'shop-option-unavailable-selected'),
-                !selected &&
-                  (isDarkColorScheme ? 'shop-option-interactive-dark' : 'shop-option-interactive'),
-                !selected && !reducedMotion && 'shop-option-pressable',
-                selected && 'web:cursor-default',
-              )}
+              fill={optionFill(isDarkColorScheme, inStock)}
+              hoverFill={optionFill(isDarkColorScheme, inStock)}
+              color={isDarkColorScheme ? '#ffffff' : '#000000'}
+              style={optionStyle(isDarkColorScheme, {
+                selected,
+                inStock,
+                hovered: hoveredValue === value,
+              })}
               leading={
                 image ? (
                   <Image
@@ -231,12 +275,17 @@ export function VariantSwatches({
               option: option.name,
             })}
             onPress={() => setExpanded(true)}
-            className={cn(
-              'shop-option shop-option-more',
-              isDarkColorScheme && 'shop-option-dark',
-              isDarkColorScheme ? 'shop-option-interactive-dark' : 'shop-option-interactive',
-              !reducedMotion && 'shop-option-pressable',
-            )}
+            fill="transparent"
+            hoverFill="transparent"
+            color={isDarkColorScheme ? '#ffffff' : '#000000'}
+            onHoverIn={() => setMoreHovered(true)}
+            onHoverOut={() => setMoreHovered(false)}
+            style={optionStyle(isDarkColorScheme, {
+              selected: false,
+              inStock: true,
+              hovered: moreHovered,
+              more: true,
+            })}
           >
             <Text
               className={cn(

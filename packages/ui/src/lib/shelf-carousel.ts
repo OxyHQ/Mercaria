@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { Platform, useWindowDimensions } from 'react-native';
 import type { CarouselProps } from '@oxy.so/bloom/carousel';
 import { useSharedUiTranslation } from '../i18n/ui-translation';
+import { useColorScheme } from './useColorScheme';
 import { CAROUSEL_GO_TO_KEY, CAROUSEL_NEXT_KEY, CAROUSEL_PREVIOUS_KEY } from './marketplace-labels';
 
 /** Shop's custom `sm` is 480px (Carousel CSS), rather than Tailwind's 640px. */
@@ -13,23 +14,55 @@ const WIDE_GAP = 16;
 /** The page gutter the shelves have always sat inside. */
 const SHELF_GUTTER = 16;
 
-// Marketplace recipe from Shop's global CSS. Bloom's card colour is a raised
-// surface in dark mode; these outlined controls use the plain page fill.
-export const SHOP_CAROUSEL_ARROW_CLASS_NAME =
-  'min-h-0 min-w-0 rounded-radius-max border-[0.5px] border-border-image bg-white dark:bg-[#121212] hover:bg-[#f2f4f5] dark:hover:bg-[#2a2a2a] active:scale-[0.96] active:opacity-60 motion-reduce:active:scale-100';
-const SHELF_ARROW_BUTTON_PROPS = {
-  material: 'flat',
-  appearance: 'outline',
-  tone: 'neutral',
-  iconSize: 20,
-  className: `${SHOP_CAROUSEL_ARROW_CLASS_NAME} size-space-40 p-space-10 shadow-shop-m`,
-} satisfies NonNullable<CarouselProps['arrowButtonProps']>;
+type ArrowButtonProps = NonNullable<CarouselProps['arrowButtonProps']>;
 
-/** Shop's review-preview controls use 12px padding and a smaller shadow. */
-export const REVIEW_PREVIEW_ARROW_BUTTON_PROPS = {
-  ...SHELF_ARROW_BUTTON_PROPS,
-  className: `${SHOP_CAROUSEL_ARROW_CLASS_NAME} h-[44px] w-[44px] p-space-12 shadow-shop-s`,
-} satisfies NonNullable<CarouselProps['arrowButtonProps']>;
+/** The arrow's size, padding and shadow, which differ by where the carousel sits. */
+const ARROW_GEOMETRY = {
+  /** A card shelf: 40px with Shop's medium shadow. */
+  shelf: { size: 40, padding: 10, shadow: '0px 4px 24px #0000001f' },
+  /** Shop's review-preview controls use 12px padding and a smaller shadow. */
+  review: { size: 44, padding: 12, shadow: '0px 2px 8px #0000000f' },
+  /** The product gallery's 44px control with the medium shadow. */
+  gallery: { size: 44, padding: 12, shadow: '0px 4px 24px #0000001f' },
+  /** The gallery's footer arrows on tablets: the small shadow. */
+  tablet: { size: 44, padding: 12, shadow: '0px 2px 8px #0000000f' },
+} as const;
+
+export type ShopCarouselArrowKind = keyof typeof ARROW_GEOMETRY;
+
+/**
+ * Marketplace recipe from Shop's global CSS, as Bloom's own props: the carousel
+ * draws its arrows with `arrowButtonProps`, which carries `style` and `colors`
+ * only. Bloom's card colour is a raised surface in dark mode; these outlined
+ * controls use the plain page fill.
+ */
+export function useShopCarouselArrowButtonProps(kind: ShopCarouselArrowKind): ArrowButtonProps {
+  const { isDarkColorScheme, colors } = useColorScheme();
+  return useMemo(() => {
+    const { size, padding, shadow } = ARROW_GEOMETRY[kind];
+    return {
+      material: 'flat',
+      appearance: 'outline',
+      tone: 'neutral',
+      iconSize: 20,
+      colors: {
+        background: isDarkColorScheme ? '#121212' : '#ffffff',
+        foreground: colors.foreground,
+      },
+      style: {
+        width: size,
+        height: size,
+        minWidth: 0,
+        minHeight: 0,
+        padding,
+        borderRadius: 9999,
+        borderWidth: 0.5,
+        borderColor: colors.border,
+        boxShadow: shadow,
+      },
+    };
+  }, [kind, isDarkColorScheme, colors.foreground, colors.border]);
+}
 
 /** What every card shelf hands Bloom's `Carousel` beyond its own label. */
 export type ShelfCarouselProps = Required<
@@ -70,6 +103,7 @@ export function useShelfCarouselProps(): ShelfCarouselProps {
   const t = useSharedUiTranslation();
   const { width } = useWindowDimensions();
   const isWeb = Platform.OS === 'web';
+  const arrowButtonProps = useShopCarouselArrowButtonProps('shelf');
   const gap = isWeb && width >= WIDE_GAP_BREAKPOINT ? WIDE_GAP : NARROW_GAP;
   return useMemo(
     () => ({
@@ -78,13 +112,13 @@ export function useShelfCarouselProps(): ShelfCarouselProps {
       showDots: false,
       arrowsPlacement: 'overlay',
       hideUnavailableArrows: true,
-      arrowButtonProps: SHELF_ARROW_BUTTON_PROPS,
+      arrowButtonProps,
       inset: isWeb && width >= 1024 ? 48 : SHELF_GUTTER,
       previousLabel: t(CAROUSEL_PREVIOUS_KEY),
       nextLabel: t(CAROUSEL_NEXT_KEY),
       dotLabel: (slide: number) => t(CAROUSEL_GO_TO_KEY, { position: slide }),
     }),
-    [gap, isWeb, width, t],
+    [arrowButtonProps, gap, isWeb, width, t],
   );
 }
 

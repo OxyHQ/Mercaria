@@ -27,7 +27,7 @@ import { Text } from '../ui/text';
 import { useColorScheme } from '../../lib/useColorScheme';
 import { cn } from '../../lib/cn';
 import { useSharedUiTranslation } from '../../i18n/ui-translation';
-import { SHOP_CAROUSEL_ARROW_CLASS_NAME } from '../../lib/shelf-carousel';
+import { useShopCarouselArrowButtonProps } from '../../lib/shelf-carousel';
 import {
   GALLERY_NEXT_KEY,
   GALLERY_PREVIOUS_KEY,
@@ -55,20 +55,6 @@ export interface ProductGalleryHandle {
   measureActiveImage: () => Promise<MeasuredRect | null>;
 }
 
-/** Shop's product gallery uses the 44px outlined control with its medium shadow. */
-const GALLERY_ARROW_CLASS_NAME = `${SHOP_CAROUSEL_ARROW_CLASS_NAME} h-[44px] w-[44px] p-space-12`;
-const GALLERY_ARROW_BUTTON_PROPS = {
-  material: 'flat',
-  appearance: 'outline',
-  tone: 'neutral',
-  iconSize: 20,
-  className: `${GALLERY_ARROW_CLASS_NAME} shadow-shop-m`,
-} satisfies NonNullable<CarouselProps['arrowButtonProps']>;
-const TABLET_ARROW_BUTTON_PROPS = {
-  ...GALLERY_ARROW_BUTTON_PROPS,
-  className: `${GALLERY_ARROW_CLASS_NAME} shadow-shop-s`,
-};
-
 /** Product media uses Bloom's controlled carousel in both the page and viewer.
  * Arrows, swipe and thumbnails update the same index. Bloom owns fullscreen
  * zoom/pan and media transitions. A changed media set resets the index without
@@ -90,7 +76,10 @@ export function ProductGallery({
   const rtl = useIsRtl();
   const { colors } = useColorScheme();
   const t = useSharedUiTranslation();
+  const galleryArrowProps = useShopCarouselArrowButtonProps('gallery');
+  const tabletArrowProps = useShopCarouselArrowButtonProps('tablet');
   const [index, setIndex] = useState(0);
+  const [hoveredThumbnail, setHoveredThumbnail] = useState<number | null>(null);
   // Retrying a clip replaces its player/session, not its selected gallery slot.
   // The viewer snapshot must still unmount before the old session is released.
   const mediaKey = items
@@ -238,7 +227,10 @@ export function ProductGallery({
           iconOnly
           appearance="plain"
           material="flat"
-          className="group"
+          onHoverIn={() => setHoveredThumbnail(position)}
+          onHoverOut={() =>
+            setHoveredThumbnail((hovered) => (hovered === position ? null : hovered))
+          }
           accessibilityLabel={t(
             image.kind === 'video' ? 'ui.gallery.viewVideo' : GALLERY_VIEW_IMAGE_KEY,
             { position: position + 1 },
@@ -287,7 +279,7 @@ export function ProductGallery({
           />
           <View
             pointerEvents="none"
-            className={`absolute inset-0 rounded-[8px] border-2 web:transition-colors web:group-hover:border-foreground ${position === activeIndex ? 'border-foreground' : 'border-transparent'}`}
+            className={`absolute inset-0 rounded-[8px] border-2 web:transition-colors ${position === activeIndex || position === hoveredThumbnail ? 'border-foreground' : 'border-transparent'}`}
           />
         </Button>
       ))}
@@ -305,7 +297,7 @@ export function ProductGallery({
       arrowsPlacement={desktop ? 'overlay' : 'footer'}
       footer={!desktop && showThumbnails && hasMany ? thumbnails() : undefined}
       arrowsVisibility={desktop ? 'hover' : 'always'}
-      arrowButtonProps={desktop ? GALLERY_ARROW_BUTTON_PROPS : TABLET_ARROW_BUTTON_PROPS}
+      arrowButtonProps={desktop ? galleryArrowProps : tabletArrowProps}
       showDots={false}
       gap={0}
       previousLabel={previousLabel}

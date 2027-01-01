@@ -228,7 +228,11 @@ function OwnerCard({
       </View>
       {isPersonal && canConvert ? (
         <>
-          <Button tone="accent" className="mt-3 self-start" onPress={() => convertControl.open()}>
+          <Button
+            tone="accent"
+            style={{ marginTop: 12, alignSelf: 'flex-start' }}
+            onPress={() => convertControl.open()}
+          >
             {t('settings.members.convert.open')}
           </Button>
           <ConvertDialog storeId={storeId} control={convertControl} />
@@ -431,7 +435,7 @@ function OverrideDialog({
             </SegmentedControl>
           </View>
         ))}
-        <Button tone="accent" onPress={submit} loading={save.isPending} className="mt-1">
+        <Button tone="accent" onPress={submit} loading={save.isPending} style={{ marginTop: 4 }}>
           {t('settings.members.override.save')}
         </Button>
       </View>
@@ -632,7 +636,7 @@ function InviteDialog({
             </SegmentedControlItem>
           ))}
         </SegmentedControl>
-        <Button tone="accent" onPress={submit} loading={invite.isPending} className="mt-1">
+        <Button tone="accent" onPress={submit} loading={invite.isPending} style={{ marginTop: 4 }}>
           {t('settings.members.invitations.send')}
         </Button>
       </View>
@@ -757,14 +761,14 @@ function ConvertDialog({ storeId, control }: { storeId: string; control: DialogC
           tone="neutral"
           leadingIcon={toBloomIcon(Plus)}
           onPress={addDraft}
-          className="self-start"
+          style={{ alignSelf: 'flex-start' }}
         >
           {t('settings.members.convert.addInvitee')}
         </Button>
         <Text className="text-xs text-muted-foreground">
           {t('settings.members.convert.warning')}
         </Text>
-        <Button tone="accent" onPress={submit} loading={convert.isPending} className="mt-1">
+        <Button tone="accent" onPress={submit} loading={convert.isPending} style={{ marginTop: 4 }}>
           {t('settings.members.convert.submit')}
         </Button>
       </View>
