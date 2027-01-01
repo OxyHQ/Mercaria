@@ -1491,7 +1491,9 @@
     "availabilityChecked": "%{availability} · Geprüft am %{date}",
     "availabilityCheckedStale": "%{availability} · Geprüft am %{date} · wir konnten das zuletzt nicht erneut prüfen",
     "goToHost": "Zu %{host}",
-    "continueOnHost": "Du setzt auf %{host} fort. Mercaria erhält möglicherweise eine Provision.",
+    "continueOnHost": "Du setzt auf %{host} fort.",
+    "affiliateLabel": "Affiliate-Link: Oxy erhält möglicherweise eine Provision",
+    "priceUpdated": "Preis aktualisiert am %{date}",
     "cannotOpenYetA11y": "Dieses Angebot kann noch nicht geöffnet werden",
     "openingNotAvailableA11y": "%{host} zu öffnen ist noch nicht möglich",
     "noLinkPublished": "Kein Link veröffentlicht",
@@ -1746,7 +1748,10 @@
         "terms": "AGB",
         "removeStore": "Meinen Shop entfernen",
         "sourceCode": "Quellcode",
-        "mention": "Mention"
+        "mention": "Mention",
+        "buyerTerms": "Käuferbedingungen",
+        "sellerTerms": "Verkäuferbedingungen",
+        "priceTrackerNotice": "Hinweis zum Preisvergleich"
       },
       "madeBy": "Mercaria ist ein Produkt von %{maker}."
     },
@@ -2068,5 +2073,84 @@
   },
   "alia": {
     "viewResults": "Suchergebnisse ansehen"
+  },
+  "legal": {
+    "documentTitle": "%{title} | Mercaria",
+    "englishOnlyNotice": "Dieses Dokument ist in deiner Sprache noch nicht verfügbar. Angezeigt wird die englische Fassung; sie ist die maßgebliche.",
+    "oxyTermsLink": "Allgemeine Geschäftsbedingungen von Oxy"
+  },
+  "ranking": {
+    "documentTitle": "So funktioniert das Ranking | Mercaria",
+    "title": "So funktioniert das Ranking",
+    "intro": "Wenn Mercaria mehrere Angebote für ein Produkt zeigt, stehen sie in einer Standardreihenfolge. Diese Seite erklärt, worauf sie beruht und worauf sie nie beruht.",
+    "parametersHeading": "Was die Standardreihenfolge berücksichtigt",
+    "parametersIntro": "Das sind die wichtigsten Parameter. Der Artikelpreis hat das größte Gewicht, die übrigen passen die Reihenfolge an. Wenn wir einen Wert nicht kennen, lassen wir ihn weg und sagen das, statt zu raten.",
+    "param": {
+      "itemPrice": {
+        "name": "Artikelpreis",
+        "description": "Was der Artikel kostet, in eine Währung umgerechnet, damit sich Angebote vergleichen lassen."
+      },
+      "deliveryCost": {
+        "name": "Lieferkosten",
+        "description": "Was die Lieferung zum Preis hinzufügt, sofern der Verkäufer sie angibt."
+      },
+      "taxInclusion": {
+        "name": "Steuern inbegriffen",
+        "description": "Ob der Preis bereits die Steuern enthält."
+      },
+      "deliverySpeed": {
+        "name": "Liefergeschwindigkeit",
+        "description": "Wann der Artikel laut Verkäufer ankommt."
+      },
+      "condition": {
+        "name": "Zustand",
+        "description": "Neu, gebraucht oder generalüberholt und wie gut der Zustand ist."
+      },
+      "merchantRating": {
+        "name": "Verkäuferbewertung",
+        "description": "Die Bewertung des Verkäufers, die erst zählt, wenn genügend Bewertungen vorliegen."
+      },
+      "returnPolicy": {
+        "name": "Rückgaberichtlinie",
+        "description": "Wie einfach die Rückgaberichtlinie des Verkäufers die Rücksendung macht."
+      },
+      "availabilityConfidence": {
+        "name": "Verfügbarkeitssicherheit",
+        "description": "Wie sicher wir sind, dass der Artikel auf Lager ist."
+      },
+      "observationFreshness": {
+        "name": "Aktualität des Preises",
+        "description": "Wann wir diesen Preis zuletzt gesehen haben."
+      },
+      "verifiedRelationship": {
+        "name": "Geprüfte Beziehung",
+        "description": "Ob der Verkäufer der offizielle Shop der Marke oder ein autorisierter Händler ist."
+      },
+      "pickupProximity": {
+        "name": "Entfernung zur Abholung",
+        "description": "Die Entfernung zu einer Abholstelle, nur wenn du deinen Standort teilst."
+      }
+    },
+    "yourSortHeading": "Wenn du eine Sortierung wählst",
+    "yourSortBody": "Wenn du eine Sortierung wie niedrigster Preis oder schnellste Lieferung wählst, gilt sie zuerst und die Standardreihenfolge entscheidet nur bei Gleichstand. Angebote, deren Wert für diese Sortierung unbekannt ist, stehen am Ende.",
+    "unknownHeading": "Unbekannt ist nie null",
+    "unknownBody": "Wenn ein Verkäufer seine Lieferkosten nicht angibt, zeigen wir „Lieferkosten unbekannt“, nie „kostenlos“ oder null, und reihen das Angebot nicht so ein, als wären die Kosten null.",
+    "neverHeading": "Was das Ranking nie beeinflusst",
+    "neverIntro": "Nichts Folgendes beeinflusst das organische Ranking in irgendeiner Weise. Nichts auf dieser Liste lässt sich kaufen.",
+    "never": {
+      "affiliateCommission": "Affiliate-Provision",
+      "commercialMargin": "Handelsmarge",
+      "marketplaceFee": "Unsere Marktplatzgebühr",
+      "retailMargin": "Einzelhandelsmarge",
+      "fairCoinAcceptance": "Ob FairCoin akzeptiert wird",
+      "merchantPlan": "Der kostenpflichtige Tarif eines Verkäufers",
+      "nativeOfferPreference": "Ob ein Angebot direkt bei Mercaria gekauft werden kann",
+      "popularity": "Beliebtheit einer Marke oder eines Händlers",
+      "sponsoredPlacement": "Gesponserte Platzierung",
+      "sensitiveAttributes": "Sensible persönliche Merkmale"
+    },
+    "paidBody": "Ist ein Ergebnis eine bezahlte Platzierung, ist es entsprechend gekennzeichnet.",
+    "termsLink": "Käuferbedingungen lesen",
+    "howItWorksLink": "So funktioniert das Ranking"
   }
 }

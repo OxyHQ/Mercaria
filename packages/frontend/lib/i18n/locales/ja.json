@@ -1490,7 +1490,9 @@
     "availabilityChecked": "%{availability} · %{date} に確認",
     "availabilityCheckedStale": "%{availability} · %{date} に確認 · 最近は再確認できていません",
     "goToHost": "%{host} へ移動",
-    "continueOnHost": "%{host} に移動します。Mercaria が手数料を受け取る場合があります。",
+    "continueOnHost": "%{host} に移動します。",
+    "affiliateLabel": "アフィリエイトリンク：Oxy が手数料を受け取る場合があります",
+    "priceUpdated": "価格の更新日：%{date}",
     "cannotOpenYetA11y": "この出品はまだ開けません",
     "openingNotAvailableA11y": "%{host} を開くことはまだできません",
     "noLinkPublished": "リンクは未公開",
@@ -1745,7 +1747,10 @@
         "terms": "利用規約",
         "removeStore": "私のストアを削除",
         "sourceCode": "ソースコード",
-        "mention": "Mention"
+        "mention": "Mention",
+        "buyerTerms": "購入者向け規約",
+        "sellerTerms": "販売者向け規約",
+        "priceTrackerNotice": "価格トラッカーに関するお知らせ"
       },
       "madeBy": "Mercaria は %{maker} が提供しています。"
     },
@@ -2067,5 +2072,84 @@
   },
   "alia": {
     "viewResults": "検索結果を見る"
+  },
+  "legal": {
+    "documentTitle": "%{title} | Mercaria",
+    "englishOnlyNotice": "この文書はまだお使いの言語では提供されていません。英語版を表示しています。英語版が優先されます。",
+    "oxyTermsLink": "Oxy 利用規約"
+  },
+  "ranking": {
+    "documentTitle": "ランキングの仕組み | Mercaria",
+    "title": "ランキングの仕組み",
+    "intro": "Mercaria は、1 つの商品に複数のオファーがある場合、既定の順序で表示します。このページでは、その順序が何に基づいているか、そして何に決して基づかないかを説明します。",
+    "parametersHeading": "既定の順序で見ているもの",
+    "parametersIntro": "主なパラメーターは次のとおりです。商品価格の重みが最も大きく、そのほかは順序を調整します。値がわからない場合は、推測せずに除外し、その旨をお知らせします。",
+    "param": {
+      "itemPrice": {
+        "name": "商品価格",
+        "description": "商品の価格。オファーを比較できるよう 1 つの通貨に換算します。"
+      },
+      "deliveryCost": {
+        "name": "配送料",
+        "description": "出品者が公開している場合に、配送によって価格に加わる金額。"
+      },
+      "taxInclusion": {
+        "name": "税込かどうか",
+        "description": "価格にすでに税が含まれているかどうか。"
+      },
+      "deliverySpeed": {
+        "name": "配送の速さ",
+        "description": "出品者が示す、商品が届くまでの早さ。"
+      },
+      "condition": {
+        "name": "状態",
+        "description": "新品・中古・整備済みの別と、状態の良さ。"
+      },
+      "merchantRating": {
+        "name": "出品者の評価",
+        "description": "出品者のレビュー評価。十分な数のレビューがある場合にのみ反映されます。"
+      },
+      "returnPolicy": {
+        "name": "返品ポリシー",
+        "description": "出品者の返品ポリシーで、商品をどれだけ返品しやすいか。"
+      },
+      "availabilityConfidence": {
+        "name": "在庫の確からしさ",
+        "description": "商品が在庫にあると、どの程度確かだと考えているか。"
+      },
+      "observationFreshness": {
+        "name": "価格の新しさ",
+        "description": "この価格を最後に確認してからの経過時間。"
+      },
+      "verifiedRelationship": {
+        "name": "確認済みの関係",
+        "description": "出品者がブランドの公式ストアか、正規販売店か。"
+      },
+      "pickupProximity": {
+        "name": "受け取り場所までの距離",
+        "description": "位置情報を共有した場合のみ、受け取り場所までの距離。"
+      }
+    },
+    "yourSortHeading": "並べ替えを選んだとき",
+    "yourSortBody": "最安値や最速配送などの並べ替えを選ぶと、その選択が優先され、既定の順序は同順位の決定にのみ使われます。その並べ替えに必要な値が不明なオファーは最後に表示されます。",
+    "unknownHeading": "不明はゼロではありません",
+    "unknownBody": "出品者が配送料を公開していない場合は、「無料」や 0 ではなく「配送料不明」と表示し、費用がゼロであるかのようにはオファーを順位付けしません。",
+    "neverHeading": "ランキングに決して影響しないもの",
+    "neverIntro": "次のものは、オーガニックなランキングにいかなる形でも影響しません。このリストにあるものは購入できません。",
+    "never": {
+      "affiliateCommission": "アフィリエイト手数料",
+      "commercialMargin": "商業上のマージン",
+      "marketplaceFee": "当社のマーケットプレイス手数料",
+      "retailMargin": "小売マージン",
+      "fairCoinAcceptance": "FairCoin を受け付けているかどうか",
+      "merchantPlan": "出品者の有料プラン",
+      "nativeOfferPreference": "オファーを Mercaria 上で購入できるかどうか",
+      "popularity": "ブランドや販売店の人気",
+      "sponsoredPlacement": "スポンサー枠",
+      "sensitiveAttributes": "センシティブな個人属性"
+    },
+    "paidBody": "結果が有料の掲載枠である場合は、その旨を表示します。",
+    "termsLink": "購入者向け規約を読む",
+    "howItWorksLink": "ランキングの仕組み"
   }
 }

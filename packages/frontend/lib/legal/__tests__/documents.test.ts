@@ -1,0 +1,94 @@
+import { describe, expect, it } from 'vitest';
+import {
+  LEGAL_DOCUMENTS,
+  LEGAL_FALLBACK_LANGUAGE,
+  parseLegalDocument,
+  parseSpans,
+  resolveLegalDocument,
+} from '../documents';
+
+describe('resolveLegalDocument', () => {
+  it('serves the reader language when Legal supplied it, by base language', () => {
+    expect(resolveLegalDocument('buyer-terms', 'es').language).toBe('es');
+    expect(resolveLegalDocument('buyer-terms', 'es-MX').language).toBe('es');
+    expect(resolveLegalDocument('buyer-terms', 'ca').inReaderLanguage).toBe(true);
+  });
+
+  it('falls back to English, the version that prevails, and says so', () => {
+    for (const locale of ['ar', 'bn', 'de', 'fr', 'hi', 'ja', 'pt-BR', 'ru', 'zh-Hans']) {
+      const resolved = resolveLegalDocument('buyer-terms', locale);
+      expect(resolved.language).toBe(LEGAL_FALLBACK_LANGUAGE);
+      expect(resolved.inReaderLanguage).toBe(false);
+    }
+  });
+});
+
+const DOCUMENT_IDS = ['buyer-terms', 'seller-terms', 'price-tracker-notice'] as const;
+
+describe.each(DOCUMENT_IDS)('the %s translations', (id) => {
+  const clauseNumbers = (text: string) =>
+    parseLegalDocument(text)
+      .filter((block) => block.kind === 'paragraph')
+      .map((block) =>
+        block.kind === 'paragraph'
+          ? /^(\d+\.\d+) /.exec(block.spans[0]?.value ?? '')?.[1]
+          : undefined,
+      )
+      .filter((n): n is string => n !== undefined);
+  const count = (text: string, kind: 'heading' | 'list') =>
+    parseLegalDocument(text).filter((block) => block.kind === kind).length;
+  const listItems = (text: string) =>
+    parseLegalDocument(text).flatMap((block) =>
+      block.kind === 'list' ? [block.items.length] : [],
+    );
+
+  const { en, es, ca } = LEGAL_DOCUMENTS[id].texts;
+
+  it('carry exactly the English clause numbering, so no clause is dropped in translation', () => {
+    for (const text of [es, ca]) {
+      expect(clauseNumbers(text as string)).toEqual(clauseNumbers(en as string));
+      expect(count(text as string, 'heading')).toBe(count(en as string, 'heading'));
+      expect(listItems(text as string)).toEqual(listItems(en as string));
+    }
+  });
+
+  it('name the complaints address in every language', () => {
+    for (const text of [en, es, ca]) expect(text).toContain('legal@oxy.so');
+  });
+});
+
+describe('the Buyer Terms private-seller carve-out', () => {
+  it('stays bold in every language', () => {
+    for (const text of Object.values(LEGAL_DOCUMENTS['buyer-terms'].texts)) {
+      expect(text).toMatch(/\*\*(do not apply|no se aplican|no s'apliquen)\*\*/);
+    }
+  });
+});
+
+describe('the Seller Terms', () => {
+  it('keep the DAC7 thresholds and the 60-day rule in every language', () => {
+    for (const text of Object.values(LEGAL_DOCUMENTS['seller-terms'].texts)) {
+      expect(text).toContain('30');
+      expect(text).toMatch(/2[.,]000 EUR|EUR 2,000/);
+      expect(text).toContain('60');
+    }
+  });
+
+  it('parse the trader and private-seller definitions as a two-item list', () => {
+    const blocks = parseLegalDocument(LEGAL_DOCUMENTS['seller-terms'].texts.en as string);
+    const first = blocks.find((block) => block.kind === 'list');
+    expect(first?.kind === 'list' ? first.items.length : 0).toBe(2);
+  });
+});
+
+describe('parseLegalDocument', () => {
+  it('reads titles, headings, paragraphs and bold spans', () => {
+    const blocks = parseLegalDocument('# T\n\n## H\n\nA **b** c\nd');
+    expect(blocks.map((block) => block.kind)).toEqual(['title', 'heading', 'paragraph']);
+    expect(parseSpans('A **b** c')).toEqual([
+      { bold: false, value: 'A ' },
+      { bold: true, value: 'b' },
+      { bold: false, value: ' c' },
+    ]);
+  });
+});
