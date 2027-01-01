@@ -23,7 +23,7 @@ import { ShopDetailIcon } from './ShopDetailIcon';
 import { resolveCatalogImage } from '../../lib/stored-image-url';
 import { useSharedUiTranslation } from '../../i18n/ui-translation';
 import { useColorScheme } from '../../lib/useColorScheme';
-import { REVIEW_PREVIEW_ARROW_BUTTON_PROPS, useShelfCarouselProps } from '../../lib/shelf-carousel';
+import { useShelfCarouselProps, useShopCarouselArrowButtonProps } from '../../lib/shelf-carousel';
 
 /** A retry changes the image request instance, not its address or identity. */
 export function ReviewMediaImage({
@@ -93,6 +93,7 @@ export function ReviewMediaStrip({
 }) {
   const t = useSharedUiTranslation();
   const shelf = useShelfCarouselProps();
+  const reviewArrowProps = useShopCarouselArrowButtonProps('review');
   if (!items.length) return null;
   return (
     <Carousel
@@ -103,7 +104,7 @@ export function ReviewMediaStrip({
       accessibilityLabel={t('ui.reviewMedia.title')}
       arrowsPlacement="overlay"
       arrowsVisibility="hover"
-      arrowButtonProps={REVIEW_PREVIEW_ARROW_BUTTON_PROPS}
+      arrowButtonProps={reviewArrowProps}
       testID="review-media-strip"
     >
       {items.slice(0, 10).map(({ media }, index) => {
@@ -164,6 +165,7 @@ export function ReviewMediaViewer({
   loadError,
   onLoadMore,
 }: ReviewMediaViewerProps) {
+  const reviewArrowProps = useShopCarouselArrowButtonProps('review');
   const { width, height } = useWindowDimensions();
   const wide = width >= 976;
   const rtl = useIsRtl();
@@ -328,7 +330,15 @@ export function ReviewMediaViewer({
             appearance="outline"
             onPress={() => control.close()}
             accessibilityLabel={t('ui.sheet.close')}
-            className="size-space-44 rounded-radius-max border-[0.5px] border-border-image bg-bg-fill shadow-shop-s"
+            fill={colors.card}
+            style={{
+              width: 44,
+              height: 44,
+              borderRadius: 9999,
+              borderWidth: 0.5,
+              borderColor: colors.border,
+              boxShadow: '0px 2px 8px #0000000f',
+            }}
             icon={<ShopDetailIcon name="cross" size={20} color={colors.foreground} />}
           />
         </View>
@@ -360,7 +370,7 @@ export function ReviewMediaViewer({
               previousLabel={t('ui.carousel.previous')}
               nextLabel={t('ui.carousel.next')}
               accessibilityLabel={t('ui.reviewMedia.title')}
-              arrowButtonProps={REVIEW_PREVIEW_ARROW_BUTTON_PROPS}
+              arrowButtonProps={reviewArrowProps}
             >
               {items.map(({ media }, position) => (
                 <CarouselItem key={media.id}>

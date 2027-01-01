@@ -892,6 +892,13 @@
         "staleSources": "A Mercaria não recebeu dados das fontes deste comerciante recentemente o suficiente para mostrar preços atuais.",
         "filteredOut": "Nenhum produto corresponde a estes filtros."
       }
+    },
+    "removeStore": {
+      "title": "Esta é a sua loja?",
+      "body": "Enquanto uma loja não entra na Mercaria nem compartilha um feed autorizado, mostramos apenas os nomes, preços e disponibilidade dos produtos e um link de volta para ela. Para remover a sua loja, escreva para %{email}.",
+      "action": "Remover minha loja",
+      "actionLabel": "Escreva para %{email} para remover %{name} da Mercaria",
+      "subject": "Remover minha loja: %{name}"
     }
   },
   "merchantClaim": {
@@ -1756,7 +1763,9 @@
         "privacy": "Privacidade",
         "healthPrivacy": "Consumer Health Data Privacy",
         "terms": "Termos",
-        "sourceCode": "Código-fonte"
+        "removeStore": "Remover minha loja",
+        "sourceCode": "Código-fonte",
+        "mention": "Mention"
       },
       "madeBy": "Mercaria é um produto da %{maker}."
     },

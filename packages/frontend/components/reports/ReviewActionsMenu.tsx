@@ -31,7 +31,14 @@ export function ReviewActionsMenu({ review, iconColor }: { review: Review; iconC
             iconOnly
             accessibilityLabel={t('reviews.actions.more')}
             testID={`review-actions-${review.id}`}
-            className="size-space-24 min-h-0 min-w-0 rounded-radius-max p-0"
+            style={{
+              width: 24,
+              height: 24,
+              minHeight: 0,
+              minWidth: 0,
+              borderRadius: 9999,
+              padding: 0,
+            }}
             hitSlop={10}
           >
             <Icon

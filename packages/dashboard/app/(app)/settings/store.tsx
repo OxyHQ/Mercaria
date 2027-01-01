@@ -107,7 +107,12 @@ function StoreProfileForm({ storeId, store }: { storeId: string; store: Store })
         onSelect={setBrandColor}
       />
 
-      <Button tone="accent" onPress={save} loading={updateStore.isPending} className="self-start">
+      <Button
+        tone="accent"
+        onPress={save}
+        loading={updateStore.isPending}
+        style={{ alignSelf: 'flex-start' }}
+      >
         {t('settings.store.saveChanges')}
       </Button>
     </View>

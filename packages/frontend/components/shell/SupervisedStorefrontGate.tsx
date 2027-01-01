@@ -22,9 +22,9 @@ export function SupervisedStorefrontGate({ children }: { children: ReactNode }) 
   const router = useRouter();
   const { t } = useTranslation();
   const supervised =
-    supervision.data?.self !== null &&
-    supervision.data?.self !== undefined &&
-    supervision.data.self.status !== 'ended';
+    supervision.value?.self !== null &&
+    supervision.value?.self !== undefined &&
+    supervision.value.self.status !== 'ended';
   const boundary = `${user?.id ?? ''}:${supervised ? 'supervised' : 'ordinary'}`;
   const previousBoundary = useRef<string | undefined>(undefined);
   const [readyBoundary, setReadyBoundary] = useState<string>();
@@ -32,7 +32,7 @@ export function SupervisedStorefrontGate({ children }: { children: ReactNode }) 
     if (
       !isAuthResolved ||
       (isAuthenticated && !user) ||
-      (isAuthenticated && user?.kind === 'personal' && !supervision.data)
+      (isAuthenticated && user?.kind === 'personal' && !supervision.value)
     )
       return;
     let live = true;
@@ -54,11 +54,14 @@ export function SupervisedStorefrontGate({ children }: { children: ReactNode }) 
     return () => {
       live = false;
     };
-  }, [boundary, cache, isAuthResolved, isAuthenticated, supervision.data, supervised, user]);
+  }, [boundary, cache, isAuthResolved, isAuthenticated, supervision.value, supervised, user]);
   if (
     !isAuthResolved ||
     (isAuthenticated && !user) ||
-    (isAuthenticated && user?.kind === 'personal' && !supervision.data && !supervision.isError)
+    (isAuthenticated &&
+      user?.kind === 'personal' &&
+      !supervision.value &&
+      supervision.status !== 'error')
   ) {
     return (
       <View className="flex-1 items-center justify-center bg-background">
@@ -66,14 +69,14 @@ export function SupervisedStorefrontGate({ children }: { children: ReactNode }) 
       </View>
     );
   }
-  if (isAuthenticated && user?.kind === 'personal' && supervision.isError) {
+  if (isAuthenticated && user?.kind === 'personal' && supervision.status === 'error') {
     return (
       <View className="flex-1 items-center justify-center gap-4 bg-background p-6">
         <EmptyState
           title={t('supervisedShopping.unavailable')}
           description={t('supervisedShopping.unavailableBody')}
         />
-        <Button onPress={() => supervision.refetch()}>{t('common.tryAgain')}</Button>
+        <Button onPress={() => supervision.refresh()}>{t('common.tryAgain')}</Button>
       </View>
     );
   }

@@ -22,7 +22,7 @@ FEED_IMPORT_ENABLED=true
 OFFER_MATERIALIZATION_ENABLED=true
 OFFER_REFRESH_ENABLED=true
 OFFER_EXPIRY_SWEEP_ENABLED=true
-OUTBOUND_REDIRECT_ENABLED=true
+OUTBOUND_REDIRECT_ENABLED=true     # the default; `false` takes /out down
 ```
 
 The operator steps below need `catalog.operate` and `payments.operate`. Both
@@ -30,15 +30,18 @@ are held by the owners and admins of the `oxy` organization (declared in oxy's
 first-party registry, oxy ADR 0056); if you are not one, ask an owner to give
 you that role — there is no per-person grant.
 
-Secret, in BOTH halves — the workflow's `APP_SECRETS` allow-list and the task
-definition's `secrets[]`, in that order, or it never reaches SSM:
+Secret (OPTIONAL). With none, the token key is derived from `DATABASE_URL`
+(`docs/affiliate-outbound.md`, "Why `/out/:token` answered 404 in production"),
+so `/out` works on a bare deployment. To use a dedicated key instead, set it in
+BOTH halves — the workflow's `APP_SECRETS` allow-list and the task definition's
+`secrets[]`, in that order, or it never reaches SSM:
 
 ```
 OUTBOUND_TOKEN_SECRET     # openssl rand -hex 32
 ```
 
-`OUTBOUND_REDIRECT_ENABLED` without the token secret stays OFF and logs once at
-boot (`config/index.ts`'s half-configuration rule). Without the expiry sweep a
+The redirect stays OFF only when no signing key can be resolved at all, and logs
+once at boot (`config/index.ts`'s half-configuration rule). Without the expiry sweep a
 withdrawn offer stays on sale forever, which is the one failure a shopper sees.
 
 ## 2. Create the feed configuration, and with it the source

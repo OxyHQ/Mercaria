@@ -80,7 +80,9 @@ export function ReviewHelpfulButton({
       material="flat"
       appearance="plain"
       size="sm"
-      className="min-h-0 min-w-0 rounded-radius-max bg-transparent p-0 web:hover:bg-transparent"
+      fill="transparent"
+      hoverFill="transparent"
+      style={{ minHeight: 0, minWidth: 0, borderRadius: 9999, padding: 0 }}
       hitSlop={10}
       pressed={marked}
       accessibilityLabel={countLabel ? `${label}. ${countLabel}` : label}

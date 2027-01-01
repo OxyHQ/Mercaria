@@ -892,6 +892,13 @@
         "staleSources": "Mercaria no ha rebut prou recentment dades de les fonts d'aquest comerciant per mostrar preus actuals.",
         "filteredOut": "Cap producte coincideix amb aquests filtres."
       }
+    },
+    "removeStore": {
+      "title": "És la teva botiga?",
+      "body": "Fins que una botiga s'uneix a Mercaria o comparteix un feed autoritzat, només mostrem els noms, els preus i la disponibilitat dels seus productes i un enllaç que hi porta. Per eliminar la teva botiga, escriu a %{email}.",
+      "action": "Elimina la meva botiga",
+      "actionLabel": "Escriu a %{email} per eliminar %{name} de Mercaria",
+      "subject": "Eliminar la meva botiga: %{name}"
     }
   },
   "merchantClaim": {
@@ -1756,7 +1763,9 @@
         "privacy": "Privadesa",
         "healthPrivacy": "Privacitat de dades de salut del consumidor",
         "terms": "Termes",
-        "sourceCode": "Codi font"
+        "removeStore": "Elimina la meva botiga",
+        "sourceCode": "Codi font",
+        "mention": "Mention"
       },
       "madeBy": "Mercaria és un producte de %{maker}."
     },

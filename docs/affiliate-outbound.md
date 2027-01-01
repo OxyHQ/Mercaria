@@ -249,13 +249,39 @@ metric names `affiliate_reports` as its source and that stays true.
 
 | Variable | Default | What it gates |
 |---|---|---|
-| `OUTBOUND_REDIRECT_ENABLED` | `false` | The `/out` MOUNT. Requires `OUTBOUND_TOKEN_SECRET` (half-configuration rule). |
-| `OUTBOUND_TOKEN_SECRET` | — | HMAC key for the opaque token. |
+| `OUTBOUND_REDIRECT_ENABLED` | `true` | The `/out` MOUNT. `false` is the incident lever that takes it down. It stays OFF only when no signing key could be resolved at all (half-configuration rule). |
+| `OUTBOUND_TOKEN_SECRET` | derived | HMAC key for the opaque token. Optional: when unset, the key is derived from `DATABASE_URL` (see below). |
 | `AFFILIATE_RECONCILIATION_ENABLED` | `false` | The report-poll LOOP only. |
 | `AFFILIATE_CLICK_RETENTION_DAYS` | `400` | The click retention deadline. |
 | `AFFILIATE_REPORT_LOOKBACK_DAYS` | `45` | How far back a scheduled poll asks. |
 | `AFFILIATE_REPORT_POLL_INTERVAL_MS` | `3600000` | Between polls. |
 | `AFFILIATE_REPORT_LEASE_MS` | `300000` | One poll's lease. |
+
+### Why `/out/:token` answered 404 in production, and the three-part fix
+
+It was mounted only behind `OUTBOUND_REDIRECT_ENABLED` (default OFF) **and** an
+`OUTBOUND_TOKEN_SECRET` nobody ever provisioned, so every "Go to <shop>" control
+pointed at a route that did not exist. Even a mounted route would have refused
+a crawled Shopify store's own link, because the destination host had to be on a
+per-source allow-list no operator had written. Now:
+
+1. The mount defaults ON; `OUTBOUND_REDIRECT_ENABLED=false` is the lever.
+2. With no `OUTBOUND_TOKEN_SECRET`, the signing key is
+   `HMAC-SHA256(DATABASE_URL, "mercaria:affiliate-outbound-token:v1")`. Every task
+   that can boot holds `DATABASE_URL`, so every task derives the same key; the
+   key is not the connection string and signs nothing else. What the signature
+   buys is narrow (it stops a stranger minting a token for a GUESSED offer id —
+   the destination is never in the token), so a derived key widens nothing.
+   Rotating the database credential rotates the key, which only invalidates links
+   in already-rendered pages. An explicit `OUTBOUND_TOKEN_SECRET` always wins.
+3. A `shopify_storefront` source implicitly admits ITS OWN store domain (its
+   account ref) as a `merchant_site`. The comparison is still exact on the parsed
+   hostname — a neighbour (`notexample.com`, `example.com.evil.test`,
+   `evil.example.com`) is refused — and no other provider gets the privilege.
+
+The product page's "Go to <shop>" control is a real anchor with the server-sent
+`rel="sponsored nofollow noopener"` and `target="_blank"`, and the sentence
+under it discloses that Mercaria may earn a commission.
 
 The MOUNT gate is the webhook-mount rule rather than "gate the loop, never
 the record": the token is signed, so without a secret there is nothing to verify

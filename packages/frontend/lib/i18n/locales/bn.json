@@ -884,6 +884,13 @@
         "staleSources": "বর্তমান দাম দেখানোর মতো সাম্প্রতিক তথ্য Mercaria এই মার্চেন্টের উৎস থেকে পায়নি।",
         "filteredOut": "এই ফিল্টারের সঙ্গে কোনও পণ্য মেলেনি।"
       }
+    },
+    "removeStore": {
+      "title": "এটি কি আপনার স্টোর?",
+      "body": "কোনো স্টোর Mercaria-তে যোগ না দেওয়া বা অনুমোদিত ফিড শেয়ার না করা পর্যন্ত আমরা কেবল এর পণ্যের নাম, দাম, প্রাপ্যতা এবং স্টোরে ফেরার একটি লিঙ্ক দেখাই। আপনার স্টোর সরাতে %{email}-এ লিখুন।",
+      "action": "আমার স্টোর সরান",
+      "actionLabel": "Mercaria থেকে %{name} সরাতে %{email}-এ ইমেল করুন",
+      "subject": "আমার স্টোর সরান: %{name}"
     }
   },
   "merchantClaim": {
@@ -1739,7 +1746,9 @@
         "privacy": "গোপনীয়তা",
         "healthPrivacy": "Consumer Health Data Privacy",
         "terms": "শর্তাবলি",
-        "sourceCode": "সোর্স কোড"
+        "removeStore": "আমার স্টোর সরান",
+        "sourceCode": "সোর্স কোড",
+        "mention": "Mention"
       },
       "madeBy": "Mercaria তৈরি করেছে %{maker}।"
     },

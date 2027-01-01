@@ -883,6 +883,13 @@
         "staleSources": "Mercaria 最近未从该商家的来源获取到足够新的数据，无法显示当前价格。",
         "filteredOut": "没有商品符合这些筛选条件。"
       }
+    },
+    "removeStore": {
+      "title": "这是您的店铺吗？",
+      "body": "在店铺加入 Mercaria 或提供授权的商品数据源之前，我们只显示其商品名称、价格、库存情况以及返回店铺的链接。如需移除您的店铺，请发送邮件至 %{email}。",
+      "action": "移除我的店铺",
+      "actionLabel": "发送邮件至 %{email}，请求从 Mercaria 移除 %{name}",
+      "subject": "移除我的店铺：%{name}"
     }
   },
   "merchantClaim": {
@@ -1738,7 +1745,9 @@
         "privacy": "隐私",
         "healthPrivacy": "Consumer Health Data Privacy",
         "terms": "条款",
-        "sourceCode": "源代码"
+        "removeStore": "移除我的店铺",
+        "sourceCode": "源代码",
+        "mention": "Mention"
       },
       "madeBy": "Mercaria 由 %{maker} 打造。"
     },

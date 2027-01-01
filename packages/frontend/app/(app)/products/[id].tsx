@@ -41,7 +41,7 @@ import {
   useFormatters,
   useColorScheme,
   useCartFlight,
-  useShopControlClassName,
+  useShopControlProps,
   type ProductGalleryHandle,
   type ProductSummary,
 } from '@mercaria/ui';
@@ -270,7 +270,7 @@ interface ProductBodyProps {
 function ProductBody({ listing }: ProductBodyProps) {
   const { canUsePrivateApi, openAccountDialog } = useOxy();
   const resolveImage = useImageResolver();
-  const controlClassName = useShopControlClassName();
+  const shopControl = useShopControlProps();
   const { colors, isDarkColorScheme } = useColorScheme();
   const { width, height } = useWindowDimensions();
   const gallery = useRef<ProductGalleryHandle>(null);
@@ -378,6 +378,8 @@ function ProductBody({ listing }: ProductBodyProps) {
     toggleProductSave.isPending ||
     toggleListingSave.isPending ||
     (canUsePrivateApi && (saveContext.isPending || saveContext.isFetching));
+  const saveControl = shopControl('outline', savePending);
+  const shareControl = shopControl('outline');
   const saveStatusLabel = saveContext.isError
     ? t('common.tryAgain')
     : savePending
@@ -745,7 +747,8 @@ function ProductBody({ listing }: ProductBodyProps) {
                       pressed={primarySaved}
                       accessibilityLabel={primarySaveA11y}
                       onPress={onPrimarySave}
-                      className={`${controlClassName('outline', savePending)} flex-1 gap-space-4`}
+                      {...saveControl}
+                      style={[saveControl.style, { flex: 1, gap: 4 }]}
                       iconSize={ICON_SIZE}
                       renderLeadingIcon={({ size, color }) => (
                         <ShopDetailIcon
@@ -783,7 +786,8 @@ function ProductBody({ listing }: ProductBodyProps) {
                         }),
                       )
                     }
-                    className={`${controlClassName('outline', savePending)} flex-1 gap-space-4`}
+                    {...saveControl}
+                    style={[saveControl.style, { flex: 1, gap: 4 }]}
                   >
                     {saveStatusLabel ??
                       (listingSaved ? t('product.save.listingSaved') : t('product.save.listing'))}
@@ -797,7 +801,8 @@ function ProductBody({ listing }: ProductBodyProps) {
                   pressed={primarySaved}
                   accessibilityLabel={primarySaveA11y}
                   onPress={onPrimarySave}
-                  className={`${controlClassName('outline', savePending)} flex-1 gap-space-4`}
+                  {...saveControl}
+                  style={[saveControl.style, { flex: 1, gap: 4 }]}
                   iconSize={ICON_SIZE}
                   renderLeadingIcon={({ size, color }) => (
                     <ShopDetailIcon name="heart" size={size} color={color} filled={primarySaved} />
@@ -813,7 +818,8 @@ function ProductBody({ listing }: ProductBodyProps) {
                   shareLink.copied ? t('common.linkCopied') : t('product.shareA11y')
                 }
                 onPress={() => void shareLink.share()}
-                className={`${controlClassName('outline')} flex-1 gap-space-4`}
+                {...shareControl}
+                style={[shareControl.style, { flex: 1, gap: 4 }]}
                 iconSize={ICON_SIZE}
                 renderLeadingIcon={({ size, color }) => (
                   <ShopDetailIcon name="share" size={size} color={color} />
@@ -847,14 +853,14 @@ function ProductBody({ listing }: ProductBodyProps) {
               {listing.description ? (
                 <AccordionItem
                   value="description"
-                  className={isDarkColorScheme ? 'border-white/10' : 'border-[#183b4e0f]'}
+                  style={{ borderColor: isDarkColorScheme ? '#ffffff1a' : '#183b4e0f' }}
                 >
-                  <AccordionTrigger className="px-0 py-space-16">
+                  <AccordionTrigger style={{ paddingHorizontal: 0, paddingVertical: 16 }}>
                     <Text accessibilityRole="header" className="text-shop-subtitle text-text">
                       {t('product.description')}
                     </Text>
                   </AccordionTrigger>
-                  <AccordionContent contentClassName="px-0 pb-space-16">
+                  <AccordionContent contentStyle={{ paddingHorizontal: 0, paddingBottom: 16 }}>
                     <ProductDescription description={listing.description} />
                   </AccordionContent>
                 </AccordionItem>
@@ -866,8 +872,8 @@ function ProductBody({ listing }: ProductBodyProps) {
                     : undefined
                 }
               />
-              <AccordionItem value="reviews" className="border-0">
-                <AccordionTrigger className="px-0 py-space-16">
+              <AccordionItem value="reviews" style={{ borderWidth: 0 }}>
+                <AccordionTrigger style={{ paddingHorizontal: 0, paddingVertical: 16 }}>
                   <View className="flex-row items-center">
                     <Text
                       accessibilityRole="header"
@@ -899,7 +905,7 @@ function ProductBody({ listing }: ProductBodyProps) {
                     />
                   </View>
                 </AccordionTrigger>
-                <AccordionContent contentClassName="px-0 pb-space-16">
+                <AccordionContent contentStyle={{ paddingHorizontal: 0, paddingBottom: 16 }}>
                   <View className="gap-space-16">
                     {listing.canonicalProductId ? (
                       <ReviewSummaryCard

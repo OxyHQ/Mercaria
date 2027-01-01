@@ -8,8 +8,9 @@ import type { ListingBundleRecommendation } from '@mercaria/shared-types';
 import { Text } from '../ui/text';
 import { PriceDisplay } from '../PriceDisplay';
 import { useSharedUiTranslation } from '../../i18n/ui-translation';
+import { NoPhotoPlaceholder } from './NoPhotoPlaceholder';
 import { useShelfCarouselProps } from '../../lib/shelf-carousel';
-import { useShopControlClassName } from '../../lib/useShopControlClassName';
+import { useShopControlProps, WEB_NORMAL_WRAP } from '../../lib/useShopControlProps';
 
 export interface BundleRecommendationsProps {
   bundles: readonly ListingBundleRecommendation[];
@@ -84,7 +85,7 @@ function BundleRecommendationCard({
   onAddToCart,
 }: Omit<BundleRecommendationsProps, 'bundles'> & { bundle: ListingBundleRecommendation }) {
   const t = useSharedUiTranslation();
-  const controls = useShopControlClassName();
+  const shopControl = useShopControlProps();
   const [pending, setPending] = useState(false);
   const [added, setAdded] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -107,16 +108,18 @@ function BundleRecommendationCard({
     }
   };
   const link = (child: ReactElement) => renderLink(bundle, child);
+  const control = shopControl('tertiary', false, pending);
   const action = (
     <Button
+      {...control}
       material="flat"
       appearance="subtle"
       size="sm"
       loading={pending}
       disabled={pending}
       accessibilityRole={bundle.action === 'view_bundle' ? 'link' : 'button'}
-      className={`${controls('tertiary', false, pending)} min-w-0 w-full web:whitespace-normal`}
-      textStyle={{ flexShrink: 1, paddingHorizontal: 0, textAlign: 'center' }}
+      style={[control.style, { minWidth: 0, width: '100%' }, WEB_NORMAL_WRAP]}
+      textStyle={[control.textStyle, { flexShrink: 1, paddingHorizontal: 0, textAlign: 'center' }]}
       accessibilityLabel={t(
         bundle.action === 'view_bundle'
           ? 'ui.bundle.view'
@@ -163,9 +166,7 @@ function BundleRecommendationCard({
                   className="size-full"
                 />
               ) : (
-                <Text className="p-space-8 text-shop-badge text-muted-foreground">
-                  {t('ui.marketplace.noImage')}
-                </Text>
+                <NoPhotoPlaceholder compact />
               )}
             </Pressable>,
           )

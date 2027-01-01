@@ -9,6 +9,7 @@
  * deeply frozen so no code can mutate config at runtime.
  */
 
+import { createHmac } from 'node:crypto';
 import type {
   AnalyticsCollectionMode,
   CanonicalReadMode,
@@ -523,28 +524,62 @@ function resolveCrowdSourceEnabled(): boolean {
  * they are, the standing rule every gate in this file follows.
  */
 /**
- * `OUTBOUND_REDIRECT_ENABLED`, with the half-configuration rule (#67).
+ * The HMAC key that signs `GET /out/:token` tokens.
  *
- * The token is HMAC-signed, so a deployment with the flag on and no secret
- * could not verify one — and the failure would arrive as a 500 on every click
- * rather than as a missing feature. Staying OFF makes the product page render
- * its "not available" branch, which is a state it already has and already
- * renders correctly.
+ * `OUTBOUND_TOKEN_SECRET` when a deployment sets one (it always wins, so a
+ * deployment that rotates or separates the key keeps doing so). Otherwise a key
+ * DERIVED from `DATABASE_URL` — the one secret every task must hold to boot at
+ * all — by an HMAC under a fixed, purpose-named label, so the derived key is not
+ * the connection string and cannot be used for anything else.
  *
- * This gates the MOUNT, unlike most levers here, and that is deliberate for the
- * reason the Peable webhook mount gives: without a secret there is nothing to
+ * Why a derivation and not "off until somebody provisions a secret": the
+ * redirect was unmounted in production for exactly that reason (no secret was
+ * ever provisioned, the mount is gated on one, so every `/out/:token` answered
+ * 404 and every offer's "Go to <shop>" control pointed at it). What the
+ * signature buys is narrow (`token.ts`): it stops a stranger minting a token for
+ * a GUESSED offer id. The destination is never in the token, so a derived key
+ * cannot widen what the redirect may do. Rotating the database credential
+ * rotates this key, which only invalidates links in already-rendered pages, and
+ * every page render mints fresh tokens.
+ */
+function resolveOutboundTokenSecret(): string | undefined {
+  const explicit = process.env.OUTBOUND_TOKEN_SECRET?.trim();
+  if (explicit) return explicit;
+  const databaseUrl = process.env.DATABASE_URL?.trim();
+  if (!databaseUrl) return undefined;
+  return createHmac('sha256', databaseUrl)
+    .update('mercaria:affiliate-outbound-token:v1')
+    .digest('hex');
+}
+
+/**
+ * `OUTBOUND_REDIRECT_ENABLED`, default ON (#67).
+ *
+ * The product page renders an offer's "Go to <shop>" control from a signed
+ * token, so the route that resolves one must exist wherever the page does. It
+ * defaulted OFF and needed a separately provisioned secret, and a deployment
+ * that set neither served the control and then a 404 behind it. It is now ON
+ * unless `OUTBOUND_REDIRECT_ENABLED=false` switches it off (the incident
+ * lever), and it has a signing key whenever the task can boot
+ * ({@link resolveOutboundTokenSecret}).
+ *
+ * The half-configuration rule survives for the only case still reachable: no
+ * key at all, which stays OFF and says so once, because a 500 on every click is
+ * worse than the page's existing "not available" branch.
+ *
+ * This gates the MOUNT, and deliberately: without a key there is nothing to
  * verify, so accepting a token to resolve later would be acting on a stranger's
  * opinion about which offer to redirect to. It gates NO durable record — clicks
  * are written by the route, so an unmounted route writes none, and there is no
  * queue that could strand.
  */
 function resolveOutboundRedirectEnabled(): boolean {
-  if (!boolEnv('OUTBOUND_REDIRECT_ENABLED', false)) return false;
-  if ((process.env.OUTBOUND_TOKEN_SECRET?.trim() ?? '') !== '') return true;
+  if (!boolEnv('OUTBOUND_REDIRECT_ENABLED', true)) return false;
+  if (resolveOutboundTokenSecret() !== undefined) return true;
 
   log.general.error(
     { missing: ['OUTBOUND_TOKEN_SECRET'] },
-    '[Outbound] OUTBOUND_REDIRECT_ENABLED is set but the token secret is missing; staying OFF. ' +
+    '[Outbound] no signing key could be resolved; staying OFF. ' +
       'Stored clicks, transactions and commission postings are unaffected.',
   );
   return false;
@@ -2063,7 +2098,11 @@ export interface SearchIntentConfig {
 export interface PriceHistoryConfig {
   /** `PRICE_HISTORY_ENABLED` — does the rebuild dispatcher run. Gates the LOOP only. */
   readonly enabled: boolean;
-  /** `PRICE_HISTORY_PUBLIC_READS_ENABLED` — is `/price-history` mounted at all. */
+  /**
+   * `PRICE_HISTORY_PUBLIC_READS_ENABLED` — is `/price-history` mounted at all.
+   * Default TRUE: a chart that cannot be read answers 404 in production, and the
+   * series themselves are still bounded by `seriesCurrencies`. `false` unmounts it.
+   */
   readonly publicReadsEnabled: boolean;
   /** Which display currencies this deployment builds series in. Empty = none. */
   readonly seriesCurrencies: readonly CurrencyCode[];
@@ -2978,11 +3017,14 @@ export interface OpenDataConfig {
  */
 export interface AffiliateOutboundConfig {
   /**
-   * `OUTBOUND_REDIRECT_ENABLED` — mount `GET /out/:token`. Default false.
-   * Subject to the half-configuration rule; see `resolveOutboundRedirectEnabled`.
+   * `OUTBOUND_REDIRECT_ENABLED` — mount `GET /out/:token`. Default TRUE; set
+   * `false` to take it down. See `resolveOutboundRedirectEnabled`.
    */
   readonly redirectEnabled: boolean;
-  /** HMAC key for the opaque token. Absent rather than `''` when unset. */
+  /**
+   * HMAC key for the opaque token: `OUTBOUND_TOKEN_SECRET`, else a key derived
+   * from `DATABASE_URL` (`resolveOutboundTokenSecret`). Absent rather than `''`.
+   */
   readonly tokenSecret?: string;
   /**
    * `AFFILIATE_RECONCILIATION_ENABLED` — the report-poll LOOP only. Default
@@ -3890,7 +3932,7 @@ export const config: AppConfig = Object.freeze({
   }),
   priceHistory: Object.freeze({
     enabled: boolEnv('PRICE_HISTORY_ENABLED', false),
-    publicReadsEnabled: boolEnv('PRICE_HISTORY_PUBLIC_READS_ENABLED', false),
+    publicReadsEnabled: boolEnv('PRICE_HISTORY_PUBLIC_READS_ENABLED', true),
     seriesCurrencies: Object.freeze(resolvePriceHistorySeriesCurrencies()),
     anchorIntervalSeconds: intEnv('PRICE_HISTORY_ANCHOR_INTERVAL_SECONDS', 24 * 60 * 60),
     retentionWindowDays: intEnv('PRICE_HISTORY_RETENTION_WINDOW_DAYS', 400),
@@ -4036,9 +4078,9 @@ export const config: AppConfig = Object.freeze({
     // Spread-when-present, like the referral link secret: absent rather than
     // `''`, so the token service names the missing variable instead of signing
     // with an empty key.
-    ...(process.env.OUTBOUND_TOKEN_SECRET?.trim()
-      ? { tokenSecret: process.env.OUTBOUND_TOKEN_SECRET.trim() }
-      : {}),
+    ...(resolveOutboundTokenSecret() === undefined
+      ? {}
+      : { tokenSecret: resolveOutboundTokenSecret() }),
     reconciliationEnabled: boolEnv('AFFILIATE_RECONCILIATION_ENABLED', false),
     // 400 days. Longer than every network's own correction window, because a
     // click whose commission is reversed eleven months later must still be

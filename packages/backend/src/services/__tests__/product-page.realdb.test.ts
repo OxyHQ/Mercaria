@@ -804,8 +804,13 @@ describe('the composed read (#71 route rules 3 and 5)', () => {
       if (row.seller.kind !== 'merchant') throw new Error('unreachable');
       expect(row.seller.name).toContain(RUN);
       expect(row.seller.storefront?.name).toContain(RUN);
-      // Every external row's action is refused, and no branch carries a URL.
-      expect(row.outbound.kind).toBe('unavailable');
+      // Every external row hands over to the redirect — ON by default — and no
+      // branch carries a merchant URL: a Mercaria path, the disclosed host and
+      // the paid-link `rel`.
+      expect(row.outbound.kind).toBe('outbound');
+      if (row.outbound.kind !== 'outbound') throw new Error('unreachable');
+      expect(row.outbound.redirectPath).toMatch(/^\/out\/mox_/u);
+      expect(row.outbound.rel.split(' ')).toContain('sponsored');
       expect(JSON.stringify(row.outbound)).not.toContain('https://');
     }
 

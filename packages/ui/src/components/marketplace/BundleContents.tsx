@@ -5,6 +5,7 @@ import { Carousel, CarouselItem } from '@oxy.so/bloom/carousel';
 import type { ProductBundleComponent, ProductBundleContents } from '@mercaria/shared-types';
 import { Text } from '../ui/text';
 import { useSharedUiTranslation } from '../../i18n/ui-translation';
+import { NoPhotoPlaceholder } from './NoPhotoPlaceholder';
 import { useShelfCarouselProps } from '../../lib/shelf-carousel';
 
 export interface BundleContentsProps {
@@ -139,11 +140,7 @@ function BundleComponentCard({
             className="size-full web:transition-transform web:duration-150 web:group-hover:scale-105 web:motion-reduce:transition-none web:motion-reduce:transform-none"
           />
         ) : (
-          <View className="flex-1 items-center justify-center p-space-8">
-            <Text className="text-shop-badge text-muted-foreground">
-              {t('ui.marketplace.noImage')}
-            </Text>
-          </View>
+          <NoPhotoPlaceholder compact />
         )}
       </View>
       {component.quantity > 1 ? (

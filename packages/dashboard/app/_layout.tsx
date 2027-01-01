@@ -5,6 +5,7 @@ import { Slot, Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { useCallback, useEffect } from 'react';
 import { OxyProvider, useAccountColor, useOxy } from '@oxy.so/services/ui/client';
+import { BloomNativeWindTheme } from '@oxy.so/app-preset/nativewind-theme';
 import { BloomProvider } from '@oxy.so/bloom/provider';
 import { OverlayInertBoundary, PortalOutlet, PortalProvider } from '@oxy.so/bloom/portal';
 import { expoRouterScrollAdapter } from '@oxy.so/bloom/scroll/expo-router';
@@ -135,30 +136,32 @@ function RootLayout() {
           fonts={false}
           onFontsLoading={<AppSplashScreen />}
         >
-          {/* The dashboard requires login — no anonymous surface. The SDK
-              device-first cold boot restores sessions from persisted device
-              credentials; the auth gate renders sign-in when unauthenticated. */}
-          <OxyProvider
-            baseURL={OXY_API_URL}
-            clientId={OXY_CLIENT_ID}
-            authRedirectUri={Platform.OS !== 'web' ? AUTH_REDIRECT_URI : undefined}
-          >
-            <AuthSetup>
-              {/* Settings is Bloom's `SettingsModal`, which native draws
-                  through the portal. The OUTLET sits inside the settings
-                  provider and every data provider (`AuthSetup`): a portalled
-                  page reads its context from where the outlet is, and outside
-                  the inert boundary, which disables the app under a modal. */}
-              <PortalProvider>
-                <DashboardSettingsProvider>
-                  <OverlayInertBoundary testID="app-content-boundary">
-                    <AppContent />
-                  </OverlayInertBoundary>
-                  <PortalOutlet />
-                </DashboardSettingsProvider>
-              </PortalProvider>
-            </AuthSetup>
-          </OxyProvider>
+          <BloomNativeWindTheme>
+            {/* The dashboard requires login — no anonymous surface. The SDK
+                device-first cold boot restores sessions from persisted device
+                credentials; the auth gate renders sign-in when unauthenticated. */}
+            <OxyProvider
+              baseURL={OXY_API_URL}
+              clientId={OXY_CLIENT_ID}
+              authRedirectUri={Platform.OS !== 'web' ? AUTH_REDIRECT_URI : undefined}
+            >
+              <AuthSetup>
+                {/* Settings is Bloom's `SettingsModal`, which native draws
+                    through the portal. The OUTLET sits inside the settings
+                    provider and every data provider (`AuthSetup`): a portalled
+                    page reads its context from where the outlet is, and outside
+                    the inert boundary, which disables the app under a modal. */}
+                <PortalProvider>
+                  <DashboardSettingsProvider>
+                    <OverlayInertBoundary testID="app-content-boundary">
+                      <AppContent />
+                    </OverlayInertBoundary>
+                    <PortalOutlet />
+                  </DashboardSettingsProvider>
+                </PortalProvider>
+              </AuthSetup>
+            </OxyProvider>
+          </BloomNativeWindTheme>
         </BloomProvider>
       </SharedUiTranslationProvider>
     </AppErrorBoundary>

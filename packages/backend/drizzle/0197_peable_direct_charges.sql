@@ -31,7 +31,7 @@ ALTER TABLE "payment_discrepancies" ADD CONSTRAINT "payment_discrepancies_provid
 
 -- Every statement below is HAND-WRITTEN (drizzle-kit models no trigger) and
 -- anchored between `-- oxy:handwritten-begin=<name>` and its matching end marker:
---   grep -c '^-- oxy:handwritten-begin=' drizzle/0196_peable_direct_charges.sql   # 1
+--   grep -c '^-- oxy:handwritten-begin=' drizzle/0197_peable_direct_charges.sql   # 1
 
 -- oxy:handwritten-begin=payments_snapshot_seller_key_immutable
 -- A direct payment's seller is part of its snapshot: the charge was made to that

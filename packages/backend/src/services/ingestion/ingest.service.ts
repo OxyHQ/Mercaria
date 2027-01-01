@@ -52,6 +52,10 @@
  * depends on statement order deserves to be documented on both sides.
  */
 
+import {
+  isScrapedStorefrontProvider,
+  withoutScrapedStorefrontContent,
+} from '../open-data/scraped-content.js';
 import type {
   CatalogSourceHealthState,
   CatalogSourceRejectionReason,
@@ -731,11 +735,25 @@ async function persistOneRecord(args: {
   }
   seenInPage.add(pageKey);
 
-  const normalized = canonicalizeNormalizedRecord(record.normalized);
-  if (normalized === null) {
+  const canonicalized = canonicalizeNormalizedRecord(record.normalized);
+  if (canonicalized === null) {
     await reject('missing_title');
     return;
   }
+  /**
+   * A scraped storefront keeps its facts and NOT its photographs or its written
+   * description (the legal ruling; `open-data/scraped-content.ts`).
+   *
+   * The provider's own mapping already never emits either, so this is the
+   * second wall rather than the first: it is what keeps a future adapter
+   * change, a test double or a re-delivered old payload from putting the
+   * store's creative work back into `source_records.payload`, from which the
+   * media trigger would queue a copy into Oxy and the product seeder would
+   * mint a description. Every other source passes through by identity.
+   */
+  const normalized = isScrapedStorefrontProvider(resolved.source.config.provider)
+    ? withoutScrapedStorefrontContent(canonicalized)
+    : canonicalized;
 
   /**
    * The page's clock is the AUTHORITY, and an adapter's read cannot be in its

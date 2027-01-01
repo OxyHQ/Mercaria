@@ -14,12 +14,12 @@ import {
   CANONICAL_CARD_OFFER_LINE_KEY,
   CANONICAL_CARD_PRICES_UNAVAILABLE_KEY,
   CANONICAL_CARD_PRICE_IN_CURRENCY_KEY,
-  MARKETPLACE_NO_IMAGE_KEY,
 } from '../../lib/marketplace-labels';
 import { Rating } from '@oxy.so/bloom/rating';
 import { useFormatters } from '../../lib/use-formatters';
 import { useRatingDisplay } from '../../lib/rating-display';
 import { cn } from '../../lib/cn';
+import { NoPhotoPlaceholder } from './NoPhotoPlaceholder';
 
 /**
  * One canonical PRODUCT in a grid (#72 product-browse rules 1–4).
@@ -112,9 +112,7 @@ export function CanonicalProductCard({
           // A withheld asset and an absent one both land here. The card does
           // NOT explain which: a shopper has no action to take either way, and
           // the rights state belongs in the operator surface, not on a tile.
-          <View className="h-full w-full items-center justify-center bg-muted">
-            <Text className="text-xs text-muted-foreground">{t(MARKETPLACE_NO_IMAGE_KEY)}</Text>
-          </View>
+          <NoPhotoPlaceholder />
         )}
       </Pressable>
 

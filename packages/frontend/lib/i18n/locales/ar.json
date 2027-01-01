@@ -888,6 +888,13 @@
         "staleSources": "لم تتلقَّ Mercaria تحديثات من مصادر هذا التاجر مؤخرًا بما يكفي لعرض الأسعار الحالية.",
         "filteredOut": "لا توجد منتجات تطابق هذه المرشّحات."
       }
+    },
+    "removeStore": {
+      "title": "هل هذا متجرك؟",
+      "body": "إلى أن ينضم المتجر إلى Mercaria أو يشارك خلاصة منتجات مصرّحًا بها، نعرض فقط أسماء منتجاته وأسعارها وتوافرها ورابطًا يعيد إليه. لإزالة متجرك، اكتب إلى %{email}.",
+      "action": "إزالة متجري",
+      "actionLabel": "راسل %{email} لإزالة %{name} من Mercaria",
+      "subject": "إزالة متجري: %{name}"
     }
   },
   "merchantClaim": {
@@ -1743,7 +1750,9 @@
         "privacy": "الخصوصية",
         "healthPrivacy": "Consumer Health Data Privacy",
         "terms": "الشروط",
-        "sourceCode": "الشيفرة المصدرية"
+        "removeStore": "إزالة متجري",
+        "sourceCode": "الشيفرة المصدرية",
+        "mention": "Mention"
       },
       "madeBy": "Mercaria منتج من %{maker}."
     },

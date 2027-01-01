@@ -20,7 +20,11 @@
  * 5. it SHOWS at least one image (an active `canonical_images` row holding an
  *    Oxy file) — Mercaria accepts no product without one, and its imagery is
  *    copied after the observation is attached, so a draft waits here
- *    (`promotion_awaiting_image`) until the copy lands.
+ *    (`promotion_awaiting_image`) until the copy lands. The exception is a
+ *    product seeded ONLY from scraped storefronts (the legal ruling): their
+ *    photographs are not Mercaria's to keep, so the image never arrives and the
+ *    product is promoted without one and renders the "no authorized photo"
+ *    state until its store joins or provides an authorized feed.
  *
  * Promotion goes through `updateCanonicalProduct` via the writer, which stamps
  * the review. A dry run reports what it would promote.
@@ -37,6 +41,9 @@ import {
   productIdentifiers,
 } from '../../../db/schema/canonicalCatalog.js';
 import { offers } from '../../../db/schema/offers.js';
+import { sourceRecords } from '../../../db/schema/provenance.js';
+import { catalogSourceConfigs } from '../../../db/schema/ingestion.js';
+import { SCRAPED_STOREFRONT_PROVIDERS } from '../../open-data/scraped-content.js';
 import {
   examineAll,
   type StageContext,
@@ -143,6 +150,14 @@ async function decideProduct(context: StageContext, productId: string): Promise<
   }
 
   // Rule 5.
+  if (await seededOnlyFromScrapedStorefronts(variantIds)) {
+    await context.writer.promoteProduct({ productId, actorOxyUserId: context.actorOxyUserId });
+    return {
+      reasonCode: 'reference_product_promoted',
+      detail: `product ${productId} promoted with ${String(pricedOffers)} priced offer(s) and no image (scraped storefront)`,
+      canonicalProductId: productId,
+    };
+  }
   const [imaged] = await db
     .select({ count: sql<number>`count(*)::int` })
     .from(canonicalImages)
@@ -166,4 +181,31 @@ async function decideProduct(context: StageContext, productId: string): Promise<
     detail: `product ${productId} promoted with ${String(pricedOffers)} priced offer(s)`,
     canonicalProductId: productId,
   };
+}
+
+/**
+ * Whether EVERY active source link of these variants comes from a scraped
+ * storefront — and there is at least one.
+ *
+ * "Every", not "any": a product a scraped store seeded that a licensed feed
+ * later joined DOES have a source that can supply a photograph, so it keeps
+ * waiting for one like any other. Only a product whose every source is a scraped
+ * storefront is exempt from rule 5.
+ */
+async function seededOnlyFromScrapedStorefronts(variantIds: readonly string[]): Promise<boolean> {
+  const [row] = await getDb()
+    .select({
+      total: sql<number>`count(*)::int`,
+      scraped: sql<number>`count(*) filter (where ${inArray(catalogSourceConfigs.provider, [...SCRAPED_STOREFRONT_PROVIDERS])})::int`,
+    })
+    .from(canonicalVariantSourceLinks)
+    .innerJoin(sourceRecords, eq(sourceRecords.id, canonicalVariantSourceLinks.sourceRecordId))
+    .leftJoin(catalogSourceConfigs, eq(catalogSourceConfigs.sourceId, sourceRecords.sourceId))
+    .where(
+      and(
+        inArray(canonicalVariantSourceLinks.variantId, [...variantIds]),
+        eq(canonicalVariantSourceLinks.status, 'active'),
+      ),
+    );
+  return (row?.total ?? 0) > 0 && row?.scraped === row?.total;
 }

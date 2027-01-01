@@ -25,14 +25,14 @@ export function ListingSpecifications({
   return (
     <AccordionItem
       value="specifications"
-      className={isDarkColorScheme ? 'border-white/10' : 'border-[#183b4e0f]'}
+      style={{ borderColor: isDarkColorScheme ? '#ffffff1a' : '#183b4e0f' }}
     >
-      <AccordionTrigger className="px-0 py-space-16">
+      <AccordionTrigger style={{ paddingHorizontal: 0, paddingVertical: 16 }}>
         <Text accessibilityRole="header" className="text-shop-subtitle text-text">
           {t('catalog.specs.title')}
         </Text>
       </AccordionTrigger>
-      <AccordionContent contentClassName="px-0 pb-space-16">
+      <AccordionContent contentStyle={{ paddingHorizontal: 0, paddingBottom: 16 }}>
         <View testID="listing-specifications">
           {state.isLoading ? (
             <Text

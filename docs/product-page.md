@@ -146,7 +146,7 @@ the condition, the availability, how recently Mercaria checked, and the
 destination HOST — disclosed alongside the redirect, not instead of it. A
 hostname is a disclosure (#67 rule 5), not a link — it cannot be followed by
 accident and cannot carry tracking parameters, because it is not a URL. With
-`OUTBOUND_REDIRECT_ENABLED` off, `resolveProductPageOutbound` falls back to
+`OUTBOUND_REDIRECT_ENABLED=false` (the redirect is ON by default), `resolveProductPageOutbound` falls back to
 that host-only disclosure, exactly as it did before #67 shipped.
 
 `ProductPageOutbound`'s external branches carry no variant id and no listing id,
@@ -289,8 +289,8 @@ rather than approximated: a connecting line IS an interpolation claim, and #78
 returns gaps as ranges precisely so a renderer must decide what to do with them
 rather than inferring one from a missing x value.
 
-A 404 renders nothing at all. On a deployment with `PRICE_HISTORY_PUBLIC_READS_ENABLED`
-off the router is not mounted, which is a configuration fact rather than a
+A 404 renders nothing at all. On a deployment with `PRICE_HISTORY_PUBLIC_READS_ENABLED=false`
+(it is ON by default) the router is not mounted, which is a configuration fact rather than a
 transient failure; an error box would advertise a feature the deployment does
 not have.
 

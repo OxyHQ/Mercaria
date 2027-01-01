@@ -1,5 +1,5 @@
-import { Linking, Pressable, View } from 'react-native';
-import { useRouter } from 'expo-router';
+import { Pressable, View } from 'react-native';
+import { Link, useRouter } from 'expo-router';
 import type {
   OfferComparisonPrice,
   OfferFreshnessAssessment,
@@ -16,6 +16,7 @@ import {
   useFormatters,
 } from '@mercaria/ui';
 import config from '../../lib/config';
+import { outboundAnchor } from '@/lib/outbound-link';
 import { useTranslation } from '@/lib/i18n';
 
 /**
@@ -423,12 +424,17 @@ const AVAILABILITY_UNKNOWN_KEY = 'offer.availability.notPublished';
  * where they are going before they press. It is deliberately the retailer and
  * not the affiliate network the redirect may route through.
  *
- * `outbound.rel` (`sponsored nofollow noopener`) is carried as DATA and is NOT
- * applied here, because a `Pressable` is a `div` rather than an anchor and
- * there is no `rel` to set. The crawler-facing guarantee that exists today is
- * the redirect's own `X-Robots-Tag: noindex, nofollow`; the anchor-level
- * relationship is owed by whatever renders real HTML (#75's public routes), and
- * the value is on the DTO so that surface does not have to re-derive it.
+ * ## The paid-link disclosure is on the ANCHOR, and beside it in words
+ *
+ * `outbound.rel` (`sponsored nofollow noopener`) is applied to a REAL anchor:
+ * `Link` draws an `<a href target="_blank" rel="sponsored nofollow noopener">` on
+ * the web, so a crawler and a screen reader both see a paid, untrusted, new-tab
+ * link before the press — and on native the same `Link` opens the URL, exactly
+ * as `Linking.openURL` did. It used to be carried as data and NOT applied
+ * (a `Pressable` is a `div` with no `rel`), so the page's paid links were
+ * indistinguishable from editorial ones to everything but the redirect's own
+ * `X-Robots-Tag`. The sentence under the button ("Mercaria may earn a
+ * commission") is the disclosure a person reads.
  */
 function OutboundAction({
   outbound,
@@ -438,23 +444,23 @@ function OutboundAction({
   disabled: boolean;
 }) {
   const { t } = useTranslation();
+  const anchor = outboundAnchor(outbound, config.apiUrl);
 
   return (
     <View className="gap-space-4">
-      <Pressable
-        accessibilityRole="link"
-        accessibilityLabel={t('offer.goToHost', { host: outbound.destinationHost })}
-        disabled={disabled}
-        accessibilityState={{ disabled }}
-        onPress={() => {
-          void Linking.openURL(`${config.apiUrl}${outbound.redirectPath}`);
-        }}
-        className="items-center rounded-radius-max border border-border-secondary p-space-12"
-      >
-        <Text className="text-shop-buttonMedium text-text">
-          {t('offer.goToHost', { host: outbound.destinationHost })}
-        </Text>
-      </Pressable>
+      <Link href={anchor.href} target={anchor.target} rel={anchor.rel} asChild>
+        <Pressable
+          accessibilityRole="link"
+          accessibilityLabel={t('offer.goToHost', { host: outbound.destinationHost })}
+          disabled={disabled}
+          accessibilityState={{ disabled }}
+          className="items-center rounded-radius-max border border-border-secondary p-space-12"
+        >
+          <Text className="text-shop-buttonMedium text-text">
+            {t('offer.goToHost', { host: outbound.destinationHost })}
+          </Text>
+        </Pressable>
+      </Link>
       <Text className="text-shop-caption text-text-secondary">
         {t('offer.continueOnHost', { host: outbound.destinationHost })}
       </Text>

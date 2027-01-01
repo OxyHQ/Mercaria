@@ -173,7 +173,7 @@ function PoliciesForm({ storeId, store }: { storeId: string; store: Store }) {
         tone="accent"
         onPress={save}
         loading={updateSettings.isPending}
-        className="self-start"
+        style={{ alignSelf: 'flex-start' }}
       >
         {t('settings.policies.saveSettings')}
       </Button>

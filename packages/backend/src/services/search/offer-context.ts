@@ -87,6 +87,8 @@ import { convert, getRates } from '../fx.service.js';
 import { asCurrencyCode, projectCurrencyExclusions } from '../fx-exclusions.js';
 import { selectSearchOffer } from './selected-offer.port.js';
 import { log } from '../../lib/logger.js';
+import { evaluateOfferEligibility, type OfferEligibilityContext } from '../ranking/eligibility.js';
+import { readSuppressedSellers } from '../ranking/facts.js';
 
 /**
  * Whether ONE offer answered every offer-side requirement the service applies,
@@ -142,41 +144,83 @@ export interface SearchOfferContexts {
 }
 
 /**
- * The block reasons that mean a native listing is NOT PUBLISHED.
- *
- * #70 freshness rule 5 — "removed/restricted native listings stop contributing
- * sellable availability promptly" — needs one more predicate than #68's
- * freshness gives, and the difference is worth stating because it caught a real
- * bug on this file's first realdb run.
- *
- * `nativeOfferFreshness` measures how long ago the CONVERGER ran, so a native
- * offer whose listing was restricted five minutes ago is still perfectly
- * `current`: the projection marks it `checkout.eligible: false` and
- * `listOffersForComparison` still returns it, correctly, because `GET /offers`
- * shows an ineligible row with its reasons. A SEARCH SUMMARY is a different
- * claim — "this product starts at 100 €" — and a price nobody can act on has no
- * business being that number.
- *
- * TWO reasons and not the whole set, deliberately. `out_of_stock` and
- * `seller_not_payment_ready` also block checkout and are NOT removals: an
- * out-of-stock listing is still the product's price, and a seller who has not
- * finished Stripe onboarding has not withdrawn anything. Excluding those would
- * empty a young marketplace's search results for a reason nobody asked for.
- */
-const NATIVE_UNPUBLISHED_REASONS = new Set(['listing_restricted', 'listing_not_active']);
-
-/**
  * Whether a projected offer may contribute to a product's summary.
  *
- * #68's freshness predicate, AND the publication test above for native offers.
- * An external offer is unaffected: a retailer's page is not something Mercaria
- * publishes, and its availability is the source's statement.
+ * Two questions, both answered by the domain that owns them: #68's freshness
+ * predicate (`isCurrentForSummary`), and #74's eligibility derivation
+ * (`evaluateOfferEligibility`) — the SAME function the product page and
+ * `/offer-comparison` run over the same offers.
+ *
+ * ## Why this used to be its own predicate, and why it no longer is
+ *
+ * This file kept a narrower private test (freshness plus two native block
+ * reasons). Everything else eligibility refuses — an offer the source withdrew
+ * from display, one with no destination, one restricted to trade buyers, one a
+ * source declared unbuyable, a suppressed merchant or storefront — still counted
+ * here, so a search result said "3 offers, from 40 €" and the product page
+ * behind it answered with none. Half the canonical products in production
+ * disagreed that way. One derivation consulted by both readers cannot.
+ *
+ * The context is the page's DEFAULT one: `buy_now`, no proven customer class
+ * and the request's market. An explicit availability filter naming an unbuyable
+ * value switches to `browse`, because the shopper asked to see exactly those.
  */
-function contributesToSummary(offer: Offer): boolean {
+function contributesToSummary(offer: Offer, context: OfferEligibilityContext): boolean {
   if (!isCurrentForSummary(offer)) return false;
-  if (offer.kind !== 'native') return true;
-  if (offer.checkout.eligible === true) return true;
-  return !offer.checkout.reasons.some((reason) => NATIVE_UNPUBLISHED_REASONS.has(reason));
+  return evaluateOfferEligibility(offer, context).reasons.every((reason) =>
+    NATIVE_PRICE_STILL_SHOWN.has(reason),
+  );
+}
+
+/**
+ * The two native reasons search deliberately does NOT count against a summary.
+ *
+ * `out_of_stock` and `seller_not_payment_ready` block CHECKOUT and are not
+ * removals: an out-of-stock listing is still the product's price, and a seller
+ * who has not finished payment onboarding has not withdrawn anything. Counting
+ * them would empty a young marketplace's search results for a reason nobody
+ * asked for, which the product owner decided against when #70 was written and
+ * `vertical-locales-markets.e2e.realdb.test.ts` still pins. The product page
+ * lists only offers a shopper can act on, so for these two — and only these two —
+ * a result can still show a price the page's comparison leaves out, and that is
+ * a stated difference rather than an accident (`docs/search.md`).
+ *
+ * Every OTHER eligibility reason, including a native listing that is restricted
+ * or not active, keeps the offer out of the summary — which is what makes
+ * "search says it has offers" and "the page serves none" stop happening for
+ * everything that is not this one decision.
+ */
+const NATIVE_PRICE_STILL_SHOWN: ReadonlySet<string> = new Set([
+  'out_of_stock',
+  'seller_not_payment_ready',
+]);
+
+/** The eligibility context one search page evaluates every offer under. */
+async function buildSummaryEligibilityContext(
+  db: DatabaseOrTransaction,
+  offers: readonly Offer[],
+  filters: SearchFilters,
+): Promise<OfferEligibilityContext> {
+  const { suppressedMerchantIds, suppressedStorefrontIds } = await readSuppressedSellers(db, {
+    merchantIds: [
+      ...new Set(offers.flatMap((offer) => (offer.merchantId ? [offer.merchantId] : []))),
+    ],
+    storefrontIds: [
+      ...new Set(offers.flatMap((offer) => (offer.storefrontId ? [offer.storefrontId] : []))),
+    ],
+  });
+  const asksForUnbuyable =
+    filters.availability?.some(
+      (availability) => availability === 'out_of_stock' || availability === 'unavailable',
+    ) === true;
+  return {
+    canonicalVariantIds: new Set(offers.map((offer) => offer.canonicalVariantId)),
+    ...(filters.market === undefined ? {} : { market: filters.market.toUpperCase() }),
+    customerClasses: [],
+    experience: asksForUnbuyable ? 'browse' : 'buy_now',
+    suppressedMerchantIds,
+    suppressedStorefrontIds,
+  };
 }
 
 /**
@@ -567,9 +611,16 @@ export async function buildSearchOfferContexts(
   // One rate read for the page, and only when some product mixes currencies:
   // a lowest price is compared across currencies through rates, never by
   // minor units (`lowestOfferPrice`).
+  const eligibility = await buildSummaryEligibilityContext(
+    db,
+    [...projectedById.values()],
+    input.filters,
+  );
   const summaryRates = await summaryComparisonRates(
     input.products.map((product) =>
-      (projectedByProduct.get(product.canonicalProductId) ?? []).filter(contributesToSummary),
+      (projectedByProduct.get(product.canonicalProductId) ?? []).filter((offer) =>
+        contributesToSummary(offer, eligibility),
+      ),
     ),
   );
 
@@ -589,7 +640,7 @@ export async function buildSearchOfferContexts(
 
   for (const product of input.products) {
     const projected = projectedByProduct.get(product.canonicalProductId) ?? [];
-    const current = projected.filter(contributesToSummary);
+    const current = projected.filter((offer) => contributesToSummary(offer, eligibility));
     if (current.length === 0) {
       byProductId.set(product.canonicalProductId, emptyContext(product.brandId));
       continue;

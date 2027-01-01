@@ -37,7 +37,7 @@ import { OPEN_FACTS_DEMAND_ONLY, openFactsProviders } from '../providers/open-fa
 import { openPricesProvider } from '../providers/open-prices.js';
 import { scryfallProvider } from '../providers/scryfall.js';
 import {
-  htmlText,
+  toItems,
   shopifyStorefrontProvider,
   storeDomain,
 } from '../providers/shopify-storefront.js';
@@ -707,8 +707,12 @@ describe('Shopify storefronts (the shops on shop.app), read from Clarity', () =>
     expect(first?.normalized.sourceUrl).toBe(
       `https://pompeiibrand.com/products/vega-florentik-bordeaux?variant=${first?.externalId ?? ''}`,
     );
-    expect(first?.normalized.description).toContain('Fabricados a mano en Portugal');
-    expect(first?.normalized.description).not.toContain('<');
+    // The legal ruling: the fixture's store DOES publish a `body_html` and
+    // images, and none of it is read into the record.
+    expect(first?.normalized.description).toBeUndefined();
+    expect(first?.normalized.media).toEqual([]);
+    expect(second?.normalized.description).toBeUndefined();
+    expect(second?.normalized.media).toEqual([]);
     expect(second?.normalized.availability).toBe('out_of_stock');
     expect(second?.normalized.compareAtPrice).toEqual({ amount: 19_900, currency: 'EUR' });
     const facts = Object.fromEntries(
@@ -760,9 +764,39 @@ describe('Shopify storefronts (the shops on shop.app), read from Clarity', () =>
     expect(result).toEqual({ items: [], next: null, complete: false });
   });
 
-  it('turns body_html into text', () => {
-    expect(htmlText('<p>Hola&nbsp;<b>mundo</b></p><p>A &amp; B</p>')).toBe('Hola mundo\nA & B');
-    expect(htmlText('<p> </p>')).toBeUndefined();
+  it('never carries the store photographs or written description, whatever the document holds', () => {
+    const [product] = products.products;
+    if (product === undefined) throw new Error('the fixture holds no product');
+    // Hand the mapper a document that is LOADED with both, on the product, on
+    // the variant and in the images array.
+    const loaded = {
+      ...product,
+      body_html: '<p>Fabricados a mano en Portugal</p>',
+      images: [{ src: 'https://cdn.shopify.com/s/files/1/a.jpg' }],
+      image: { src: 'https://cdn.shopify.com/s/files/1/a.jpg' },
+      variants: (product.variants as Record<string, unknown>[]).map((variant) => ({
+        ...variant,
+        featured_image: { src: 'https://cdn.shopify.com/s/files/1/b.jpg' },
+      })),
+    };
+    const items = toItems(loaded, {
+      origin: 'https://pompeiibrand.com',
+      store: { name: 'Pompeii', currency: 'EUR', country: 'ES' },
+      territory: 'ES',
+    });
+    expect(items.length).toBeGreaterThan(0);
+    for (const item of items) {
+      expect(item.normalized.media).toEqual([]);
+      expect(item.normalized.description).toBeUndefined();
+      // And nothing of either leaks through a fact.
+      expect(JSON.stringify(item.normalized)).not.toContain('cdn.shopify.com');
+      expect(JSON.stringify(item.normalized)).not.toContain('Fabricados a mano');
+      // What IS kept: name, price, availability and the link back to the store.
+      expect(item.normalized.title).toBe('VEGA FLORENTIK BORDEAUX');
+      expect(item.normalized.price).toBeDefined();
+      expect(item.normalized.availability).toBeDefined();
+      expect(item.normalized.sourceUrl).toMatch(/^https:\/\/pompeiibrand\.com\/products\//u);
+    }
   });
 });
 

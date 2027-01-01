@@ -130,7 +130,7 @@ of ADR 0018. The arithmetic and the decision it needs are in
 
 ## Consequences
 
-- Migration 0196 (`pre`): ten provider CHECKs widened, `payments.seller_key` with its
+- Migration 0197 (`pre`): ten provider CHECKs widened, `payments.seller_key` with its
   two unique indexes and a CHECK that `peable_direct` names a seller, the frozen-column
   trigger gains `seller_key`, and `order_fee_outcomes.method` gains `card_direct`.
 - `@peable.to/sdk` 8.1.0 in the backend, storefront and dashboard (two majors; the

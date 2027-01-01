@@ -93,9 +93,39 @@ describe('what the Worker serves', () => {
       'https://oxy.so/transparency/legal/privacy/',
       'https://oxy.so/transparency/legal/health-privacy/',
       'https://oxy.so/transparency/legal/terms/',
+      // The way out for a store Mercaria lists from public sources.
+      'mailto:legal@oxy.so',
       'https://github.com/OxyHQ/Mercaria',
     ]) {
       expect(footer).toContain(`href="${href}"`);
+    }
+  });
+
+  it('links Oxy and Mention from the served home page as followed anchors, once each', async () => {
+    const html = await (await get('/')).text();
+    const anchors: string[] = html.match(/<a\b[^>]*>/g) ?? [];
+    for (const href of ['https://oxy.so/', 'https://mention.org/']) {
+      const matching = anchors.filter((anchor) => anchor.includes(`href="${href}"`));
+      expect(matching).toHaveLength(1);
+      expect(matching[0]).not.toMatch(/\brel=/);
+    }
+    expect(html).toContain('<a href="https://mention.org/">Mention</a>');
+    expect(html).toContain('<a href="https://oxy.so/">Oxy</a>');
+    expect(anchors.join('')).not.toMatch(/nofollow/i);
+  });
+
+  it('draws the same ecosystem links in the hydrated footer, unchanged in every locale', () => {
+    const footer = readFileSync(join(APP_DIR, '../components/shell/Footer.tsx'), 'utf8');
+    expect(footer).toContain("url: 'https://mention.org/'");
+    expect(footer).toContain("url: 'https://oxy.so/'");
+    const code = footer.replace(/\/\*[\s\S]*?\*\//g, '');
+    expect(code).not.toMatch(/\brel=|nofollow/i);
+    const localesDir = join(APP_DIR, '../lib/i18n/locales');
+    const files = readdirSync(localesDir).filter((name) => name.endsWith('.json'));
+    expect(files.length).toBeGreaterThanOrEqual(12);
+    for (const file of files) {
+      const locale = JSON.parse(readFileSync(join(localesDir, file), 'utf8'));
+      expect(locale.shell.footer.links.mention, file).toBe('Mention');
     }
   });
 

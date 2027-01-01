@@ -106,7 +106,7 @@ function StartBody({ storeId }: { storeId: string }) {
         />
         <Button
           tone="accent"
-          className="self-center"
+          style={{ alignSelf: 'center' }}
           onPress={() => router.replace('/products/new')}
         >
           {t('products.wizard.start.useLegacy')}
