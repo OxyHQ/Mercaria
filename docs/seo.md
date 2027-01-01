@@ -236,6 +236,53 @@ Rendered-metadata rule 3 asks for alternates "when real localized content
 exists", and a self-referential alternate for a locale nobody translated is the
 failure that rule is written against.
 
+## The server-rendered body (M2)
+
+Enabling the metadata alone left `#root` empty on every catalogue URL: a correct
+title above a blank page. `GET /seo/resolve` now also carries the page's VISIBLE
+CONTENT (`SeoDocument.bodyHtml`, built by `services/seo/body.ts`) from the same
+`SeoVisibleFacts` as the head and the JSON-LD:
+
+- one `<h1>`, breadcrumbs as real `<a href>` links, the description, images with
+  alt text, brand and identifiers, the offer table, and any
+  `SeoBodySection` (hub link lists, price history, related products);
+- the price in the offer table is the exact string the JSON-LD emits
+  (`formatSchemaPrice` + the offer's own currency), so "every JSON-LD price equals
+  a visible price" is one formatter;
+- every string is escaped and links are accepted only as absolute paths on this
+  origin (`seo-body.test.ts` carries a hostile fixture);
+- `seo-body.test.ts` is TOTAL over `PublicRouteId`: a route added without a body
+  fails the build, and `seo-resolve.realdb.test.ts` drives the real resolver
+  against Postgres (indexable real listing with body, demo noindex, shop judged by
+  stock, 404 for an address naming nothing).
+
+The Worker splices it inside `#root` (`injectSeoBody`), the home page's pattern.
+It is hidden by one CSS rule only while JavaScript runs and is never removed for a
+crawler, so both readers are shown the same facts; the app draws them too.
+
+**Client navigation.** The Worker's head is for the FIRST load. Every tag the API
+renders carries `data-rh="true"`, the attribute `expo-router/head` manages, and
+the product, listing, store and merchant screens render `CatalogHead`, which asks
+`/seo/resolve` for the page the shopper is now on. So the canonical link, robots
+directive, sharing card and JSON-LD are replaced on navigation and removed by a
+page with no head, instead of the first page's staying for the session.
+
+**When the API fails.** The Worker tells three answers apart: a parsed outcome; a
+404 (`SEO_ROUTES_ENABLED` off, the rollback lever, so the storefront is served as
+before); and a failure (5xx, timeout, bad JSON). For a catalogue path
+(`/p`, `/products`, `/stores`, `/merchants`, `/brands`, `/categories`,
+`/families`) a failure serves the last good rendering of the SAME page
+(`caches.default`, 7 days, `X-Seo-Cache: stale`) or a **503 with `Retry-After`** —
+never a 200 empty shell. A failed sitemap or `robots.txt` fetch serves the last
+known good copy too.
+
+**Defaults.** `SEO_ROUTES_ENABLED` now defaults `true` and `SEO_INDEXING_MODE`
+`on`. The home page is always indexable (it is not catalogue inventory and the
+static page is already `index`), so no lever position can noindex the front page.
+A page whose entity has no prose gets a specific description built from its name
+and real count (`descriptions.ts`). A native shop is judged by its real, non-demo
+active listings rather than by its description and logo.
+
 ## Structured data
 
 Built from `SeoVisibleFacts` and from nothing else. `document.ts` and
