@@ -64,6 +64,7 @@ vi.mock('../provider-account.service.js', () => ({
 vi.mock('../../../db/payments/paymentRepository.js', () => ({
   attachPaymentCheckoutSession: () => Promise.resolve(undefined),
   findNativePaymentByCheckoutGroupId: () => Promise.resolve(undefined),
+  findNativePaymentsByCheckoutGroupId: () => Promise.resolve([]),
 }));
 /** The fee snapshots `listOrderFeeSnapshots` answers for this case (none by default). */
 const feeSnapshots = vi.fn<() => Promise<Map<string, unknown>>>();

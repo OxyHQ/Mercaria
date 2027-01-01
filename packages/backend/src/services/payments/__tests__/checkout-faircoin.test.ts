@@ -52,6 +52,7 @@ vi.mock('../provider-account.service.js', () => ({
 vi.mock('../../../db/payments/paymentRepository.js', () => ({
   attachPaymentCheckoutSession: () => Promise.resolve(undefined),
   findNativePaymentByCheckoutGroupId: () => Promise.resolve(undefined),
+  findNativePaymentsByCheckoutGroupId: () => Promise.resolve([]),
 }));
 vi.mock('../../../db/fees/orderFeeSnapshotRepository.js', () => ({
   listOrderFeeSnapshots: () => Promise.resolve(new Map()),
