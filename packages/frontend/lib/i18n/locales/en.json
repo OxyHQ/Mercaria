@@ -1737,7 +1737,8 @@
         "privacy": "Privacy",
         "healthPrivacy": "Consumer Health Data Privacy",
         "terms": "Terms",
-        "sourceCode": "Source code"
+        "sourceCode": "Source code",
+        "buyerTerms": "Buyer Terms"
       },
       "madeBy": "Mercaria is made by %{maker}."
     },
@@ -2059,5 +2060,84 @@
   },
   "alia": {
     "viewResults": "View search results"
+  },
+  "legal": {
+    "documentTitle": "%{title} | Mercaria",
+    "englishOnlyNotice": "This document is not yet available in your language. The English version is shown, and it is the version that prevails.",
+    "oxyTermsLink": "Oxy Terms & Conditions"
+  },
+  "ranking": {
+    "documentTitle": "How ranking works | Mercaria",
+    "title": "How ranking works",
+    "intro": "When Mercaria shows several offers for one product, it puts them in a default order. This page explains what that order is based on, and what it is never based on.",
+    "parametersHeading": "What the default order looks at",
+    "parametersIntro": "These are the main parameters. Item price carries the most weight, and the others adjust the order. Where we do not know a value, we leave it out and say so instead of guessing.",
+    "param": {
+      "itemPrice": {
+        "name": "Item price",
+        "description": "What the item costs, converted into one currency so offers can be compared."
+      },
+      "deliveryCost": {
+        "name": "Delivery cost",
+        "description": "What delivery adds to the price, when the seller publishes it."
+      },
+      "taxInclusion": {
+        "name": "Tax inclusion",
+        "description": "Whether the price already includes tax."
+      },
+      "deliverySpeed": {
+        "name": "Delivery speed",
+        "description": "How soon the seller says the item will arrive."
+      },
+      "condition": {
+        "name": "Condition",
+        "description": "New, used or refurbished, and how good the condition is."
+      },
+      "merchantRating": {
+        "name": "Seller rating",
+        "description": "The seller's review rating, counted only once it has enough reviews."
+      },
+      "returnPolicy": {
+        "name": "Return policy",
+        "description": "How easy the seller's return policy makes it to send an item back."
+      },
+      "availabilityConfidence": {
+        "name": "Availability confidence",
+        "description": "How sure we are that the item is in stock."
+      },
+      "observationFreshness": {
+        "name": "Price freshness",
+        "description": "How recently we last saw this price."
+      },
+      "verifiedRelationship": {
+        "name": "Verified relationship",
+        "description": "Whether the seller is the brand's official store or an authorised reseller."
+      },
+      "pickupProximity": {
+        "name": "Pickup distance",
+        "description": "The distance to a collection point, only if you share your location."
+      }
+    },
+    "yourSortHeading": "When you choose a sort",
+    "yourSortBody": "If you pick a sort such as lowest price or fastest delivery, that choice comes first and the default order only breaks ties. Offers whose value for that sort is unknown go last.",
+    "unknownHeading": "Unknown is never zero",
+    "unknownBody": "If a seller does not publish its delivery cost, we show \"delivery cost unknown\", never \"free\" or zero, and we do not rank the offer as if the cost were nothing.",
+    "neverHeading": "What never affects ranking",
+    "neverIntro": "None of the following influences organic ranking in any way. Nothing on this list can be bought.",
+    "never": {
+      "affiliateCommission": "Affiliate commission",
+      "commercialMargin": "Commercial margin",
+      "marketplaceFee": "Our marketplace fee",
+      "retailMargin": "Retail margin",
+      "fairCoinAcceptance": "Whether FairCoin is accepted",
+      "merchantPlan": "A seller's paid plan",
+      "nativeOfferPreference": "Whether an offer can be bought on Mercaria itself",
+      "popularity": "Brand or merchant popularity",
+      "sponsoredPlacement": "Sponsored placement",
+      "sensitiveAttributes": "Sensitive personal attributes"
+    },
+    "paidBody": "If a result is paid placement, it is labelled as such.",
+    "termsLink": "Read the Buyer Terms",
+    "howItWorksLink": "How ranking works"
   }
 }

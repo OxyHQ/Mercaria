@@ -1754,7 +1754,8 @@
         "privacy": "Privadesa",
         "healthPrivacy": "Privacitat de dades de salut del consumidor",
         "terms": "Termes",
-        "sourceCode": "Codi font"
+        "sourceCode": "Codi font",
+        "buyerTerms": "Condicions per a compradors"
       },
       "madeBy": "Mercaria és un producte de %{maker}."
     },
@@ -2076,5 +2077,84 @@
   },
   "alia": {
     "viewResults": "Mostra els resultats de cerca"
+  },
+  "legal": {
+    "documentTitle": "%{title} | Mercaria",
+    "englishOnlyNotice": "Aquest document encara no està disponible en el teu idioma. Es mostra la versió en anglès, que és la que preval.",
+    "oxyTermsLink": "Termes i condicions d'Oxy"
+  },
+  "ranking": {
+    "documentTitle": "Com funciona la classificació | Mercaria",
+    "title": "Com funciona la classificació",
+    "intro": "Quan Mercaria mostra diverses ofertes d'un mateix producte, les ordena de manera predeterminada. Aquesta pàgina explica en què es basa aquest ordre i en què no es basa mai.",
+    "parametersHeading": "Què té en compte l'ordre predeterminat",
+    "parametersIntro": "Aquests són els paràmetres principals. El preu de l'article és el que més pesa i els altres ajusten l'ordre. Quan no coneixem un valor, el deixem fora i ho indiquem en lloc d'endevinar.",
+    "param": {
+      "itemPrice": {
+        "name": "Preu de l'article",
+        "description": "Allò que costa l'article, convertit a una sola moneda per poder comparar les ofertes."
+      },
+      "deliveryCost": {
+        "name": "Despeses de lliurament",
+        "description": "Allò que suma el lliurament al preu, quan el venedor el publica."
+      },
+      "taxInclusion": {
+        "name": "Impostos inclosos",
+        "description": "Si el preu ja inclou els impostos."
+      },
+      "deliverySpeed": {
+        "name": "Termini de lliurament",
+        "description": "En quant de temps diu el venedor que arribarà l'article."
+      },
+      "condition": {
+        "name": "Estat",
+        "description": "Nou, usat o reacondicionat, i en quin bon estat està."
+      },
+      "merchantRating": {
+        "name": "Valoració del venedor",
+        "description": "La valoració de les ressenyes del venedor, que només compta quan té prou ressenyes."
+      },
+      "returnPolicy": {
+        "name": "Política de devolucions",
+        "description": "Com de fàcil és tornar un article segons la política del venedor."
+      },
+      "availabilityConfidence": {
+        "name": "Confiança en la disponibilitat",
+        "description": "Com de segurs estem que l'article és en estoc."
+      },
+      "observationFreshness": {
+        "name": "Antiguitat del preu",
+        "description": "Fa quant vam veure aquest preu per darrera vegada."
+      },
+      "verifiedRelationship": {
+        "name": "Relació verificada",
+        "description": "Si el venedor és la botiga oficial de la marca o un distribuïdor autoritzat."
+      },
+      "pickupProximity": {
+        "name": "Distància de recollida",
+        "description": "La distància a un punt de recollida, només si comparteixes la teva ubicació."
+      }
+    },
+    "yourSortHeading": "Quan tries una ordenació",
+    "yourSortBody": "Si tries una ordenació, com el preu més baix o el lliurament més ràpid, aquesta elecció va primer i l'ordre predeterminat només desfà els empats. Les ofertes el valor de les quals per a aquesta ordenació es desconeix van al final.",
+    "unknownHeading": "Desconegut mai és zero",
+    "unknownBody": "Si un venedor no publica les seves despeses de lliurament, mostrem «despeses de lliurament desconegudes», mai «gratis» ni zero, i no classifiquem l'oferta com si el cost fos nul.",
+    "neverHeading": "El que mai influeix en la classificació",
+    "neverIntro": "Res del següent influeix en la classificació orgànica de cap manera. Res d'aquesta llista es pot comprar.",
+    "never": {
+      "affiliateCommission": "La comissió d'afiliació",
+      "commercialMargin": "El marge comercial",
+      "marketplaceFee": "La nostra comissió del mercat",
+      "retailMargin": "El marge de venda al detall",
+      "fairCoinAcceptance": "Que s'accepti FairCoin",
+      "merchantPlan": "El pla de pagament d'un venedor",
+      "nativeOfferPreference": "Que una oferta es pugui comprar al mateix Mercaria",
+      "popularity": "La popularitat de la marca o del venedor",
+      "sponsoredPlacement": "El posicionament patrocinat",
+      "sensitiveAttributes": "Els atributs personals sensibles"
+    },
+    "paidBody": "Si un resultat és posicionament de pagament, s'etiqueta com a tal.",
+    "termsLink": "Llegeix les Condicions per a compradors",
+    "howItWorksLink": "Com funciona la classificació"
   }
 }

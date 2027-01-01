@@ -51,6 +51,7 @@ export const APP_ROUTES = [
   '/price-alerts',
   '/products/:id',
   '/profile',
+  '/ranking',
   '/recently-viewed',
   '/referral-partner',
   '/saved',
@@ -67,6 +68,7 @@ export const APP_ROUTES = [
   '/stores/:handle',
   '/supervised-shopping',
   '/supervised-shopping/checkout',
+  '/terms/buyers',
   '/thread',
   '/watchlists',
   '/watchlists/:watchlistId',
@@ -222,7 +224,7 @@ const HOME_BODY = `<div id="seo-home" style="flex:1;flex-direction:column;overfl
 </main>
 <footer>
 <p>Mercaria is made by <a href="https://oxy.so/">Oxy</a>.</p>
-<p><a href="https://oxy.so/transparency/legal/privacy/">Privacy</a> · <a href="https://oxy.so/transparency/legal/health-privacy/">Consumer Health Data Privacy</a> · <a href="https://oxy.so/transparency/legal/terms/">Terms</a> · <a href="https://github.com/OxyHQ/Mercaria">Source code</a></p>
+<p><a href="https://oxy.so/transparency/legal/privacy/">Privacy</a> · <a href="https://oxy.so/transparency/legal/health-privacy/">Consumer Health Data Privacy</a> · <a href="https://oxy.so/transparency/legal/terms/">Terms</a> · <a href="/terms/buyers">Buyer Terms</a> · <a href="/ranking">How ranking works</a> · <a href="https://github.com/OxyHQ/Mercaria">Source code</a></p>
 </footer>
 </div>`;
 

@@ -1,0 +1,27 @@
+# Public legal pages
+
+Public, unauthenticated storefront pages that carry Oxy Legal's texts and the
+ranking disclosure (DSA Article 27, P2B Regulation Article 5).
+
+| Route | Screen | Content |
+| --- | --- | --- |
+| `/terms/buyers` | `packages/frontend/app/(app)/terms/buyers.tsx` | Mercaria Buyer Terms (`en`, `es`, `ca`) |
+| `/ranking` | `packages/frontend/app/(app)/ranking.tsx` | How ranking works: the eleven parameters and what never affects ranking |
+
+Both are in `APP_ROUTES` (`packages/frontend/public/_seo.js`), or the Worker answers 404.
+
+## Legal text is not locale-bundle copy
+
+The documents live in `packages/frontend/lib/legal/` and are resolved by
+`resolveLegalDocument`. A contract is drafted and reviewed by Oxy Legal in the
+languages Oxy Legal signs off on, so the body is served in the reader's language
+where a text exists and in English otherwise; the page says which. The English
+text prevails. The page chrome (titles, notice, link labels) is ordinary copy in
+all twelve locale bundles.
+
+- Texts are reproduced verbatim from Oxy Legal, including any draft notice they carry.
+- Changing or adding a text is a legal change: route it through Oxy Legal and bump `version` in `documents.ts`.
+- The `/ranking` parameters mirror `OFFER_RANKING_SIGNALS` and its prohibitions mirror
+  `OFFER_FORBIDDEN_RANKING_SIGNALS` (`docs/offer-ranking.md`); change them together.
+
+Links: footer, cart (Buyer Terms), search, the comparison and the product page's offer list (How ranking works).

@@ -53,6 +53,8 @@ const FOOTER_LINKS = [
     labelKey: 'shell.footer.links.terms',
     url: 'https://oxy.so/transparency/legal/terms/',
   },
+  { labelKey: 'shell.footer.links.buyerTerms', url: '/terms/buyers' },
+  { labelKey: 'ranking.howItWorksLink', url: '/ranking' },
   {
     labelKey: 'shell.footer.links.sourceCode',
     url: 'https://github.com/OxyHQ/Mercaria',

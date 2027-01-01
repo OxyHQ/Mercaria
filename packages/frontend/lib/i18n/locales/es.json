@@ -1754,7 +1754,8 @@
         "privacy": "Privacidad",
         "healthPrivacy": "Privacidad de datos de salud del consumidor",
         "terms": "Términos",
-        "sourceCode": "Código fuente"
+        "sourceCode": "Código fuente",
+        "buyerTerms": "Condiciones para compradores"
       },
       "madeBy": "Mercaria es un producto de %{maker}."
     },
@@ -2076,5 +2077,84 @@
   },
   "alia": {
     "viewResults": "Ver resultados de búsqueda"
+  },
+  "legal": {
+    "documentTitle": "%{title} | Mercaria",
+    "englishOnlyNotice": "Este documento aún no está disponible en tu idioma. Se muestra la versión en inglés, que es la que prevalece.",
+    "oxyTermsLink": "Términos y condiciones de Oxy"
+  },
+  "ranking": {
+    "documentTitle": "Cómo funciona la clasificación | Mercaria",
+    "title": "Cómo funciona la clasificación",
+    "intro": "Cuando Mercaria muestra varias ofertas de un mismo producto, las ordena de forma predeterminada. Esta página explica en qué se basa ese orden y en qué no se basa nunca.",
+    "parametersHeading": "Qué tiene en cuenta el orden predeterminado",
+    "parametersIntro": "Estos son los parámetros principales. El precio del artículo es el que más pesa y los demás ajustan el orden. Cuando no conocemos un valor, lo dejamos fuera y lo indicamos en lugar de adivinar.",
+    "param": {
+      "itemPrice": {
+        "name": "Precio del artículo",
+        "description": "Lo que cuesta el artículo, convertido a una sola moneda para poder comparar las ofertas."
+      },
+      "deliveryCost": {
+        "name": "Gastos de entrega",
+        "description": "Lo que suma la entrega al precio, cuando el vendedor lo publica."
+      },
+      "taxInclusion": {
+        "name": "Impuestos incluidos",
+        "description": "Si el precio ya incluye los impuestos."
+      },
+      "deliverySpeed": {
+        "name": "Plazo de entrega",
+        "description": "En cuánto tiempo dice el vendedor que llegará el artículo."
+      },
+      "condition": {
+        "name": "Estado",
+        "description": "Nuevo, usado o reacondicionado, y en qué buen estado está."
+      },
+      "merchantRating": {
+        "name": "Valoración del vendedor",
+        "description": "La valoración de las reseñas del vendedor, que solo cuenta cuando tiene suficientes reseñas."
+      },
+      "returnPolicy": {
+        "name": "Política de devoluciones",
+        "description": "Lo fácil que resulta devolver un artículo según la política del vendedor."
+      },
+      "availabilityConfidence": {
+        "name": "Confianza en la disponibilidad",
+        "description": "Lo seguros que estamos de que el artículo está en stock."
+      },
+      "observationFreshness": {
+        "name": "Antigüedad del precio",
+        "description": "Hace cuánto vimos este precio por última vez."
+      },
+      "verifiedRelationship": {
+        "name": "Relación verificada",
+        "description": "Si el vendedor es la tienda oficial de la marca o un distribuidor autorizado."
+      },
+      "pickupProximity": {
+        "name": "Distancia de recogida",
+        "description": "La distancia a un punto de recogida, solo si compartes tu ubicación."
+      }
+    },
+    "yourSortHeading": "Cuando eliges una ordenación",
+    "yourSortBody": "Si eliges una ordenación, como el precio más bajo o la entrega más rápida, esa elección va primero y el orden predeterminado solo deshace los empates. Las ofertas cuyo valor para esa ordenación se desconoce van al final.",
+    "unknownHeading": "Desconocido nunca es cero",
+    "unknownBody": "Si un vendedor no publica sus gastos de entrega, mostramos «gastos de entrega desconocidos», nunca «gratis» ni cero, y no clasificamos la oferta como si el coste fuera nulo.",
+    "neverHeading": "Lo que nunca influye en la clasificación",
+    "neverIntro": "Nada de lo siguiente influye en la clasificación orgánica de ningún modo. Nada de esta lista se puede comprar.",
+    "never": {
+      "affiliateCommission": "La comisión de afiliación",
+      "commercialMargin": "El margen comercial",
+      "marketplaceFee": "Nuestra comisión del mercado",
+      "retailMargin": "El margen de venta minorista",
+      "fairCoinAcceptance": "Que se acepte FairCoin",
+      "merchantPlan": "El plan de pago de un vendedor",
+      "nativeOfferPreference": "Que una oferta pueda comprarse en el propio Mercaria",
+      "popularity": "La popularidad de la marca o del vendedor",
+      "sponsoredPlacement": "El posicionamiento patrocinado",
+      "sensitiveAttributes": "Los atributos personales sensibles"
+    },
+    "paidBody": "Si un resultado es posicionamiento de pago, se etiqueta como tal.",
+    "termsLink": "Lee las Condiciones para compradores",
+    "howItWorksLink": "Cómo funciona la clasificación"
   }
 }

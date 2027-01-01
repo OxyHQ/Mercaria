@@ -7,6 +7,7 @@ import type {
 } from '@mercaria/shared-types';
 import { Text } from '@mercaria/ui';
 import { useTranslation } from '@/lib/i18n';
+import { RankingLink } from '@/components/legal/LegalLinks';
 import { OfferRow } from './OfferRow';
 
 /**
@@ -128,6 +129,7 @@ function OfferGroupsContent({
 
   return (
     <View className="gap-space-24">
+      <RankingLink />
       {offers.groups.map((group) => {
         const explanationKey = GROUP_EXPLANATION_KEYS[group.key];
         return (

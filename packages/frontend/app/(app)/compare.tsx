@@ -30,6 +30,7 @@ import {
 } from '@/lib/hooks/use-comparison';
 import { assessComparability, parseComparisonSubjects } from '@/lib/catalog/comparison';
 import { useTranslation } from '@/lib/i18n';
+import { RankingLink } from '@/components/legal/LegalLinks';
 
 /**
  * The KEY of the words a shopper reads for each member of a server-owned
@@ -243,6 +244,7 @@ export default function CompareScreen() {
               <ComparisonTableView table={comparison.data.input.table} namesByRef={namesByRef} />
             )}
             <ComparisonExplanationBlock explanation={comparison.data.explanation} />
+            <RankingLink />
             {comparison.data.input.gaps.length === 0 ? null : (
               <Text className="text-shop-caption text-text-secondary">
                 {t('compare.gaps', { count: comparison.data.input.gaps.length })}
