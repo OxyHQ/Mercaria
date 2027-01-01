@@ -542,7 +542,6 @@ async function resolveStoreIndex(origin: string): Promise<SeoDiagnosis> {
   });
 }
 
-
 /**
  * `/deals` — one `store-offer` section per store with a live automatic
  * discount.
