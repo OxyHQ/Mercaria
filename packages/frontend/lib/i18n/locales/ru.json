@@ -1772,7 +1772,8 @@
         "healthPrivacy": "Consumer Health Data Privacy",
         "terms": "Условия",
         "sourceCode": "Исходный код",
-        "buyerTerms": "Условия для покупателей"
+        "buyerTerms": "Условия для покупателей",
+        "sellerTerms": "Условия для продавцов"
       },
       "madeBy": "Mercaria — продукт компании %{maker}."
     },

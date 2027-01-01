@@ -23,29 +23,61 @@ describe('resolveLegalDocument', () => {
   });
 });
 
-describe('the Buyer Terms translations', () => {
+const DOCUMENT_IDS = ['buyer-terms', 'seller-terms'] as const;
+
+describe.each(DOCUMENT_IDS)('the %s translations', (id) => {
   const clauseNumbers = (text: string) =>
     parseLegalDocument(text)
       .filter((block) => block.kind === 'paragraph')
-      .map((block) => /^(\d+\.\d+) /.exec(block.spans[0]?.value ?? '')?.[1])
+      .map((block) =>
+        block.kind === 'paragraph'
+          ? /^(\d+\.\d+) /.exec(block.spans[0]?.value ?? '')?.[1]
+          : undefined,
+      )
       .filter((n): n is string => n !== undefined);
-  const headings = (text: string) =>
-    parseLegalDocument(text).filter((block) => block.kind === 'heading').length;
+  const count = (text: string, kind: 'heading' | 'list') =>
+    parseLegalDocument(text).filter((block) => block.kind === kind).length;
+  const listItems = (text: string) =>
+    parseLegalDocument(text).flatMap((block) =>
+      block.kind === 'list' ? [block.items.length] : [],
+    );
 
-  const { en, es, ca } = LEGAL_DOCUMENTS['buyer-terms'].texts;
+  const { en, es, ca } = LEGAL_DOCUMENTS[id].texts;
 
   it('carry exactly the English clause numbering, so no clause is dropped in translation', () => {
-    expect(clauseNumbers(es as string)).toEqual(clauseNumbers(en as string));
-    expect(clauseNumbers(ca as string)).toEqual(clauseNumbers(en as string));
-    expect(headings(es as string)).toBe(headings(en as string));
-    expect(headings(ca as string)).toBe(headings(en as string));
+    for (const text of [es, ca]) {
+      expect(clauseNumbers(text as string)).toEqual(clauseNumbers(en as string));
+      expect(count(text as string, 'heading')).toBe(count(en as string, 'heading'));
+      expect(listItems(text as string)).toEqual(listItems(en as string));
+    }
   });
 
-  it('name the complaints address and keep the private-seller carve-out in every language', () => {
-    for (const text of [en, es, ca]) {
-      expect(text).toContain('legal@oxy.so');
+  it('name the complaints address in every language', () => {
+    for (const text of [en, es, ca]) expect(text).toContain('legal@oxy.so');
+  });
+});
+
+describe('the Buyer Terms private-seller carve-out', () => {
+  it('stays bold in every language', () => {
+    for (const text of Object.values(LEGAL_DOCUMENTS['buyer-terms'].texts)) {
       expect(text).toMatch(/\*\*(do not apply|no se aplican|no s'apliquen)\*\*/);
     }
+  });
+});
+
+describe('the Seller Terms', () => {
+  it('keep the DAC7 thresholds and the 60-day rule in every language', () => {
+    for (const text of Object.values(LEGAL_DOCUMENTS['seller-terms'].texts)) {
+      expect(text).toContain('30');
+      expect(text).toMatch(/2[.,]000 EUR|EUR 2,000/);
+      expect(text).toContain('60');
+    }
+  });
+
+  it('parse the trader and private-seller definitions as a two-item list', () => {
+    const blocks = parseLegalDocument(LEGAL_DOCUMENTS['seller-terms'].texts.en as string);
+    const first = blocks.find((block) => block.kind === 'list');
+    expect(first?.kind === 'list' ? first.items.length : 0).toBe(2);
   });
 });
 

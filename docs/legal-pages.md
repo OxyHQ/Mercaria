@@ -6,6 +6,7 @@ ranking disclosure (DSA Article 27, P2B Regulation Article 5).
 | Route | Screen | Content |
 | --- | --- | --- |
 | `/terms/buyers` | `packages/frontend/app/(app)/terms/buyers.tsx` | Mercaria Buyer Terms (`en`, `es`, `ca`) |
+| `/terms/sellers` | `packages/frontend/app/(app)/terms/sellers.tsx` | Mercaria Seller Terms (`en`, `es`, `ca`) |
 | `/ranking` | `packages/frontend/app/(app)/ranking.tsx` | How ranking works: the eleven parameters and what never affects ranking |
 
 Both are in `APP_ROUTES` (`packages/frontend/public/_seo.js`), or the Worker answers 404.
@@ -24,4 +25,4 @@ all twelve locale bundles.
 - The `/ranking` parameters mirror `OFFER_RANKING_SIGNALS` and its prohibitions mirror
   `OFFER_FORBIDDEN_RANKING_SIGNALS` (`docs/offer-ranking.md`); change them together.
 
-Links: footer, cart (Buyer Terms), search, the comparison and the product page's offer list (How ranking works).
+Links: footer, cart (Buyer Terms), seller onboarding and seller payment setup (Seller Terms), search, the comparison and the product page's offer list (How ranking works).

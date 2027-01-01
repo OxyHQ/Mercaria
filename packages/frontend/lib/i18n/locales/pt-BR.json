@@ -1755,7 +1755,8 @@
         "healthPrivacy": "Consumer Health Data Privacy",
         "terms": "Termos",
         "sourceCode": "Código-fonte",
-        "buyerTerms": "Termos para compradores"
+        "buyerTerms": "Termos para compradores",
+        "sellerTerms": "Termos para vendedores"
       },
       "madeBy": "Mercaria é um produto da %{maker}."
     },

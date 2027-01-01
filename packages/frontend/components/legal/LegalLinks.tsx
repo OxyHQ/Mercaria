@@ -27,3 +27,15 @@ export function BuyerTermsLink({ className }: { className?: string }) {
     </Link>
   );
 }
+
+/** The Seller Terms, linked from seller onboarding and seller payment setup. */
+export function SellerTermsLink({ className }: { className?: string }) {
+  const { t } = useTranslation();
+  return (
+    <Link href="/terms/sellers" accessibilityRole="link" className={className ?? 'underline'}>
+      <Text className="text-shop-caption text-text-secondary">
+        {t('shell.footer.links.sellerTerms')}
+      </Text>
+    </Link>
+  );
+}

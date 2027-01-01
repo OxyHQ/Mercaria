@@ -1,6 +1,9 @@
 import { BUYER_TERMS_CA } from './buyer-terms.ca';
 import { BUYER_TERMS_EN } from './buyer-terms.en';
 import { BUYER_TERMS_ES } from './buyer-terms.es';
+import { SELLER_TERMS_CA } from './seller-terms.ca';
+import { SELLER_TERMS_EN } from './seller-terms.en';
+import { SELLER_TERMS_ES } from './seller-terms.es';
 
 /**
  * The legal documents Mercaria publishes, and the languages each one exists in.
@@ -17,7 +20,7 @@ import { BUYER_TERMS_ES } from './buyer-terms.es';
  * Adding a language is adding its text here; changing a text is a legal change
  * and bumps `version`.
  */
-export type LegalDocumentId = 'buyer-terms';
+export type LegalDocumentId = 'buyer-terms' | 'seller-terms';
 
 /** The language a document falls back to, and the one that prevails in a conflict. */
 export const LEGAL_FALLBACK_LANGUAGE = 'en';
@@ -33,6 +36,10 @@ export const LEGAL_DOCUMENTS: Readonly<Record<LegalDocumentId, LegalDocumentSour
   'buyer-terms': {
     version: '0.1',
     texts: { en: BUYER_TERMS_EN, es: BUYER_TERMS_ES, ca: BUYER_TERMS_CA },
+  },
+  'seller-terms': {
+    version: '0.1',
+    texts: { en: SELLER_TERMS_EN, es: SELLER_TERMS_ES, ca: SELLER_TERMS_CA },
   },
 };
 
@@ -78,7 +85,8 @@ export interface LegalSpan {
 export type LegalBlock =
   | { readonly kind: 'title'; readonly spans: readonly LegalSpan[] }
   | { readonly kind: 'heading'; readonly spans: readonly LegalSpan[] }
-  | { readonly kind: 'paragraph'; readonly spans: readonly LegalSpan[] };
+  | { readonly kind: 'paragraph'; readonly spans: readonly LegalSpan[] }
+  | { readonly kind: 'list'; readonly items: readonly (readonly LegalSpan[])[] };
 
 /** `**bold**` only; the drafts use nothing else inline. */
 export function parseSpans(line: string): LegalSpan[] {
@@ -88,15 +96,47 @@ export function parseSpans(line: string): LegalSpan[] {
     .filter((span) => span.value.length > 0);
 }
 
-/** `# `, `## ` and paragraphs separated by blank lines — the whole subset the drafts use. */
+/**
+ * `# `, `## `, paragraphs separated by blank lines, and `- ` bullet lines — the whole
+ * subset the drafts use. A paragraph may be followed, with no blank line between, by
+ * its bullets (clauses 1.1 and 2.1 of the Seller Terms): that reads as a paragraph
+ * block and then a list block.
+ */
 export function parseLegalDocument(text: string): LegalBlock[] {
   return text
     .split(/\n{2,}/)
     .map((chunk) => chunk.trim())
     .filter((chunk) => chunk.length > 0)
-    .map((chunk): LegalBlock => {
-      if (chunk.startsWith('## ')) return { kind: 'heading', spans: parseSpans(chunk.slice(3)) };
-      if (chunk.startsWith('# ')) return { kind: 'title', spans: parseSpans(chunk.slice(2)) };
-      return { kind: 'paragraph', spans: parseSpans(chunk.replace(/\n/g, ' ')) };
+    .flatMap((chunk): LegalBlock[] => {
+      if (chunk.startsWith('## ')) return [{ kind: 'heading', spans: parseSpans(chunk.slice(3)) }];
+      if (chunk.startsWith('# ')) return [{ kind: 'title', spans: parseSpans(chunk.slice(2)) }];
+      const lines = chunk.split('\n');
+      const blocks: LegalBlock[] = [];
+      let prose: string[] = [];
+      let items: string[] = [];
+      const flushProse = () => {
+        if (prose.length > 0) {
+          blocks.push({ kind: 'paragraph', spans: parseSpans(prose.join(' ')) });
+          prose = [];
+        }
+      };
+      const flushItems = () => {
+        if (items.length > 0) {
+          blocks.push({ kind: 'list', items: items.map(parseSpans) });
+          items = [];
+        }
+      };
+      for (const line of lines) {
+        if (line.startsWith('- ')) {
+          flushProse();
+          items.push(line.slice(2));
+        } else {
+          flushItems();
+          prose.push(line);
+        }
+      }
+      flushProse();
+      flushItems();
+      return blocks;
     });
 }

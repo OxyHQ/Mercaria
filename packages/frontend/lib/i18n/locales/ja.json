@@ -1737,7 +1737,8 @@
         "healthPrivacy": "Consumer Health Data Privacy",
         "terms": "利用規約",
         "sourceCode": "ソースコード",
-        "buyerTerms": "購入者向け規約"
+        "buyerTerms": "購入者向け規約",
+        "sellerTerms": "販売者向け規約"
       },
       "madeBy": "Mercaria は %{maker} が提供しています。"
     },

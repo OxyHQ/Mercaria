@@ -49,6 +49,21 @@ function Block({ block }: { block: LegalBlock }) {
           <Spans spans={block.spans} />
         </Text>
       );
+    case 'list':
+      return (
+        <View className="gap-2 ps-4" accessibilityRole="list">
+          {block.items.map((spans, index) => (
+            <Text
+              // biome-ignore lint/suspicious/noArrayIndexKey: items are a static parse of one string and never reorder
+              key={index}
+              className="text-base leading-6 text-text"
+            >
+              {'• '}
+              <Spans spans={spans} />
+            </Text>
+          ))}
+        </View>
+      );
     case 'paragraph':
       return (
         <Text className="text-base leading-6 text-text">

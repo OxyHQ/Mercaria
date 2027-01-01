@@ -1755,7 +1755,8 @@
         "healthPrivacy": "Privacitat de dades de salut del consumidor",
         "terms": "Termes",
         "sourceCode": "Codi font",
-        "buyerTerms": "Condicions per a compradors"
+        "buyerTerms": "Condicions per a compradors",
+        "sellerTerms": "Condicions per a venedors"
       },
       "madeBy": "Mercaria és un producte de %{maker}."
     },

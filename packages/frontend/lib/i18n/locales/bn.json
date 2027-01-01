@@ -1738,7 +1738,8 @@
         "healthPrivacy": "Consumer Health Data Privacy",
         "terms": "শর্তাবলি",
         "sourceCode": "সোর্স কোড",
-        "buyerTerms": "ক্রেতার শর্তাবলী"
+        "buyerTerms": "ক্রেতার শর্তাবলী",
+        "sellerTerms": "বিক্রেতার শর্তাবলী"
       },
       "madeBy": "Mercaria তৈরি করেছে %{maker}।"
     },

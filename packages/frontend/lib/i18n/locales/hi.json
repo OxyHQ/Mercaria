@@ -1738,7 +1738,8 @@
         "healthPrivacy": "Consumer Health Data Privacy",
         "terms": "शर्तें",
         "sourceCode": "सोर्स कोड",
-        "buyerTerms": "खरीदार की शर्तें"
+        "buyerTerms": "खरीदार की शर्तें",
+        "sellerTerms": "विक्रेता की शर्तें"
       },
       "madeBy": "Mercaria को %{maker} ने बनाया है।"
     },
