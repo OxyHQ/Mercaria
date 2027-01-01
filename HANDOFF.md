@@ -1705,3 +1705,23 @@ Still open, deliberately:
   included.
 - **M8-06/07/08/10** are owner decisions (hash-key versioning, PII key rotation,
   suppression hash surviving erasure, `purchase_orders.destination_*`).
+
+## ADR 0022 — card sales are direct charges (open, not deployable)
+
+Built: `peable_direct`, a payment and Peable session per seller, no ledger and no
+transfer on it, refunds and disputes on the seller's own charge, `card_direct` fee
+outcomes, the storefront's one-sheet-after-another payment, SDK 8.1.0, the copy in
+all twelve locales. Owed before it may deploy (ADR 0022 D6):
+
+- the commission decision and new seller fee terms (`marketplace-card` v1 says
+  "processing included"; no `fee_schedules` row was added or activated);
+- Peable's release of the seller terms acceptance on `connectedAccounts.create`
+  (absent from the published `@peable.to/contracts` 6.7.0) and the storefront
+  onboarding step that sends it; existing sellers' accounts the gateway will accept;
+- Peable's platform-supplied `application_fee_amount`: then pass Mercaria's fee and
+  amend ADR 0022 D5;
+- Peable's answer on refunding the application fee, and the direct-charge event
+  types on Peable's Connect endpoint;
+- a supervised (child) cart of several sellers is refused; a guardian approval per
+  seller is the product question behind lifting it.
+

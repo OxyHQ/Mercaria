@@ -11,7 +11,7 @@
  * `GET /checkout/:checkoutGroupId/payment-status`.
  */
 
-import type { PaymentStatus } from '@mercaria/shared-types';
+import type { CheckoutPaymentStatus, PaymentStatus } from '@mercaria/shared-types';
 import type { SheetOutcome } from '@peable.to/sdk/checkout/ui';
 
 /**
@@ -36,4 +36,62 @@ export function sheetOutcome(status: PaymentStatus | undefined): SheetOutcome {
   if (status === 'succeeded') return 'succeeded';
   if (status === 'canceled') return 'failed';
   return null;
+}
+
+/** A payment the buyer has nothing more to do about: paid, or given up on. */
+function isFinished(status: PaymentStatus | undefined): boolean {
+  return (
+    status === 'succeeded' ||
+    status === 'canceled' ||
+    status === 'refunded' ||
+    status === 'partially_refunded'
+  );
+}
+
+/**
+ * Where ONE payment of the checkout stands, from the server's status.
+ *
+ * A card cart of several sellers is one direct charge per seller (ADR 0022), so
+ * the status lists a payment each. A status without that list — every cart a
+ * client written before ADR 0022 could pay — has exactly one, which is the
+ * top-level `status`.
+ */
+export function paymentStatusOf(
+  data: CheckoutPaymentStatus | undefined,
+  paymentId: string | undefined,
+): PaymentStatus | undefined {
+  if (!data) return undefined;
+  if (data.payments && paymentId !== undefined) {
+    return data.payments.find((payment) => payment.paymentId === paymentId)?.status;
+  }
+  return data.status;
+}
+
+/**
+ * Where the WHOLE checkout stands: `succeeded` only when every payment is paid,
+ * `canceled` when every payment is over and one of them was given up on, and
+ * otherwise the status of the first payment still waiting — so the buyer keeps
+ * being asked for the next seller's payment rather than told they are done.
+ */
+export function groupPaymentStatus(
+  data: CheckoutPaymentStatus | undefined,
+): PaymentStatus | undefined {
+  if (!data) return undefined;
+  const statuses = data.payments?.map((payment) => payment.status) ?? [];
+  if (statuses.length === 0) return data.status;
+  const waiting = statuses.find((status) => !isFinished(status));
+  if (waiting !== undefined) return waiting;
+  return statuses.some((status) => status === 'canceled') ? 'canceled' : 'succeeded';
+}
+
+/**
+ * The index of the handoff the buyer should pay next: the first whose payment is
+ * not finished, or -1 when every one is. `handoffs` is the checkout's
+ * `payments`, in the order the server listed them.
+ */
+export function nextPaymentToPay(
+  handoffs: readonly { paymentId: string }[],
+  data: CheckoutPaymentStatus | undefined,
+): number {
+  return handoffs.findIndex((handoff) => !isFinished(paymentStatusOf(data, handoff.paymentId)));
 }

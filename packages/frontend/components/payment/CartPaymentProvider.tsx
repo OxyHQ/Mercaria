@@ -19,6 +19,7 @@ import { usePortalConfirmation } from '@/lib/hooks/use-guest-portal';
 import { useTranslation } from '@/lib/i18n';
 import { apiErrorDetails, apiErrorMessage } from '@/lib/api/client';
 import type { CheckoutSelection } from '@/lib/payments/checkout-preparation';
+import { groupPaymentStatus } from '@/lib/payments/peable-payer';
 import { PrepareCartPayment } from './PrepareCartPayment';
 
 /** Names joined the reader's way ("A, B and C"); a plain comma list where the engine has no `Intl.ListFormat`. */
@@ -137,6 +138,9 @@ function AccountCartPayment({ children }: { children: ReactNode }) {
     'seller_not_payment_ready',
   );
   const status = useCheckoutPaymentStatus(placed?.checkoutGroupId, placed !== null);
+  // Where the WHOLE checkout stands (ADR 0022): a card cart of several sellers is
+  // one payment each, and the buyer is done only when every one is.
+  const groupStatus = groupPaymentStatus(status.data);
   useEffect(() => {
     if (!active || placed || submitted.current || !cart) return;
     const groups = cart.groups.filter((group) =>
@@ -169,8 +173,7 @@ function AccountCartPayment({ children }: { children: ReactNode }) {
     }
   };
   const resume = () => {
-    if (placed && (status.data?.status === 'succeeded' || status.data?.status === 'canceled'))
-      leave(placed);
+    if (placed && (groupStatus === 'succeeded' || groupStatus === 'canceled')) leave(placed);
     else setOpen(true);
   };
   return (
@@ -220,7 +223,7 @@ function AccountCartPayment({ children }: { children: ReactNode }) {
           selection={active.selection}
           attemptId={active.id}
           open={open}
-          status={status.data?.status}
+          paymentStatus={status.data}
           onRefused={(error) => {
             const details = apiErrorDetails(error);
             if (details?.sellers.length) {
@@ -269,10 +272,7 @@ function AccountCartPayment({ children }: { children: ReactNode }) {
           }}
           onClose={() => {
             setOpen(false);
-            if (
-              placed &&
-              (status.data?.status === 'succeeded' || status.data?.status === 'canceled')
-            )
+            if (placed && (groupStatus === 'succeeded' || groupStatus === 'canceled'))
               leave(placed);
           }}
         />

@@ -173,7 +173,7 @@ export const PROVIDER_BOOKS_LEDGER: Record<PaymentProviderId, boolean> = {
   peable: true,
   // The card as a DIRECT CHARGE on the seller's own connected account (ADR 0022,
   // Peable ADR 0015 §2, Oxy Terms 24.3.5). The charge never touches the platform
-  // balance: Stripe bills its processing fee to the seller, Peable's application
+  // balance: the provider bills its processing fee to the seller, Peable's application
   // fee is taken by Peable, and Mercaria owes nothing and holds nothing — so
   // booking `provider_clearing` against it would invent Mercaria cash, exactly
   // as for `external` and FairCoin. A commission Mercaria never receives has no

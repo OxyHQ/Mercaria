@@ -1149,10 +1149,13 @@
     "fee": {
       "heading": "Marktplatzgebühr und Auszahlung",
       "fee": "Marktplatzgebühr",
+      "applicationFee": "Peable-Anwendungsgebühr",
       "processing": "Kartenabwicklung",
       "processingIncluded": "Inbegriffen",
+      "processingDirect": "Vom Zahlungsanbieter dir berechnet",
       "net": "Du erhältst",
       "refundNote": "Vor etwaigen Erstattungen. Wenn du diese Bestellung erstattest, erhältst du die Gebühr auf den erstatteten Betrag anteilig zurück.",
+      "directNote": "Diese Kartenzahlung ging direkt auf dein eigenes Zahlungskonto. Der Zahlungsanbieter zieht dort seine Abwicklungsgebühr und Peable seine Anwendungsgebühr ab; unter Zahlungen und Auszahlungen siehst du, was du erhältst.",
       "none": "Für diese Bestellung wurde keine Marktplatzgebühr berechnet.",
       "faircoin": "In FairCoin bezahlt: keine Marktplatzgebühr. Der Käufer hat direkt in deine Peable-Wallet gezahlt, du hast also den vollen Betrag erhalten."
     }
@@ -2072,8 +2075,9 @@
       "title": "Zahlungen und Auszahlungen",
       "fee": {
         "title": "Marktplatzgebühr",
-        "summary": "%{percent} der Artikelzwischensumme plus %{fixed} pro Bestellung bei Kartenverkäufen. Die Kartenabwicklung ist inbegriffen.",
-        "summaryPercentOnly": "%{percent} der Artikelzwischensumme bei Kartenverkäufen. Die Kartenabwicklung ist inbegriffen.",
+        "summary": "%{percent} der Artikelzwischensumme plus %{fixed} pro Bestellung bei Kartenverkäufen.",
+        "summaryPercentOnly": "%{percent} der Artikelzwischensumme bei Kartenverkäufen.",
+        "directCharge": "Kartenverkäufe werden direkt auf dein eigenes Zahlungskonto ausgezahlt. Der Zahlungsanbieter stellt dir seine Abwicklungsgebühr in Rechnung.",
         "faircoin": "Verkäufe, die in FairCoin bezahlt werden, sind gebührenfrei.",
         "pending": "Akzeptiere die Gebührenbedingungen, damit dein Shop Kartenbestellungen annehmen kann.",
         "none": "Für deine Verkäufe fällt derzeit keine Marktplatzgebühr an.",

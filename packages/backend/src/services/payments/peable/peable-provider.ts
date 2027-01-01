@@ -248,11 +248,17 @@ export class PeablePaymentProvider
   }
 
   /**
-   * ONE checkout session for a whole cart (ADR 0021): a line per seller order,
-   * each naming its seller, embedded in Peable's sheet. Which methods the order
-   * offers is Peable's (ADR 0021 says which); the card is Mercaria's own platform
-   * charge, settled to the sellers by transfers. The payer chooses; Mercaria
-   * learns which from the gateway's events.
+   * ONE checkout session: a line per order, each naming its seller, embedded in
+   * Peable's sheet. Which methods the order offers is Peable's (ADR 0021 says
+   * which). The payer chooses; Mercaria learns which from the gateway's events.
+   *
+   * What a session IS depends on who it names (ADR 0022, Peable ADR 0015 §2): a
+   * card session names exactly ONE seller and the card is a DIRECT charge on that
+   * seller's own account — Peable stores the account on the payment and applies it
+   * to the charge, its refunds, disputes and settlement reads, so this request
+   * carries no account header, no `on_behalf_of` and no fee (Peable computes its
+   * own and refuses a caller's). A FairCoin-only session may name several sellers,
+   * paid in one transaction. The caller groups a card cart by seller BEFORE asking.
    */
   async openCheckoutSession(request: OpenCheckoutSessionRequest): Promise<ProviderCheckoutSession> {
     const requested = request.currency;

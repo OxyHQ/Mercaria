@@ -300,7 +300,7 @@ export interface OrderFeeSummary {
    * How the order was actually paid, once it was (ADR 0021): the fee follows
    * the method USED. `card` keeps the snapshot's marketplace-card fee (a
    * platform charge); `card_direct` is a direct charge on the seller's own
-   * account, where `fee` is Peable's application fee exactly as Stripe recorded
+   * account, where `fee` is Peable's application fee exactly as the provider recorded
    * it (ADR 0022); `faircoin` takes none, and `fee` then reads zero. Absent
    * until the payment succeeded.
    */

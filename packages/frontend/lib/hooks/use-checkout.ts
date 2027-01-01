@@ -6,6 +6,7 @@ import type {
   CurrencyCode,
 } from '@mercaria/shared-types';
 import { getCheckoutPaymentStatus, postCheckout } from '../api/checkout';
+import { groupPaymentStatus } from '../payments/peable-payer';
 import { queryKeys } from './query-keys';
 
 /** What a checkout submission carries, plus the key that makes it replayable. */
@@ -66,7 +67,7 @@ export function useCheckoutPaymentStatus(checkoutGroupId: string | undefined, en
     queryFn: () => getCheckoutPaymentStatus(checkoutGroupId ?? ''),
     enabled: enabled && Boolean(checkoutGroupId),
     refetchInterval: (query) => {
-      const status = query.state.data?.status;
+      const status = groupPaymentStatus(query.state.data);
       if (status === undefined) return PAYMENT_POLL_INTERVAL_MS;
       return isSettledPaymentStatus(status) ? false : PAYMENT_POLL_INTERVAL_MS;
     },

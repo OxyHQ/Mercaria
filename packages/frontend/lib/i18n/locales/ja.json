@@ -716,6 +716,8 @@
     "sheet": {
       "mismatch": "このお支払いは注文と一致しなくなりました。いったん離れ、注文からお支払いをやり直してください。",
       "orderLine": "注文 %{numbers}",
+      "sellerStep": "支払い %{current}/%{total}",
+      "sellerFallback": "販売者",
       "unreadable": "Peable でこのお支払いを開けませんでした。注文は確保されたままです。しばらくしてからもう一度「支払う」を押してください。"
     }
   },

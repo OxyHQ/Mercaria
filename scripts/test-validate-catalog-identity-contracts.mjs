@@ -452,7 +452,10 @@ check('CONTROL — an unmutated copy of the real tree is GREEN', () => {}, {
     // `SubscriptionCollectionMethod` and `MerchantSubscriptionView`'s
     // `collectionMethod` and `nextInvoiceDueAt`: +1 type, +2 properties.
     // Measured by the real guard.
-    'walked 149 contract module(s), 2482 exported type(s), 8361 property signature(s)',
+    // ADR 0022 (one direct-charge payment per seller): `CheckoutPaymentSummary`
+    // (+1 type, +5 properties), `CheckoutResult.payments` and
+    // `CheckoutPaymentStatus.payments` (+2 properties). Measured by the real guard.
+    'walked 149 contract module(s), 2483 exported type(s), 8368 property signature(s)',
     'check A arms exercised by real declarations: 6/9',
   ],
 });

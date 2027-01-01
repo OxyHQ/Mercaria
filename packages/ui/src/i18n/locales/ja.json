@@ -325,7 +325,7 @@
         "explanation": {
           "sold_by_mercaria": "この商品の販売者は Mercaria です。契約、支払い、返品はいずれも Mercaria との間で行われます。",
           "fulfilled_by_approved_partner": "認定フルフィルメントパートナーが自社在庫から発送します。販売者は引き続き Mercaria です。",
-          "sold_by_merchant": "この商品は上記の出品者が販売します。支払いは Mercaria が処理します。",
+          "sold_by_merchant": "この商品は上記の出品者が販売します。お支払いは Peable を通じて出品者に直接行われ、Mercaria がお支払い金を預かることはありません。",
           "external_checkout": "この購入は販売店自身のサイトで完了します。Mercaria は支払いを受け取らず、注文も返品も扱いません。",
           "affiliate_disclosure": "このリンク経由でご購入いただくと、Mercaria が手数料を受け取る場合があります。お支払い額や掲載順序は変わりません。",
           "referral_disclosure": "パートナーリンク経由でアクセスされました。価格、販売者、お客様の権利は変わりません。",
@@ -1062,7 +1062,7 @@
       "taxInclusive": "税はこの手数料に含まれています。",
       "version": "条件バージョン %{version}",
       "effectiveFrom": "%{date} から有効",
-      "processingIncluded": "カード決済の処理費用は含まれています。別途の処理手数料はありません。",
+      "directCharge": "カード販売は、あなた自身の決済アカウントで直接請求されます。決済事業者のカード決済処理手数料は、上記の手数料とは別にあなたに請求されます。",
       "cardSalesOnly": "%{currency} でのカード販売に適用されます。",
       "faircoinNoFee": "FairCoin で支払われた販売には手数料はかかりません。"
     },

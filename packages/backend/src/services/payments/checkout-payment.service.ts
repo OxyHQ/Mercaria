@@ -476,10 +476,10 @@ async function groupPaymentRail(
 /**
  * The session's lines (ADR 0021): ONE per seller order — its presentment grand
  * total, shipping, tax and discount included — naming the seller's connected
- * account. The session's total is therefore exactly the payment's, the card
- * pays Mercaria's own platform charge (settled to each seller by the transfers
- * `settlePaymentTransfers` makes), and a FairCoin payment pays each seller its
- * order's share directly, in one transaction (Peable ADR 0021 D6).
+ * account. The session's total is therefore exactly the payment's. A card
+ * session carries the lines of ONE seller and is a direct charge on that seller's
+ * account (ADR 0022); a FairCoin payment pays each seller its order's share
+ * directly, in one transaction (Peable ADR 0021 D6).
  */
 async function checkoutSessionLines(
   orders: readonly OrderRecord[],

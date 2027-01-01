@@ -73,11 +73,12 @@ export function FeeScheduleTerms({ schedule }: FeeScheduleTermsProps) {
           </Text>
         ) : null}
         {/*
-          True of every schedule under the charge model (ADR 0001 D3, ADR 0018):
-          Mercaria is the platform and pays the card processor itself, so the
-          fee above is the whole of what a seller pays per sale.
+          True of every card sale since ADR 0022: the seller is charged directly
+          on its own payment account, so the payment provider bills its processing fee to
+          the seller and the fee above is NOT all a seller pays. (Before ADR 0022 the
+          platform paid the processor and this line said "processing included".)
         */}
-        <Text className="text-xs text-foreground">{t('ui.feeTerms.processingIncluded')}</Text>
+        <Text className="text-xs text-foreground">{t('ui.feeTerms.directCharge')}</Text>
         {/*
           A schedule pinned to a fiat currency is a card-sales schedule: card
           checkout presents only in fiat, and no schedule covers FAIR, so a

@@ -853,7 +853,7 @@ describe('a direct charge on the seller’s account (ADR 0022)', () => {
       orderId: fixture.orderId,
       outcome: 'lost',
     });
-    // …and it is the seller's: Stripe debited their account, not the platform's.
+    // …and it is the seller's: the provider debited their account, not the platform's.
     expect(await ledgerFor(fixture.paymentId)).toEqual([]);
     expect(gateway.state.reversalCalls).toEqual([]);
   });

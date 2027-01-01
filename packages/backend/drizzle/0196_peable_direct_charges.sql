@@ -1,6 +1,6 @@
 -- oxy:deploy-phase=pre
 -- oxy:rollback=restore: the ten provider CHECKs are in 0191, which last widened them, and order_fee_outcomes_method_check is in 0194; re-adding those narrower forms fails against any row already naming peable_direct or card_direct. payments.seller_key is additive and its two unique indexes replace payments_checkout_group_id_key (0004-era definition: UNIQUE(checkout_group_id) WHERE provider <> 'external'), which cannot be restored once a checkout group holds two direct payments
--- ADR 0022: `peable_direct`, the card as a direct charge on the seller's own connected account — one payment per seller of a checkout group (payments.seller_key) — and `card_direct`, the fee outcome that records Peable's application fee as Stripe booked it.
+-- ADR 0022: `peable_direct`, the card as a direct charge on the seller's own connected account — one payment per seller of a checkout group (payments.seller_key) — and `card_direct`, the fee outcome that records Peable's application fee as the provider booked it.
 ALTER TABLE "orders" DROP CONSTRAINT "orders_payment_provider_check";--> statement-breakpoint
 ALTER TABLE "refunds" DROP CONSTRAINT "refunds_provider_check";--> statement-breakpoint
 ALTER TABLE "disputes" DROP CONSTRAINT "disputes_provider_check";--> statement-breakpoint

@@ -110,7 +110,7 @@ export async function settlePaymentTransfers(paymentId: string): Promise<Settlem
   }
 
   // A direct charge (ADR 0022) is the seller's own money from the moment it is
-  // captured: Stripe settles it to the seller's account, so Mercaria has nothing
+  // captured: the provider settles it to the seller's account, so Mercaria has nothing
   // to transfer and no payable to close. Returned BEFORE the adapter is even
   // resolved, because the adapter is the same one that settles `peable` rows and
   // would happily attempt a transfer against a charge that is not the platform's.

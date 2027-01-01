@@ -14,8 +14,9 @@ import {
 } from '@peable.to/sdk/checkout/ui';
 import {
   isIsoAlpha2Country,
+  type CheckoutPaymentHandoff,
+  type CheckoutPaymentStatus,
   type CheckoutResult,
-  type PaymentStatus,
 } from '@mercaria/shared-types';
 import { Text, CommercialDisclosure, commercialSellerLabel } from '@mercaria/ui';
 import { DigitalSupplyConsent } from '@/components/checkout/CheckoutDestinationForm';
@@ -31,7 +32,12 @@ import {
   profileAddressCandidates,
   type CheckoutSelection,
 } from '@/lib/payments/checkout-preparation';
-import { checkoutReturnUrl, sheetOutcome } from '@/lib/payments/peable-payer';
+import {
+  checkoutReturnUrl,
+  nextPaymentToPay,
+  paymentStatusOf,
+  sheetOutcome,
+} from '@/lib/payments/peable-payer';
 import { openInApp, PeablePaymentSheet } from './PeablePaymentSheet';
 
 /** Mounted once per account/cart attempt. Orders never exist merely because this opens. */
@@ -39,7 +45,7 @@ export function PrepareCartPayment({
   selection,
   attemptId,
   open,
-  status,
+  paymentStatus,
   onCreated,
   onSettled,
   onClose,
@@ -50,7 +56,11 @@ export function PrepareCartPayment({
   selection: CheckoutSelection;
   attemptId: string;
   open: boolean;
-  status: PaymentStatus | undefined;
+  /**
+   * The server's payment status for the placed checkout — every payment of it: a
+   * card cart of several sellers is one direct charge per seller (ADR 0022).
+   */
+  paymentStatus: CheckoutPaymentStatus | undefined;
   onCreated: (result: CheckoutResult) => void;
   onSettled: () => void;
   onClose: () => void;
@@ -376,6 +386,35 @@ export function PrepareCartPayment({
       };
     },
   };
+  // Every payment this checkout needs, in the order the server lists them. A card
+  // cart of several sellers is paid one seller's sheet after another (ADR 0022):
+  // the preparation's own sheet opens the first, and once that one is paid the
+  // next unpaid seller's is shown here.
+  const placedResult = resultRef.current;
+  const handoffs: readonly CheckoutPaymentHandoff[] =
+    placedResult?.payments ?? (placedResult?.payment ? [placedResult.payment] : []);
+  const next = handoffs.length > 1 ? nextPaymentToPay(handoffs, paymentStatus) : 0;
+  const nextHandoff = next > 0 ? handoffs[next] : undefined;
+  const status = paymentStatusOf(paymentStatus, handoffs[0]?.paymentId);
+  if (placedResult && nextHandoff && open) {
+    return (
+      <PeablePaymentSheet
+        key={nextHandoff.paymentId}
+        payment={nextHandoff}
+        checkoutGroupId={placedResult.checkoutGroupId}
+        orderNumbers={orderNumbersOf(placedResult, paymentStatus, nextHandoff)}
+        merchant={merchantOf(t, placedResult, paymentStatus, nextHandoff)}
+        step={{ current: next + 1, total: handoffs.length }}
+        status={paymentStatusOf(paymentStatus, nextHandoff.paymentId)}
+        onSettled={onSettled}
+        onUnavailable={(message) => {
+          setUnavailable(message);
+          onClose();
+        }}
+        onClose={onClose}
+      />
+    );
+  }
   if (unavailable && resultRef.current?.payment) {
     const result = resultRef.current;
     return (
@@ -420,4 +459,39 @@ export function PrepareCartPayment({
       onClose={onClose}
     />
   );
+}
+
+/** The orders a payment funds, from the status the server gave (else every order placed). */
+function orderIdsOf(
+  paymentStatus: CheckoutPaymentStatus | undefined,
+  handoff: CheckoutPaymentHandoff,
+): readonly string[] | undefined {
+  return paymentStatus?.payments?.find((payment) => payment.paymentId === handoff.paymentId)
+    ?.orderIds;
+}
+
+function orderNumbersOf(
+  result: CheckoutResult,
+  paymentStatus: CheckoutPaymentStatus | undefined,
+  handoff: CheckoutPaymentHandoff,
+): string[] {
+  const ids = orderIdsOf(paymentStatus, handoff);
+  return result.orders
+    .filter((order) => ids === undefined || ids.includes(order.id))
+    .map((order) => order.orderNumber);
+}
+
+/**
+ * Who a direct charge is paid to, named as the seller it is (ADR 0022): the
+ * seller of the order the payment funds, not Mercaria.
+ */
+function merchantOf(
+  t: ReturnType<typeof useTranslation>['t'],
+  result: CheckoutResult,
+  paymentStatus: CheckoutPaymentStatus | undefined,
+  handoff: CheckoutPaymentHandoff,
+): string {
+  const ids = orderIdsOf(paymentStatus, handoff);
+  const order = result.orders.find((candidate) => ids?.includes(candidate.id));
+  return order ? commercialSellerLabel(t, order.commercial) : t('payment.sheet.sellerFallback');
 }

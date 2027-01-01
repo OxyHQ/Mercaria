@@ -3,6 +3,11 @@
 - **Status:** Accepted. **D13 executed 2026-11-05** — the direct Stripe
   marketplace rail is deleted, ahead of the end-to-end verification D13 asked
   for, by owner decision (see D13 "As built").
+- **Amended 2027-01-01 by [ADR 0022](0022-card-sales-are-direct-charges.md):** D14's
+  "the domain does not move" holds for every payment opened before it. A marketplace
+  seller's card sale is now a direct charge on the seller's account through the same
+  adapter (`peable_direct`); the settlement, ledger and transfer steps of D14 run for
+  `peable` rows only. Mercaria still speaks only to Peable.
 - **Date:** 2026-09-06
 - **Issue:** part of epic [#35](https://github.com/OxyHQ/Mercaria/issues/35)
 - **Supersedes:** [ADR 0001](0001-stripe-connect-architecture.md)'s **choice of

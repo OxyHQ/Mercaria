@@ -717,6 +717,8 @@
     "sheet": {
       "mismatch": "This payment no longer matches your order. Leave and start the payment again from your order.",
       "orderLine": "Order %{numbers}",
+      "sellerStep": "Payment %{current} of %{total}",
+      "sellerFallback": "the seller",
       "unreadable": "Peable could not open this payment just now. Your order stays reserved — try Pay again in a moment."
     }
   },

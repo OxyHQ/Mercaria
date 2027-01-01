@@ -5,8 +5,9 @@
  *
  * ## What Mercaria supplies, and what it does not
  *
- * The handoff's Peable Checkout Session — the whole cart's, one line per seller
- * order — and ITS `client_secret` (the payer's capability, nothing of the
+ * The handoff's Peable Checkout Session — one seller's for a card cart (a direct
+ * charge on that seller's own account, ADR 0022), the whole cart's for a FairCoin
+ * one — and ITS `client_secret` (the payer's capability, nothing of the
  * acquirer's), the order's total and numbers, and
  * how to open a page in this app. Everything else — the card in Peable's secure
  * fields (or Peable's secure page where a native app cannot host them),
@@ -46,6 +47,8 @@ export function PeablePaymentSheet({
   payment,
   checkoutGroupId,
   orderNumbers,
+  merchant,
+  step,
   status,
   onSettled,
   onUnavailable,
@@ -54,6 +57,13 @@ export function PeablePaymentSheet({
   payment: CheckoutPaymentHandoff;
   checkoutGroupId: string;
   orderNumbers: readonly string[];
+  /**
+   * Who this payment is made to. A direct charge goes to ONE seller, whose name
+   * the sheet shows as the merchant (ADR 0022); absent, it is Mercaria's own.
+   */
+  merchant?: string;
+  /** Which payment of several this is — a card cart pays one seller after another. */
+  step?: { current: number; total: number };
   /** The server's payment status, polled by the screen. */
   status: PaymentStatus | undefined;
   /** Peable closed the payment; the screen keeps asking the server. */
@@ -63,8 +73,9 @@ export function PeablePaymentSheet({
   onClose: () => void;
 }) {
   const { t, locale } = useTranslation();
-  // The cart's ONE Peable Checkout Session (ADR 0021): the payer chooses the
-  // card or FairCoin in the sheet; every seller is paid from it.
+  // This payment's Peable Checkout Session (ADR 0021, ADR 0022): the payer chooses
+  // the card or FairCoin in the sheet. A card cart pays each seller directly, in
+  // that seller's own session.
   const source = sessionSource(payment.clientSecret);
 
   const reported = useRef(false);
@@ -83,12 +94,14 @@ export function PeablePaymentSheet({
       locale={locale}
       expected={{ amount: String(payment.amount.amount), currency: payment.amount.currency }}
       order={{
-        merchant: 'Mercaria',
+        merchant: merchant ?? 'Mercaria',
         items: [
           {
             id: checkoutGroupId,
             name: t('payment.sheet.orderLine', { numbers: orderNumbers.join(', ') }),
-            detail: '',
+            detail: step
+              ? t('payment.sheet.sellerStep', { current: step.current, total: step.total })
+              : '',
             quantity: 1,
             amountMinorUnits: payment.amount.amount,
           },

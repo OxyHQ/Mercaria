@@ -327,7 +327,7 @@
         "explanation": {
           "sold_by_mercaria": "Mercaria és la venedora d'aquest article. El teu contracte, el teu pagament i les teves devolucions són amb Mercaria.",
           "fulfilled_by_approved_partner": "Un soci logístic autoritzat envia aquest article des del seu propi estoc. Mercaria continua sent la venedora.",
-          "sold_by_merchant": "Aquest article el ven el comerç indicat a dalt. Mercaria processa el pagament.",
+          "sold_by_merchant": "Aquest article el ven el comerç indicat a dalt. Pagues directament al comerç, a través de Peable. Mercaria no retén el teu pagament.",
           "external_checkout": "Acabaràs aquesta compra al web del mateix minorista. Mercaria no cobra el pagament, ni gestiona la comanda ni la devolució.",
           "affiliate_disclosure": "Mercaria pot cobrar una comissió si compres a través d'aquest enllaç. No canvia el preu que pagues ni afecta l'ordre de les ofertes.",
           "referral_disclosure": "Has arribat mitjançant un enllaç de soci. No canvia el preu, el venedor ni els teus drets.",
@@ -1069,7 +1069,7 @@
       "taxInclusive": "Els impostos estan inclosos en aquesta comissió.",
       "version": "Versió de les condicions %{version}",
       "effectiveFrom": "En vigor des del %{date}",
-      "processingIncluded": "El processament de targetes està inclòs. No hi ha cap comissió de processament a part.",
+      "directCharge": "Les vendes amb targeta es cobren directament al teu propi compte de pagament. El proveïdor de pagaments et carrega la seva comissió de processament de targetes a part de la comissió de dalt.",
       "cardSalesOnly": "S'aplica a les vendes amb targeta en %{currency}.",
       "faircoinNoFee": "Les vendes pagades amb FairCoin no tenen cap comissió."
     },

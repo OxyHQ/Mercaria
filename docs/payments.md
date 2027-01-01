@@ -11,6 +11,22 @@ moved the rail behind Peable and keeps ADR 0001's D1 and D3–D12. This document
 describes what was BUILT; the ADRs describe why, and where they disagree with
 this file the ADRs win and this file is wrong.
 
+**Card sales are direct charges ([ADR 0022](./adr/0022-card-sales-are-direct-charges.md),
+Peable ADR 0015 §2, Oxy Terms of Service 24.3.5).** A marketplace seller's card
+payment is charged on that seller's own account: the seller is the merchant of
+record, the provider bills its processing fee to the seller, and Mercaria holds
+nothing. A card cart is grouped by seller and each group is ONE payment
+(`provider = 'peable_direct'`, `payments.seller_key`) opened through ONE Peable
+Checkout Session naming that seller; a FairCoin-only cart stays one session. A
+`peable_direct` payment books no ledger entries, makes no transfer, reverses none
+and funds exactly its seller's order (`orders.payment_id`). Everything below that
+describes ledger postings, transfers, refund reversals or transfer-backed
+disputes describes **`peable` payments, every one opened before ADR 0022**, which
+are reconciled exactly as written; the sections say so where it matters.
+**ADR 0022's release conditions are open** (commission decision, seller terms,
+Peable's release, Peable's refund-of-fee answer): the code is not to be deployed
+until they are met.
+
 **Peable is the only card rail.** Mercaria's card payments go through the Oxy
 gateway (`services/payments/peable/`), which holds the acquirer; Mercaria holds
 no acquirer SDK and no acquirer credential. The direct Stripe marketplace rail
@@ -23,8 +39,10 @@ through ONE embedded Peable Checkout Session (`openCheckoutPayment` →
 `PeablePaymentProvider.openCheckoutSession`): one line per seller order — its
 grand total — naming the seller's connected account, ADR 0001 D11's metadata
 on every payment it creates (`payment_intent_data.metadata`). A USD cart's
-session offers the card (Mercaria's platform charge, settled by the transfers
-below) AND FairCoin, quoted by Peable; a `FAIR` cart's offers FairCoin. A
+session offers the card AND FairCoin, quoted by Peable — since ADR 0022 the card
+is a direct charge on the seller's account, so a card cart opens one such session
+per seller instead of one for the cart, and "platform charge, settled by the
+transfers below" is what it WAS; a `FAIR` cart's offers FairCoin. A
 FairCoin payment is ONE payer-signed transaction paying every seller its share
 into their own Peable wallet (Peable ADR 0021 D6): it books NO ledger entries,
 makes no transfer, carries no marketplace fee and cannot be refunded through
@@ -141,9 +159,10 @@ take a buyer's money (ADR 0009 D13):
 
 ## Why the ledger is load-bearing on day one
 
-ADR 0001 D3 chooses separate charges and transfers, which means Mercaria's
-commission is **not** an `application_fee_amount` — that mechanism does not exist
-for this charge model. The commission is the difference between what the buyer
+ADR 0001 D3 chose separate charges and transfers for every payment before ADR 0022,
+which means Mercaria's commission on those payments is **not** an
+`application_fee_amount` — that mechanism does not exist for that charge model.
+(A direct charge has one, set by Peable; see §"Pricing on direct charges".) The commission is the difference between what the buyer
 paid and the sum of what the sellers were paid, and that quantity exists in
 exactly one place: `ledger_transactions` and `ledger_entries` in this database.
 The acquirer's fee reporting is deliberately given up.
@@ -1429,6 +1448,52 @@ requirement. A private seller accepts at `/seller/fees/accept`;
 a different table. A refused buyer is told WHICH seller is not accepting orders
 (by public name, keys in `details.sellers`, `reason: seller_not_activated`),
 never which lever fired.
+
+### Pricing on direct charges (ADR 0022)
+
+What changes, for one card sale of gross `g` (the whole charge, delivery and tax
+included) with the processor's fee `p = 2.9% of g + $0.30` (the figure ADR 0018
+used; the real fee is the provider's and is never read by Mercaria):
+
+| | Platform charge (ADR 0018, before ADR 0022) | Direct charge, Peable's fixed 2% |
+|---|---|---|
+| Merchant of record | Mercaria | the seller |
+| Seller is charged | 5% of item subtotal + $0.30 (processing included) | 2% of `g` (application fee) **+ `p`** billed by the provider |
+| Oxy keeps | 5% + $0.30 − `p` = **2.1% of the subtotal** | **2% of `g`** (the application fee) |
+| Refund: the processor's fee | borne by Oxy | borne by the seller |
+| Dispute principal, fee, losses | Oxy (recovered from the seller where it can be) | the seller; the provider covers a negative balance |
+
+Worked, for a single item with no delivery or tax:
+
+| Item | Seller today | Seller, direct at 2% | Oxy today | Oxy, direct at 2% |
+|---|---|---|---|---|
+| $20.00 | fee $1.30, gets $18.70 | app fee $0.40 + provider $0.88, gets **$18.72** | $0.42 | **$0.40** |
+| $100.00 | fee $5.30, gets $94.70 | app fee $2.00 + provider $3.20, gets **$94.80** | $2.10 | **$2.00** |
+| $500.00 | fee $25.30, gets $474.70 | app fee $10.00 + provider $14.80, gets **$475.20** | $10.50 | **$10.00** |
+
+So at Peable's 2% the seller is about 0.1 point better off and Oxy about 0.1 point
+worse off than today, and the seller's all-in cost becomes 4.9% + $0.30 of the
+charge instead of 5% + $0.30 of the item subtotal. The two are equal only if the
+application fee is **2.1% of `g` with no fixed part**: the $0.30 Oxy used to add is
+exactly the processor's own fixed fee, which now lands on the seller. That is the
+fee Mercaria would pass as `application_fee_amount` once Peable lets a platform
+supply it; with the published contract it cannot, and Peable's 2% stands.
+
+What must be decided (owners, before go-live):
+
+1. **The headline rate.** Accept Peable's 2% now (simplest; Oxy −0.1 point, sellers
+   +0.1), or hold the direct-charge launch for the platform fee parameter and pass
+   2.1% so neither side moves. Either way the sellers' accepted terms
+   (`marketplace-card` v1, "processing included") become untrue on the first direct
+   sale, so new terms — a fee the seller is charged plus a processing fee the
+   provider bills — are accepted first.
+2. **The basis.** Peable takes its percentage of the whole charge; the schedule
+   engine's only basis is the discounted item subtotal (ADR 0018 D1). Until the
+   engine can express the charge, the snapshot taken before payment is an estimate
+   and the `card_direct` fee outcome recorded at payment is the fee that stood.
+3. **Refunds.** Whether a refund returns the application fee in proportion (ADR 0018
+   D1 promised the commission back). Mercaria instructs nothing; Peable's answer
+   decides what the terms may say.
 
 ---
 

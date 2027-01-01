@@ -47,7 +47,7 @@ import type { Money } from './money';
  *    the id and the migration widening the CHECK.
  *  - `peable_direct` — the card rail as a DIRECT CHARGE on the seller's own
  *    connected account (Peable ADR 0015 §2, Oxy Terms of Service 24.3.5; Mercaria
- *    ADR 0022): the seller is the merchant of record, Stripe bills its
+ *    ADR 0022): the seller is the merchant of record, the provider bills its
  *    processing fee to the seller, and Peable's application fee is the only
  *    part that reaches Oxy. Mercaria never holds the buyer's money, so it
  *    books NO ledger entries, makes NO transfer and reverses none — a refund

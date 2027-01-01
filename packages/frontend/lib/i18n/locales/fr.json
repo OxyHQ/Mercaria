@@ -721,6 +721,8 @@
     "sheet": {
       "mismatch": "Ce paiement ne correspond plus à votre commande. Quittez et relancez le paiement depuis votre commande.",
       "orderLine": "Commande %{numbers}",
+      "sellerStep": "Paiement %{current} sur %{total}",
+      "sellerFallback": "le vendeur",
       "unreadable": "Peable n'a pas pu ouvrir ce paiement pour l'instant. Votre commande reste réservée : réessayez Payer dans un instant."
     }
   },

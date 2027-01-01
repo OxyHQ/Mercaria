@@ -72,7 +72,7 @@ export async function recordOrderFeeOutcomes(
             paymentId: input.paymentId,
             method: input.method,
             // What Peable took, exactly as the gateway reported it: the seller
-            // pays the application fee and Stripe's processing fee directly,
+            // pays the application fee and the provider's processing fee directly,
             // and Mercaria's 5% + $0.30 snapshot is not what was charged.
             feeAmount: Number(application),
             feeCurrency: order.presentmentCurrency,

@@ -325,7 +325,7 @@
         "explanation": {
           "sold_by_mercaria": "Mercaria is the seller for this item. Your contract, your payment and your returns are with Mercaria.",
           "fulfilled_by_approved_partner": "An approved fulfilment partner ships this item from their own stock. Mercaria remains the seller.",
-          "sold_by_merchant": "This item is sold by the merchant named above. Mercaria processes the payment.",
+          "sold_by_merchant": "This item is sold by the merchant named above. You pay the merchant directly, through Peable. Mercaria does not hold your payment.",
           "external_checkout": "You will finish this purchase on the retailer's own site. Mercaria does not take the payment, hold the order or handle the return.",
           "affiliate_disclosure": "Mercaria may be paid a commission if you buy through this link. It does not change the price you pay, and it does not affect how offers are ordered.",
           "referral_disclosure": "You arrived through a partner link. It does not change the price, the seller or your rights.",
@@ -1062,7 +1062,7 @@
       "taxInclusive": "Tax is included in this fee.",
       "version": "Terms version %{version}",
       "effectiveFrom": "In force since %{date}",
-      "processingIncluded": "Card processing is included. There is no separate processing fee.",
+      "directCharge": "Card sales are charged directly on your own payment account. The payment provider bills its card processing fee to you, separately from the fee above.",
       "cardSalesOnly": "Applies to card sales in %{currency}.",
       "faircoinNoFee": "Sales paid in FairCoin carry no fee."
     },

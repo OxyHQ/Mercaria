@@ -1,5 +1,16 @@
 # 0018 — The marketplace commission: 5% + $0.30 per card order, processing included
 
+> **Amended 2027-01-01 by [ADR 0022](0022-card-sales-are-direct-charges.md).** The
+> figures and the reasoning below describe the PLATFORM charge (ADR 0001 D3), which
+> is what every `peable` payment opened before ADR 0022 was. For a direct charge on
+> the seller's own account the provider bills its processing fee to the **seller**,
+> so "processing included" is no longer true of a new card sale, and Peable — not
+> the schedule — sets the fee Oxy takes (a fixed 2% until Peable lets a platform pass
+> its own). The seller terms (`marketplace-card` v1) are therefore **not** what a new
+> card sale charges, and must be replaced by terms that are, accepted afresh, before
+> direct charges go live. The arithmetic and the decision it needs are in
+> [`docs/payments.md`](../payments.md) §"Pricing on direct charges".
+
 - **Status:** Accepted, 2026-11-06. Decided by the owner's delegate under the
   owner's instruction "you choose, economical". D3 amended 2026-11-06: the
   owner decided the commission applies to marketplace card sales generally,

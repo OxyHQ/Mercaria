@@ -368,6 +368,9 @@ function MarketplaceFeeCard({ storeId }: { storeId: string }) {
                 })}
           </Text>
           <Text className="mt-1 text-xs text-muted-foreground">
+            {t('settings.payments.fee.directCharge')}
+          </Text>
+          <Text className="mt-1 text-xs text-muted-foreground">
             {t('settings.payments.fee.faircoin')}
           </Text>
           {acceptance ? null : (

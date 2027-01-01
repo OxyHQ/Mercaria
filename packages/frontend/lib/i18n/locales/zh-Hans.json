@@ -716,6 +716,8 @@
     "sheet": {
       "mismatch": "此付款已与你的订单不符。请离开并从你的订单重新开始付款。",
       "orderLine": "订单 %{numbers}",
+      "sellerStep": "第 %{current} 笔付款，共 %{total} 笔",
+      "sellerFallback": "卖家",
       "unreadable": "Peable 暂时无法打开此付款。你的订单仍为你保留，请稍后再次点按“付款”。"
     }
   },

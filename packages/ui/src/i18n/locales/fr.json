@@ -327,7 +327,7 @@
         "explanation": {
           "sold_by_mercaria": "Mercaria est le vendeur de cet article. Votre contrat, votre paiement et vos retours sont avec Mercaria.",
           "fulfilled_by_approved_partner": "Un partenaire logistique agréé expédie cet article depuis son propre stock. Mercaria reste le vendeur.",
-          "sold_by_merchant": "Cet article est vendu par le marchand indiqué ci-dessus. Mercaria traite le paiement.",
+          "sold_by_merchant": "Cet article est vendu par le marchand indiqué ci-dessus. Vous payez directement le marchand, via Peable. Mercaria ne conserve pas votre paiement.",
           "external_checkout": "Vous finaliserez cet achat sur le site du détaillant. Mercaria n'encaisse pas le paiement, ne gère ni la commande ni le retour.",
           "affiliate_disclosure": "Mercaria peut percevoir une commission si vous achetez via ce lien. Cela ne change ni le prix que vous payez ni l'ordre des offres.",
           "referral_disclosure": "Vous êtes arrivé via un lien partenaire. Cela ne change ni le prix, ni le vendeur, ni vos droits.",
@@ -1069,7 +1069,7 @@
       "taxInclusive": "La taxe est comprise dans cette commission.",
       "version": "Conditions version %{version}",
       "effectiveFrom": "En vigueur depuis le %{date}",
-      "processingIncluded": "Le traitement des cartes est inclus. Il n'y a pas de frais de traitement séparés.",
+      "directCharge": "Les ventes par carte sont encaissées directement sur ton propre compte de paiement. Le prestataire de paiement te facture ses frais de traitement des cartes à part, en plus de la commission ci-dessus.",
       "cardSalesOnly": "S'applique aux ventes par carte en %{currency}.",
       "faircoinNoFee": "Les ventes payées en FairCoin ne sont soumises à aucuns frais."
     },

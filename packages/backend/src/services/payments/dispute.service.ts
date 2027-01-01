@@ -198,7 +198,7 @@ async function bookOpeningIfNeeded(row: DisputeRow, payment: PaymentRow): Promis
     const claimed = await claimDisputeOpening(tx, row.id);
     if (!claimed) return false;
 
-    // A dispute on a DIRECT charge (ADR 0022) is the seller's: Stripe debits the
+    // A dispute on a DIRECT charge (ADR 0022) is the seller's: the provider debits the
     // principal and the dispute fee from the seller's own balance and the
     // platform balance does not move, so there is no holding entry to book. The
     // claim above still stamps `opened_booked_at`, which is what lets the close
