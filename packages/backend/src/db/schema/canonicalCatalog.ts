@@ -326,6 +326,22 @@ export const canonicalProducts = pgTable(
     discontinuedAt: timestamptz(),
     modelYear: integer(),
     modelCode: text(),
+    /**
+     * Demo, preview or test inventory (SEO M1).
+     *
+     * ONE durable flag, read by the SEO and feed surfaces so that a canonical product
+     * is never indexed, never in a sitemap, never in structured data and never
+     * in a merchant feed. It withdraws a thing from SEARCH ENGINES and from
+     * syndication; it does NOT delete it or hide it from the shopper who is
+     * already on its page (a preview product says so on its face).
+     *
+     * Set by the backfill that introduced it (known data: the Oxy Store
+     * `oxy-preview` catalogue and the integration-test storefront) and by an
+     * audited operator act afterwards. Never inferred from description text at
+     * read time: a heuristic that re-runs on every request is a second authority
+     * that drifts.
+     */
+    isDemo: boolean().notNull().default(false),
     /** Normalized search tokens; the write chokepoint maintains them. */
     searchTokens: text().array().notNull().default(sql`'{}'::text[]`),
     /** The declared option axes of this product's variants. See the doc above. */

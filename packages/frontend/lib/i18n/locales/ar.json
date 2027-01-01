@@ -1475,7 +1475,7 @@
     "soldByOn": "يبيعه %{seller} على %{channel}",
     "visitProfileA11y": "عرض الملف الشخصي لـ %{name}",
     "sellerNotIdentified": "البائع غير محدَّد",
-    "listedAt": "معروض بسعر %{amount}",
+    "convertedApprox": "بعد التحويل: حوالي %{amount}",
     "priceNotAvailable": "السعر غير متاح",
     "priceNotConvertible": "لا يمكننا تحويل هذا السعر إلى عملتك.",
     "priceNotPublished": "لم ينشر هذا البائع أي سعر.",

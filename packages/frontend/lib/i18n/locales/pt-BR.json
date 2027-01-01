@@ -1486,7 +1486,7 @@
     "soldByOn": "Vendido por %{seller} em %{channel}",
     "visitProfileA11y": "Ver o perfil de %{name}",
     "sellerNotIdentified": "Vendedor não identificado",
-    "listedAt": "Anunciado a %{amount}",
+    "convertedApprox": "Convertido: cerca de %{amount}",
     "priceNotAvailable": "Preço não disponível",
     "priceNotConvertible": "Não conseguimos converter este preço para a sua moeda.",
     "priceNotPublished": "Este vendedor não publicou nenhum preço.",

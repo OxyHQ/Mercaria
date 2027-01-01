@@ -64,6 +64,7 @@ import { requestPriceSeriesRebuild } from '../../db/priceHistory/priceSeriesRepo
 import { findActiveSourcePolicy } from '../../db/ingestion/catalogSourcePolicyRepository.js';
 import { findCanonicalVariantById } from '../../db/canonical/canonicalVariantRepository.js';
 import { narrowStoredCondition } from '../condition/condition-projection.js';
+import { findListingIsDemo } from '../../db/catalog/demoInventoryRepository.js';
 import type { OfferRow } from '../../db/offers/offerRepository.js';
 import {
   decideObservationWrite,
@@ -98,7 +99,7 @@ export interface OfferPriceObservationContext {
 export type OfferPriceObservationOutcome =
   | { readonly outcome: 'written'; readonly snapshotId: string; readonly anomalous: boolean }
   | { readonly outcome: 'deduplicated' }
-  | { readonly outcome: 'refused'; readonly reason: 'no_price' };
+  | { readonly outcome: 'refused'; readonly reason: 'no_price' | 'demo_inventory' };
 
 /**
  * The granularities a deployment keeps series in.
@@ -124,6 +125,14 @@ export async function recordOfferPriceObservation(
 ): Promise<OfferPriceObservationOutcome> {
   const day = priceMetricsBucketDay(context.observedAt);
   const sourceId = context.sourceId ?? null;
+
+  // Demo, preview and test inventory has "illustrative" prices (SEO M1). A chart
+  // built on them would publish a price history for something nobody can buy,
+  // so no observation is recorded at all — the same shape as a priceless one.
+  if (offer.listingId !== null && (await findListingIsDemo(db, offer.listingId)) === true) {
+    await recordPriceWriteOutcome({ day, sourceId, refused: 1 }, db);
+    return { outcome: 'refused', reason: 'demo_inventory' };
+  }
 
   if (offer.priceAmount === null || offer.priceCurrency === null) {
     await recordPriceWriteOutcome({ day, sourceId, refused: 1 }, db);

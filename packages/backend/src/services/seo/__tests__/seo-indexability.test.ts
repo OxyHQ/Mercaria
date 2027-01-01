@@ -33,6 +33,7 @@ const PERMITTED: SeoIndexabilityFacts = {
   indexingPermitted: true,
   identity: 'canonical',
   moderation: 'clear',
+  inventory: 'real',
   sourceIndexRight: 'granted',
   content: 'sufficient',
   offerInformation: 'current',
@@ -62,6 +63,7 @@ describe('every refusal reason is reachable', () => {
     ['route_not_live', { routeAvailability: 'planned' }],
     ['merged_or_duplicate', { identity: 'merged' }],
     ['suppressed', { moderation: 'suppressed' }],
+    ['demo_inventory', { inventory: 'demo' }],
     ['source_withholds_index_right', { sourceIndexRight: 'withheld' }],
     ['thin_content', { content: 'thin' }],
     ['no_offer_information', { offerInformation: 'none' }],
@@ -90,6 +92,7 @@ describe('the evaluation ORDER is the answer', () => {
         routeAvailability: 'planned',
         identity: 'merged',
         moderation: 'suppressed',
+        inventory: 'demo',
         sourceIndexRight: 'withheld',
         content: 'thin',
         offerInformation: 'none',
@@ -106,6 +109,15 @@ describe('the evaluation ORDER is the answer', () => {
     expect(refusalFor({ content: 'thin', sourceIndexRight: 'withheld' })).toBe(
       'source_withholds_index_right',
     );
+  });
+
+  it('demo inventory is refused before its rights and content are even asked', () => {
+    expect(refusalFor({ inventory: 'demo', sourceIndexRight: 'withheld', content: 'thin' })).toBe(
+      'demo_inventory',
+    );
+    // A moderation suppression still names itself first: the operator should
+    // fix the louder problem before learning the row is also demo data.
+    expect(refusalFor({ inventory: 'demo', moderation: 'suppressed' })).toBe('suppressed');
   });
 });
 

@@ -349,6 +349,9 @@ export const LEGACY_COLUMNS_WITHOUT_CATALOG_CONCEPT: Readonly<
   'listings.rating': 'derived_facet',
   'listings.reviewCount': 'derived_facet',
   'listings.favoriteCount': 'derived_facet',
+  // SEO M1's demo/preview/test flag: a fact about whether the row is real
+  // inventory, not a catalog concept the universal model carries.
+  'listings.isDemo': 'commerce_state',
   'listings.searchVector': 'derived_facet',
   'listings.sourceConnectionId': 'connector_provenance',
   'listings.sourceProvider': 'connector_provenance',

@@ -277,12 +277,14 @@ function SellerLine({ seller }: { seller: ProductPageSeller }) {
 }
 
 /**
- * The price, in the comparison currency, with the source currency beside it.
+ * The price: the seller's published amount and currency first, with the
+ * conversion beneath it, labeled as one.
  *
- * Both, because #71 offer row 3 asks for both: the figure a shopper compares on
- * and the amount the seller actually published. An unconvertible price shows
- * the source amount alone and says so — never a converted figure Mercaria could
- * not compute.
+ * Both, because #71 offer row 3 asks for both: the amount the seller actually
+ * published and the figure a shopper compares on. The seller's amount leads
+ * (SEO M1) so the visible price, the page's JSON-LD and any feed name the same
+ * number. An unconvertible price shows the source amount alone and says so —
+ * never a converted figure Mercaria could not compute.
  */
 function PriceBlock({
   price,
@@ -296,14 +298,22 @@ function PriceBlock({
   const source = sourcePrice === undefined ? null : formatSourceMoney(sourcePrice);
 
   if (price.known === true) {
+    // The seller's own amount and currency come FIRST (SEO M1): what the
+    // seller asks is the fact, and it is what the page's structured data and
+    // any feed name. The conversion into the shopper's currency is beneath it,
+    // labeled as a conversion, and shown only when it is a different currency.
+    const converted =
+      source !== null && sourcePrice !== undefined && sourcePrice.currency !== price.amount.currency
+        ? formatMoney(price.amount)
+        : null;
     return (
       <View className="items-end gap-space-2">
-        <Text className="text-shop-bodyTitleLarge text-text">{formatMoney(price.amount)}</Text>
-        {source !== null &&
-        sourcePrice !== undefined &&
-        sourcePrice.currency !== price.amount.currency ? (
+        <Text className="text-shop-bodyTitleLarge text-text">
+          {source ?? formatMoney(price.amount)}
+        </Text>
+        {converted !== null ? (
           <Text className="text-shop-caption text-text-secondary">
-            {t('offer.listedAt', { amount: source })}
+            {t('offer.convertedApprox', { amount: converted })}
           </Text>
         ) : null}
       </View>

@@ -19,7 +19,12 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import type { SeoJsonLdValue, SeoVisibleFacts, SeoVisibleOffer } from '@mercaria/shared-types';
+import type {
+  CurrencyCode,
+  SeoJsonLdValue,
+  SeoVisibleFacts,
+  SeoVisibleOffer,
+} from '@mercaria/shared-types';
 import {
   breadcrumbNode,
   formatSchemaPrice,
@@ -63,7 +68,6 @@ function facts(overrides: Partial<SeoVisibleFacts> = {}): SeoVisibleFacts {
     mpn: 'A3102',
     rating: { value: 4.6, count: 231 },
     offers: [NATIVE_OFFER, EXTERNAL_OFFER],
-    offerCurrency: 'EUR',
     variantNames: ['256 GB, Black Titanium'],
     ...overrides,
   };
@@ -111,15 +115,19 @@ function visibleValues(input: SeoVisibleFacts, canonicalUrl: string): Set<string
     if (offer.checkout.kind === 'mercaria') add(offer.checkout.url);
     else add(`https://${offer.checkout.host}`);
     if (offer.availability.known) add(offer.availability.schema);
-    if (offer.price.known && input.offerCurrency !== undefined) {
-      add(formatSchemaPrice(offer.price.amount, input.offerCurrency));
-      add(input.offerCurrency);
+    if (offer.price.known) {
+      add(formatSchemaPrice(offer.price.amount, offer.price.currency));
+      add(offer.price.currency);
       priced.push(offer.price.amount);
     }
   }
-  if (priced.length > 0 && input.offerCurrency !== undefined) {
-    add(formatSchemaPrice(Math.min(...priced), input.offerCurrency));
-    add(formatSchemaPrice(Math.max(...priced), input.offerCurrency));
+  const currencies = new Set(
+    input.offers.flatMap((offer) => (offer.price.known ? [offer.price.currency] : [])),
+  );
+  if (priced.length > 0 && currencies.size === 1) {
+    const [currency] = [...currencies];
+    add(formatSchemaPrice(Math.min(...priced), currency as CurrencyCode));
+    add(formatSchemaPrice(Math.max(...priced), currency as CurrencyCode));
     add(priced.length);
   }
   return values;
@@ -265,7 +273,7 @@ describe('unknown emits NOTHING', () => {
     expect(aggregate.lowPrice).toBeUndefined();
     expect(aggregate.highPrice).toBeUndefined();
     expect(aggregate.offerCount).toBeUndefined();
-    expect(aggregate.priceCurrency).toBe('EUR');
+    expect(aggregate.priceCurrency).toBeUndefined();
   });
 
   it('an offer whose stock nobody published carries no availability', () => {
@@ -278,8 +286,21 @@ describe('unknown emits NOTHING', () => {
   });
 
   it('a page with no offers emits no `offers` property', () => {
-    const node = productNode(facts({ offers: [], offerCurrency: undefined }), ORIGIN);
+    const node = productNode(facts({ offers: [] }), ORIGIN);
     expect(node.offers).toBeUndefined();
+  });
+
+  it('mixed currencies emit one Offer per currency and NO aggregate bounds', () => {
+    const usd: SeoVisibleOffer = {
+      ...EXTERNAL_OFFER,
+      offerId: 'offer-usd',
+      price: { known: true, amount: 99_900, currency: 'USD' },
+    };
+    const node = productNode(facts({ offers: [NATIVE_OFFER, usd] }), ORIGIN);
+    expect(Array.isArray(node.offers)).toBe(true);
+    const nodes = node.offers as Record<string, SeoJsonLdValue>[];
+    expect(nodes.map((offer) => offer.priceCurrency)).toEqual(['EUR', 'USD']);
+    expect(nodes.every((offer) => offer['@type'] === 'Offer')).toBe(true);
   });
 
   it('a rating with a zero count is not emitted', () => {

@@ -127,6 +127,7 @@ const REGISTRY_LABEL = 'Color';
 
 function listingRow(): ListingRecord {
   return {
+    isDemo: false,
     id: LISTING_ID,
     ownerType: 'user',
     oxyUserId: 'seller-1',

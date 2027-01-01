@@ -41,7 +41,14 @@ import type {
 } from '@mercaria/shared-types';
 import type { OfferAvailability } from '@mercaria/shared-types';
 import { resolveMedia } from '../catalog-hydration.service.js';
+import { CURRENCY_PRECISION } from '@mercaria/shared-types';
+import type { CurrencyCode } from '@mercaria/shared-types';
 import { buildRoutePath, routeIsLive } from './routes.js';
+
+/** Does Mercaria know this currency's minor-unit precision? */
+function isKnownCurrency(code: string): code is CurrencyCode {
+  return Object.hasOwn(CURRENCY_PRECISION, code);
+}
 
 /**
  * `OfferAvailability` → schema.org, with `unknown` and `unavailable` producing
@@ -122,8 +129,21 @@ function sellerNameOf(row: ProductPageOfferRow): string | undefined {
   }
 }
 
-/** The comparison price a row shows, in the page's one comparison currency. */
+/**
+ * The price a row shows, in the currency the SELLER published it in.
+ *
+ * The converted comparison price is a labeled conversion on the page, so it is
+ * not what structured data or a feed asserts (SEO M1): a visible price, its
+ * JSON-LD and its feed line must name the same amount in the same currency.
+ * The conversion is used only when the source amount is absent or in a
+ * currency Mercaria has no minor-unit precision for, which is the one case the
+ * page itself falls back to it.
+ */
 function priceOf(row: ProductPageOfferRow): SeoOfferPrice {
+  const source = row.offer.price;
+  if (source !== undefined && isKnownCurrency(source.currency)) {
+    return { known: true, amount: source.amount, currency: source.currency };
+  }
   const itemPrice = row.ranked.cost.itemPrice;
   if (!itemPrice.known) return { known: false };
   return { known: true, amount: itemPrice.amount.amount, currency: itemPrice.amount.currency };
@@ -144,9 +164,7 @@ export function productPageFacts(
   const productPath = buildRoutePath('canonical_product', product.slug);
 
   const offers: SeoVisibleOffer[] = [];
-  let offerCurrency: SeoVisibleFacts['offerCurrency'];
   if (page.offers.available) {
-    offerCurrency = page.offers.comparisonCurrency;
     for (const row of page.offers.rows) {
       const checkout = checkoutOf(row, productPath);
       if (checkout === undefined) continue;
@@ -192,7 +210,6 @@ export function productPageFacts(
       ? { rating: { value: product.rating, count: product.ratingCount } }
       : {}),
     offers,
-    ...(offerCurrency === undefined ? {} : { offerCurrency }),
     variantNames: page.variants
       .map((variant) => variant.name)
       .filter((name): name is string => name !== undefined && name !== ''),
@@ -249,7 +266,6 @@ export function listingPageFacts(listing: Listing): SeoVisibleFacts {
     ...(listing.vendor === undefined || listing.vendor === '' ? {} : { brandName: listing.vendor }),
     gtins: [],
     offers: [offer],
-    offerCurrency: listing.price.currency,
     variantNames: listing.variants.map((variant) => variant.title).filter((title) => title !== ''),
   };
 }

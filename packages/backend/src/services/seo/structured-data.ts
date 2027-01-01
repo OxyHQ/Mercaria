@@ -91,12 +91,15 @@ export function formatSchemaPrice(amount: number, currency: CurrencyCode): strin
 }
 
 /** One `Offer` node, with a `url` exactly when checkout happens on Mercaria. */
-function offerNode(offer: SeoVisibleOffer, currency: CurrencyCode): SeoJsonLdNode {
+function offerNode(offer: SeoVisibleOffer): SeoJsonLdNode {
   const node: Record<string, SeoJsonLdValue> = { '@type': 'Offer' };
 
+  // The offer's OWN currency, as the seller published it (SEO M1): the visible
+  // price, this node and any feed must name the same amount in the same
+  // currency, so there is no page-wide comparison currency to apply here.
   if (offer.price.known) {
-    node.price = formatSchemaPrice(offer.price.amount, currency);
-    node.priceCurrency = currency;
+    node.price = formatSchemaPrice(offer.price.amount, offer.price.currency);
+    node.priceCurrency = offer.price.currency;
   }
   if (offer.availability.known) node.availability = offer.availability.schema;
   if (offer.conditionKey !== undefined && offer.conditionKey in SCHEMA_CONDITION) {
@@ -123,29 +126,36 @@ function offerNode(offer: SeoVisibleOffer, currency: CurrencyCode): SeoJsonLdNod
  * and `offerCount` counts those same offers — the number a shopper could read
  * a price for. Counting every row while pricing a subset would put a range on
  * a page and a different count beside it.
+ *
+ * Bounds exist only when every priced offer is in ONE currency. A low and a
+ * high across two currencies would compare minor units of different things, so
+ * a mixed-currency product emits its offers one by one, each in its own
+ * currency, and no aggregate.
  */
 function offersProperty(facts: SeoVisibleFacts): SeoJsonLdValue | undefined {
-  const currency = facts.offerCurrency;
-  if (currency === undefined || facts.offers.length === 0) return undefined;
+  if (facts.offers.length === 0) return undefined;
 
-  const nodes = facts.offers.map((offer) => offerNode(offer, currency));
+  const nodes = facts.offers.map((offer) => offerNode(offer));
   if (nodes.length === 1) return nodes[0] as SeoJsonLdValue;
 
-  const priced = facts.offers
-    .map((offer) => (offer.price.known ? offer.price.amount : undefined))
-    .filter((amount): amount is number => amount !== undefined);
+  const priced = facts.offers.flatMap((offer) => (offer.price.known ? [offer.price] : []));
+  const currencies = new Set(priced.map((price) => price.currency));
+
+  if (currencies.size > 1) return nodes as SeoJsonLdValue;
 
   // No priced offer means no bounds exist. The rows still travel — a shopper
   // can see who sells it — and the aggregate carries no invented range.
   if (priced.length === 0) {
-    return { '@type': 'AggregateOffer', priceCurrency: currency, offers: nodes };
+    return { '@type': 'AggregateOffer', offers: nodes };
   }
 
+  const currency = priced[0]?.currency as CurrencyCode;
+  const amounts = priced.map((price) => price.amount);
   return {
     '@type': 'AggregateOffer',
     priceCurrency: currency,
-    lowPrice: formatSchemaPrice(Math.min(...priced), currency),
-    highPrice: formatSchemaPrice(Math.max(...priced), currency),
+    lowPrice: formatSchemaPrice(Math.min(...amounts), currency),
+    highPrice: formatSchemaPrice(Math.max(...amounts), currency),
     offerCount: priced.length,
     offers: nodes,
   };

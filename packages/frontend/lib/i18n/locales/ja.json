@@ -1470,7 +1470,7 @@
     "soldByOn": "%{channel} の %{seller} が販売",
     "visitProfileA11y": "%{name} のプロフィールを見る",
     "sellerNotIdentified": "出品者を特定できません",
-    "listedAt": "表示価格 %{amount}",
+    "convertedApprox": "換算額：約 %{amount}",
     "priceNotAvailable": "価格は取得できません",
     "priceNotConvertible": "この価格をお使いの通貨に換算できません。",
     "priceNotPublished": "この出品者は価格を公開していません。",

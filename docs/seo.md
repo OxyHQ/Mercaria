@@ -133,7 +133,7 @@ question. An unmatched or unique P2P listing keeps a self-canonical.
 
 ## The indexability policy
 
-`decideIndexability` is one deterministic function over NINE stated inputs, none
+`decideIndexability` is one deterministic function over TEN stated inputs, none
 optional — a caller that has not decided whether the locale is complete cannot
 omit the answer and get a soft yes. Every input is a STRING discriminant, because
 this backend compiles with `strictNullChecks` off and TypeScript does not narrow
@@ -160,6 +160,41 @@ own. A legacy listing that maps to a canonical product is indexable AND points
 `rel=canonical` at the product: that is how consolidation works, and `noindex`
 beside a cross-page canonical is a contradiction search engines resolve by
 ignoring one of them.
+
+## Demo, preview and test inventory (M1)
+
+**One durable flag, `is_demo`, on `stores`, `listings` and `canonical_products`**
+(migration `seo_demo_inventory_flag`, `pre`). It is the tenth policy input
+(`inventory: 'real' | 'demo'`) and the reason `demo_inventory`, evaluated right
+after moderation and before the source rights and content: a demo entity is not a
+thin page, it is not a page search engines are owed.
+
+What a flagged entity loses, and where that is decided:
+
+| Surface | How |
+|---|---|
+| Page robots | `decideIndexability` → `noindex,follow`, and no structured data (rule 2). A demo legacy listing is self-canonical even when it maps to a real product: `noindex` beside a cross-page canonical is a contradiction. |
+| Sitemaps | `SeoSitemapCandidateRow.isDemo` feeds the SAME policy call. |
+| Hub counts | `countActiveListingsInCategories` ignores demo listings, so a shelf of previews is not a shelf. |
+| JSON-LD on a real product | `findDemoOfferIds` drops offers projected from a demo listing or a demo store before the facts are built. |
+| Price history | `recordOfferPriceObservation` writes nothing for an offer of a demo listing (counted as `refused`). |
+| Feeds | Every feed reads the listing through `listingIsDemoExpression` (`db/catalog/demoInventoryRepository.ts`), the one SQL definition. |
+
+A listing is demo when `listings.is_demo` OR its store's `stores.is_demo`, read at
+query time, so flagging a store also withdraws a listing created after the flag.
+Flagging does NOT delete or hide the entity from a shopper already on its page;
+removal is a separate, owner-confirmed act.
+
+The migration backfills from KNOWN data only: listings tagged `oxy-preview` (The
+Oxy Store's illustrative catalogue) and the storefront named "Acme Supply Co."
+(integration-test data). Nothing infers the flag from description text at read
+time.
+
+**Offers carry their own currency.** A `SeoVisibleOffer` price is the amount and
+currency the SELLER published (`offer.price`), not the converted comparison price,
+so the visible price, the JSON-LD `Offer` and a feed line name the same amount.
+`AggregateOffer` bounds exist only when every priced offer shares one currency;
+a mixed-currency product emits its offers one by one.
 
 ## Rendered metadata, and why the backend renders the markup
 
