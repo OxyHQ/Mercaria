@@ -73,8 +73,27 @@ const findProviderAccountByOwner = vi.fn();
 // The trader / private-seller lookups (DSA Art. 30-31) read Postgres; this suite mocks
 // its repositories, and a seller with no compliance row is exactly the unverified-legacy case.
 vi.mock('../../db/sellerCompliance/sellerComplianceRepository.js', () => ({
+  findLatestDeclaration: vi.fn(async () => undefined),
+  listDeclarations: vi.fn(async () => undefined),
+  recordDeclaration: vi.fn(async () => undefined),
+  markRepromptRequired: vi.fn(async () => undefined),
+  countSellerPaidOrdersInYear: vi.fn(async () => undefined),
+  findTraderProfile: vi.fn(async () => undefined),
+  findTraderProfileById: vi.fn(async () => undefined),
   findTraderProfilesByOwners: vi.fn(async () => []),
+  upsertTraderProfile: vi.fn(async () => undefined),
+  setTraderStatus: vi.fn(async () => undefined),
+  appendVerificationEvent: vi.fn(async () => undefined),
+  listVerificationEvents: vi.fn(async () => undefined),
+  findLapsedCorrections: vi.fn(async () => undefined),
+  findListingTraderSafety: vi.fn(async () => undefined),
+  upsertListingTraderSafety: vi.fn(async () => undefined),
+  findListingBuyers: vi.fn(async () => undefined),
+  findListingForNotice: vi.fn(async () => undefined),
+  insertIllegalProductNotice: vi.fn(async () => undefined),
+  listActiveIllegalProductNotices: vi.fn(async () => undefined),
   findListingTraderSafetyByListingIds: vi.fn(async () => []),
+  listTraderProfiles: vi.fn(async () => undefined),
 }));
 vi.mock('../cart.service.js', () => ({
   getCart: (...args: unknown[]) => getCart(...args),
