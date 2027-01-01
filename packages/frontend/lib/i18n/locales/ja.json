@@ -14,7 +14,7 @@
     }
   },
   "home": {
-    "title": "Mercaria：新品と中古品の売買",
+    "title": "Mercaria：価格を比較して、新品も中古品も購入",
     "loadingProducts": "商品を読み込んでいます",
     "loadError": "商品を読み込めませんでした。引っ張って更新するか、もう一度お試しください。",
     "keepShopping": "ショッピングを続ける",
@@ -2267,5 +2267,16 @@
     "trackedNote": "%{since} 以降 %{count} 件の観測",
     "categoriesTitle": "カテゴリから探す",
     "loadError": "価格トラッカーを読み込めませんでした。"
+  },
+  "directory": {
+    "brandsTitle": "ブランド",
+    "brandsDocumentTitle": "%{title} — Mercaria",
+    "brandsIntro": "比較できる商品のある Mercaria のすべてのブランド。各出品者の価格を 1 ページで確認できます。",
+    "storesTitle": "ショップ",
+    "storesIntro": "Mercaria で販売しているショップ。ショップの新品と、それぞれの現在の在庫を掲載しています。",
+    "empty": "まだ何も掲載されていません。",
+    "loadError": "この一覧を読み込めませんでした。",
+    "brandCount": "%{count} 商品",
+    "storeCount": "%{count} 点"
   }
 }

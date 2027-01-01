@@ -74,8 +74,17 @@ const assetWorker = {
       });
     }
 
-    // For non-asset paths (SPA navigation routes), the platform's index.html
-    // fallback is correct behavior. Return the response as-is.
+    // Neither this app nor any of its screens is a public catalogue page, so every
+    // document it serves says `noindex` (SEO M5). The crawl stays ALLOWED in
+    // robots.txt on purpose: a URL blocked from crawling can never show Google
+    // the directive, and the app's branded results overlap the main storefront's.
+    if (contentType.includes('text/html')) {
+      const headers = new Headers(assetResponse.headers);
+      headers.set('X-Robots-Tag', 'noindex');
+      return new Response(assetResponse.body, { status: assetResponse.status, headers });
+    }
+
+    // Everything else is returned as-is.
     return assetResponse;
   },
 };

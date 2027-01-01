@@ -274,3 +274,59 @@ describe('sitemaps', () => {
     expect(response.status).toBe(404);
   });
 });
+
+describe('the home page', () => {
+  it('keeps its own head and copy and gains the API’s crawlable links beside them', async () => {
+    const homeDocument = composeDocument({
+      routeId: 'home',
+      facts: {
+        title: 'Mercaria',
+        entityName: 'Mercaria',
+        imageUrls: [],
+        breadcrumbs: [],
+        gtins: [],
+        offers: [],
+        variantNames: [],
+        sectionsOnly: true,
+        sections: [
+          {
+            id: 'categories',
+            heading: 'Categories',
+            links: [{ name: 'Home & garden', path: '/categories/home-garden' }],
+          },
+        ],
+      },
+      canonicalUrl: `${ORIGIN}/`,
+      origin: ORIGIN,
+      indexability: INDEXABLE,
+    });
+    stubGlobal('fetch', async () =>
+      apiJson({ outcome: 'document', document: homeDocument, head: renderSeoHead(homeDocument) }),
+    );
+    const html = await (await runWorker(navigation('/'))).text();
+    // The static copy (and its richer JSON-LD) is the Worker's own…
+    expect(html).toContain('id="seo-home"');
+    expect(html).toContain('"@type":"SoftwareApplication"');
+    expect(html).toContain('<title>Mercaria — compare prices, buy new and secondhand</title>');
+    // …and the API's links sit beside it, with no second H1.
+    expect(html).toContain('<a href="/categories/home-garden">Home &amp; garden</a>');
+    expect((html.match(/<h1>/gu) ?? []).length).toBe(1);
+  });
+});
+
+describe('status and robots', () => {
+  it('a gone thing is a 410 with noindex, never a redirect home', async () => {
+    stubGlobal('fetch', async () => apiJson({ outcome: 'gone' }));
+    const response = await runWorker(navigation('/p/discontinued-thing'));
+    expect(response.status).toBe(410);
+    expect(response.headers.get('x-robots-tag')).toBe('noindex');
+    expect(response.headers.get('location')).toBeNull();
+  });
+
+  it('a seller profile is noindex by default yet stays crawlable (200)', async () => {
+    stubGlobal('fetch', async () => apiJson({ outcome: 'no_document' }));
+    const response = await runWorker(navigation('/sellers/oxy-user-1'));
+    expect(response.status).toBe(200);
+    expect(response.headers.get('x-robots-tag')).toBe('noindex');
+  });
+});

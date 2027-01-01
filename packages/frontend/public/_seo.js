@@ -23,6 +23,7 @@ export const APP_ROUTES = [
   '/3d/:slug',
   '/3d/game-assets',
   '/3d/printable',
+  '/brands',
   '/brands/:handle',
   '/cart',
   '/categories/:handle',
@@ -67,6 +68,7 @@ export const APP_ROUTES = [
   '/settings/general',
   '/settings/payments',
   '/shopping-agents',
+  '/stores',
   '/stores/:handle',
   '/supervised-shopping',
   '/supervised-shopping/checkout',
@@ -113,7 +115,7 @@ export function isPrivatePath(pathname) {
 }
 
 const URL_HOME = 'https://mercaria.co/';
-const TITLE = 'Mercaria — buy and sell new and secondhand items';
+const TITLE = 'Mercaria — compare prices, buy new and secondhand';
 /** Also the client `<Head>` description in `app/(app)/index.tsx`. */
 export const HOME_DESCRIPTION =
   'Buy and sell new and secondhand items from shops and people — one page per product, every seller compared.';
@@ -235,9 +237,30 @@ const HOME_BODY = `<div id="seo-home" style="flex:1;flex-direction:column;overfl
  * address, so the block removes itself anywhere else.
  */
 const HOME_GUARD =
-  "<script>if(location.pathname!=='/')document.getElementById('seo-home').remove()</script>";
+  "<script>if(location.pathname!=='/')document.querySelectorAll('#seo-home,#seo-content').forEach(function(n){n.remove()})</script>";
 
-/** Put the home content inside `#root`, which React replaces when it mounts. */
-export function injectHomeBody(html) {
-  return html.replace('<div id="root"></div>', `<div id="root">${HOME_BODY}</div>${HOME_GUARD}`);
+/**
+ * Put the home content inside `#root`, which React replaces when it mounts.
+ *
+ * `links` is the API's crawlable-links block (`SeoVisibleFacts.sectionsOnly`):
+ * every top-level category, the hubs and a selection of real products, as plain
+ * `<a href>`. It sits beside the static copy and is hidden and shown by the same
+ * rule, so a reader without JavaScript gets both and one with it gets the app.
+ */
+export function injectHomeBody(html, links = '') {
+  return html.replace(
+    '<div id="root"></div>',
+    () => `<div id="root">${HOME_BODY}${links}</div>${HOME_GUARD}`,
+  );
+}
+
+/**
+ * Public pages that are not private but carry `noindex` by default: a private
+ * seller's profile (SEO M4) is only ever indexed by an explicit decision, and
+ * the page stays crawlable so a crawler can read the directive.
+ */
+const NOINDEX_SEGMENTS = new Set(['sellers']);
+
+export function isNoindexPath(pathname) {
+  return NOINDEX_SEGMENTS.has(pathname.split('/')[1]);
 }

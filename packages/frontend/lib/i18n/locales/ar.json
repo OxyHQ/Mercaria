@@ -14,7 +14,7 @@
     }
   },
   "home": {
-    "title": "Mercaria: بيع وشراء القطع الجديدة والمستعملة",
+    "title": "Mercaria: قارن الأسعار واشترِ الجديد والمستعمل",
     "loadingProducts": "جارٍ تحميل المنتجات",
     "loadError": "تعذّر تحميل المنتجات. اسحب للتحديث أو حاول مرة أخرى.",
     "keepShopping": "تابع التسوق",
@@ -2272,5 +2272,16 @@
     "trackedNote": "%{count} عمليات رصد منذ %{since}",
     "categoriesTitle": "تصفّح حسب الفئة",
     "loadError": "تعذّر تحميل تتبّع الأسعار."
+  },
+  "directory": {
+    "brandsTitle": "العلامات التجارية",
+    "brandsDocumentTitle": "%{title} — Mercaria",
+    "brandsIntro": "كل العلامات التجارية على Mercaria التي لها منتجات للمقارنة، وسعر كل بائع في صفحة واحدة.",
+    "storesTitle": "المتاجر",
+    "storesIntro": "المتاجر التي تبيع على Mercaria: منتجات جديدة من المتاجر، ولكل متجر مخزونه الحالي.",
+    "empty": "لا شيء مُدرج هنا بعد.",
+    "loadError": "تعذّر تحميل هذه القائمة.",
+    "brandCount": "%{count} منتجات",
+    "storeCount": "%{count} عناصر"
   }
 }

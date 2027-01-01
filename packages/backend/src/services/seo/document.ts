@@ -39,7 +39,13 @@ import type {
 } from '@mercaria/shared-types';
 import { renderSeoBody } from './body.js';
 import { robotsDirectiveFor } from './indexability.js';
-import { breadcrumbNode, organizationNode, productNode, webSiteNode } from './structured-data.js';
+import {
+  breadcrumbNode,
+  collectionNode,
+  organizationNode,
+  productNode,
+  webSiteNode,
+} from './structured-data.js';
 
 /** The brand name every title and sharing card is suffixed with. */
 export const SITE_NAME = 'Mercaria';
@@ -136,6 +142,8 @@ const STRUCTURED_DATA_BY_ROUTE: Readonly<Record<PublicRouteId, StructuredDataBui
     category_index: null,
     deals: null,
     price_tracker: null,
+    brand_index: null,
+    store_index: null,
   });
 
 /** The structured-data graph for one page. */
@@ -149,6 +157,10 @@ function structuredDataFor(
 
   const builder = STRUCTURED_DATA_BY_ROUTE[routeId];
   if (builder !== null) nodes.push(builder(facts, canonicalUrl, origin));
+
+  // A hub is a collection of URLs (SEO M4): its list travels as an `ItemList`.
+  const collection = collectionNode(facts, canonicalUrl, origin);
+  if (collection !== undefined) nodes.push(collection);
 
   const breadcrumbs = breadcrumbNode(facts, origin);
   if (breadcrumbs !== undefined) nodes.push(breadcrumbs);

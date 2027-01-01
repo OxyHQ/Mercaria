@@ -14,7 +14,7 @@
     }
   },
   "home": {
-    "title": "Mercaria — buy and sell new and secondhand items",
+    "title": "Mercaria — compare prices, buy new and secondhand",
     "loadingProducts": "Loading products",
     "loadError": "Couldn't load products. Pull to refresh or try again.",
     "keepShopping": "Keep shopping",
@@ -2268,5 +2268,16 @@
     "trackedNote": "%{count} observations since %{since}",
     "categoriesTitle": "Browse by category",
     "loadError": "The price tracker could not be loaded."
+  },
+  "directory": {
+    "brandsTitle": "Brands",
+    "brandsDocumentTitle": "%{title} — Mercaria",
+    "brandsIntro": "Every brand on Mercaria with products to compare, each with every seller's price on one page.",
+    "storesTitle": "Shops",
+    "storesIntro": "The shops selling on Mercaria: new items from shops, each with its current stock.",
+    "empty": "Nothing is listed here yet.",
+    "loadError": "This list could not be loaded.",
+    "brandCount": "%{count} products",
+    "storeCount": "%{count} items"
   }
 }

@@ -454,6 +454,9 @@ check('CONTROL — an unmutated copy of the real tree is GREEN', () => {}, {
     // Measured by the real guard.
     // SEO M1: an offer carries its own currency, so `SeoVisibleFacts.offerCurrency`
     // is gone: -1 property. Measured by the real guard.
+    // SEO M4: `SeoDirectoryEntry` and `SeoDirectoryRead`, and `SeoVisibleFacts`
+    // `itemList` and `sectionsOnly`: +2 types, +6 properties. Measured by the
+    // real guard.
     // SEO M3: `SeoBodyChart`, `PriceTrackerDrop`, `PriceTrackerProduct` and
     // `PriceTrackerRead`, the `SeoVisibleOffer` freshness/shipping/seller fields,
     // `SeoVisibleFacts` documentTitle/metaDescription/brandPath/specifications,
@@ -469,7 +472,7 @@ check('CONTROL — an unmutated copy of the real tree is GREEN', () => {}, {
     // properties) and `SellerPaymentSettings.terms` (+1 property), and the
     // `urls` object's three. Measured by the real guard.
 
-    'walked 150 contract module(s), 2512 exported type(s), 8508 property signature(s)',
+    'walked 150 contract module(s), 2514 exported type(s), 8514 property signature(s)',
     'check A arms exercised by real declarations: 6/9',
   ],
 });
