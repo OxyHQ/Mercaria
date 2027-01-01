@@ -464,7 +464,7 @@ check('CONTROL — an unmutated copy of the real tree is GREEN', () => {}, {
     // SEO M2: the server-rendered body — `SeoBodyLink`, `SeoBodyTable` and
     // `SeoBodySection`, `SeoVisibleFacts.sections` and `SeoDocument.bodyHtml`:
     // +3 types, +13 properties. Measured by the real guard.
-    'walked 151 contract module(s), 2529 exported type(s), 8546 property signature(s)',
+    'walked 152 contract module(s), 2542 exported type(s), 8610 property signature(s)',
     'check A arms exercised by real declarations: 6/9',
   ],
 });

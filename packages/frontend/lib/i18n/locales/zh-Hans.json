@@ -2177,7 +2177,8 @@
       "signIn": "请登录以管理您的卖家信息。",
       "loadFailed": "无法加载您的卖家信息。请重试。",
       "changeDeclaration": "更改我的申报",
-      "link": "卖家信息"
+      "link": "卖家信息",
+      "taxLink": "税务信息（DAC7）"
     },
     "history": {
       "heading": "申报记录",
@@ -2246,7 +2247,102 @@
       "reprompt": "您的销售活动表明您可能是商家。请确认您是商家还是私人卖家。",
       "verification": "商家必须先完成验证，才能向消费者提供商品。",
       "suspended": "您向消费者销售的资格已被暂停。请联系 legal@oxy.so。",
-      "action": "前往卖家信息"
+      "action": "前往卖家信息",
+      "dac7": "在您再次上架商品之前，我们需要您的税务信息。请在税务信息页面中添加。"
+    }
+  },
+  "dac7": {
+    "screen": {
+      "documentTitle": "税务信息 | Mercaria",
+      "heading": "税务信息",
+      "signIn": "请登录以管理您的税务信息。",
+      "why": "欧盟规定（DAC7）要求 Mercaria 向税务机关报告部分卖家的销售情况。一年内销售少于 30 件商品且金额不超过 2,000 欧元的卖家不在报告范围内。",
+      "threshold": "您可以随时添加资料。我们仅将其用于这份报告。",
+      "loadFailed": "无法加载您的税务信息。请重试。",
+      "backLink": "返回卖家信息"
+    },
+    "request": {
+      "heading": "我们已索取您 %{year} 年的税务信息",
+      "stoppedHeading": "在我们收到您的税务信息（%{year} 年）之前，新的销售已暂停",
+      "stoppedBody": "在我们发出请求和两次提醒后仍未收到您的税务信息，因此新的销售已暂停。保存下方表单后将立即解除。",
+      "requestedOn": "我们于 %{date} 提出请求。",
+      "firstReminder": "已于 %{date} 发送第一次提醒。",
+      "noFirstReminder": "尚未发送第一次提醒。",
+      "secondReminder": "已于 %{date} 发送第二次提醒。",
+      "noSecondReminder": "尚未发送第二次提醒。",
+      "stopAfter": "如果届时仍未收到，%{date} 之后新的销售可能会被暂停。"
+    },
+    "profile": {
+      "heading": "我们已记录的信息",
+      "tin": "税号：%{masked}（签发国：%{country}）",
+      "vat": "增值税号：%{value}",
+      "dateOfBirthProvided": "出生日期：已提供",
+      "registration": "营业登记号：%{value}",
+      "address": "地址：%{line1}，%{postalCode} %{city}，%{country}",
+      "account": "金融账户：%{masked}",
+      "update": "更新我的资料"
+    },
+    "form": {
+      "heading": "您的税务资料",
+      "kind": {
+        "label": "我以以下身份销售",
+        "individual": "个人",
+        "entity": "企业或其他实体"
+      },
+      "tin": "税务识别号（TIN）",
+      "tinCountry": "签发 TIN 的国家（2 个字母，例如 ES）",
+      "vatNumber": "增值税号（选填）",
+      "dateOfBirth": "出生日期（YYYY-MM-DD）",
+      "businessRegistrationNumber": "营业登记号",
+      "addressLine1": "地址第 1 行",
+      "addressLine2": "地址第 2 行（选填）",
+      "city": "城市",
+      "region": "地区（选填）",
+      "postalCode": "邮政编码",
+      "country": "国家（2 个字母，例如 ES）",
+      "financialAccount": "金融账号（IBAN 或同等账号）",
+      "retype": "已记录：%{masked}。如需更改，请重新输入。",
+      "save": "保存",
+      "cancel": "取消",
+      "saveFailed": "无法保存您的税务信息。请检查各字段后重试。"
+    },
+    "error": {
+      "tin": "请输入您的税务识别号。",
+      "tinCountry": "请输入签发国的 2 位字母代码。",
+      "dateOfBirth": "请按 YYYY-MM-DD 格式输入有效的出生日期。",
+      "businessRegistrationNumber": "请输入营业登记号。",
+      "line1": "请输入地址的第一行。",
+      "city": "请输入您的城市。",
+      "postalCode": "请输入您的邮政编码。",
+      "country": "请输入您所在国家的 2 位字母代码。",
+      "financialAccount": "请输入有效的账号：仅限字母和数字，8 至 64 个字符。"
+    },
+    "years": {
+      "heading": "按年份查看您的销售",
+      "empty": "您目前还没有需要报告的销售。"
+    },
+    "year": {
+      "heading": "您在 %{year} 年的销售",
+      "outcome": {
+        "noSales": "您今年没有销售，因此没有需要报告的内容。",
+        "exempt": "您销售了少于 30 件商品且金额不超过 2,000 欧元，因此不在报告范围内。",
+        "undetermined": "您的部分销售使用的不是欧元，因此我们无法确认您低于上述限额，并将这一年视为需要报告。",
+        "reportable": "这一年会向税务机关报告。"
+      },
+      "profileOnFile": "您的税务资料已记录。",
+      "profileMissing": "我们还没有您的税务资料。",
+      "totalSales": "已售商品：%{count}",
+      "consideration": "支付给您：%{amount}",
+      "fees": "已扣除的费用：%{amount}",
+      "quarter": "第 %{quarter} 季度：已售商品 %{count}；支付给您 %{consideration}；已扣除费用 %{fees}"
+    },
+    "copy": {
+      "show": "查看我的 %{year} 年报告副本",
+      "hide": "隐藏我的 %{year} 年副本",
+      "heading": "您的 %{year} 年报告副本",
+      "note": "这是我们为报告保留的内容。您的税号和账号已隐藏。",
+      "loadFailed": "无法加载您的副本。请重试。",
+      "noProfile": "在您添加税务资料之前，我们无法报告您的信息。"
     }
   },
   "priceTracker": {

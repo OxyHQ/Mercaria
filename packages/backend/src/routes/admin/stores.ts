@@ -47,6 +47,7 @@ import dataExportsRouter from './data-exports.js';
 import conversionReportRouter from './conversion-report.js';
 import replenishmentRouter from './replenishment.js';
 import storeComplianceRouter from './store-compliance.js';
+import storeDac7Router from './store-dac7.js';
 
 /**
  * Store-admin router, mounted at `/admin/stores`.
@@ -194,5 +195,7 @@ router.use('/:storeId/exports', dataExportsRouter);
 router.use('/:storeId/replenishment', replenishmentRouter);
 // A store's trader identity and its listings' product-safety facts (DSA Art. 30-31).
 router.use('/:storeId/compliance', storeComplianceRouter);
+// A store's DAC7 tax information and yearly summary (Directive 2021/514).
+router.use('/:storeId/tax/dac7', storeDac7Router);
 
 export default router;

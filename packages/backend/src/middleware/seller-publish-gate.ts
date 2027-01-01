@@ -28,6 +28,8 @@ const MESSAGES: Readonly<Record<PublishGateRefusal, string>> = {
   trader_verification_required:
     'Traders must complete verification before offering items to consumers.',
   trader_suspended: 'Your ability to sell to consumers is suspended. Contact legal@oxy.so.',
+  dac7_information_required:
+    'We need your tax information before you can sell again. Add it in your seller settings.',
 };
 
 export async function requireMayPublish(

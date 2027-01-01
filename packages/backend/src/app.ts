@@ -101,6 +101,7 @@ import comparisonRouter from './routes/comparison.js';
 import internalRankingRouter from './routes/internal-ranking.js';
 import internalComplianceRouter from './routes/internal-compliance.js';
 import internalDsaRouter from './routes/internal-dsa.js';
+import internalDac7Router from './routes/internal-dac7.js';
 import noticesRouter from './routes/notices.js';
 import internalFeedImportsRouter from './routes/internal-feed-imports.js';
 import internalEbayRouter from './routes/internal-ebay.js';
@@ -997,6 +998,8 @@ export function createApp({ traffic }: { traffic?: EcosystemTraffic } = {}): exp
   app.use('/internal/ranking', internalRankingRouter);
   app.use('/internal/compliance', internalComplianceRouter);
   app.use('/internal/dsa', internalDsaRouter);
+  // DAC7 collection workflow and annual report, on the payments key (`docs/dac7.md`).
+  app.use('/internal/dac7', internalDac7Router);
   /**
    * The feed importer's operator surface (#63), on the SAME key and
    * mounted while `FEED_IMPORT_ENABLED` is off — for `/internal/backfill`'s

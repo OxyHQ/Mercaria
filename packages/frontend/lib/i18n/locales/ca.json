@@ -2195,7 +2195,8 @@
       "signIn": "Inicia la sessió per gestionar la teva informació de venedor.",
       "loadFailed": "No hem pogut carregar la teva informació de venedor. Torna-ho a provar.",
       "changeDeclaration": "Canvia la meva declaració",
-      "link": "Informació del venedor"
+      "link": "Informació del venedor",
+      "taxLink": "Informació fiscal (DAC7)"
     },
     "history": {
       "heading": "Historial de declaracions",
@@ -2264,7 +2265,102 @@
       "reprompt": "La teva activitat de venda suggereix que podries ser comerciant. Confirma si ets comerciant o venedor particular.",
       "verification": "Els comerciants han de completar la verificació abans d'oferir articles a consumidors.",
       "suspended": "La teva possibilitat de vendre a consumidors està suspesa. Escriu a legal@oxy.so.",
-      "action": "Ves a la informació de venedor"
+      "action": "Ves a la informació de venedor",
+      "dac7": "Necessitem la teva informació fiscal abans que puguis tornar a publicar articles. Afegeix-la a la pàgina d'informació fiscal."
+    }
+  },
+  "dac7": {
+    "screen": {
+      "documentTitle": "Informació fiscal | Mercaria",
+      "heading": "Informació fiscal",
+      "signIn": "Inicia la sessió per gestionar la teva informació fiscal.",
+      "why": "La normativa de la UE (DAC7) obliga Mercaria a comunicar a l'administració tributària les vendes d'alguns venedors. No es comunica els venedors que hagin venut menys de 30 articles per un màxim de 2.000 EUR en un any.",
+      "threshold": "Pots afegir les teves dades en qualsevol moment. Només les fem servir per a aquest informe.",
+      "loadFailed": "No hem pogut carregar la teva informació fiscal. Torna-ho a provar.",
+      "backLink": "Torna a la informació de venedor"
+    },
+    "request": {
+      "heading": "T'hem demanat la teva informació fiscal de %{year}",
+      "stoppedHeading": "Les noves vendes estan aturades fins que tinguem la teva informació fiscal (%{year})",
+      "stoppedBody": "No vam rebre la teva informació fiscal després de la nostra sol·licitud i dos recordatoris, així que les noves vendes estan aturades. En desar el formulari de sota s'aixeca a l'instant.",
+      "requestedOn": "Te la vam demanar el %{date}.",
+      "firstReminder": "Primer recordatori enviat el %{date}.",
+      "noFirstReminder": "Encara no s'ha enviat el primer recordatori.",
+      "secondReminder": "Segon recordatori enviat el %{date}.",
+      "noSecondReminder": "Encara no s'ha enviat el segon recordatori.",
+      "stopAfter": "Si seguim sense res, les noves vendes es podran aturar a partir del %{date}."
+    },
+    "profile": {
+      "heading": "El que tenim registrat",
+      "tin": "NIF: %{masked} (expedit per %{country})",
+      "vat": "Número d'IVA: %{value}",
+      "dateOfBirthProvided": "Data de naixement: facilitada",
+      "registration": "Número de registre mercantil: %{value}",
+      "address": "Adreça: %{line1}, %{postalCode} %{city}, %{country}",
+      "account": "Compte financer: %{masked}",
+      "update": "Actualitza les meves dades"
+    },
+    "form": {
+      "heading": "Les teves dades fiscals",
+      "kind": {
+        "label": "Venc com a",
+        "individual": "Persona física",
+        "entity": "Empresa o una altra entitat"
+      },
+      "tin": "Número d'identificació fiscal (NIF)",
+      "tinCountry": "País que va expedir el NIF (2 lletres, per exemple ES)",
+      "vatNumber": "Número d'IVA (opcional)",
+      "dateOfBirth": "Data de naixement (AAAA-MM-DD)",
+      "businessRegistrationNumber": "Número de registre mercantil",
+      "addressLine1": "Adreça, línia 1",
+      "addressLine2": "Adreça, línia 2 (opcional)",
+      "city": "Ciutat",
+      "region": "Regió (opcional)",
+      "postalCode": "Codi postal",
+      "country": "País (2 lletres, per exemple ES)",
+      "financialAccount": "Número de compte financer (IBAN o equivalent)",
+      "retype": "Registrat: %{masked}. Torna'l a escriure per canviar-lo.",
+      "save": "Desa",
+      "cancel": "Cancel·la",
+      "saveFailed": "No hem pogut desar la teva informació fiscal. Revisa els camps i torna-ho a provar."
+    },
+    "error": {
+      "tin": "Introdueix el teu número d'identificació fiscal.",
+      "tinCountry": "Introdueix el codi de 2 lletres del país que el va expedir.",
+      "dateOfBirth": "Introdueix una data de naixement vàlida amb el format AAAA-MM-DD.",
+      "businessRegistrationNumber": "Introdueix el número de registre mercantil.",
+      "line1": "Introdueix la primera línia de la teva adreça.",
+      "city": "Introdueix la teva ciutat.",
+      "postalCode": "Introdueix el teu codi postal.",
+      "country": "Introdueix el teu codi de país de 2 lletres.",
+      "financialAccount": "Introdueix un número de compte vàlid: només lletres i dígits, de 8 a 64 caràcters."
+    },
+    "years": {
+      "heading": "Les teves vendes per any",
+      "empty": "Encara no tens vendes per comunicar."
+    },
+    "year": {
+      "heading": "Les teves vendes el %{year}",
+      "outcome": {
+        "noSales": "No vas fer vendes aquest any, així que no hi ha res per comunicar.",
+        "exempt": "Vas vendre menys de 30 articles per un màxim de 2.000 EUR, així que no se't comunica.",
+        "undetermined": "Algunes de les teves vendes són en una moneda diferent de l'euro, així que no podem confirmar que estiguis per sota dels límits i tractem aquest any com a comunicable.",
+        "reportable": "Aquest any es comunica a l'administració tributària."
+      },
+      "profileOnFile": "Les teves dades fiscals estan registrades.",
+      "profileMissing": "Encara no tenim les teves dades fiscals.",
+      "totalSales": "Articles venuts: %{count}",
+      "consideration": "Pagat a tu: %{amount}",
+      "fees": "Comissions retingudes: %{amount}",
+      "quarter": "T%{quarter}: articles venuts %{count}; pagat a tu %{consideration}; comissions retingudes %{fees}"
+    },
+    "copy": {
+      "show": "Mostra la meva còpia del que comuniquem de %{year}",
+      "hide": "Amaga la meva còpia de %{year}",
+      "heading": "La teva còpia del que comuniquem de %{year}",
+      "note": "Això és el que conservem per a l'informe. El teu NIF i el teu número de compte estan amagats.",
+      "loadFailed": "No hem pogut carregar la teva còpia. Torna-ho a provar.",
+      "noProfile": "No et podrem comunicar fins que afegeixis les teves dades fiscals."
     }
   },
   "priceTracker": {

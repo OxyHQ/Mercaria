@@ -2178,7 +2178,8 @@
       "signIn": "Melde dich an, um deine Verkäuferangaben zu verwalten.",
       "loadFailed": "Wir konnten deine Verkäuferangaben nicht laden. Bitte versuche es erneut.",
       "changeDeclaration": "Meine Angabe ändern",
-      "link": "Verkäuferangaben"
+      "link": "Verkäuferangaben",
+      "taxLink": "Steuerinformationen (DAC7)"
     },
     "history": {
       "heading": "Verlauf der Angaben",
@@ -2247,7 +2248,102 @@
       "reprompt": "Deine Verkaufsaktivität deutet darauf hin, dass du gewerblich handeln könntest. Bitte bestätige, ob du gewerblicher oder privater Verkäufer bist.",
       "verification": "Gewerbliche Verkäufer müssen die Prüfung abschließen, bevor sie Verbrauchern Artikel anbieten.",
       "suspended": "Dein Verkauf an Verbraucher ist gesperrt. Schreibe an legal@oxy.so.",
-      "action": "Zu den Verkäuferangaben"
+      "action": "Zu den Verkäuferangaben",
+      "dac7": "Wir benötigen deine Steuerinformationen, bevor du wieder Artikel einstellen kannst. Trage sie auf der Seite „Steuerinformationen“ ein."
+    }
+  },
+  "dac7": {
+    "screen": {
+      "documentTitle": "Steuerinformationen | Mercaria",
+      "heading": "Steuerinformationen",
+      "signIn": "Melde dich an, um deine Steuerinformationen zu verwalten.",
+      "why": "Nach EU-Recht (DAC7) muss Mercaria die Verkäufe bestimmter Verkäufer der Steuerbehörde melden. Verkäufer, die in einem Jahr weniger als 30 Artikel für höchstens 2.000 EUR verkauft haben, werden nicht gemeldet.",
+      "threshold": "Du kannst deine Angaben jederzeit hinzufügen. Wir verwenden sie nur für diese Meldung.",
+      "loadFailed": "Wir konnten deine Steuerinformationen nicht laden. Bitte versuche es erneut.",
+      "backLink": "Zurück zu den Verkäuferinformationen"
+    },
+    "request": {
+      "heading": "Wir haben deine Steuerinformationen für %{year} angefordert",
+      "stoppedHeading": "Neue Verkäufe sind gestoppt, bis wir deine Steuerinformationen haben (%{year})",
+      "stoppedBody": "Nach unserer Anfrage und zwei Erinnerungen haben wir deine Steuerinformationen nicht erhalten, daher sind neue Verkäufe gestoppt. Sobald du das Formular unten speicherst, wird das sofort aufgehoben.",
+      "requestedOn": "Wir haben am %{date} angefragt.",
+      "firstReminder": "Erste Erinnerung gesendet am %{date}.",
+      "noFirstReminder": "Noch keine erste Erinnerung gesendet.",
+      "secondReminder": "Zweite Erinnerung gesendet am %{date}.",
+      "noSecondReminder": "Noch keine zweite Erinnerung gesendet.",
+      "stopAfter": "Haben wir dann immer noch nichts, können neue Verkäufe nach dem %{date} gestoppt werden."
+    },
+    "profile": {
+      "heading": "Was wir gespeichert haben",
+      "tin": "Steuer-ID: %{masked} (ausgestellt von %{country})",
+      "vat": "USt-IdNr.: %{value}",
+      "dateOfBirthProvided": "Geburtsdatum: angegeben",
+      "registration": "Handelsregisternummer: %{value}",
+      "address": "Adresse: %{line1}, %{postalCode} %{city}, %{country}",
+      "account": "Finanzkonto: %{masked}",
+      "update": "Meine Angaben aktualisieren"
+    },
+    "form": {
+      "heading": "Deine Steuerangaben",
+      "kind": {
+        "label": "Ich verkaufe als",
+        "individual": "Privatperson",
+        "entity": "Unternehmen oder andere Einheit"
+      },
+      "tin": "Steuer-Identifikationsnummer (TIN)",
+      "tinCountry": "Ausstellendes Land der TIN (2 Buchstaben, z. B. DE)",
+      "vatNumber": "USt-IdNr. (optional)",
+      "dateOfBirth": "Geburtsdatum (JJJJ-MM-TT)",
+      "businessRegistrationNumber": "Handelsregisternummer",
+      "addressLine1": "Adresszeile 1",
+      "addressLine2": "Adresszeile 2 (optional)",
+      "city": "Stadt",
+      "region": "Region (optional)",
+      "postalCode": "Postleitzahl",
+      "country": "Land (2 Buchstaben, z. B. DE)",
+      "financialAccount": "Finanzkontonummer (IBAN oder gleichwertig)",
+      "retype": "Gespeichert: %{masked}. Gib sie erneut ein, um sie zu ändern.",
+      "save": "Speichern",
+      "cancel": "Abbrechen",
+      "saveFailed": "Wir konnten deine Steuerinformationen nicht speichern. Prüfe die Felder und versuche es erneut."
+    },
+    "error": {
+      "tin": "Gib deine Steuer-Identifikationsnummer ein.",
+      "tinCountry": "Gib den 2-stelligen Code des ausstellenden Landes ein.",
+      "dateOfBirth": "Gib ein gültiges Geburtsdatum im Format JJJJ-MM-TT ein.",
+      "businessRegistrationNumber": "Gib die Handelsregisternummer ein.",
+      "line1": "Gib die erste Zeile deiner Adresse ein.",
+      "city": "Gib deine Stadt ein.",
+      "postalCode": "Gib deine Postleitzahl ein.",
+      "country": "Gib deinen 2-stelligen Ländercode ein.",
+      "financialAccount": "Gib eine gültige Kontonummer ein: nur Buchstaben und Ziffern, 8 bis 64 Zeichen."
+    },
+    "years": {
+      "heading": "Deine Verkäufe pro Jahr",
+      "empty": "Du hast noch keine meldepflichtigen Verkäufe."
+    },
+    "year": {
+      "heading": "Deine Verkäufe %{year}",
+      "outcome": {
+        "noSales": "Du hast in diesem Jahr nichts verkauft, daher gibt es nichts zu melden.",
+        "exempt": "Du hast weniger als 30 Artikel für höchstens 2.000 EUR verkauft und wirst deshalb nicht gemeldet.",
+        "undetermined": "Einige deiner Verkäufe sind in einer anderen Währung als Euro. Wir können daher nicht bestätigen, dass du unter den Grenzen liegst, und behandeln dieses Jahr als meldepflichtig.",
+        "reportable": "Dieses Jahr wird der Steuerbehörde gemeldet."
+      },
+      "profileOnFile": "Deine Steuerangaben liegen vor.",
+      "profileMissing": "Wir haben deine Steuerangaben noch nicht.",
+      "totalSales": "Verkaufte Artikel: %{count}",
+      "consideration": "An dich gezahlt: %{amount}",
+      "fees": "Einbehaltene Gebühren: %{amount}",
+      "quarter": "Q%{quarter}: verkaufte Artikel %{count}; an dich gezahlt %{consideration}; einbehaltene Gebühren %{fees}"
+    },
+    "copy": {
+      "show": "Meine Kopie der Meldung für %{year} anzeigen",
+      "hide": "Meine Kopie für %{year} ausblenden",
+      "heading": "Deine Kopie der Meldung für %{year}",
+      "note": "Das halten wir für die Meldung vor. Deine Steuer-ID und Kontonummer sind ausgeblendet.",
+      "loadFailed": "Wir konnten deine Kopie nicht laden. Bitte versuche es erneut.",
+      "noProfile": "Wir können dich erst melden, wenn du deine Steuerangaben hinzufügst."
     }
   },
   "priceTracker": {

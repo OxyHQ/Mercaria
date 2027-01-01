@@ -48,6 +48,13 @@
 import type { ProtectedColumnRegistry } from '@oxy.so/db/assert';
 
 export const PROTECTED_COLUMNS = {
+  /**
+   * A seller's TIN, date of birth and financial account identifier (DAC7). There is no
+   * application-level key, so these three are the whole protection: never selected by a
+   * seller-facing or public read, returned unmasked only by the operator export, and
+   * every such read writes a `dac7_access_events` row.
+   */
+  seller_tax_profiles: ['tin', 'dateOfBirth', 'financialAccountIdentifier'],
   /** A notifier's name and email (DSA Art. 16): personal data on a table an operator reads whole. */
   dsa_notices: ['reporterName', 'reporterEmail'],
   /** A complainant's email, for someone who was not signed in. */

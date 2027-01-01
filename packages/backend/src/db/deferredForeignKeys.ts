@@ -286,6 +286,28 @@ export const ID_COLUMNS_WITHOUT_FOREIGN_KEY: readonly { column: string; reason: 
   { column: 'supervised_purchase_operations.approval_id', reason: OXY_PURCHASE_APPROVAL },
   // ── Oxy account ids ───────────────────────────────────────────────────────
   { column: 'abuse_reports.reporter_oxy_user_id', reason: OXY_ACCOUNT },
+  // DAC7 (Directive 2021/514): who read unmasked tax data, and who actioned a seller.
+  { column: 'dac7_access_events.operator_oxy_user_id', reason: OXY_ACCOUNT },
+  { column: 'dac7_collection_requests.actioned_by_oxy_user_id', reason: OXY_ACCOUNT },
+  {
+    column: 'seller_tax_profiles.owner_id',
+    reason:
+      'Polymorphic by owner_type — a store id or an Oxy account id, exactly as ' +
+      'provider_accounts.owner_id is, and one of those two key spaces is not in this database ' +
+      'at all. The report must outlive the store record it names.',
+  },
+  {
+    column: 'dac7_seller_quarters.owner_id',
+    reason: 'Polymorphic by owner_type, as seller_tax_profiles.owner_id is.',
+  },
+  {
+    column: 'dac7_collection_requests.owner_id',
+    reason: 'Polymorphic by owner_type, as seller_tax_profiles.owner_id is.',
+  },
+  {
+    column: 'dac7_access_events.owner_id',
+    reason: 'Polymorphic by owner_type, as seller_tax_profiles.owner_id is; NULL for a bulk read.',
+  },
   // Notice and action (DSA Art. 16, 17, 20, 22): notifiers, recipients, operators and
   // complainants are people, read from Oxy.
   { column: 'dsa_notices.reporter_oxy_user_id', reason: OXY_ACCOUNT },

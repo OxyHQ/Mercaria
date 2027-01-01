@@ -1693,6 +1693,70 @@
         "failed": "无法计算该示例"
       }
     },
+    "dac7": {
+      "documentTitle": "税务信息 (DAC7) | Wholesale by Mercaria",
+      "title": "税务信息 (DAC7)",
+      "subtitle": "Mercaria 可能需要向税务机关报告您的销售情况。",
+      "why": "欧盟规则 (DAC7) 要求 Mercaria 向税务机关报告部分卖家的销售情况。一年内售出不足 30 件商品且销售额不超过 2,000 欧元的卖家无需报告。",
+      "loadFailed": "无法加载您的税务信息",
+      "request": {
+        "heading": "我们需要您的税务信息",
+        "body": "我们已于 %{date} 向您索取 %{year} 年的税务资料。如果在 %{eligible} 之后我们仍未收到，在您提供之前，我们可能需要暂停新的销售。"
+      },
+      "stopped": {
+        "heading": "新的销售已暂停",
+        "body": "我们未能及时收到您的税务信息，因此已暂停新的销售。保存您的资料后会立即解除。"
+      },
+      "profile": {
+        "heading": "已登记",
+        "summary": "税号 %{tin} (%{country}) · 账户 %{account}",
+        "updated": "上次保存于 %{date}",
+        "retype": "为了您的安全，我们只显示这些号码的末尾部分。每次保存时请重新输入税号和账户。"
+      },
+      "sellerKindLabel": "卖家是谁？",
+      "kind": {
+        "entity": "企业或组织",
+        "individual": "个人"
+      },
+      "tinLabel": "税务识别号 (TIN)",
+      "tinCountryLabel": "签发 TIN 的国家 (两位字母，例如 ES)",
+      "vatLabel": "增值税号 (选填)",
+      "dateOfBirthLabel": "出生日期 (YYYY-MM-DD)",
+      "registrationLabel": "企业注册号",
+      "addressHeading": "主要地址",
+      "line1Label": "地址第 1 行",
+      "line2Label": "地址第 2 行 (选填)",
+      "cityLabel": "城市",
+      "regionLabel": "地区 (选填)",
+      "postalCodeLabel": "邮政编码",
+      "countryLabel": "国家 (两位字母，例如 ES)",
+      "accountLabel": "金融账户标识 (IBAN 或同等标识)",
+      "errors": {
+        "required": "此项为必填",
+        "country": "请使用两位字母的国家代码",
+        "date": "请使用真实日期，格式为 YYYY-MM-DD"
+      },
+      "save": "保存税务信息",
+      "saved": "税务信息已保存",
+      "saveFailed": "无法保存您的税务信息",
+      "year": {
+        "heading": "按年份统计的销售",
+        "none": "暂无需要报告的销售。",
+        "title": "%{year} 年",
+        "sales": "已售出 %{count} 件",
+        "consideration": "销售额：%{amount}",
+        "fees": "已扣除的费用：%{amount}",
+        "profileOnFile": "税务信息已登记",
+        "needsProfile": "请添加税务信息，以便我们报告这一年的销售。",
+        "profileNotNeeded": "这一年无需税务信息",
+        "standing": {
+          "exempt": "无需报告：不足 30 件且不超过 2,000 欧元",
+          "reportable": "将报告给税务机关",
+          "undetermined": "仅凭欧元无法判断，因此这一年按需报告处理",
+          "noSales": "没有销售"
+        }
+      }
+    },
     "locations": {
       "createFailed": "无法创建地点",
       "created": "地点已创建",
@@ -2257,6 +2321,10 @@
       "trader": {
         "label": "法律与经营者信息",
         "description": "您作为卖家的身份信息，向买家展示，并在销售前核实"
+      },
+      "dac7": {
+        "label": "税务信息 (DAC7)",
+        "description": "我们可能需要向税务机关报告的税务资料"
       }
     },
     "store": {

@@ -63,6 +63,11 @@ export const queryKeys = {
     listings: ['seller', 'compliance', 'listings'] as const,
     safety: (listingId: string) => ['seller', 'compliance', 'safety', listingId] as const,
   },
+  /** The signed-in seller's DAC7 tax information (masked) and yearly totals (Directive 2021/514). */
+  dac7: {
+    status: ['seller', 'dac7'] as const,
+    year: (year: number) => ['seller', 'dac7', 'year', year] as const,
+  },
   /** The signed-in P2P seller's own Peable payment account. */
   sellerPayments: {
     all: ['seller', 'payments'] as const,
