@@ -176,6 +176,13 @@ connectPostgres()
         .catch((err) =>
           log.general.error({ err }, 'Canonical source media import failed to start'),
         );
+      // Strip the store's photographs and description out of the stored
+      // observations of a scraped storefront (the legal ruling), in small
+      // committed batches. The migration only covers what the catalogue still
+      // reads; this is the history. Every task, ungated, ends after one pass.
+      import('./services/ingestion/scraped-payload-sweep.js')
+        .then(({ startScrapedPayloadSweep }) => startScrapedPayloadSweep())
+        .catch((err) => log.general.error({ err }, 'Scraped payload sweep failed to start'));
       import('./services/catalog-media/file-reference-reconciliation.js')
         .then(({ startFileReferenceReconciliation }) => startFileReferenceReconciliation())
         .catch((err) =>
