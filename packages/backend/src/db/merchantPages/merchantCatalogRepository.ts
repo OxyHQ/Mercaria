@@ -253,6 +253,10 @@ export async function countScopedOffers(
 function productPredicates(filters?: MerchantCatalogFilters): SQL[] {
   const predicates: SQL[] = [
     inArray(canonicalProducts.status, [...SHOPPER_VISIBLE_CATALOG_STATUSES]),
+    // The configuration too: an offer on a `draft` or `suppressed` variant is
+    // one the product page never serves (`listOffersForComparison`), so counting
+    // it here promised an offer the page answered with zero.
+    inArray(canonicalVariants.status, [...SHOPPER_VISIBLE_CATALOG_STATUSES]),
   ];
   if (filters?.brandId !== undefined)
     predicates.push(eq(canonicalProducts.brandId, filters.brandId));
@@ -581,7 +585,13 @@ export async function rankScopedProductOfferIds(
     })
     .from(offers)
     .innerJoin(canonicalVariants, eq(canonicalVariants.id, offers.canonicalVariantId))
-    .where(and(...predicates, inArray(canonicalVariants.productId, [...input.canonicalProductIds])))
+    .where(
+      and(
+        ...predicates,
+        inArray(canonicalVariants.productId, [...input.canonicalProductIds]),
+        inArray(canonicalVariants.status, [...SHOPPER_VISIBLE_CATALOG_STATUSES]),
+      ),
+    )
     .as('ranked');
 
   const rows = await db

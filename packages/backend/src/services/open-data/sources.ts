@@ -345,6 +345,11 @@ const shopifySources: DeclaredOpenDataSource[] = SPANISH_SHOPIFY_STORES.map((sto
   pageSize: 250,
   rights: {
     ...providerTermsRights(`https://${store.domain}/policies/terms-of-service`),
+    // The legal ruling: a crawled store's photographs are its own creative work
+    // and Mercaria holds no grant to show them. Name, price, availability and the
+    // link back are facts; the media right is withheld until the store joins or
+    // provides an authorized feed (`scraped-content.ts`).
+    mayDisplayMedia: false,
     mayDisplayPrice: true,
     // The store's own product page: a real price a shopper can buy at.
     mayLinkOut: true,

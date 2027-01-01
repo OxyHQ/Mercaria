@@ -40,7 +40,7 @@
 
 import { and, asc, eq, inArray, gt, isNull, or, sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
-import { conditionKeysInGroup } from '@mercaria/shared-types';
+import { conditionKeysInGroup, SHOPPER_VISIBLE_CATALOG_STATUSES } from '@mercaria/shared-types';
 import type {
   ConditionGroup,
   OfferAvailability,
@@ -48,7 +48,7 @@ import type {
   OfferKind,
 } from '@mercaria/shared-types';
 import type { DatabaseOrTransaction } from '../postgres.js';
-import { canonicalVariants } from '../schema/canonicalCatalog.js';
+import { canonicalProducts, canonicalVariants } from '../schema/canonicalCatalog.js';
 import { offers } from '../schema/offers.js';
 import { storefronts } from '../schema/merchants.js';
 import type { OfferWithChannel } from '../offers/offerRepository.js';
@@ -163,10 +163,17 @@ export async function rankProductOfferIds(
     })
     .from(offers)
     .innerJoin(canonicalVariants, eq(canonicalVariants.id, offers.canonicalVariantId))
+    .innerJoin(canonicalProducts, eq(canonicalProducts.id, canonicalVariants.productId))
     .where(
       and(
         eq(offers.status, 'active'),
         inArray(canonicalVariants.productId, [...input.canonicalProductIds]),
+        // The SAME visibility `listOffersForComparison` applies (#367 line 366):
+        // an offer on a `draft`, `suppressed` or `merged` configuration is not
+        // one the product page will ever serve, so counting it here made search
+        // promise offers the page then answered with zero.
+        inArray(canonicalVariants.status, [...SHOPPER_VISIBLE_CATALOG_STATUSES]),
+        inArray(canonicalProducts.status, [...SHOPPER_VISIBLE_CATALOG_STATUSES]),
         ...predicates,
       ),
     )

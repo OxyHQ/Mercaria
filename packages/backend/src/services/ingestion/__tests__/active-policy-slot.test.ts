@@ -156,9 +156,11 @@ const TOUCHER_FLOOR = 6;
  * matcher, and takes the slot as a holder. 9 since ADR 0015:
  * `catalog-autopilot.realdb.test.ts` publishes the baseline policy, a holder.
  * 10 since ADR 0016: `source-anchored-seeding.realdb.test.ts` ingests and runs
- * the matcher, a holder.
+ * the matcher, a holder. 11 since the scraped-storefront ruling:
+ * `scraped-storefront-content.realdb.test.ts` ingests and runs the matcher
+ * through the real `shopify_storefront` provider id, a holder.
  */
-const TOUCHER_COUNT = 10;
+const TOUCHER_COUNT = 11;
 
 /**
  * Opening the suite's SHARED handle. See the header: this is the scope rule,

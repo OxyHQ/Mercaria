@@ -882,6 +882,13 @@
         "staleSources": "Mercaria hat von den Quellen dieses Händlers nicht kürzlich genug gehört, um aktuelle Preise zu zeigen.",
         "filteredOut": "Keine Produkte entsprechen diesen Filtern."
       }
+    },
+    "removeStore": {
+      "title": "Ist das dein Shop?",
+      "body": "Solange ein Shop nicht bei Mercaria mitmacht oder keinen autorisierten Feed bereitstellt, zeigen wir nur Produktnamen, Preise, Verfügbarkeit und einen Link zurück zum Shop. Um deinen Shop entfernen zu lassen, schreibe an %{email}.",
+      "action": "Meinen Shop entfernen",
+      "actionLabel": "Schreibe an %{email}, um %{name} von Mercaria zu entfernen",
+      "subject": "Meinen Shop entfernen: %{name}"
     }
   },
   "merchantClaim": {
@@ -1739,6 +1746,7 @@
         "privacy": "Datenschutz",
         "healthPrivacy": "Consumer Health Data Privacy",
         "terms": "AGB",
+        "removeStore": "Meinen Shop entfernen",
         "sourceCode": "Quellcode",
         "mention": "Mention",
         "buyerTerms": "Käuferbedingungen",

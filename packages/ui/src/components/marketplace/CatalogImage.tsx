@@ -3,8 +3,7 @@ import { View } from 'react-native';
 import { Image, type ImageProps } from '../ui/image';
 import { useImageResolver } from '@oxy.so/bloom/image-resolver';
 import { resolveCatalogImage } from '../../lib/stored-image-url';
-import { useSharedUiTranslation } from '../../i18n/ui-translation';
-import { Text } from '../ui/text';
+import { NoPhotoPlaceholder } from './NoPhotoPlaceholder';
 
 type CatalogImageProps = Pick<ImageProps, 'className' | 'contentFit' | 'accessibilityLabel'> & {
   fileId?: string;
@@ -21,7 +20,6 @@ function ResolvedCatalogImage({
   uri?: string;
 } & Omit<CatalogImageProps, 'fileId' | 'legacyUrl'>) {
   const [failed, setFailed] = useState(false);
-  const t = useSharedUiTranslation();
   return (
     <View className={className}>
       {uri && !failed ? (
@@ -34,9 +32,7 @@ function ResolvedCatalogImage({
           onError={() => setFailed(true)}
         />
       ) : (
-        <View className="h-full w-full items-center justify-center bg-muted">
-          <Text className="text-xs text-muted-foreground">{t('ui.marketplace.noImage')}</Text>
-        </View>
+        <NoPhotoPlaceholder />
       )}
     </View>
   );

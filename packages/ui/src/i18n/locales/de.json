@@ -813,7 +813,10 @@
     },
     "marketplace": {
       "visitMerchant": "%{name} besuchen",
-      "noImage": "Kein Bild"
+      "noPhoto": {
+        "label": "Foto noch nicht verfügbar",
+        "detail": "Dieser Shop hat noch keine Fotos mit Mercaria geteilt."
+      }
     },
     "canonicalCard": {
       "pricesUnavailable": "Preise derzeit nicht verfügbar",

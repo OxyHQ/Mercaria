@@ -8,6 +8,7 @@ import type { ListingBundleRecommendation } from '@mercaria/shared-types';
 import { Text } from '../ui/text';
 import { PriceDisplay } from '../PriceDisplay';
 import { useSharedUiTranslation } from '../../i18n/ui-translation';
+import { NoPhotoPlaceholder } from './NoPhotoPlaceholder';
 import { useShelfCarouselProps } from '../../lib/shelf-carousel';
 import { useShopControlProps, WEB_NORMAL_WRAP } from '../../lib/useShopControlProps';
 
@@ -165,9 +166,7 @@ function BundleRecommendationCard({
                   className="size-full"
                 />
               ) : (
-                <Text className="p-space-8 text-shop-badge text-muted-foreground">
-                  {t('ui.marketplace.noImage')}
-                </Text>
+                <NoPhotoPlaceholder compact />
               )}
             </Pressable>,
           )

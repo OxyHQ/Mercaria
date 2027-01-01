@@ -385,16 +385,22 @@ interface Source {
  * same transaction. And `may_link_out` is the right #67's gate now reads LIVE,
  * which is what proof 7 withdraws.
  */
-async function bringUpSource(label: string): Promise<Source> {
-  const provider = `outb-${label}-${RUN}`
-    .toLowerCase()
-    .replace(/[^a-z0-9_-]/gu, '')
-    .slice(0, 64);
+async function bringUpSource(
+  label: string,
+  override?: { readonly provider: string; readonly sourceAccountRef: string },
+): Promise<Source> {
+  const provider =
+    override?.provider ??
+    `outb-${label}-${RUN}`
+      .toLowerCase()
+      .replace(/[^a-z0-9_-]/gu, '')
+      .slice(0, 64);
   const merchantId = await mintMerchant(label);
   const resolved = await configureIngestionSource({
     name: `Outbound source ${label} ${RUN}`,
     kind: 'feed',
     provider,
+    ...(override === undefined ? {} : { sourceAccountRef: override.sourceAccountRef }),
     merchantId,
     fetchCadenceSeconds: 3_600,
     freshnessTtlSeconds: 3_600,
@@ -1866,5 +1872,68 @@ describe('the response itself — headers and the safe unavailable page', () => 
     }
     expect(body).not.toContain(RUN);
     expect(body).not.toContain(AFFILIATE_OUTBOUND_TOKEN_PREFIX);
+  });
+});
+
+/* -------------------------------------------------------------------------- */
+/*  A crawled Shopify store's link back to itself                              */
+/* -------------------------------------------------------------------------- */
+
+describe('a shopify_storefront source links back to ITS OWN store with no operator row', () => {
+  // Every other proof in this file names a custom provider, so the allow-list
+  // is the control. This one names the real one: the host the source was
+  // declared for is the host its offers link to, and a separate approval row
+  // for it was never written — which made every such link answer 404.
+  it('admits the store domain exactly, and nothing next to it', async () => {
+    const domain = `store-${RUN}.example.test`;
+    const source = await bringUpSource('shopify-own', {
+      provider: 'shopify_storefront',
+      sourceAccountRef: domain,
+    });
+
+    const own = await seedOffer(source, {
+      label: 'shopify-own',
+      destinationUrl: `https://${domain}/products/shirt?variant=1`,
+    });
+    const admitted = redirected(await drive({ offerId: own }));
+    expect(admitted.url).toBe(`https://${domain}/products/shirt?variant=1`);
+    expect(admitted.destinationHost).toBe(domain);
+    expect(admitted.destinationKind).toBe('merchant_site');
+
+    // Exact comparison, on BOTH shapes of neighbour.
+    const appended = await seedOffer(source, {
+      label: 'shopify-appended',
+      destinationUrl: `https://${domain}.evil.test/products/shirt`,
+    });
+    expect(refused(await drive({ offerId: appended })).reason).toBe(
+      'destination_host_not_allowlisted',
+    );
+    const prepended = await seedOffer(source, {
+      label: 'shopify-prepended',
+      destinationUrl: `https://not${domain}/products/shirt`,
+    });
+    expect(refused(await drive({ offerId: prepended })).reason).toBe(
+      'destination_host_not_allowlisted',
+    );
+    const subdomain = await seedOffer(source, {
+      label: 'shopify-sub',
+      destinationUrl: `https://evil.${domain}/products/shirt`,
+    });
+    expect(refused(await drive({ offerId: subdomain })).reason).toBe(
+      'destination_host_not_allowlisted',
+    );
+  });
+
+  it('gives any OTHER provider no such privilege', async () => {
+    const domain = `other-${RUN}.example.test`;
+    const source = await bringUpSource('other-provider', {
+      provider: `feed-${RUN}`,
+      sourceAccountRef: domain,
+    });
+    const offerId = await seedOffer(source, {
+      label: 'other-provider',
+      destinationUrl: `https://${domain}/products/shirt`,
+    });
+    expect(refused(await drive({ offerId })).reason).toBe('destination_host_not_allowlisted');
   });
 });

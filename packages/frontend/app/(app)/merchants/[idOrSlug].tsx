@@ -18,6 +18,7 @@ import { MerchantBrandStandings } from '@/components/merchant/MerchantBrandStand
 import { MerchantChannelPicker } from '@/components/merchant/MerchantChannelPicker';
 import { MerchantProductCard } from '@/components/merchant/MerchantProductCard';
 import { MerchantStandingBanner } from '@/components/merchant/MerchantStandingBanner';
+import { RemoveStoreNotice } from '@/components/merchant/RemoveStoreNotice';
 import { MerchantClaimDialog } from '@/components/claims/MerchantClaimDialog';
 import { useTranslation } from '@/lib/i18n';
 import { ProductGridSkeleton } from '@/components/catalog/ProductGridSkeleton';
@@ -265,6 +266,7 @@ export default function MerchantScreen() {
         onClaim={() => openClaimFlow('claim')}
         onContest={() => openClaimFlow('contest')}
       />
+      <RemoveStoreNotice merchantName={page.merchant.name} />
       <MerchantClaimDialog
         merchantId={page.merchant.id}
         merchantName={page.merchant.name}

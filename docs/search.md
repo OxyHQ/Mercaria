@@ -653,3 +653,28 @@ Each is a named contract that fails closed, never a stub that lies.
 - **#95 — natural-language intent.** #70's own instruction: no LLM is the
   primary retrieval system here, and deterministic search exists first.
 - **Autocomplete.** Its own issue, for the reasons above.
+
+---
+
+## A result's offer count is the product page's offer count
+
+`offerSummary.currentOfferCount` on a search result and the rows on
+`/product-page/:slug` and `/offer-comparison` answer ONE question, so they are
+computed by the same two rules:
+
+1. **Visibility in SQL.** `rankProductOfferIds` (and the merchant-catalogue
+   ranking) serve only offers on a shopper-visible configuration of a
+   shopper-visible product (`SHOPPER_VISIBLE_CATALOG_STATUSES`), exactly as
+   `listOffersForComparison` does. It joined `canonical_variants` without reading
+   its status, so an offer the matcher attached to a `draft` variant counted here
+   and never on the page.
+2. **Eligibility in code.** `contributesToSummary` runs #74's
+   `evaluateOfferEligibility` (default context: `buy_now`, no proven customer
+   class, the request's market, suppressed merchants/storefronts read once per
+   page) instead of a private, narrower test. An offer a source declared out of
+   stock, withheld from display, or that names no destination, and any offer of a
+   suppressed seller, no longer counts in search when the page refuses it.
+
+Production measured about half of the products `/search` marked as having offers
+answering the page with none. `search-product-page-agreement.realdb.test.ts`
+asserts agreement product by product and fails on the old behaviour.

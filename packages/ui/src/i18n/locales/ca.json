@@ -820,7 +820,10 @@
     },
     "marketplace": {
       "visitMerchant": "Visita %{name}",
-      "noImage": "Sense imatge"
+      "noPhoto": {
+        "label": "Foto encara no disponible",
+        "detail": "Aquesta botiga encara no ha compartit fotos amb Mercaria."
+      }
     },
     "canonicalCard": {
       "pricesUnavailable": "Preus no disponibles ara mateix",

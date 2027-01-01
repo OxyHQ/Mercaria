@@ -881,6 +881,13 @@
         "staleSources": "現在の価格を表示できるほど最近には、Mercaria はこの販売事業者の情報源から更新を受け取っていません。",
         "filteredOut": "この条件に一致する商品はありません。"
       }
+    },
+    "removeStore": {
+      "title": "あなたのストアですか？",
+      "body": "ストアが Mercaria に参加するか、承認済みのフィードを提供するまで、商品名・価格・在庫状況とストアへのリンクのみを表示します。ストアの削除をご希望の場合は %{email} までご連絡ください。",
+      "action": "私のストアを削除",
+      "actionLabel": "%{email} にメールして Mercaria から %{name} を削除する",
+      "subject": "ストア削除の依頼: %{name}"
     }
   },
   "merchantClaim": {
@@ -1738,6 +1745,7 @@
         "privacy": "プライバシー",
         "healthPrivacy": "Consumer Health Data Privacy",
         "terms": "利用規約",
+        "removeStore": "私のストアを削除",
         "sourceCode": "ソースコード",
         "mention": "Mention",
         "buyerTerms": "購入者向け規約",

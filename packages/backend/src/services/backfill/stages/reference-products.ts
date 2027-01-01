@@ -49,6 +49,8 @@
  */
 
 import { observationNamesAnImage } from '../../catalog-media/source-media-urls.js';
+import { isScrapedStorefrontProvider } from '../../open-data/scraped-content.js';
+import { findCatalogSourceConfig } from '../../../db/ingestion/catalogSourceConfigRepository.js';
 import { createHash } from 'node:crypto';
 import { and, asc, eq, gt, inArray, type SQL } from 'drizzle-orm';
 import type { IdentifierScheme } from '@mercaria/shared-types';
@@ -303,7 +305,15 @@ async function decideAnchored(
   const reused = sibling?.productId ?? (await previousProductFor(context, object.id));
   // Rule 5: Mercaria accepts no product without at least one image. A record
   // joining a product its sibling already minted adds a variant, not a product.
-  if (reused === undefined && !observationNamesAnImage(payload)) {
+  //
+  // The one exception is a SCRAPED storefront (the legal ruling): its
+  // photographs are not Mercaria's to keep, so its records never name an image
+  // and requiring one would mint NOTHING from it. Its products are minted
+  // imageless on purpose and render the "no authorized photo" state until the
+  // store joins or provides an authorized feed.
+  const sourceConfig = await findCatalogSourceConfig(db, object.sourceId);
+  const imageless = isScrapedStorefrontProvider(sourceConfig?.provider);
+  if (reused === undefined && !imageless && !observationNamesAnImage(payload)) {
     return {
       reasonCode: 'reference_no_image',
       detail: `object ${object.id} names no image; no product is minted without one`,

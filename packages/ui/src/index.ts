@@ -344,6 +344,7 @@ export {
 // Marketplace presentational components
 // ---------------------------------------------------------------------------
 export { CatalogImage } from './components/marketplace/CatalogImage';
+export { NoPhotoPlaceholder } from './components/marketplace/NoPhotoPlaceholder';
 export {
   ProductCard,
   type ProductCardProps,

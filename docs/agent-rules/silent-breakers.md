@@ -45,3 +45,17 @@ Moved from the root `AGENTS.md`. Backend and catalog invariants whose violation 
 - **Place facts are GoWay's** (ADR 0013, `go_way_place_id` only, via
   `services/goway/`; a location shows only while its place names it back);
   **stores are crawled by Clarity** (ADR 0017, `services/clarity/`).
+- **A crawled Shopify storefront keeps FACTS only — name, price, availability and the
+  link back — never its photographs or written description** (legal ruling; migration
+  0196 purged the old rows). `open-data/scraped-content.ts` is the one list of providers;
+  the provider mapping, the ingestion boundary, the image gates in `reference_products`/
+  `reference_promotion` and the declared rights all read it. Its products are minted and
+  promoted imageless and render `NoPhotoPlaceholder`; do not "fix" a missing image by
+  re-importing one. The authorized connector (`shopify`) is a different provider.
+  `docs/catalog-sources/open-data-providers.md`.
+- **`/search` offer counts and `/product-page` offers are one answer.** Search applies the
+  same shopper-visible SQL and the same `evaluateOfferEligibility` as the page
+  (`docs/search.md`); a new offer filter added to one reader must be added to the other.
+- **`/out/:token` and `/price-history` are mounted by default** (`false` unmounts them).
+  The outbound token key is derived from `DATABASE_URL` when `OUTBOUND_TOKEN_SECRET` is
+  unset, so a bare deployment works; do not re-gate either mount behind a new variable.

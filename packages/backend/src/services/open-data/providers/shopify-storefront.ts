@@ -17,6 +17,17 @@
  * feed, pages through those objects and maps them with {@link toItems} — the
  * same mapping it always had, so every source object keeps its identity.
  *
+ * ## What is kept, and what is NOT (legal ruling)
+ *
+ * A crawled store has not joined Mercaria, so only facts are kept: the product's
+ * NAME, its PRICE, its AVAILABILITY and the LINK back to the store. The store's
+ * photographs (`images`, `featured_image`) and its written description
+ * (`body_html`) are its own creative work and are never read into the record —
+ * `media` is empty and `description` absent by construction, and the ingestion
+ * boundary strips them again should this mapping ever regress
+ * (`scraped-content.ts`). Until the store joins or provides an authorized feed
+ * its products render the storefront's "no authorized photo" state.
+ *
  * ## One source per store
  *
  * The account ref is the store's domain, and the source is bound to that
@@ -50,12 +61,12 @@ import {
   FactCollector,
 } from '../read.js';
 import { ensureProductFeed, productFeedRecords } from '../../clarity/product-feeds.js';
+import { SHOPIFY_STOREFRONT_PROVIDER } from '../scraped-content.js';
 
-export const SHOPIFY_STOREFRONT_PROVIDER = 'shopify_storefront';
+export { SHOPIFY_STOREFRONT_PROVIDER };
 
 /** The most product documents one page asks Clarity for. */
 const PAGE_CAP = 500;
-const DESCRIPTION_CAP = 4_000;
 
 export const shopifyStorefrontProvider: OpenDataProvider = {
   slug: SHOPIFY_STOREFRONT_PROVIDER,
@@ -145,25 +156,6 @@ async function fetchStorefrontPage(context: OpenDataPageContext): Promise<OpenDa
   return { items, next, complete: false };
 }
 
-/** The visible text of a Shopify `body_html`: tags out, the common entities decoded, whitespace folded. */
-export function htmlText(html: string | undefined): string | undefined {
-  if (html === undefined) return undefined;
-  const text = html
-    .replace(/<(script|style)[\s\S]*?<\/\1>/giu, ' ')
-    .replace(/<br\s*\/?>|<\/p>|<\/li>|<\/h\d>/giu, '\n')
-    .replace(/<[^>]+>/gu, ' ')
-    .replace(/&nbsp;/gu, ' ')
-    .replace(/&amp;/gu, '&')
-    .replace(/&lt;/gu, '<')
-    .replace(/&gt;/gu, '>')
-    .replace(/&quot;/gu, '"')
-    .replace(/&#39;|&apos;/gu, "'")
-    .replace(/[ \t]+/gu, ' ')
-    .replace(/\s*\n\s*/gu, '\n')
-    .trim();
-  return text === '' ? undefined : text.slice(0, DESCRIPTION_CAP);
-}
-
 /** A product with one option named "Title" holding "Default Title" has no real axes. */
 function realOptionNames(product: Readonly<Record<string, unknown>>): string[] {
   const names = asArray(product.options)
@@ -187,7 +179,6 @@ export function toItems(
   if (productId === undefined || title === undefined || handle === undefined) return [];
 
   const optionNames = realOptionNames(product);
-  const description = htmlText(asText(product.body_html));
   const vendor = asText(product.vendor);
   const productType = asText(product.product_type);
   const tags = Array.isArray(product.tags)
@@ -196,10 +187,6 @@ export function toItems(
         .split(',')
         .map((tag) => tag.trim())
         .filter((tag) => tag !== '');
-  const images = asArray(product.images)
-    .map((image) => asObject(image))
-    .filter((image): image is Readonly<Record<string, unknown>> => image !== undefined);
-
   const items: OpenDataItem[] = [];
   for (const entry of asArray(product.variants)) {
     const variant = asObject(entry);
@@ -213,11 +200,6 @@ export function toItems(
     const options = optionNames
       .map((name, index) => ({ name, value: asText(variant[`option${String(index + 1)}`]) }))
       .filter((option): option is { name: string; value: string } => option.value !== undefined);
-    const variantImage = asText(asObject(variant.featured_image)?.src);
-    const media = [variantImage, ...images.map((image) => asText(image.src))]
-      .filter((src): src is string => src !== undefined)
-      .filter((src, index, all) => all.indexOf(src) === index)
-      .slice(0, 12);
     const available = variant.available;
     const availability: OfferAvailability =
       available === true ? 'in_stock' : available === false ? 'out_of_stock' : 'unknown';
@@ -249,10 +231,10 @@ export function toItems(
       identifiers: [],
       options,
       productGroupKey: productId,
-      media,
+      // Never the store's photographs: see the module docblock.
+      media: [],
       merchantHint: context.store.name,
       ...(vendor === undefined ? {} : { brandHint: vendor }),
-      ...(description === undefined ? {} : { description }),
       ...(sku === undefined ? {} : { merchantSku: sku }),
       price,
       ...(compareAt === undefined || compareAt.amount <= price.amount
