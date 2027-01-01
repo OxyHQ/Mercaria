@@ -1501,7 +1501,7 @@
     "soldByOn": "Продаёт %{seller} на %{channel}",
     "visitProfileA11y": "Открыть профиль %{name}",
     "sellerNotIdentified": "Продавец не определён",
-    "listedAt": "Указана цена %{amount}",
+    "convertedApprox": "В пересчёте: примерно %{amount}",
     "priceNotAvailable": "Цена недоступна",
     "priceNotConvertible": "Мы не можем пересчитать эту цену в вашу валюту.",
     "priceNotPublished": "Этот продавец не указал цену.",

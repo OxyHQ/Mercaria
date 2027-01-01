@@ -1470,7 +1470,7 @@
     "soldByOn": "由 %{seller} 在 %{channel} 出售",
     "visitProfileA11y": "查看 %{name} 的主页",
     "sellerNotIdentified": "卖家未识别",
-    "listedAt": "标价 %{amount}",
+    "convertedApprox": "换算后：约 %{amount}",
     "priceNotAvailable": "暂无价格",
     "priceNotConvertible": "我们无法将该价格换算成你的货币。",
     "priceNotPublished": "该卖家未公布价格。",

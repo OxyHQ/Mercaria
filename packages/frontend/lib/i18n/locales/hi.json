@@ -1471,7 +1471,7 @@
     "soldByOn": "%{channel} पर %{seller} द्वारा बेचा गया",
     "visitProfileA11y": "%{name} की प्रोफ़ाइल देखें",
     "sellerNotIdentified": "विक्रेता की पहचान नहीं हुई",
-    "listedAt": "सूचीबद्ध कीमत %{amount}",
+    "convertedApprox": "रूपांतरित: लगभग %{amount}",
     "priceNotAvailable": "कीमत उपलब्ध नहीं",
     "priceNotConvertible": "हम इस कीमत को आपकी मुद्रा में नहीं बदल सकते.",
     "priceNotPublished": "इस विक्रेता ने कोई कीमत नहीं बताई है.",

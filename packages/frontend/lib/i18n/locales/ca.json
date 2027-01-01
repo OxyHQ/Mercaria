@@ -1486,7 +1486,7 @@
     "soldByOn": "Venut per %{seller} a %{channel}",
     "visitProfileA11y": "Mostra el perfil de %{name}",
     "sellerNotIdentified": "Venedor no identificat",
-    "listedAt": "Publicat a %{amount}",
+    "convertedApprox": "Convertit: aprox. %{amount}",
     "priceNotAvailable": "Preu no disponible",
     "priceNotConvertible": "No podem convertir aquest preu a la teva moneda.",
     "priceNotPublished": "Aquest venedor no ha publicat cap preu.",

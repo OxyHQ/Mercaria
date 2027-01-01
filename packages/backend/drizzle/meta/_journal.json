@@ -1380,6 +1380,13 @@
       "when": 1798794877706,
       "tag": "0196_purge_scraped_shopify_content",
       "breakpoints": true
+    },
+    {
+      "idx": 197,
+      "version": "7",
+      "when": 1798799890202,
+      "tag": "0197_seo_demo_inventory_flag",
+      "breakpoints": true
     }
   ]
 }

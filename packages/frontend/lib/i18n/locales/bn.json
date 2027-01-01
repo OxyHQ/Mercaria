@@ -1471,7 +1471,7 @@
     "soldByOn": "%{channel}-এ %{seller} বিক্রি করছেন",
     "visitProfileA11y": "%{name}-এর প্রোফাইল দেখুন",
     "sellerNotIdentified": "বিক্রেতা শনাক্ত হয়নি",
-    "listedAt": "তালিকাভুক্ত দাম %{amount}",
+    "convertedApprox": "রূপান্তরিত: প্রায় %{amount}",
     "priceNotAvailable": "দাম পাওয়া যায়নি",
     "priceNotConvertible": "আমরা এই দামটি আপনার মুদ্রায় রূপান্তর করতে পারছি না।",
     "priceNotPublished": "এই বিক্রেতা কোনো দাম জানাননি।",
