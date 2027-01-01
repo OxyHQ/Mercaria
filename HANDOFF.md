@@ -1709,19 +1709,18 @@ Still open, deliberately:
 ## ADR 0022 — card sales are direct charges (open, not deployable)
 
 Built: `peable_direct`, a payment and Peable session per seller, no ledger and no
-transfer on it, refunds and disputes on the seller's own charge, `card_direct` fee
-outcomes, the storefront's one-sheet-after-another payment, SDK 8.1.0, the copy in
-all twelve locales. Owed before it may deploy (ADR 0022 D6):
+transfer on it, Mercaria's own `application_fee_amount` from the fee snapshot,
+`refund_application_fee` on refunds, refunds and disputes on the seller's own charge,
+`card_direct` fee outcomes, the seller's `tos_acceptance` and a terms-gated readiness,
+the storefront's one-sheet-after-another payment, SDK 8.2.0, the copy in all twelve
+locales. Owed before it may deploy (ADR 0022 D7):
 
-- the commission decision and new seller fee terms (`marketplace-card` v1 says
-  "processing included"; no `fee_schedules` row was added or activated);
-- Peable's release of the seller terms acceptance on `connectedAccounts.create`
-  (absent from the published `@peable.to/contracts` 6.7.0) and the storefront
-  onboarding step that sends it; existing sellers' accounts the gateway will accept;
-- Peable's platform-supplied `application_fee_amount`: then pass Mercaria's fee and
-  amend ADR 0022 D5;
-- Peable's answer on refunding the application fee, and the direct-charge event
-  types on Peable's Connect endpoint;
+- the owners' sign-off on the commission, then activation of the DRAFT v2 schedules
+  (2.1%, no fixed part) and every store's and private seller's acceptance of them;
+- every seller who will be charged accepts the payment terms (existing sellers are
+  unready until they do) and has an account the gateway accepts for a direct charge;
+- verify in test mode that a direct-charge account becomes `ready` under
+  `isPaymentReady`, which still requires the transfers capability;
+- the direct-charge event types on Peable's Connect endpoint;
 - a supervised (child) cart of several sellers is refused; a guardian approval per
   seller is the product question behind lifting it.
-

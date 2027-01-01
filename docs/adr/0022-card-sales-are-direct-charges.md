@@ -91,50 +91,69 @@ never computed by Mercaria. The seller's order screen shows it as "Peable
 application fee", says the payment provider bills its own processing fee to the
 seller, and shows no "you receive" figure (only the seller's own payments know it).
 
-### D5. Mercaria passes no fee today, and why
+### D5. Mercaria states its own fee on a direct charge, and takes it back on a refund
 
-Peable's gateway computes its own application fee (a fixed 2% of the charge, rounded
-half up) and **rejects** a fee supplied by the caller. Mercaria therefore cannot pass
-its 5% + $0.30 commission (ADR 0018) as `application_fee_amount` with the
-published contract, and does not try to work around it. A companion change in
-Peable lets an authenticated marketplace platform pass the fee on a direct charge;
-when it ships, Mercaria passes `application_fee_amount` from the same schedule
-engine and records it in the same fee outcome, and this ADR's D5 is amended then.
+With `@peable.to/sdk` 8.2.0 an Oxy first-party platform passes the application fee
+itself: `payment_intent_data.application_fee_amount`, an integer string in the
+session's currency, never above the session total. Mercaria passes **the order's fee
+snapshot** — the one definition of its commission (ADR 0001, ADR 0018) — summed over
+the seller's orders and capped at the charge, and passes nothing when the snapshot is
+zero, absent or in another currency (`directChargeFee`). It is read from the
+immutable snapshot, never the outcome, so a converging replay sends the byte-identical
+request its idempotency key promises. Peable's own 2% applies only when none is sent.
+The fee outcome (`card_direct`, D4) still records what the gateway reports it took.
 
-Until then a direct card sale costs the seller Peable's fee plus the provider's
-processing fee, and Mercaria earns what Peable's fee earns Oxy, not the commission
-of ADR 0018. The arithmetic and the decision it needs are in
-[`docs/payments.md`](../payments.md) §"Pricing on direct charges".
+A refund of a direct charge sends `refund_application_fee: true`, so the fee on the
+refunded amount is returned in proportion and ADR 0018 D1's `proportional` policy holds.
 
-### D6. Release conditions (why this is not live)
+**The rate is the owners' decision.** The schedule in force is `marketplace-card` v1
+(5% + $0.30, "processing included"), whose snapshot is what would be passed — which on
+a direct charge would have the seller pay that AND the provider's processing fee, about
+2.9% + $0.30 more. The catalogue therefore carries a **draft** v2 at **2.1%, no fixed
+part**: v1 less the processor's fee, the rate at which the seller's all-in cost and
+Mercaria's net do not move (`docs/payments.md` §"Pricing on direct charges"). It is
+drafted, not activated: activation is an operator act, supersedes v1, and needs every
+store and private seller to accept it first. Until it is activated, v1's snapshot is
+what a direct charge would pass, so **v2 must be activated BEFORE this deploys**.
 
-1. **The commission decision** (D5) is taken by the owners, and the fee terms
-   sellers accept (`marketplace-card`, "processing included") are replaced by terms
-   that are true of a direct charge, accepted afresh. No `fee_schedules` row is
-   added by this ADR: activation is an operator act (`catalog.ts`).
-2. **Peable's release** carries the direct-charge account-opening parameters. The
-   published `@peable.to/contracts` 6.7.0, which `@peable.to/sdk` 8.1.0 pins, has
-   neither the seller's terms acceptance on `connectedAccounts.create` nor the
-   `PEABLE_MERCHANT_TERMS_*` and `PEABLE_APPLICATION_FEE_BPS` exports that the SDK's
-   own `/connect` entry imports. Mercaria does not cast around the missing types:
-   seller onboarding's acceptance step waits for that release.
-3. **Every seller who will be charged directly** has an account the gateway accepts
-   for a direct charge and has accepted the current terms. Peable refuses a session
-   for one that has not (`account_not_ready`); Mercaria turns that refusal into
-   "A seller in this checkout cannot be paid yet. Nothing has been charged."
-4. **Peable confirms** whether a refund returns the application fee in proportion
-   (ADR 0018 D1 promised the commission back on a refund) — Mercaria sends no such
-   instruction and the fee terms must not outrun the answer.
-5. The Connect webhook endpoint delivers the direct-charge event types to Mercaria's
+### D6. Seller acceptance of the payment terms
+
+A direct charge is the seller's own, so the seller accepts the agreement set (the Oxy
+Terms of Service section 24, the Oxy Privacy Policy and the payment provider's
+connected account agreement, one version) in an unticked box. Mercaria relays it on
+`connectedAccounts.create` as `tos_acceptance` with the current version taken from
+Peable's own `PEABLE_MERCHANT_TERMS_VERSION`, the time, and the request's address and
+user agent as evidence — a body can only say `acceptTerms: true`. On an account already
+open it records a newer acceptance. The accepted version is stored
+(`provider_accounts.terms_version`, read off the account), and **readiness requires the
+current version**, so a version bump makes every card seller unready until they accept
+again, and checkout refuses them before stock is reserved. The storefront and dashboard
+show the box through one shared component (`SellerTermsAcceptance`).
+
+### D7. Release conditions (why this is not live)
+
+1. **The commission decision** (D5): the owners sign off 2.1% (or another rate), and v2
+   is activated — after every store and private seller has accepted it — before deploy.
+2. **Every seller who will be charged directly** has accepted the current terms (D6) and
+   has an account the gateway accepts for a direct charge. Existing sellers are not
+   ready until they do; Peable refuses a session for one that has not
+   (`account_not_ready`), which checkout turns into "A seller in this checkout cannot be
+   paid yet. Nothing has been charged."
+3. **Readiness still requires the transfers capability** (`isPaymentReady`, from the
+   platform-charge model). If Peable's direct-charge accounts do not carry it, no seller
+   becomes ready: verify in test mode, and relax the condition to the card capability if
+   so.
+4. The Connect webhook endpoint delivers the direct-charge event types to Mercaria's
    Peable endpoint, in both modes, before the first live charge (Peable ADR 0015 §3).
 
 ## Consequences
 
 - Migration 0198 (`pre`): ten provider CHECKs widened, `payments.seller_key` with its
   two unique indexes and a CHECK that `peable_direct` names a seller, the frozen-column
-  trigger gains `seller_key`, and `order_fee_outcomes.method` gains `card_direct`.
-- `@peable.to/sdk` 8.1.0 in the backend, storefront and dashboard (two majors; the
-  backend compiles unchanged).
+  trigger gains `seller_key`, `order_fee_outcomes.method` gains `card_direct`, and
+  `provider_accounts.terms_version`.
+- `@peable.to/sdk` 8.2.0 (and `@peable.to/contracts` 6.8.0 for the vocabulary) in the
+  backend, storefront and dashboard (two majors; the backend compiled unchanged).
 - Storefront and dashboard copy stops saying the platform processes or includes the
   card charge, in every locale (`ui.commercial…sold_by_merchant`,
   `ui.feeTerms.directCharge`, `orders.fee.*`, `settings.payments.fee.directCharge`,

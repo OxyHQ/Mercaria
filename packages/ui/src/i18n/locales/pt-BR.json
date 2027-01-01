@@ -1076,6 +1076,12 @@
       "cardSalesOnly": "Aplica-se a vendas com cartão em %{currency}.",
       "faircoinNoFee": "Vendas pagas em FairCoin não têm taxa."
     },
+    "sellerTerms": {
+      "accept": "Aceito os Termos de Serviço da Oxy (seção 24), a Política de Privacidade da Oxy e o contrato de conta conectada do provedor de pagamentos.",
+      "merchantTerms": "Termos de Serviço da Oxy",
+      "privacyNotice": "Política de Privacidade da Oxy",
+      "connectedAccountAgreement": "Contrato de conta conectada"
+    },
     "faircoinSeller": {
       "title": "FairCoin",
       "explanationStore": "Quando um comprador paga com FairCoin, as moedas vão direto para a carteira Peable da conta Oxy dona desta loja. Nem a Peable nem a Mercaria as guardam em momento algum, e vendas pagas com FairCoin não têm taxa do marketplace.",

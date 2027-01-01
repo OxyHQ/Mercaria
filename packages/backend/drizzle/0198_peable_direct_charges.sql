@@ -1,5 +1,5 @@
 -- oxy:deploy-phase=pre
--- oxy:rollback=restore: the ten provider CHECKs are in 0191, which last widened them, and order_fee_outcomes_method_check is in 0194; re-adding those narrower forms fails against any row already naming peable_direct or card_direct. payments.seller_key is additive and its two unique indexes replace payments_checkout_group_id_key (0004-era definition: UNIQUE(checkout_group_id) WHERE provider <> 'external'), which cannot be restored once a checkout group holds two direct payments
+-- oxy:rollback=restore: the ten provider CHECKs are in 0191, which last widened them, and order_fee_outcomes_method_check is in 0194; re-adding those narrower forms fails against any row already naming peable_direct or card_direct. payments.seller_key and provider_accounts.terms_version are additive and its two unique indexes replace payments_checkout_group_id_key (0004-era definition: UNIQUE(checkout_group_id) WHERE provider <> 'external'), which cannot be restored once a checkout group holds two direct payments
 -- ADR 0022: `peable_direct`, the card as a direct charge on the seller's own connected account — one payment per seller of a checkout group (payments.seller_key) — and `card_direct`, the fee outcome that records Peable's application fee as the provider booked it.
 ALTER TABLE "orders" DROP CONSTRAINT "orders_payment_provider_check";--> statement-breakpoint
 ALTER TABLE "refunds" DROP CONSTRAINT "refunds_provider_check";--> statement-breakpoint
@@ -14,6 +14,7 @@ ALTER TABLE "order_fee_outcomes" DROP CONSTRAINT "order_fee_outcomes_method_chec
 ALTER TABLE "payment_discrepancies" DROP CONSTRAINT "payment_discrepancies_provider_check";--> statement-breakpoint
 DROP INDEX "payments_checkout_group_id_key";--> statement-breakpoint
 ALTER TABLE "payments" ADD COLUMN "seller_key" text;--> statement-breakpoint
+ALTER TABLE "provider_accounts" ADD COLUMN "terms_version" text;--> statement-breakpoint
 CREATE UNIQUE INDEX "payments_checkout_group_seller_key_key" ON "payments" USING btree ("checkout_group_id","seller_key") WHERE "payments"."seller_key" is not null;--> statement-breakpoint
 CREATE UNIQUE INDEX "payments_checkout_group_id_key" ON "payments" USING btree ("checkout_group_id") WHERE "payments"."provider" <> 'external' and "payments"."seller_key" is null;--> statement-breakpoint
 ALTER TABLE "orders" ADD CONSTRAINT "orders_payment_provider_check" CHECK ("orders"."payment_provider" in ('external', 'manual_pos', 'mock', 'peable', 'peable_direct', 'peable_faircoin'));--> statement-breakpoint

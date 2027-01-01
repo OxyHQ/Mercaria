@@ -11,6 +11,7 @@
  * without a gateway, and so it is written once whatever rail reports the facts.
  */
 
+import { PEABLE_MERCHANT_TERMS_VERSION } from '@peable.to/contracts/vocabulary/connect';
 import type { ProviderCapabilityStatus, ProviderOnboardingState } from '@mercaria/shared-types';
 import type { ProviderAccountState } from '../../db/payments/providerAccountRepository.js';
 
@@ -44,6 +45,12 @@ export interface AccountSnapshot {
   cardOpened: boolean;
   /** The card half's country, when it has one. */
   country?: string;
+  /**
+   * The agreement version the seller accepted for card payments, as the gateway
+   * reports it. A direct charge (ADR 0022) is refused for an account that has not
+   * accepted the CURRENT one, so readiness requires it.
+   */
+  termsVersion?: string;
   /** The FairCoin half, as the same read observed it; absent when there is none. */
   faircoin?: ProviderAccountState['faircoin'];
 }
@@ -108,6 +115,7 @@ export function isPaymentReady(snapshot: AccountSnapshot): boolean {
     snapshot.payoutsEnabled &&
     snapshot.transfersCapability === 'active' &&
     snapshot.payable &&
+    snapshot.termsVersion === PEABLE_MERCHANT_TERMS_VERSION &&
     snapshot.pastDue === 0 &&
     snapshot.currentlyDue === 0 &&
     snapshot.disabledReasonCodes.length === 0
@@ -162,6 +170,7 @@ export function toAccountState(snapshot: AccountSnapshot, syncedAt: Date): Provi
     ...(snapshot.defaultCurrency ? { defaultCurrency: snapshot.defaultCurrency } : {}),
     ...(snapshot.faircoin ? { faircoin: snapshot.faircoin } : {}),
     ...(snapshot.country ? { country: snapshot.country } : {}),
+    ...(snapshot.termsVersion ? { termsVersion: snapshot.termsVersion } : {}),
     syncedAt,
   };
 }

@@ -26,11 +26,18 @@ export async function fetchPaymentSettings(storeId: string): Promise<SellerPayme
  */
 export async function createOnboardingLink(
   storeId: string,
-  country?: string,
+  input: {
+    country?: string;
+    /** The owner ticked the payment-terms box on this request (ADR 0022 D6). */
+    acceptTerms?: true;
+  } = {},
 ): Promise<ProviderOnboardingLink> {
   const { data } = await apiClient.post<ApiResponse<ProviderOnboardingLink>>(
     `${base(storeId)}/account/onboarding-link`,
-    country === undefined ? {} : { country },
+    {
+      ...(input.country === undefined ? {} : { country: input.country }),
+      ...(input.acceptTerms ? { acceptTerms: true } : {}),
+    },
   );
   return unwrap(data);
 }

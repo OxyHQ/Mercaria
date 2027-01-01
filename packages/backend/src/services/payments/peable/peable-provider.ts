@@ -297,6 +297,16 @@ export class PeablePaymentProvider
               mercaria_payment_id: request.paymentId,
               mercaria_checkout_group_id: request.checkoutGroupId,
             },
+            // A direct card charge's fee is Mercaria's to state (ADR 0022 D5): an
+            // integer string in the session's currency, never above its total.
+            ...(request.applicationFeeMinor
+              ? {
+                  application_fee_amount: toGatewayAmount(
+                    { amount: request.applicationFeeMinor, currency: request.currency },
+                    'createPayment',
+                  ),
+                }
+              : {}),
           },
           expires_at: request.expiresAt,
           ...(request.paymentMethodTypes
@@ -395,6 +405,7 @@ export class PeablePaymentProvider
           payment_intent: request.providerObjectId,
           external_ref: request.refundId,
           amount: toGatewayAmount(request.amount, 'refund'),
+          ...(request.refundApplicationFee ? { refund_application_fee: true } : {}),
         },
         { idempotencyKey: request.idempotencyKey },
       ),

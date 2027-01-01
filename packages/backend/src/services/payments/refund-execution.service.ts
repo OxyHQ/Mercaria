@@ -344,6 +344,9 @@ async function executeDirectRefund(input: {
       providerObjectId: payment.providerObjectId,
       refundId: refund.id,
       amount: buyerAmount,
+      // The application fee Mercaria took goes back in proportion (ADR 0018 D1's
+      // `proportional` policy, ADR 0022 D5).
+      refundApplicationFee: true,
       idempotencyKey: `re:${refund.id}`,
       metadata: { refundId: refund.id, orderId: order.id, paymentId: payment.id },
     });

@@ -1069,6 +1069,12 @@
       "cardSalesOnly": "%{currency} でのカード販売に適用されます。",
       "faircoinNoFee": "FairCoin で支払われた販売には手数料はかかりません。"
     },
+    "sellerTerms": {
+      "accept": "Oxy 利用規約（第24条）、Oxy プライバシーポリシー、および決済事業者の連結アカウント契約に同意します。",
+      "merchantTerms": "Oxy 利用規約",
+      "privacyNotice": "Oxy プライバシーポリシー",
+      "connectedAccountAgreement": "連結アカウント契約"
+    },
     "faircoinSeller": {
       "title": "FairCoin",
       "explanationStore": "購入者が FairCoin で支払うと、コインはこのストアを所有する Oxy アカウントの Peable ウォレットに直接届きます。Peable も Mercaria もコインを預かることはなく、FairCoin で支払われた販売にはマーケットプレイス手数料がかかりません。",

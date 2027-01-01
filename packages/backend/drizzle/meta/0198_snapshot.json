@@ -1,5 +1,5 @@
 {
-  "id": "292e9b93-c2c8-4613-9d2e-e79e9cc697c0",
+  "id": "7001bb54-1812-4430-ab6f-cc73100b1f37",
   "prevId": "8df584be-96d1-4380-9824-e76348052992",
   "version": "7",
   "dialect": "postgresql",
@@ -10971,6 +10971,12 @@
         "faircoin_confirmed_at": {
           "name": "faircoin_confirmed_at",
           "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "terms_version": {
+          "name": "terms_version",
+          "type": "text",
           "primaryKey": false,
           "notNull": false
         },

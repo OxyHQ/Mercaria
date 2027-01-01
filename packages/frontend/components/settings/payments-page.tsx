@@ -14,6 +14,7 @@ import type {
 import { useOxy } from '@oxy.so/services/ui/client';
 import {
   FaircoinSellerPayments,
+  SellerTermsAcceptance,
   Text,
   formatDate,
   formatRegionName,
@@ -190,6 +191,7 @@ function PaymentsPanel({
   const { t, locale } = useTranslation();
   const [opening, setOpening] = useState(false);
   const [country, setCountry] = useState('');
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
   const createLink = useCreateSellerOnboardingLink();
   const refresh = useRefreshSellerPaymentSettings();
 
@@ -207,7 +209,10 @@ function PaymentsPanel({
   async function startOnboarding(): Promise<void> {
     try {
       setOpening(true);
-      const link = await createLink.mutateAsync(needsCountry ? { country: chosenCountry } : {});
+      const link = await createLink.mutateAsync({
+        ...(needsCountry ? { country: chosenCountry } : {}),
+        ...(acceptedTerms ? { acceptTerms: true as const } : {}),
+      });
       await WebBrowser.openBrowserAsync(link.url);
       await refresh();
     } catch {
@@ -243,11 +248,23 @@ function PaymentsPanel({
         ) : null}
 
         {copy.actionKey !== undefined && onboardingAvailable ? (
+          <SellerTermsAcceptance
+            terms={settings.terms}
+            accepted={acceptedTerms}
+            onAcceptedChange={setAcceptedTerms}
+          />
+        ) : null}
+
+        {copy.actionKey !== undefined && onboardingAvailable ? (
           <Button
             tone="accent"
             onPress={startOnboarding}
             loading={createLink.isPending || opening}
-            disabled={(needsCountry && !countryValid) || waitsOnFeeTerms}
+            disabled={
+              (needsCountry && !countryValid) ||
+              waitsOnFeeTerms ||
+              (!settings.terms.accepted && !acceptedTerms)
+            }
             style={{ marginTop: 16, alignSelf: 'flex-start' }}
           >
             {t(copy.actionKey)}

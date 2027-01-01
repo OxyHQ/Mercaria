@@ -798,6 +798,8 @@ describe('a direct charge on the seller’s account (ADR 0022)', () => {
       payment_intent: fixture.intentId,
       external_ref: refund.id,
       amount: String(ORDER_TOTAL),
+      // The application fee Mercaria took goes back in proportion (ADR 0022 D5).
+      refund_application_fee: true,
     });
     expect(gateway.state.refundCalls[0]?.idempotencyKey).toBe(`re:${refund.id}`);
     // No seller recovery: there is no transfer to reverse.

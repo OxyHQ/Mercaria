@@ -117,6 +117,8 @@ export interface FakeSession {
   metadata: Record<string, string>;
   /** `payment_intent_data.metadata`, copied to every payment the session creates. */
   paymentMetadata: Record<string, string>;
+  /** `payment_intent_data.application_fee_amount`: the platform's fee on a direct card charge. */
+  applicationFee?: bigint | null;
   clientReferenceId: string | null;
   expiresAt: number;
   /** The CURRENT payment — the one the payer last confirmed. */
@@ -176,6 +178,8 @@ export interface FakeAccount {
   disabledReason: string | null;
   /** Whether a CARD half was opened (a FairCoin-only seller has none). */
   cardOpened?: boolean;
+  /** The agreement version the seller accepted for card payments, once they did. */
+  termsVersion?: string;
   /** The FairCoin half (ADR 0019 D2), when one was opened. */
   faircoin?: {
     network: string;
@@ -462,6 +466,9 @@ export function renderAccount(account: FakeAccount): Record<string, unknown> {
       pending_verification: [...account.pendingVerification],
       disabled_reason: account.disabledReason,
     },
+    tos_acceptance: account.termsVersion
+      ? { date: now, terms_version: account.termsVersion }
+      : null,
     last_synced_at: now,
     created: now,
     updated_at: now,
@@ -586,7 +593,10 @@ export function createFakePeableGateway() {
               connected_account?: string;
             }[];
             metadata?: Record<string, string>;
-            payment_intent_data?: { metadata?: Record<string, string> };
+            payment_intent_data?: {
+              metadata?: Record<string, string>;
+              application_fee_amount?: string;
+            };
             client_reference_id?: string;
             expires_at?: number;
             payment_method_types?: string[];
@@ -638,6 +648,10 @@ export function createFakePeableGateway() {
             lines,
             metadata: { ...params.metadata },
             paymentMetadata: { ...params.payment_intent_data?.metadata },
+            applicationFee:
+              params.payment_intent_data?.application_fee_amount === undefined
+                ? null
+                : BigInt(params.payment_intent_data.application_fee_amount),
             clientReferenceId: params.client_reference_id ?? null,
             expiresAt: params.expires_at ?? Math.floor(Date.now() / 1000) + 86_400,
             intentId: null,
@@ -763,7 +777,12 @@ export function createFakePeableGateway() {
     },
     refunds: {
       create: (
-        params: { payment_intent: string; external_ref?: string; amount?: string },
+        params: {
+          payment_intent: string;
+          external_ref?: string;
+          amount?: string;
+          refund_application_fee?: boolean;
+        },
         options?: IdempotencyOptions,
       ) => {
         state.refundCalls.push({ params, idempotencyKey: options?.idempotencyKey });
@@ -855,6 +874,13 @@ export function createFakePeableGateway() {
           external_ref: string;
           country?: string;
           business_type?: string;
+          tos_acceptance?: {
+            accepted: true;
+            terms_version: string;
+            date?: number;
+            ip?: string;
+            user_agent?: string;
+          };
           faircoin?: { network: string; oxy_user_id: string };
         },
         options?: IdempotencyOptions,
@@ -887,6 +913,8 @@ export function createFakePeableGateway() {
             existing.cardOpened = true;
             existing.country = params.country.toUpperCase();
           }
+          // On an open account a `tos_acceptance` records a newer acceptance.
+          if (params.tos_acceptance) existing.termsVersion = params.tos_acceptance.terms_version;
           return Promise.resolve(renderAccount(existing));
         }
         if (params.faircoin && params.country === undefined) {
@@ -939,6 +967,7 @@ export function createFakePeableGateway() {
           pastDue: [],
           pendingVerification: [],
           disabledReason: 'requirements.past_due',
+          ...(params.tos_acceptance ? { termsVersion: params.tos_acceptance.terms_version } : {}),
         };
         accounts.set(account.id, account);
         return Promise.resolve(renderAccount(account));
@@ -1098,8 +1127,10 @@ export function createFakePeableGateway() {
           ? {
               direct: {
                 connectedAccount: session.lines[0].connectedAccount,
-                // Peable's fee: 2% of the gross, rounded half up (ADR 0015 §3).
-                applicationFee: (session.amount * 200n + 5_000n) / 10_000n,
+                // The platform's own fee when it supplied one (never above the
+                // charge); otherwise Peable's default, 2% rounded half up.
+                applicationFee:
+                  session.applicationFee ?? (session.amount * 200n + 5_000n) / 10_000n,
               },
             }
           : {}),

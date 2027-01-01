@@ -384,6 +384,10 @@ export {
 } from './components/marketplace/FaircoinSellerPayments';
 export { CategoryPills, type CategoryPillsProps } from './components/marketplace/CategoryPills';
 export {
+  SellerTermsAcceptance,
+  type SellerTermsAcceptanceProps,
+} from './components/marketplace/SellerTermsAcceptance';
+export {
   MerchantCard,
   type MerchantCardProps,
   type MerchantLinkRenderer,

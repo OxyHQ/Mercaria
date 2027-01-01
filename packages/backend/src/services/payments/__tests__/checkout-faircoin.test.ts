@@ -125,6 +125,8 @@ describe('a FAIR checkout is ONE FairCoin-only session paying each seller (ADR 0
       }),
     );
     expect(findSellerAccount).toHaveBeenCalledWith({ ownerType: 'store', ownerId: STORE_A });
+    // A FairCoin payment carries no fee, and so the session asks for none (ADR 0022 D5).
+    expect(openCheckoutSession.mock.calls[0]?.[0]).not.toHaveProperty('applicationFeeMinor');
     // The payer's capability over the session; no card surfaces, no key.
     expect(handoff).toEqual({
       paymentId: PAYMENT_ID,

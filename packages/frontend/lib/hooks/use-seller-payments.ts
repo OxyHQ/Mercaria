@@ -32,7 +32,8 @@ export function useSellerPaymentSettings() {
  */
 export function useCreateSellerOnboardingLink() {
   return useMutation({
-    mutationFn: (input: { country?: string }) => createSellerOnboardingLink(input.country),
+    mutationFn: (input: { country?: string; acceptTerms?: true }) =>
+      createSellerOnboardingLink(input),
   });
 }
 

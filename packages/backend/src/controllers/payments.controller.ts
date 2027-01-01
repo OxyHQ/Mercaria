@@ -86,6 +86,11 @@ function onboardingLinkHandler(ownerOf: OwnerOf) {
           : await createSellerOnboardingLink({
               owner: ownerOf(req),
               ...(body.country === undefined ? {} : { country: body.country }),
+              // The evidence is the request's OWN address and user agent — what the
+              // gateway is told about the person who ticked the box.
+              ...(body.acceptTerms === true
+                ? { acceptance: { ip: req.ip, userAgent: req.get('user-agent') } }
+                : {}),
             });
       sendSuccess(res, link, 201);
     } catch (err) {

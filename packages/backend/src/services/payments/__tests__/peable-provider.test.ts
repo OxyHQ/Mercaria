@@ -796,6 +796,29 @@ describe('published SDK HTTP parity', () => {
       expect(sent?.idempotencyKey).toBe('cs:pay-contact');
     },
   );
+  test('sends a direct charge’s application fee as an integer string, and none when there is none', async () => {
+    const provider = new PeablePaymentProvider();
+    const base = {
+      paymentId: 'pay-fee',
+      checkoutGroupId: 'group-fee',
+      currency: 'EUR' as const,
+      lines: [
+        { orderId: 'order-fee', name: 'Order', amountMinor: 4000, providerAccountId: 'ca_seller' },
+      ],
+      metadata: {},
+      idempotencyKey: 'cs:pay-fee',
+      expiresAt: 2100000000,
+      contactCollection: 'email' as const,
+    };
+    await provider.openCheckoutSession({ ...base, applicationFeeMinor: 84 });
+    await provider.openCheckoutSession({ ...base, idempotencyKey: 'cs:pay-free' });
+    const sent = wire.filter((entry) => entry.path === '/v1/checkout_sessions');
+    expect(sent[0]?.body).toMatchObject({
+      payment_intent_data: { application_fee_amount: '84' },
+    });
+    const unpriced = (sent[1]?.body ?? {}) as { payment_intent_data?: Record<string, unknown> };
+    expect(unpriced.payment_intent_data).not.toHaveProperty('application_fee_amount');
+  });
   const request = {
     paymentId: 'pay-http',
     checkoutGroupId: 'group-http',

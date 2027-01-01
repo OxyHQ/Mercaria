@@ -197,6 +197,12 @@ export interface PaymentOperationRequest {
  */
 export interface RefundRequest {
   paymentId: string;
+  /**
+   * Also return the application fee taken on the charge, in proportion to this
+   * refund. Set on a DIRECT charge only (ADR 0022 D5): the seller is refunded the
+   * fee Mercaria took, so ADR 0018's `proportional` policy holds.
+   */
+  refundApplicationFee?: boolean;
   providerObjectId: string;
   refundId: string;
   /** What goes back to the buyer, in the PRESENTMENT currency they were charged. */
@@ -481,6 +487,13 @@ export interface OpenCheckoutSessionRequest {
   /** Unix seconds; the rail's own window applies (Peable: 30 min–24 h). */
   readonly expiresAt: number;
   readonly customerEmail?: string;
+  /**
+   * The application fee Mercaria takes on a DIRECT card charge, in minor units of
+   * `currency` (ADR 0022 D5): the fee the order's schedule snapshot states, passed
+   * to Peable as `payment_intent_data.application_fee_amount`. Never more than the
+   * session's total, and omitted when there is none. Only a card session carries one.
+   */
+  readonly applicationFeeMinor?: number;
   /** Merchant-owned account notifications, or payer-supplied receipt email. */
   readonly contactCollection: 'email' | 'merchant_account';
   /**

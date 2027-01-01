@@ -65,8 +65,10 @@ vi.mock('../../../db/payments/paymentRepository.js', () => ({
   attachPaymentCheckoutSession: () => Promise.resolve(undefined),
   findNativePaymentByCheckoutGroupId: () => Promise.resolve(undefined),
 }));
+/** The fee snapshots `listOrderFeeSnapshots` answers for this case (none by default). */
+const feeSnapshots = vi.fn<() => Promise<Map<string, unknown>>>();
 vi.mock('../../../db/fees/orderFeeSnapshotRepository.js', () => ({
-  listOrderFeeSnapshots: () => Promise.resolve(new Map()),
+  listOrderFeeSnapshots: () => feeSnapshots(),
 }));
 vi.mock('../../../db/postgres.js', () => ({ getDb: () => ({}) }));
 // An ordinary checkout has no supervised purchase operation to guard.
@@ -121,6 +123,8 @@ beforeEach(() => {
     payment: null,
   });
   guestCheckoutId.mockReset();
+  feeSnapshots.mockReset();
+  feeSnapshots.mockResolvedValue(new Map());
 });
 
 describe('the payment metadata (ADR 0006 G7)', () => {
@@ -269,5 +273,45 @@ describe('the handoff (ADR 0006 G14)', () => {
     // no arguments at all, so buyer origin is not merely unused — it is
     // unrepresentable as an input.
     expect(service.checkoutPaymentSurfaces.length).toBe(0);
+  });
+});
+
+describe('the application fee on a direct charge (ADR 0022 D5)', () => {
+  const snapshot = (feeAmount: number, feeCurrency = 'EUR') => ({
+    result: 'calculated',
+    feeAmount,
+    feeCurrency,
+  });
+  const feeOfCall = (index: number): unknown => {
+    const request = (openCheckoutSession.mock.calls[index]?.[0] ?? {}) as {
+      applicationFeeMinor?: number;
+    };
+    return request.applicationFeeMinor;
+  };
+
+  it('passes the order’s snapshot fee as the session’s application fee, per seller', async () => {
+    guestCheckoutId.mockResolvedValue(undefined);
+    feeSnapshots.mockResolvedValue(new Map([[ORDER_A, snapshot(84)]]));
+
+    await service.openCheckoutPayment({ rail: 'card', checkoutGroupId: GROUP, orders: orders() });
+
+    // Seller A's 4,000 carries its 84; seller B has no snapshot and so no fee.
+    expect(feeOfCall(0)).toBe(84);
+    expect(feeOfCall(1)).toBeUndefined();
+  });
+
+  it('never asks for more than the charge, and ignores a fee in another currency', async () => {
+    guestCheckoutId.mockResolvedValue(undefined);
+    feeSnapshots.mockResolvedValue(
+      new Map([
+        [ORDER_A, snapshot(9_999)],
+        [ORDER_B, snapshot(30, 'USD')],
+      ]),
+    );
+
+    await service.openCheckoutPayment({ rail: 'card', checkoutGroupId: GROUP, orders: orders() });
+
+    expect(feeOfCall(0)).toBe(4_000);
+    expect(feeOfCall(1)).toBeUndefined();
   });
 });

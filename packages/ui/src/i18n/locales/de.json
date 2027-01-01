@@ -1069,6 +1069,12 @@
       "cardSalesOnly": "Gilt für Kartenverkäufe in %{currency}.",
       "faircoinNoFee": "Für mit FairCoin bezahlte Verkäufe fällt keine Gebühr an."
     },
+    "sellerTerms": {
+      "accept": "Ich akzeptiere die Oxy-Nutzungsbedingungen (Abschnitt 24), die Oxy-Datenschutzerklärung und die Vereinbarung für verbundene Konten des Zahlungsanbieters.",
+      "merchantTerms": "Oxy-Nutzungsbedingungen",
+      "privacyNotice": "Oxy-Datenschutzerklärung",
+      "connectedAccountAgreement": "Vereinbarung für verbundene Konten"
+    },
     "faircoinSeller": {
       "title": "FairCoin",
       "explanationStore": "Wenn eine Käuferin oder ein Käufer mit FairCoin bezahlt, gehen die Coins direkt in die Peable-Wallet des Oxy-Kontos, dem dieser Shop gehört. Weder Peable noch Mercaria verwahren sie jemals, und für mit FairCoin bezahlte Verkäufe fällt keine Marktplatzgebühr an.",

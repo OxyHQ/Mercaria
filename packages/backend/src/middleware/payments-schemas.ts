@@ -232,11 +232,20 @@ export const onboardingLinkSchema = z
     // seller confirms, from their own Oxy session, that FairCoin is paid into
     // their Peable wallet. No key is ever sent (Peable ADR 0021 D5).
     rail: z.enum(['card', 'faircoin']).optional(),
+    // The seller's own acceptance of the payment terms (ADR 0022 D6), ticked in
+    // an unticked-by-default box. Only `true` is a value: the server supplies the
+    // version, the time and the request's own address and user agent as evidence,
+    // so a body can never name what was accepted or when.
+    acceptTerms: z.literal(true).optional(),
   })
   .strict()
   .refine(
     (body) => !(body.rail === 'faircoin' && body.country !== undefined),
     'A FairCoin confirmation takes no country.',
+  )
+  .refine(
+    (body) => !(body.rail === 'faircoin' && body.acceptTerms !== undefined),
+    'A FairCoin confirmation takes no card terms.',
   );
 
 export type OnboardingLinkBody = z.infer<typeof onboardingLinkSchema>;

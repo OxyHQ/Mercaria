@@ -177,16 +177,24 @@ describe('provision-fee-schedule', () => {
       FEE_SCHEDULE_CATALOG.find((entry) => entry.eligibleSellerType === type),
     );
     if (!storeEntry || !userEntry) throw new Error('the catalogue lacks a store or user schedule');
-    const accept = async (ownerType: 'store' | 'user', entry: typeof storeEntry) =>
-      insertFeeScheduleAcceptance(db, {
-        scheduleKey: entry.scheduleKey,
-        scheduleVersion: entry.version,
-        termsVersion: entry.termsVersion,
-        ownerType,
-        ownerId: owners.get(ownerType) ?? '',
-        acceptedByOxyUserId: 'owner-1',
-      });
-    await accept('store', storeEntry);
+    // A seller accepts EVERY version the catalogue drafts for its kind: activating
+    // a later version of a key supersedes the earlier one, so each must be accepted
+    // by the sellers it reaches before the script will activate any of them.
+    const accept = async (ownerType: 'store' | 'user') => {
+      for (const entry of FEE_SCHEDULE_CATALOG.filter(
+        (candidate) => (candidate.eligibleSellerType === 'user' ? 'user' : 'store') === ownerType,
+      )) {
+        await insertFeeScheduleAcceptance(db, {
+          scheduleKey: entry.scheduleKey,
+          scheduleVersion: entry.version,
+          termsVersion: entry.termsVersion,
+          ownerType,
+          ownerId: owners.get(ownerType) ?? '',
+          acceptedByOxyUserId: 'owner-1',
+        });
+      }
+    };
+    await accept('store');
     const stillRefused = await run('--activate', `--ref=${REF}`);
     expect(stillRefused.code).not.toBe(0);
     expect(stillRefused.text).toContain(`Refusing to activate ${userEntry.scheduleKey}`);
@@ -194,16 +202,26 @@ describe('provision-fee-schedule', () => {
       FEE_SCHEDULE_CATALOG.map(() => 'draft'),
     );
 
-    await accept('user', userEntry);
+    await accept('user');
     const clear = await run(`--ref=${REF}`);
     expect(clear.text).not.toContain('--activate would REFUSE');
 
     const activated = await run('--activate', `--ref=${REF}`);
     expect(activated.code, activated.text).toBe(0);
-    for (const row of await listFeeSchedules(db)) {
-      expect(row.status).toBe('active');
-      expect(row.approvedByAuthority).toBe('deployment');
-      expect(row.approvedByRef).toBe(REF);
+    const rows = await listFeeSchedules(db);
+    for (const row of rows) {
+      // At most one version of a key is active: the newest, which superseded the
+      // versions before it (`fee_schedules_one_active_per_key`).
+      const newest = Math.max(
+        ...rows
+          .filter((other) => other.scheduleKey === row.scheduleKey)
+          .map((other) => other.version),
+      );
+      expect(row.status).toBe(row.version === newest ? 'active' : 'superseded');
+      if (row.version === newest) {
+        expect(row.approvedByAuthority).toBe('deployment');
+        expect(row.approvedByRef).toBe(REF);
+      }
     }
 
     // Activating again is a no-op, not an error.

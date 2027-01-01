@@ -1069,6 +1069,12 @@
       "cardSalesOnly": "适用于以 %{currency} 进行的银行卡销售。",
       "faircoinNoFee": "以 FairCoin 支付的销售不收取费用。"
     },
+    "sellerTerms": {
+      "accept": "我接受 Oxy 服务条款（第 24 节）、Oxy 隐私政策以及支付服务商的关联账户协议。",
+      "merchantTerms": "Oxy 服务条款",
+      "privacyNotice": "Oxy 隐私政策",
+      "connectedAccountAgreement": "关联账户协议"
+    },
     "faircoinSeller": {
       "title": "FairCoin",
       "explanationStore": "买家使用 FairCoin 付款时，代币会直接进入拥有此店铺的 Oxy 账户的 Peable 钱包。Peable 和 Mercaria 都不会持有这些代币，以 FairCoin 支付的销售不收取市场平台费用。",

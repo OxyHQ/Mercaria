@@ -16,6 +16,7 @@
 
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { and, eq, like } from 'drizzle-orm';
+import { PEABLE_MERCHANT_TERMS_VERSION } from '@peable.to/contracts/vocabulary/connect';
 
 const WEBHOOK_SECRET = 'whsec_seller_onboarding_not_a_real_one';
 
@@ -128,17 +129,76 @@ async function deliverAccountUpdated(object: Record<string, unknown>) {
   return event;
 }
 
+/** The seller ticked the box; what their browser said is evidence (ADR 0022 D6). */
+const TICKED = { ip: '203.0.113.7', userAgent: 'Mozilla/5.0 (test)' };
+
 describe('opening a seller account', () => {
+  it('refuses to open a card account without the seller accepting the terms, writing nothing', async () => {
+    const owner = store();
+    await expect(
+      accounts.createSellerOnboardingLink({ owner, country: 'ES' }),
+    ).rejects.toMatchObject({ message: expect.stringContaining('Accept the payment terms') });
+    expect(gateway.state.accountCalls).toHaveLength(0);
+    expect(await rowFor(owner)).toBeUndefined();
+  });
+
+  it('records the acceptance on an account that has not accepted the current terms, and is then ready to be read as accepted', async () => {
+    const owner = store();
+    await accounts.createSellerOnboardingLink({ owner, country: 'ES', acceptance: TICKED });
+    const settings = await accounts.readSellerPaymentSettings(owner);
+    expect(settings.terms).toMatchObject({
+      version: PEABLE_MERCHANT_TERMS_VERSION,
+      accepted: true,
+    });
+    expect(settings.terms.urls.merchantTerms).toMatch(/^https:\/\//);
+
+    // An older acceptance: the next version asks again, and only a ticked box answers.
+    const row = await rowFor(owner);
+    await db
+      .update(paymentSchema.providerAccounts)
+      .set({ termsVersion: '2020-01-01.0' })
+      .where(eq(paymentSchema.providerAccounts.id, String(row?.id)));
+    expect((await accounts.readSellerPaymentSettings(owner)).terms.accepted).toBe(false);
+    await expect(accounts.createSellerOnboardingLink({ owner })).rejects.toMatchObject({
+      message: expect.stringContaining('Accept the payment terms'),
+    });
+    await accounts.createSellerOnboardingLink({ owner, acceptance: TICKED });
+    expect((await accounts.readSellerPaymentSettings(owner)).terms.accepted).toBe(true);
+    // The acceptance went to the gateway on the EXISTING account, under the
+    // version's own key.
+    const last = gateway.state.accountCalls.at(-1);
+    expect(last?.params).toMatchObject({
+      external_ref: `store:${owner.ownerId}`,
+      tos_acceptance: { accepted: true, terms_version: PEABLE_MERCHANT_TERMS_VERSION },
+    });
+    expect(last?.idempotencyKey).toBe(
+      `acct-terms:store:${owner.ownerId}:${PEABLE_MERCHANT_TERMS_VERSION}`,
+    );
+  });
+
   it('opens ONE card account for a store and hands back a link to its own settings screen', async () => {
     const owner = store();
 
-    const link = await accounts.createSellerOnboardingLink({ owner, country: 'es' });
+    const link = await accounts.createSellerOnboardingLink({
+      owner,
+      country: 'es',
+      acceptance: TICKED,
+    });
 
     expect(gateway.state.accountCalls).toHaveLength(1);
     expect(gateway.state.accountCalls[0]?.params).toEqual({
       external_ref: `store:${owner.ownerId}`,
       country: 'ES',
       business_type: 'company',
+      // The seller's own acceptance, relayed with their browser as evidence
+      // (ADR 0022 D6). The version is the gateway's, never spelled by Mercaria.
+      tos_acceptance: {
+        accepted: true,
+        date: expect.any(Number),
+        terms_version: PEABLE_MERCHANT_TERMS_VERSION,
+        ip: '203.0.113.7',
+        user_agent: 'Mozilla/5.0 (test)',
+      },
     });
     expect(gateway.state.accountCalls[0]?.idempotencyKey).toBe(`acct:store:${owner.ownerId}`);
 
@@ -172,9 +232,17 @@ describe('opening a seller account', () => {
 
   it('converges a second click on the same account and mints a fresh link', async () => {
     const owner = store();
-    const first = await accounts.createSellerOnboardingLink({ owner, country: 'ES' });
+    const first = await accounts.createSellerOnboardingLink({
+      owner,
+      country: 'ES',
+      acceptance: TICKED,
+    });
     // The picker is still on screen; a later country is ignored, not refused.
-    const second = await accounts.createSellerOnboardingLink({ owner, country: 'FR' });
+    const second = await accounts.createSellerOnboardingLink({
+      owner,
+      country: 'FR',
+      acceptance: TICKED,
+    });
 
     expect(gateway.state.accountCalls).toHaveLength(1);
     expect(gateway.state.linkCalls).toHaveLength(2);
@@ -186,7 +254,7 @@ describe('opening a seller account', () => {
     sequence += 1;
     const owner = { ownerType: 'user' as const, ownerId: `oxy_${RUN}_${String(sequence)}` };
 
-    await accounts.createSellerOnboardingLink({ owner, country: 'ES' });
+    await accounts.createSellerOnboardingLink({ owner, country: 'ES', acceptance: TICKED });
 
     expect(gateway.state.accountCalls[0]?.params).toMatchObject({
       external_ref: `user:${owner.ownerId}`,
@@ -211,7 +279,7 @@ describe('opening a seller account', () => {
     gateway.state.refusedCountries.add('KP');
 
     await expect(
-      accounts.createSellerOnboardingLink({ owner, country: 'KP' }),
+      accounts.createSellerOnboardingLink({ owner, country: 'KP', acceptance: TICKED }),
     ).rejects.toMatchObject({ httpStatus: 400, message: expect.stringContaining('KP') });
     expect(await rowFor(owner)).toBeUndefined();
   });
@@ -222,14 +290,14 @@ describe('opening a seller account', () => {
     peable.enabled = false;
     try {
       const owner = store();
-      await accounts.createSellerOnboardingLink({ owner, country: 'ES' });
+      await accounts.createSellerOnboardingLink({ owner, country: 'ES', acceptance: TICKED });
       expect((await rowFor(owner))?.onboardingState).toBe('action_required');
       expect((await accounts.readSellerPaymentSettings(owner)).onboardingAvailable).toBe(true);
 
       // Without the webhook secret the account's events could never be heard.
       peable.webhooksEnabled = false;
       await expect(
-        accounts.createSellerOnboardingLink({ owner: store(), country: 'ES' }),
+        accounts.createSellerOnboardingLink({ owner: store(), country: 'ES', acceptance: TICKED }),
       ).rejects.toMatchObject({ httpStatus: 503 });
     } finally {
       peable.enabled = true;
@@ -247,6 +315,9 @@ describe('opening a seller account', () => {
         onboardingState: 'not_connected',
         paymentReady: false,
       }),
+      // ADR 0022 D6: the terms a card sale waits on, and that this seller has not
+      // accepted them.
+      terms: expect.objectContaining({ version: PEABLE_MERCHANT_TERMS_VERSION, accepted: false }),
       // ADR 0019: the FairCoin half is ALWAYS reported, with why it cannot be
       // paid — here, because the seller never opened it.
       faircoin: {
@@ -263,7 +334,7 @@ describe('opening a seller account', () => {
 describe('readiness comes from a READ of the account', () => {
   it('turns a seller ready on connected_account.updated, and checkout admits them', async () => {
     const owner = store();
-    await accounts.createSellerOnboardingLink({ owner, country: 'ES' });
+    await accounts.createSellerOnboardingLink({ owner, country: 'ES', acceptance: TICKED });
     const row = await rowFor(owner);
     const accountId = String(row?.providerAccountId);
     expect(await isSellerPaymentReady(`store:${owner.ownerId}`)).toBe(false);
@@ -293,7 +364,7 @@ describe('readiness comes from a READ of the account', () => {
 
   it('never applies the payload: a stale "ready" body for a restricted account stays restricted', async () => {
     const owner = store();
-    await accounts.createSellerOnboardingLink({ owner, country: 'ES' });
+    await accounts.createSellerOnboardingLink({ owner, country: 'ES', acceptance: TICKED });
     const accountId = String((await rowFor(owner))?.providerAccountId);
     gateway.completeOnboarding(accountId);
     const staleReadyBody = renderAccount(gateway.account(accountId));
@@ -334,7 +405,7 @@ describe('readiness comes from a READ of the account', () => {
 
   it("re-reads on the seller's own refresh after the hosted flow", async () => {
     const owner = store();
-    await accounts.createSellerOnboardingLink({ owner, country: 'ES' });
+    await accounts.createSellerOnboardingLink({ owner, country: 'ES', acceptance: TICKED });
     const accountId = String((await rowFor(owner))?.providerAccountId);
     gateway.updateAccount(accountId, {
       currentlyDue: [],
@@ -393,7 +464,7 @@ describe("a seller's payouts", () => {
 
   it('records the payout as READ from the seller account and announces it to the seller', async () => {
     const owner = store();
-    await accounts.createSellerOnboardingLink({ owner, country: 'ES' });
+    await accounts.createSellerOnboardingLink({ owner, country: 'ES', acceptance: TICKED });
     const accountId = String((await rowFor(owner))?.providerAccountId);
     const payout = gateway.putPayout({
       account: accountId,
@@ -431,7 +502,7 @@ describe("a seller's payouts", () => {
 
   it('records a failure with its safe code only, and converges on redelivery', async () => {
     const owner = store();
-    await accounts.createSellerOnboardingLink({ owner, country: 'ES' });
+    await accounts.createSellerOnboardingLink({ owner, country: 'ES', acceptance: TICKED });
     const accountId = String((await rowFor(owner))?.providerAccountId);
     const payout = gateway.putPayout({
       account: accountId,

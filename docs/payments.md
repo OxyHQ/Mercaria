@@ -1455,7 +1455,7 @@ What changes, for one card sale of gross `g` (the whole charge, delivery and tax
 included) with the processor's fee `p = 2.9% of g + $0.30` (the figure ADR 0018
 used; the real fee is the provider's and is never read by Mercaria):
 
-| | Platform charge (ADR 0018, before ADR 0022) | Direct charge, Peable's fixed 2% |
+| | Platform charge (ADR 0018, before ADR 0022) | Direct charge, application fee 2% of `g` |
 |---|---|---|
 | Merchant of record | Mercaria | the seller |
 | Seller is charged | 5% of item subtotal + $0.30 (processing included) | 2% of `g` (application fee) **+ `p`** billed by the provider |
@@ -1471,29 +1471,33 @@ Worked, for a single item with no delivery or tax:
 | $100.00 | fee $5.30, gets $94.70 | app fee $2.00 + provider $3.20, gets **$94.80** | $2.10 | **$2.00** |
 | $500.00 | fee $25.30, gets $474.70 | app fee $10.00 + provider $14.80, gets **$475.20** | $10.50 | **$10.00** |
 
-So at Peable's 2% the seller is about 0.1 point better off and Oxy about 0.1 point
+So at a 2% application fee (Peable's default, applied when a platform states none) the seller is about 0.1 point better off and Oxy about 0.1 point
 worse off than today, and the seller's all-in cost becomes 4.9% + $0.30 of the
 charge instead of 5% + $0.30 of the item subtotal. The two are equal only if the
 application fee is **2.1% of `g` with no fixed part**: the $0.30 Oxy used to add is
-exactly the processor's own fixed fee, which now lands on the seller. That is the
-fee Mercaria would pass as `application_fee_amount` once Peable lets a platform
-supply it; with the published contract it cannot, and Peable's 2% stands.
+exactly the processor's own fixed fee, which now lands on the seller. Since
+`@peable.to/sdk` 8.2.0 Mercaria states its fee itself, so that is expressible: the
+catalogue carries a DRAFT `marketplace-card` / `marketplace-card-individual` v2 at
+210 bps and no fixed fee (`services/fees/catalog.ts`), whose snapshot is what
+`openCheckoutPayment` passes as `payment_intent_data.application_fee_amount`
+(`directChargeFee`), and a refund sends `refund_application_fee: true`.
 
 What must be decided (owners, before go-live):
 
-1. **The headline rate.** Accept Peable's 2% now (simplest; Oxy −0.1 point, sellers
-   +0.1), or hold the direct-charge launch for the platform fee parameter and pass
-   2.1% so neither side moves. Either way the sellers' accepted terms
-   (`marketplace-card` v1, "processing included") become untrue on the first direct
-   sale, so new terms — a fee the seller is charged plus a processing fee the
-   provider bills — are accepted first.
-2. **The basis.** Peable takes its percentage of the whole charge; the schedule
-   engine's only basis is the discounted item subtotal (ADR 0018 D1). Until the
-   engine can express the charge, the snapshot taken before payment is an estimate
-   and the `card_direct` fee outcome recorded at payment is the fee that stood.
-3. **Refunds.** Whether a refund returns the application fee in proportion (ADR 0018
-   D1 promised the commission back). Mercaria instructs nothing; Peable's answer
-   decides what the terms may say.
+1. **The headline rate.** 2.1% (neither side moves; the catalogue's draft), Peable's
+   2% (Oxy −0.1 point, sellers +0.1; send no fee), or another. Either way v1's terms
+   ("processing included") are untrue on the first direct sale, so v2 (or its
+   replacement) is **activated, and accepted by every store and private seller,
+   BEFORE this deploys** — until then a direct charge would pass v1's 5% + $0.30 on
+   top of the provider's fee. The seller's screen then says the provider bills its own
+   fee separately.
+2. **The basis.** The fee is stated on the charge, and the schedule engine's only
+   basis is the discounted item subtotal (ADR 0018 D1), so the amount passed is the
+   snapshot's; delivery and tax are not charged on. The `card_direct` outcome records
+   what the gateway says it took.
+3. **What a seller accepts.** The payment terms (D6) are separate from the fee terms:
+   readiness requires the current terms version, so a version bump from Peable makes
+   every card seller unready until they tick the box again.
 
 ---
 

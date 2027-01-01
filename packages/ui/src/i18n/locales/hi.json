@@ -1069,6 +1069,12 @@
       "cardSalesOnly": "%{currency} में कार्ड से हुई बिक्री पर लागू।",
       "faircoinNoFee": "FairCoin में भुगतान की गई बिक्री पर कोई शुल्क नहीं है।"
     },
+    "sellerTerms": {
+      "accept": "मैं Oxy की सेवा की शर्तें (धारा 24), Oxy की गोपनीयता नीति और भुगतान प्रदाता का कनेक्टेड खाता समझौता स्वीकार करता/करती हूँ।",
+      "merchantTerms": "Oxy की सेवा की शर्तें",
+      "privacyNotice": "Oxy की गोपनीयता नीति",
+      "connectedAccountAgreement": "कनेक्टेड खाता समझौता"
+    },
     "faircoinSeller": {
       "title": "FairCoin",
       "explanationStore": "जब कोई खरीदार FairCoin में भुगतान करता है, तो कॉइन सीधे उस Oxy खाते के Peable वॉलेट में जाते हैं जिसका यह स्टोर है। Peable और Mercaria उन्हें कभी अपने पास नहीं रखते, और FairCoin में भुगतान की गई बिक्री पर कोई मार्केटप्लेस शुल्क नहीं लगता।",

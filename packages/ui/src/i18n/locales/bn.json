@@ -1069,6 +1069,12 @@
       "cardSalesOnly": "%{currency}-এ কার্ডে বিক্রির ক্ষেত্রে প্রযোজ্য।",
       "faircoinNoFee": "FairCoin-এ পরিশোধিত বিক্রিতে কোনো ফি নেই।"
     },
+    "sellerTerms": {
+      "accept": "আমি Oxy পরিষেবার শর্তাবলি (ধারা ২৪), Oxy গোপনীয়তা নীতি এবং পেমেন্ট প্রদানকারীর সংযুক্ত অ্যাকাউন্ট চুক্তি গ্রহণ করছি।",
+      "merchantTerms": "Oxy পরিষেবার শর্তাবলি",
+      "privacyNotice": "Oxy গোপনীয়তা নীতি",
+      "connectedAccountAgreement": "সংযুক্ত অ্যাকাউন্ট চুক্তি"
+    },
     "faircoinSeller": {
       "title": "FairCoin",
       "explanationStore": "কোনো ক্রেতা FairCoin-এ পেমেন্ট করলে কয়েনগুলো সরাসরি এই স্টোরের মালিক Oxy অ্যাকাউন্টের Peable ওয়ালেটে যায়। Peable বা Mercaria কখনোই সেগুলো নিজেদের কাছে রাখে না, এবং FairCoin-এ পরিশোধিত বিক্রয়ে কোনো মার্কেটপ্লেস ফি নেই।",

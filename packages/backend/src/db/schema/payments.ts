@@ -261,6 +261,15 @@ export const providerAccounts = pgTable(
     faircoinOxyAccountId: text(),
     /** When the seller confirmed, as the gateway reports it. */
     faircoinConfirmedAt: timestamptz(),
+    /**
+     * The version of the agreement set the seller accepted for CARD payments, as
+     * the gateway reports it on the account (ADR 0022 D6). A direct charge is the
+     * seller's own, so the gateway refuses one for an account that has not
+     * accepted the CURRENT version; readiness therefore requires it, and a version
+     * bump makes every card seller unready until they accept again. NULL until
+     * accepted, and on a FairCoin-only seller.
+     */
+    termsVersion: text(),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },

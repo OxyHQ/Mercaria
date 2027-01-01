@@ -1069,6 +1069,12 @@
       "cardSalesOnly": "Applies to card sales in %{currency}.",
       "faircoinNoFee": "Sales paid in FairCoin carry no fee."
     },
+    "sellerTerms": {
+      "accept": "I accept the Oxy Terms of Service (section 24), the Oxy Privacy Policy and the payment provider's connected account agreement.",
+      "merchantTerms": "Oxy Terms of Service",
+      "privacyNotice": "Oxy Privacy Policy",
+      "connectedAccountAgreement": "Connected account agreement"
+    },
     "faircoinSeller": {
       "title": "FairCoin",
       "explanationStore": "When a buyer pays in FairCoin, the coins go straight to the Peable wallet of the Oxy account that owns this store. Peable and Mercaria never hold them, and sales paid in FairCoin carry no marketplace fee.",

@@ -31,7 +31,7 @@
         "@oxy.so/mcp": "1.5.1",
         "@oxy.so/moovo-sdk": "0.3.0",
         "@oxy.so/telemetry": "2.2.0",
-        "@peable.to/sdk": "8.1.0",
+        "@peable.to/sdk": "8.2.0",
         "@socket.io/redis-adapter": "^8.3.0",
         "bullmq": "^5.80.4",
         "cors": "^2.8.6",
@@ -92,7 +92,7 @@
         "@oxy.so/bloom": "24.5.0",
         "@oxy.so/core": "7.95.2",
         "@oxy.so/services": "15.4.0",
-        "@peable.to/sdk": "8.1.0",
+        "@peable.to/sdk": "8.2.0",
         "@react-native-async-storage/async-storage": "^2.2.0",
         "@react-native-community/hooks": "^100.1.0",
         "@react-native-community/netinfo": "^12.0.1",
@@ -190,7 +190,7 @@
         "@oxy.so/core": "7.95.2",
         "@oxy.so/moovo-sdk": "0.3.0",
         "@oxy.so/services": "15.4.0",
-        "@peable.to/sdk": "8.1.0",
+        "@peable.to/sdk": "8.2.0",
         "@react-native-async-storage/async-storage": "^2.2.0",
         "@react-native-community/hooks": "^100.1.0",
         "@react-native-community/netinfo": "^12.0.1",
@@ -1029,11 +1029,11 @@
 
     "@parcel/watcher-win32-x64": ["@parcel/watcher-win32-x64@2.5.6", "", { "os": "win32", "cpu": "x64" }, "sha512-hbQlYcCq5dlAX9Qx+kFb0FHue6vbjlf0FrNzSKdYK2APUf7tGfGxQCk2ihEREmbR6ZMc0MVAD5RIX/41gpUzTw=="],
 
-    "@peable.to/contracts": ["@peable.to/contracts@6.7.0", "", { "dependencies": { "zod": "^4.6.7" } }, "sha512-BjHlgrgkBAk3AfxvA/NUwMbDcLeqAQewoBJnJhoewZWPkN93QPgzwCk5NJ8i/geEupqdxZIaPcIWspSqTFEgJg=="],
+    "@peable.to/contracts": ["@peable.to/contracts@6.8.0", "", { "dependencies": { "zod": "^4.6.7" } }, "sha512-8FSMX4qhSOFPUMHC3j9ls2fDjMf8bDKuoz6ALN53fhpCQsxR8Dbx5hF+ftHbIid72db/dFp1iw+jluAbIjtZbA=="],
 
-    "@peable.to/sdk": ["@peable.to/sdk@8.1.0", "", { "dependencies": { "@peable.to/contracts": "6.7.0", "@peable.to/shared-types": "6.7.0", "@stripe/connect-js": "3.5.1", "qrcode-generator": "^2.0.4", "socket.io-client": "^4.8.3" }, "peerDependencies": { "@oxy.so/bloom": ">=16.10.0", "react": ">=19.0.0 <20.0.0", "react-native": ">=0.86.0 <1.0.0" }, "optionalPeers": ["@oxy.so/bloom", "react", "react-native"] }, "sha512-Q+vrJ9Ncouw99K8192GSIGih10kJOTlhlFE84XuFV9WEOdcv1bfHXq2a4/KeV4o4RAflW0hctlhZgWTvcELlHQ=="],
+    "@peable.to/sdk": ["@peable.to/sdk@8.2.0", "", { "dependencies": { "@peable.to/contracts": "6.8.0", "@peable.to/shared-types": "6.8.0", "@stripe/connect-js": "3.5.1", "qrcode-generator": "^2.0.4", "socket.io-client": "^4.8.3" }, "peerDependencies": { "@oxy.so/bloom": ">=16.10.0", "react": ">=19.0.0 <20.0.0", "react-native": ">=0.86.0 <1.0.0" }, "optionalPeers": ["@oxy.so/bloom", "react", "react-native"] }, "sha512-4KHWQplFIH2911GueLgisum/gfqM6Tw5zuFd5sOfB5CMK8c0GsJnePUZmCvb80aMP08AECs3h9jXRraFxP3d+Q=="],
 
-    "@peable.to/shared-types": ["@peable.to/shared-types@6.7.0", "", { "dependencies": { "@peable.to/contracts": "6.7.0" } }, "sha512-doOGc9sqf1MCJ7f1eW3yZmQCLAvjwXxzgHcHqyc3k7ETyuBOhKP/p4ZYh2WTzzBfX21IkeYltPai4Ch/BJMRXA=="],
+    "@peable.to/shared-types": ["@peable.to/shared-types@6.8.0", "", { "dependencies": { "@peable.to/contracts": "6.8.0" } }, "sha512-UOu7cfugOK2RQIL+s2Tz6XURKKr6AMl5UQQX8Jeg/j2C8QS1xbre5wmox+ucQ0xNq+SE+MiWL1ZKE5lHfYUsIQ=="],
 
     "@pinojs/redact": ["@pinojs/redact@0.4.0", "", {}, "sha512-k2ENnmBugE/rzQfEcdWHcCY+/FM3VLzH9cYEsbdsoqrvzAKRhUZeRNhAZvB8OitQJ1TBed3yqWtdjzS6wJKBwg=="],
 
@@ -3430,6 +3430,10 @@
     "@modelcontextprotocol/sdk/express/type-is": ["type-is@2.0.1", "", { "dependencies": { "content-type": "^1.0.5", "media-typer": "^1.1.0", "mime-types": "^3.0.0" } }, "sha512-OZs6gsjF4vMp32qrCbiVSkrFmXtG/AZhY3t0iAMrMBiAZyV9oALtXO8hsrHbMXF9x6L3grlFuwW2oAz7cav+Gw=="],
 
     "@oxy.so/app-preset/parse5/entities": ["entities@9.0.0", "", {}, "sha512-oJFNDJg3kTPwAD1cNn2+WmUq4wFoo09npc3Ydf1D7ED4smRiWrsKnaLxykrTWgyGEcusc87P5dxlAleol9kpkg=="],
+
+    "@oxy.so/services/@peable.to/sdk/@peable.to/contracts": ["@peable.to/contracts@6.7.0", "", { "dependencies": { "zod": "^4.6.7" } }, "sha512-BjHlgrgkBAk3AfxvA/NUwMbDcLeqAQewoBJnJhoewZWPkN93QPgzwCk5NJ8i/geEupqdxZIaPcIWspSqTFEgJg=="],
+
+    "@oxy.so/services/@peable.to/sdk/@peable.to/shared-types": ["@peable.to/shared-types@6.7.0", "", { "dependencies": { "@peable.to/contracts": "6.7.0" } }, "sha512-doOGc9sqf1MCJ7f1eW3yZmQCLAvjwXxzgHcHqyc3k7ETyuBOhKP/p4ZYh2WTzzBfX21IkeYltPai4Ch/BJMRXA=="],
 
     "@react-native/community-cli-plugin/@react-native/dev-middleware/@react-native/debugger-frontend": ["@react-native/debugger-frontend@0.88.0", "", {}, "sha512-v5cnBaaWhDRPcQv8EC20zj53jOAKH7u2wnzzXS4JTNu+diPC+cA2+kC7rq3eKI5vGhlAcG2kDPoViRuC0AY0oA=="],
 
