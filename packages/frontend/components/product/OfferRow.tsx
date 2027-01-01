@@ -13,6 +13,7 @@ import {
   OfferLabelBadge,
   Text,
   formatDate,
+  formatDateTime,
   useFormatters,
 } from '@mercaria/ui';
 import config from '../../lib/config';
@@ -141,7 +142,14 @@ export function OfferRow({
           </Pressable>
         </View>
       ) : outbound.kind === 'outbound' ? (
-        <OutboundAction outbound={outbound} disabled={isUpdating} />
+        <OutboundAction
+          outbound={outbound}
+          disabled={isUpdating}
+          affiliate={offer.kind === 'affiliate'}
+          priceUpdatedAt={
+            offer.freshness.level === 'unknown' ? undefined : offer.freshness.observedAt
+          }
+        />
       ) : outbound.reason === 'no_destination' && row.source?.observedAt !== undefined ? (
         // A crowd-sourced shelf price has no page to send anyone to, and a
         // disabled "no link" button would read as a defect. What the shopper
@@ -433,17 +441,36 @@ const AVAILABILITY_UNKNOWN_KEY = 'offer.availability.notPublished';
 function OutboundAction({
   outbound,
   disabled,
+  affiliate,
+  priceUpdatedAt,
 }: {
   outbound: Extract<ProductPageOfferRow['outbound'], { kind: 'outbound' }>;
   disabled: boolean;
+  /** The offer's routing earns Oxy a commission: say so on the control itself. */
+  affiliate: boolean;
+  /** When the source last observed this price, when the offer has a bounded source. */
+  priceUpdatedAt: string | undefined;
 }) {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
+  const updated = priceUpdatedAt === undefined ? null : formatDateTime(priceUpdatedAt, locale);
 
   return (
     <View className="gap-space-4">
+      {affiliate ? (
+        // A paid link is disclosed ON the control, not only on a policy page
+        // (DSA Art. 26; the Price Tracker Notice, section 4.2). The destination
+        // is named below, before anyone leaves Mercaria.
+        <Text className="text-shop-caption font-semibold text-text-secondary">
+          {t('offer.affiliateLabel')}
+        </Text>
+      ) : null}
       <Pressable
         accessibilityRole="link"
-        accessibilityLabel={t('offer.goToHost', { host: outbound.destinationHost })}
+        accessibilityLabel={
+          affiliate
+            ? `${t('offer.affiliateLabel')}. ${t('offer.goToHost', { host: outbound.destinationHost })}`
+            : t('offer.goToHost', { host: outbound.destinationHost })
+        }
         disabled={disabled}
         accessibilityState={{ disabled }}
         onPress={() => {
@@ -458,6 +485,11 @@ function OutboundAction({
       <Text className="text-shop-caption text-text-secondary">
         {t('offer.continueOnHost', { host: outbound.destinationHost })}
       </Text>
+      {updated === null ? null : (
+        <Text className="text-shop-caption text-text-secondary">
+          {t('offer.priceUpdated', { date: updated })}
+        </Text>
+      )}
     </View>
   );
 }
