@@ -465,6 +465,17 @@ const assetWorker = {
      * renders its own not-found screen; the STATUS is what stops a crawler
      * collecting a soft 404.
      */
+    if (resolution?.outcome === 'gone' && isAppRoute(pathname)) {
+      // 410: the thing existed and is permanently gone. The app still draws its
+      // own not-found screen, with links for a person; the STATUS is what tells a
+      // crawler to drop the URL now rather than re-check it for weeks.
+      headers.set('X-Robots-Tag', 'noindex');
+      headers.set('Cache-Control', 'public, max-age=300');
+      return new Response(request.method === 'HEAD' ? null : assetResponse.body, {
+        status: 410,
+        headers,
+      });
+    }
     if (resolution?.outcome === 'not_found' || !isAppRoute(pathname)) {
       headers.set('X-Robots-Tag', 'noindex');
       return new Response(assetResponse.body, { status: 404, headers });

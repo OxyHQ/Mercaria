@@ -56,6 +56,7 @@ import {
   isScrapedStorefrontProvider,
   withoutScrapedStorefrontContent,
 } from '../open-data/scraped-content.js';
+import { findOpenDataProvider } from '../open-data/catalogue.js';
 import type {
   CatalogSourceHealthState,
   CatalogSourceRejectionReason,
@@ -1190,6 +1191,14 @@ async function materializeOffer(args: {
   const { object, observationId, resolved, merchantId, canonicalVariantId, normalized, now } = args;
   const rights = resolved.rights;
   const conditionProvider = conditionMappingProviderFor(resolved.source.config.provider);
+  // An open-data adapter of Mercaria's own lists only NEW goods and says so with
+  // the constant 'new'. That is a first-party declaration rather than a
+  // retailer's wording, so the offer is `new` (declared) instead of `unknown`
+  // beside a label no ruleset reads. Anything else still goes through #90's
+  // versioned rulesets.
+  const adapterDeclaresNew =
+    normalized.conditionLabel === 'new' &&
+    findOpenDataProvider(resolved.source.config.provider) !== undefined;
   const destinationUrl = rights.outbound_link ? normalized.sourceUrl : undefined;
   const kind = offerKindFor(rights, resolved.source.sourceKind, destinationUrl);
   const affiliateUrl = rights.affiliate_params ? normalized.affiliateUrl : undefined;
@@ -1223,9 +1232,11 @@ async function materializeOffer(args: {
       ...(normalized.availableQuantity === undefined
         ? {}
         : { availableQuantity: normalized.availableQuantity }),
-      ...(normalized.conditionLabel === undefined
-        ? {}
-        : { conditionSourceLabel: normalized.conditionLabel }),
+      ...(adapterDeclaresNew
+        ? { declaredCondition: 'new' as const }
+        : normalized.conditionLabel === undefined
+          ? {}
+          : { conditionSourceLabel: normalized.conditionLabel }),
       /**
        * #90's ruleset reads the label; nothing here decides a taxonomy key.
        *

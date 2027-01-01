@@ -49,6 +49,7 @@ function toCatalogSeo(resolution: SeoResolution): CatalogSeo {
     case 'redirect':
       return { redirect: resolution.redirect, notFound: false };
     case 'not_found':
+    case 'gone':
       return { notFound: true };
     case 'no_document':
       // A real page Mercaria publishes no metadata for. Not a 404 and not a

@@ -74,7 +74,10 @@ function clamp(text: string, limit: number): string {
  * two together exceed the limit: a shopper scanning results needs to know what
  * the page is about, and every result on the domain says Mercaria anyway.
  */
-export function composeTitle(entityName: string): string {
+export function composeTitle(entityName: string, documentTitle?: string): string {
+  if (documentTitle !== undefined && documentTitle.trim() !== '') {
+    return clamp(documentTitle, MAX_TITLE_CHARACTERS);
+  }
   const name = entityName.replace(/\s+/gu, ' ').trim();
   if (name === '') return SITE_NAME;
   const suffixed = `${name} — ${SITE_NAME}`;
@@ -83,7 +86,7 @@ export function composeTitle(entityName: string): string {
 
 /** The meta description, or `undefined` when the page has nothing to summarise. */
 export function composeDescription(facts: SeoVisibleFacts): string | undefined {
-  const description = (facts.description ?? '').trim();
+  const description = (facts.metaDescription ?? facts.description ?? '').trim();
   if (description === '') return undefined;
   return clamp(description, MAX_DESCRIPTION_CHARACTERS);
 }
@@ -132,6 +135,7 @@ const STRUCTURED_DATA_BY_ROUTE: Readonly<Record<PublicRouteId, StructuredDataBui
     native_store_legacy: null,
     category_index: null,
     deals: null,
+    price_tracker: null,
   });
 
 /** The structured-data graph for one page. */
@@ -164,7 +168,7 @@ export interface ComposeDocumentInput {
 export function composeDocument(input: ComposeDocumentInput): SeoDocument {
   const { routeId, facts, canonicalUrl, origin, indexability } = input;
   const indexable = indexability.outcome === 'indexable';
-  const title = composeTitle(facts.title);
+  const title = composeTitle(facts.title, facts.documentTitle);
   const description = composeDescription(facts);
   const imageUrl =
     facts.imageUrls[0] ??

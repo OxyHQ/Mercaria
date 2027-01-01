@@ -95,7 +95,12 @@ export function classifyQueryParam(name: string): SeoQueryKind {
 const CANONICAL_PARAMS_BY_ROUTE: Readonly<Record<PublicRouteId, readonly SeoCanonicalQueryKind[]>> =
   Object.freeze({
     home: [],
-    canonical_product: ['variant'],
+    // `?variant=` canonicalizes to the PARENT product (M3). A configuration has
+    // no distinct demand or content of its own yet: its offers are a subset of
+    // the parent's and its page says the same thing, so a self-canonical
+    // variant URL would be a thin near-duplicate. The day a variant earns its own
+    // demand it is approved by adding it back HERE and to the sitemap together.
+    canonical_product: [],
     product_family: ['page'],
     brand: ['page'],
     merchant: ['page'],
@@ -111,6 +116,8 @@ const CANONICAL_PARAMS_BY_ROUTE: Readonly<Record<PublicRouteId, readonly SeoCano
     // One document listing every store currently discounting, for
     // `category_index`'s own reason: no second page for `?page=` to name.
     deals: [],
+    // One document; its lists are bounded and there is no second page.
+    price_tracker: [],
   });
 
 /** The canonical parameter kinds one route recognises. */

@@ -23,6 +23,7 @@ import { validateQuery } from '../middleware/validate.js';
 import { seoResolveQuerySchema } from '../middleware/seo-schemas.js';
 import {
   resolveSeoDocumentHandler,
+  seoPriceTrackerHandler,
   seoRobotsHandler,
   seoSitemapIndexHandler,
   seoSitemapPageHandler,
@@ -39,6 +40,9 @@ router.use(makeRateLimiter('seo'));
 
 /** GET /seo/resolve?path=… — a document, a redirect, a 404 or "no metadata". */
 router.get('/resolve', validateQuery(seoResolveQuerySchema), resolveSeoDocumentHandler);
+
+/** GET /seo/price-tracker — the price tracker hub's data. */
+router.get('/price-tracker', seoPriceTrackerHandler);
 
 /** GET /seo/robots.txt — the crawl rules, from the ONE disallow list. */
 router.get('/robots.txt', seoRobotsHandler);

@@ -133,12 +133,16 @@ function offerNode(offer: SeoVisibleOffer): SeoJsonLdNode {
  * currency, and no aggregate.
  */
 function offersProperty(facts: SeoVisibleFacts): SeoJsonLdValue | undefined {
-  if (facts.offers.length === 0) return undefined;
+  // A STALE offer (past its freshness warning) is shown on the page with the
+  // date it was last seen, and is not a current offer: it contributes neither a
+  // node nor a bound. Structured data says only what is true now.
+  const current = facts.offers.filter((offer) => offer.freshness !== 'stale');
+  if (current.length === 0) return undefined;
 
-  const nodes = facts.offers.map((offer) => offerNode(offer));
+  const nodes = current.map((offer) => offerNode(offer));
   if (nodes.length === 1) return nodes[0] as SeoJsonLdValue;
 
-  const priced = facts.offers.flatMap((offer) => (offer.price.known ? [offer.price] : []));
+  const priced = current.flatMap((offer) => (offer.price.known ? [offer.price] : []));
   const currencies = new Set(priced.map((price) => price.currency));
 
   if (currencies.size > 1) return nodes as SeoJsonLdValue;
@@ -196,13 +200,19 @@ export function productNode(facts: SeoVisibleFacts, canonicalUrl: string): SeoJs
   // The configurations the selector lists, as names. Not `hasVariant` nodes:
   // the page renders a control with names on it, and inventing a `ProductModel`
   // per name would assert identity the selector does not display.
-  if (facts.variantNames.length > 0) {
-    node.additionalProperty = facts.variantNames.map((name) => ({
+  const properties: SeoJsonLdValue[] = [
+    ...(facts.specifications ?? []).map((entry) => ({
+      '@type': 'PropertyValue',
+      name: entry.name,
+      value: entry.value,
+    })),
+    ...facts.variantNames.map((name) => ({
       '@type': 'PropertyValue',
       name: 'Configuration',
       value: name,
-    }));
-  }
+    })),
+  ];
+  if (properties.length > 0) node.additionalProperty = properties;
 
   const offers = offersProperty(facts);
   if (offers !== undefined) node.offers = offers;

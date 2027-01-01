@@ -170,7 +170,7 @@ describe('a catalog page without JavaScript', () => {
     expect(response.status).toBe(200);
     expect(html).toContain('<h1>iPhone 16 Pro</h1>');
     expect(html).toContain('<a href="/p/iphone-16-pro?variant=cv-1">Buy on Mercaria</a>');
-    expect(html).toContain('1299.00 EUR');
+    expect(html).toContain('<td>1299.00</td><td>EUR</td>');
     expect(html).toMatch(
       /<link data-rh="true" rel="canonical" href="https:\/\/mercaria\.co\/p\/iphone-16-pro">/u,
     );
