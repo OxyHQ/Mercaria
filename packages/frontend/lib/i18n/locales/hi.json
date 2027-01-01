@@ -1737,7 +1737,8 @@
         "privacy": "गोपनीयता",
         "healthPrivacy": "Consumer Health Data Privacy",
         "terms": "शर्तें",
-        "sourceCode": "सोर्स कोड"
+        "sourceCode": "सोर्स कोड",
+        "mention": "Mention"
       },
       "madeBy": "Mercaria को %{maker} ने बनाया है।"
     },

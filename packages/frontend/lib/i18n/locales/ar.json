@@ -1741,7 +1741,8 @@
         "privacy": "الخصوصية",
         "healthPrivacy": "Consumer Health Data Privacy",
         "terms": "الشروط",
-        "sourceCode": "الشيفرة المصدرية"
+        "sourceCode": "الشيفرة المصدرية",
+        "mention": "Mention"
       },
       "madeBy": "Mercaria منتج من %{maker}."
     },

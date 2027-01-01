@@ -1736,7 +1736,8 @@
         "privacy": "プライバシー",
         "healthPrivacy": "Consumer Health Data Privacy",
         "terms": "利用規約",
-        "sourceCode": "ソースコード"
+        "sourceCode": "ソースコード",
+        "mention": "Mention"
       },
       "madeBy": "Mercaria は %{maker} が提供しています。"
     },

@@ -1754,7 +1754,8 @@
         "privacy": "Privacidad",
         "healthPrivacy": "Privacidad de datos de salud del consumidor",
         "terms": "Términos",
-        "sourceCode": "Código fuente"
+        "sourceCode": "Código fuente",
+        "mention": "Mention"
       },
       "madeBy": "Mercaria es un producto de %{maker}."
     },
