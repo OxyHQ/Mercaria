@@ -1,5 +1,5 @@
 /**
- * Migration 0196 — the purge of scraped Shopify storefront content — against a
+ * Migrations 0196 and 0198 — the purge of scraped Shopify storefront content — against a
  * REAL PostgreSQL server.
  *
  * The legal ruling keeps a crawled store's name, price, availability and link
@@ -58,7 +58,11 @@ import { catalogSources, sourceRecords } from '../schema/provenance.js';
 import { SCRAPED_STOREFRONT_PROVIDERS } from '../../services/open-data/scraped-content.js';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
-const MIGRATION = join(HERE, '..', '..', '..', 'drizzle', '0196_purge_scraped_shopify_content.sql');
+const DRIZZLE = join(HERE, '..', '..', '..', 'drizzle');
+/** The purge (descriptions, localizations, images) and the payload strip, in the order they run. */
+const PURGE = join(DRIZZLE, '0196_purge_scraped_shopify_content.sql');
+const STRIP = join(DRIZZLE, '0198_strip_scraped_shopify_payload.sql');
+const MIGRATIONS = [PURGE, STRIP] as const;
 
 const RUN = uuidv7().replace(/-/gu, '').slice(-10);
 const SCRAPED_TEXT = 'Fabricados a mano en Portugal con suave piel de napa vacuna';
@@ -71,8 +75,8 @@ class RollBack extends Error {}
 let db: Database;
 
 /** The migration's statements, as the migrator runs them: split on its breakpoint. */
-function migrationStatements(): string[] {
-  return readFileSync(MIGRATION, 'utf8')
+function migrationStatements(file: string): string[] {
+  return readFileSync(file, 'utf8')
     .split('--> statement-breakpoint')
     .map((statement) => statement.trim())
     .filter((statement) => statement !== '');
@@ -81,8 +85,10 @@ function migrationStatements(): string[] {
 type Tx = Parameters<Parameters<Database['transaction']>[0]>[0];
 
 async function runMigration(tx: Tx): Promise<void> {
-  for (const statement of migrationStatements()) {
-    await tx.execute(sql.raw(statement));
+  for (const file of MIGRATIONS) {
+    for (const statement of migrationStatements(file)) {
+      await tx.execute(sql.raw(statement));
+    }
   }
 }
 
@@ -234,14 +240,73 @@ afterAll(async () => {
 
 describe('migration 0196 purges scraped Shopify storefront content and nothing else', () => {
   it('names the provider the code names, and no other', () => {
-    const text = readFileSync(MIGRATION, 'utf8');
-    const named = new Set(
-      [...text.matchAll(/c\."provider" = '([a-z_]+)'/gu)].map((match) => match[1]),
+    for (const file of MIGRATIONS) {
+      const text = readFileSync(file, 'utf8');
+      const named = new Set(
+        [...text.matchAll(/c\."provider" = '([a-z_]+)'/gu)].map((match) => match[1]),
+      );
+      expect([...named], file).toEqual([...SCRAPED_STOREFRONT_PROVIDERS]);
+      // Marked for the deploy, see below.
+      expect(text, file).toMatch(/^-- oxy:deploy-phase=(pre|post)$/mu);
+    }
+  });
+
+  it('orders its phases so both migrations are reachable in ONE deploy', () => {
+    // The migrator applies a migration only when its journal `when` is newer than
+    // the newest RECORDED one. A `post` migration whose `when` is older than a
+    // `pre` migration of the same deploy is applied second and is then skipped as
+    // unreachable — the reason 0196 is `pre`. So: the purge is `pre` (its image is
+    // already live), and the payload strip, generated later, is `post`.
+    const phase = (file: string) =>
+      /^-- oxy:deploy-phase=(pre|post)$/mu.exec(readFileSync(file, 'utf8'))?.[1];
+    expect(phase(PURGE)).toBe('pre');
+    expect(phase(STRIP)).toBe('post');
+    const journal = JSON.parse(readFileSync(join(DRIZZLE, 'meta', '_journal.json'), 'utf8')) as {
+      entries: { tag: string; when: number }[];
+    };
+    const when = (tag: string) => journal.entries.find((entry) => entry.tag === tag)?.when ?? 0;
+    // The strip reads nothing the purge needs, but it must follow it, and every
+    // `pre` migration that landed in between must be older than it.
+    expect(when('0198_strip_scraped_shopify_payload')).toBeGreaterThan(
+      when('0196_purge_scraped_shopify_content'),
     );
-    expect([...named]).toEqual([...SCRAPED_STOREFRONT_PROVIDERS]);
-    // Marked for the deploy: `post`, so it runs only once the new image — which
-    // no longer stores the content — is live.
-    expect(text).toMatch(/^-- oxy:deploy-phase=post$/mu);
+    for (const entry of journal.entries.filter((e) => e.tag > '0196')) {
+      if (entry.tag === '0198_strip_scraped_shopify_payload') continue;
+      expect(when('0198_strip_scraped_shopify_payload')).toBeGreaterThan(entry.when);
+    }
+  });
+
+  it('declares the statement budget a large data purge needs, within what the migrator allows', () => {
+    // The migrator's default is 120 s. The first deploy of this purge was
+    // cancelled by it; both files now declare their own, each at most 3600 s
+    // (`MAX_STATEMENT_TIMEOUT_SECONDS`), and exactly one marker per file.
+    for (const file of MIGRATIONS) {
+      const markers = [
+        ...readFileSync(file, 'utf8').matchAll(/^-- oxy:statement-timeout=(\d+)s$/gmu),
+      ];
+      expect(markers, file).toHaveLength(1);
+      const seconds = Number(markers[0]?.[1]);
+      expect(seconds, file).toBeGreaterThan(120);
+      expect(seconds, file).toBeLessThanOrEqual(3600);
+    }
+  });
+
+  it('never repeats the scraped-product set as a subquery that reads the OUTER row', () => {
+    // The regression this file exists for: `btrim(...) = p."description"` inside
+    // the `IN (...)` made the subquery correlated, so Postgres re-ran the whole
+    // union once per product and the statement outran its timeout in production.
+    // The set is built once into a temp table and every statement reads that.
+    // Code only: the file's own comments quote the offending text.
+    const text = readFileSync(PURGE, 'utf8')
+      .split('\n')
+      .filter((line) => !line.trimStart().startsWith('--'))
+      .join('\n');
+    expect(text).not.toMatch(/=\s*p\."description"/u);
+    expect(text).toContain('CREATE TEMP TABLE "scraped_shopify_products"');
+    const reads = text.match(/FROM "scraped_shopify_products"/gu) ?? [];
+    expect(reads.length).toBeGreaterThanOrEqual(4);
+    // The set's definition appears exactly ONCE.
+    expect((text.match(/source_object:/gu) ?? []).length).toBe(1);
   });
 
   it('removes descriptions, photographs, queued copies and payload content — and keeps the four facts', async () => {

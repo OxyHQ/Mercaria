@@ -250,10 +250,16 @@ Enforced at four layers, so one regression cannot put the content back:
    product seeder mints no description.
 3. **Rights** — the declared sources withhold `may_display_media`; the price and
    `may_link_out` rights stay.
-4. **Data** — migration `0196_purge_scraped_shopify_content` (`post`, idempotent)
-   deleted what was stored before: product and localized descriptions (and the
-   append-only localization history of them), queued and copied images (which
-   releases their Oxy files), and `media`/`description` from stored payloads.
+4. **Data** — migrations `0196_purge_scraped_shopify_content` and
+   `0198_strip_scraped_shopify_payload` (`pre` and `post` respectively, idempotent, each declaring its
+   own `oxy:statement-timeout`) deleted what was stored before: product and
+   localized descriptions (and the append-only localization history of them),
+   queued and copied images (which releases their Oxy files), and then
+   `media`/`description` from stored payloads. `0196`'s first deploy was cancelled
+   by the migrator's 120 s statement timeout because its product update repeated
+   the scraped-product set as a subquery that referenced the outer row, so Postgres
+   re-ran it per product; the set is now built once into a temp table. The payload
+   strip is a separate migration so the heaviest write cannot roll the purge back.
    Rows are identified by `catalog_source_configs.provider = 'shopify_storefront'`
    only; the authorized Shopify connector (`shopify`) is untouched.
 
