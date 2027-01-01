@@ -5,6 +5,7 @@ import {
   useWindowDimensions,
   type ScrollView,
   type ScrollViewProps,
+  type ViewStyle,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Dialog, useDialogControl } from '@oxy.so/bloom/dialog';
@@ -16,7 +17,9 @@ import { useColorScheme } from '../../lib/useColorScheme';
 import { Text } from '../ui/text';
 import { ViewportScrollView } from '../shell/ViewportScrollView';
 import { ShopDetailIcon } from './ShopDetailIcon';
-import { usePrefersReducedMotion } from '@oxy.so/bloom/hooks';
+
+/** The panel's 9px backdrop blur; a CSS property React Native's `ViewStyle` does not name. */
+const WEB_PANEL_BLUR = { backdropFilter: 'blur(9px)' } as ViewStyle;
 
 export interface MarketplaceSheetProps extends PropsWithChildren {
   open: boolean;
@@ -44,7 +47,6 @@ export function MarketplaceSheet({
   children,
 }: MarketplaceSheetProps) {
   const control = useDialogControl();
-  const reducedMotion = usePrefersReducedMotion();
   const { width } = useWindowDimensions();
   const wide = width >= 976;
   const safeArea = useSafeAreaInsets();
@@ -92,8 +94,8 @@ export function MarketplaceSheet({
               ? withAlpha(colors.background, 0.9)
               : colors.background,
         },
+        Platform.OS === 'web' && !opaque ? WEB_PANEL_BLUR : undefined,
       ]}
-      panelClassName={opaque ? undefined : 'web:backdrop-blur-[9px]'}
       scrollable={false}
       contentPadding={0}
       testID={testID}
@@ -122,16 +124,23 @@ export function MarketplaceSheet({
             size="lg"
             appearance="outline"
             material="flat"
-            className={`shop-sheet-close group/sheet-close ${reducedMotion ? '' : 'shop-sheet-close-motion'}`}
+            fill={colors.background}
+            hoverFill={colors.muted}
+            color={colors.foreground}
+            style={{
+              width: 44,
+              height: 44,
+              minWidth: 44,
+              minHeight: 44,
+              padding: 0,
+              borderRadius: 9999,
+              borderWidth: 0.5,
+              borderColor: colors.border,
+              boxShadow: '0px 4px 24px #0000001f',
+            }}
             accessibilityLabel={t('ui.sheet.close')}
             onPress={() => control.close()}
-            icon={
-              <ShopDetailIcon
-                name="cross"
-                size={20}
-                className={`text-text ${reducedMotion ? '' : 'web:transition-transform web:duration-150 group-hover/sheet-close:scale-110 group-active/sheet-close:scale-95'}`}
-              />
-            }
+            icon={<ShopDetailIcon name="cross" size={20} color={colors.foreground} />}
           />
         </View>
       </View>

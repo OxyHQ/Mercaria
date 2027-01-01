@@ -198,7 +198,12 @@ function CreateTaxRateDialog({
             </Field>
           </View>
         </View>
-        <Button tone="accent" onPress={submit} loading={createTaxRate.isPending} className="mt-1">
+        <Button
+          tone="accent"
+          onPress={submit}
+          loading={createTaxRate.isPending}
+          style={{ marginTop: 4 }}
+        >
           {t('common.create')}
         </Button>
       </View>

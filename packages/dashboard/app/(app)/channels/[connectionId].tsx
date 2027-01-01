@@ -373,7 +373,12 @@ function SettingsForm({ storeId, connection }: { storeId: string; connection: Co
         </View>
       </View>
 
-      <Button tone="accent" onPress={save} loading={update.isPending} className="self-start">
+      <Button
+        tone="accent"
+        onPress={save}
+        loading={update.isPending}
+        style={{ alignSelf: 'flex-start' }}
+      >
         {t('channels.settings.save')}
       </Button>
     </View>
@@ -610,7 +615,7 @@ function ManualSync({ storeId, connection }: { storeId: string; connection: Conn
           onPress={run}
           loading={sync.isPending}
           disabled={blocked !== null}
-          className="self-start"
+          style={{ alignSelf: 'flex-start' }}
         >
           {t('channels.import.now')}
         </Button>
@@ -817,7 +822,7 @@ function WebhookHealth({ storeId, connection }: { storeId: string; connection: C
           size="sm"
           onPress={retry}
           loading={reregister.isPending}
-          className="self-start"
+          style={{ alignSelf: 'flex-start' }}
         >
           {delivery.actionLabel}
         </Button>
@@ -1192,7 +1197,7 @@ function MintedKeyCard({
         </Text>
         <CopyButton value={result.key} label={t('channels.keys.apiKeySubject')} />
       </View>
-      <Button tone="accent" size="sm" onPress={onDone} className="self-start">
+      <Button tone="accent" size="sm" onPress={onDone} style={{ alignSelf: 'flex-start' }}>
         {t('common.done')}
       </Button>
     </View>
@@ -1300,7 +1305,12 @@ function GenerateKeyDialog({
             autoCorrect={false}
           />
         </Field>
-        <Button tone="accent" onPress={submit} loading={generate.isPending} className="mt-1">
+        <Button
+          tone="accent"
+          onPress={submit}
+          loading={generate.isPending}
+          style={{ marginTop: 4 }}
+        >
           {t('channels.keys.generate')}
         </Button>
       </View>

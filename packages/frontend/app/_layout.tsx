@@ -6,6 +6,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { useCallback, useEffect } from 'react';
 import { OxyProvider, useAccountColor, useOxy } from '@oxy.so/services/ui/client';
 import { useSupervision } from '@oxy.so/services/ui/client';
+import { BloomNativeWindTheme } from '@oxy.so/app-preset/nativewind-theme';
 import { BloomProvider } from '@oxy.so/bloom/provider';
 import { OverlayInertBoundary, PortalOutlet, PortalProvider } from '@oxy.so/bloom/portal';
 import { expoRouterScrollAdapter } from '@oxy.so/bloom/scroll/expo-router';
@@ -65,8 +66,8 @@ function CommerceContext({ children }: { children: React.ReactNode }) {
   const ordinaryShopping =
     !isAuthenticated ||
     (!!user && user.kind !== 'personal') ||
-    (!!supervision.data &&
-      (supervision.data.self === null || supervision.data.self.status === 'ended'));
+    (!!supervision.value &&
+      (supervision.value.self === null || supervision.value.self.status === 'ended'));
 
   // The account's colour wears the Bloom theme for every Oxy app; signed out,
   // Bloom's default stays.
@@ -167,35 +168,37 @@ function RootLayout() {
           fonts={false}
           onFontsLoading={<AppSplashScreen />}
         >
-          {/* Mercaria is a marketplace: anonymous visitors browse listings without
-              being redirected to sign in. The SDK device-first cold boot restores
-              returning sessions from persisted device credentials; sign-in is only
-              required to buy or sell. */}
-          <OxyProvider
-            baseURL={OXY_API_URL}
-            clientId={OXY_CLIENT_ID}
-            authRedirectUri={Platform.OS !== 'web' ? AUTH_REDIRECT_URI : undefined}
-          >
-            <AuthSetup>
-              {/* Settings is Bloom's `SettingsModal`, which native draws
-                  through the portal. The OUTLET sits inside the settings
-                  provider and every data provider (`AuthSetup`): a portalled
-                  page reads its context from where the outlet is, and outside
-                  the inert boundary, which disables the app under a modal. */}
-              <PortalProvider>
-                <StorefrontSettingsProvider>
-                  <OverlayInertBoundary testID="app-content-boundary">
-                    {/* Alia's one sheet, above every route: a route unmounts
-                        when it is left, and the conversation must not. */}
-                    <MercariaAskProvider>
-                      <AppContent />
-                    </MercariaAskProvider>
-                  </OverlayInertBoundary>
-                  <PortalOutlet />
-                </StorefrontSettingsProvider>
-              </PortalProvider>
-            </AuthSetup>
-          </OxyProvider>
+          <BloomNativeWindTheme>
+            {/* Mercaria is a marketplace: anonymous visitors browse listings without
+                being redirected to sign in. The SDK device-first cold boot restores
+                returning sessions from persisted device credentials; sign-in is only
+                required to buy or sell. */}
+            <OxyProvider
+              baseURL={OXY_API_URL}
+              clientId={OXY_CLIENT_ID}
+              authRedirectUri={Platform.OS !== 'web' ? AUTH_REDIRECT_URI : undefined}
+            >
+              <AuthSetup>
+                {/* Settings is Bloom's `SettingsModal`, which native draws
+                    through the portal. The OUTLET sits inside the settings
+                    provider and every data provider (`AuthSetup`): a portalled
+                    page reads its context from where the outlet is, and outside
+                    the inert boundary, which disables the app under a modal. */}
+                <PortalProvider>
+                  <StorefrontSettingsProvider>
+                    <OverlayInertBoundary testID="app-content-boundary">
+                      {/* Alia's one sheet, above every route: a route unmounts
+                          when it is left, and the conversation must not. */}
+                      <MercariaAskProvider>
+                        <AppContent />
+                      </MercariaAskProvider>
+                    </OverlayInertBoundary>
+                    <PortalOutlet />
+                  </StorefrontSettingsProvider>
+                </PortalProvider>
+              </AuthSetup>
+            </OxyProvider>
+          </BloomNativeWindTheme>
         </BloomProvider>
       </SharedUiTranslationProvider>
     </AppErrorBoundary>

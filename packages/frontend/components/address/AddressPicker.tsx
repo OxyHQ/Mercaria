@@ -164,7 +164,7 @@ export function AddressPicker({
         testID="address-postal-details"
         open={detailsOpen}
         returnFocusRef={detailsTrigger}
-        contentClassName="gap-3"
+        contentStyle={{ gap: 12 }}
       >
         {children}
       </Collapsible>

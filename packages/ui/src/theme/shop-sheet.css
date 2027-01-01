@@ -1,0 +1,12 @@
+/* SideSheet-DzZcd4z7.js: fade scroll content beneath the floating close control. */
+@layer components {
+  .shop-sheet-scroll {
+    mask-image: linear-gradient(
+      to bottom,
+      transparent,
+      black 80px,
+      black calc(100% - 80px),
+      transparent
+    );
+  }
+}

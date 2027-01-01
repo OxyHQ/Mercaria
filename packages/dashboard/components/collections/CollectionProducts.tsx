@@ -120,7 +120,7 @@ export function CollectionProducts({
               open={open}
               nativeID={panelId}
               testID="merchant-collection-picker"
-              contentClassName="gap-3"
+              contentStyle={{ gap: 12 }}
             >
               <ProductPicker
                 storeId={storeId}

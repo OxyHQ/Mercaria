@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Button } from '@oxy.so/bloom/button';
 import { useImageResolver } from '@oxy.so/bloom/image-resolver';
 import { View, Pressable } from 'react-native';
-import { Image } from '@mercaria/ui';
+import { Image, useColorScheme } from '@mercaria/ui';
 import Head from 'expo-router/head';
 import { Link, useRouter } from 'expo-router';
 import { useOxy } from '@oxy.so/services/ui/client';
@@ -117,6 +117,7 @@ function OrderRow({ order, view }: { order: OrderSummary; view: BuyerOrderView }
 function OrdersBody({ view }: { view: BuyerOrderView }) {
   const { t } = useTranslation();
   const router = useRouter();
+  const { colors, isDarkColorScheme } = useColorScheme();
   const { isAuthenticated, canUsePrivateApi, openAccountDialog } = useOxy();
   const [page, setPage] = useState(1);
   const { data, isLoading, isError, refetch } = useOrders(page, view);
@@ -141,11 +142,33 @@ function OrdersBody({ view }: { view: BuyerOrderView }) {
               material="flat"
               accessibilityRole="link"
               aria-current={tab === view ? 'page' : undefined}
-              className={`min-h-space-44 rounded-radius-max border-[0.5px] border-border-image px-space-16 py-space-8 shadow-shop-s ${
+              fill={
                 tab === view
-                  ? 'bg-[#121212] hover:bg-[#333333] dark:bg-white dark:hover:bg-[#e1e4e5]'
-                  : 'bg-white hover:bg-[#f2f4f5] dark:bg-[#121212] dark:hover:bg-[#2a2a2a]'
-              }`}
+                  ? isDarkColorScheme
+                    ? '#ffffff'
+                    : '#121212'
+                  : isDarkColorScheme
+                    ? '#121212'
+                    : '#ffffff'
+              }
+              hoverFill={
+                tab === view
+                  ? isDarkColorScheme
+                    ? '#e1e4e5'
+                    : '#333333'
+                  : isDarkColorScheme
+                    ? '#2a2a2a'
+                    : '#f2f4f5'
+              }
+              style={{
+                minHeight: 44,
+                borderRadius: 9999,
+                borderWidth: 0.5,
+                borderColor: colors.border,
+                paddingHorizontal: 16,
+                paddingVertical: 8,
+                boxShadow: '0px 2px 8px #0000000f',
+              }}
             >
               <Text
                 className={`text-shop-buttonMedium ${tab === view ? 'text-white dark:text-black' : 'text-text'}`}

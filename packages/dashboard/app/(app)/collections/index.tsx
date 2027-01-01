@@ -224,7 +224,7 @@ function CreateCollectionDialog({
           tone="accent"
           onPress={submit}
           loading={createCollection.isPending}
-          className="mt-1"
+          style={{ marginTop: 4 }}
         >
           {t('common.create')}
         </Button>

@@ -4,19 +4,11 @@ import { RECENT_CONVERSATIONS, recentConversations } from '../recent-conversatio
 const now = new Date('2026-10-17T15:00:00Z');
 
 describe('recentConversations', () => {
-  it('keeps Alia’s order across pages and labels today by time, earlier days by date', () => {
+  it('keeps Alia’s order and labels today by time, earlier days by date', () => {
     const rows = recentConversations(
       [
-        {
-          conversations: [
-            { id: 'a', title: 'Dinner party gifts', updatedAt: new Date('2026-10-17T10:05:00Z') },
-          ],
-        },
-        {
-          conversations: [
-            { id: 'b', title: 'Rain jacket', updatedAt: new Date('2026-10-02T09:00:00Z') },
-          ],
-        },
+        { id: 'a', title: 'Dinner party gifts', updatedAt: '2026-10-17T10:05:00Z' },
+        { id: 'b', title: 'Rain jacket', updatedAt: '2026-10-02T09:00:00Z' },
       ],
       'en-US',
       now,
@@ -32,9 +24,7 @@ describe('recentConversations', () => {
       title: `Conversation ${index}`,
       updatedAt: now,
     }));
-    expect(recentConversations([{ conversations }], 'en-US', now)).toHaveLength(
-      RECENT_CONVERSATIONS,
-    );
+    expect(recentConversations(conversations, 'en-US', now)).toHaveLength(RECENT_CONVERSATIONS);
   });
 
   it('has nothing to offer signed out', () => {

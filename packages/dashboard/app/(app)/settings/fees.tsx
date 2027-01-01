@@ -200,7 +200,7 @@ function AcceptAction({ storeId, schedule }: { storeId: string; schedule: FeeSch
   return (
     <Button
       tone="accent"
-      className="mt-3"
+      style={{ marginTop: 12 }}
       loading={accept.isPending}
       disabled={accept.isPending}
       onPress={onAccept}

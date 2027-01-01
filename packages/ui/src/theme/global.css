@@ -21,7 +21,7 @@
 @import "./color-scheme.css";
 @import "./shop-typography.css";
 @import "./shop-shadows.css";
-@import "./shop-controls.css";
+@import "./shop-sheet.css";
 
 @theme {
   --radius-lg: var(--radius);

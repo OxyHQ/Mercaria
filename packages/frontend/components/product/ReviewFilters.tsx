@@ -37,18 +37,32 @@ function ReviewFilterPanel({
   footer: ReactNode;
 }) {
   const { width, height } = useWindowDimensions();
-  const { isDarkColorScheme } = useColorScheme();
+  const { colors, isDarkColorScheme } = useColorScheme();
   const rtl = useIsRtl();
   const panelFill = isDarkColorScheme ? '#121212' : '#ffffff';
   const desktop = Platform.OS === 'web' && width >= 768;
+  const triggerFill = active
+    ? isDarkColorScheme
+      ? '#ffffff'
+      : '#121212'
+    : isDarkColorScheme
+      ? '#2a2a2a'
+      : '#f2f4f5';
   const trigger = (
     <Button
       material="flat"
-      className={`h-space-40 rounded-radius-max border-[0.5px] ps-space-16 pe-space-8 py-space-8 shadow-shop-s ${
-        active
-          ? 'border-transparent bg-[#121212] dark:bg-white'
-          : 'border-[#05294d1a] bg-[#f2f4f5] dark:border-[#ffffff26] dark:bg-[#2a2a2a]'
-      }`}
+      fill={triggerFill}
+      hoverFill={triggerFill}
+      style={{
+        height: 40,
+        borderRadius: 9999,
+        borderWidth: 0.5,
+        borderColor: active ? 'transparent' : isDarkColorScheme ? '#ffffff26' : '#05294d1a',
+        paddingStart: 16,
+        paddingEnd: 8,
+        paddingVertical: 8,
+        boxShadow: '0px 2px 8px #0000000f',
+      }}
       accessibilityLabel={label}
       aria-expanded={open}
       aria-haspopup="dialog"
@@ -86,7 +100,19 @@ function ReviewFilterPanel({
       </PopoverTrigger>
       <PopoverContent
         material="flat"
-        style={[surfaceStyle({ curve: 'round' }), { backgroundColor: panelFill }]}
+        style={[
+          surfaceStyle({ curve: 'round' }),
+          {
+            backgroundColor: panelFill,
+            borderRadius: 28,
+            borderWidth: 0.5,
+            borderColor: colors.border,
+            paddingHorizontal: 12,
+            paddingTop: 8,
+            paddingBottom: 12,
+            boxShadow: '0px 2px 8px #0000000f',
+          },
+        ]}
         label={label}
         side="bottom"
         align={rtl ? 'end' : 'start'}
@@ -94,7 +120,6 @@ function ReviewFilterPanel({
         minWidth={300}
         maxWidth={300}
         testID="review-filter-panel"
-        className="rounded-radius-28 border-[0.5px] border-border-image bg-white px-space-12 pt-space-8 pb-space-12 shadow-shop-s dark:bg-[#121212]"
       >
         {content}
       </PopoverContent>
@@ -149,7 +174,9 @@ export function ReviewFilters({
     <View className="flex-row gap-space-8">
       <Button
         material="flat"
-        className="h-space-40 flex-1 rounded-radius-max border-0 bg-[#f2f4f5] dark:bg-[#2a2a2a]"
+        fill={isDarkColorScheme ? '#2a2a2a' : '#f2f4f5'}
+        hoverFill={isDarkColorScheme ? '#2a2a2a' : '#f2f4f5'}
+        style={{ height: 40, flex: 1, borderRadius: 9999, borderWidth: 0 }}
         disabled={resetDisabled}
         onPress={reset}
         accessibilityLabel={t('reviews.filters.reset')}
@@ -158,7 +185,9 @@ export function ReviewFilters({
       </Button>
       <Button
         material="flat"
-        className="h-space-40 flex-1 rounded-radius-max border-0 bg-[#121212] dark:bg-white"
+        fill={isDarkColorScheme ? '#ffffff' : '#121212'}
+        hoverFill={isDarkColorScheme ? '#ffffff' : '#121212'}
+        style={{ height: 40, flex: 1, borderRadius: 9999, borderWidth: 0 }}
         disabled={applyDisabled}
         onPress={apply}
         accessibilityLabel={t('reviews.filters.apply')}

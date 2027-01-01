@@ -158,7 +158,7 @@ export function VariantAxes({
         tone="neutral"
         onPress={onGenerate}
         disabled={disabled}
-        className="self-start"
+        style={{ alignSelf: 'flex-start' }}
       >
         {t('products.wizard.variants.generate')}
       </Button>

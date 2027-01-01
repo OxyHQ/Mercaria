@@ -166,7 +166,11 @@ function WizardBody({ storeId, sessionId }: { storeId: string; sessionId: string
               ? t('channels.wizard.activeFeedBody')
               : t('channels.wizard.activeConnectionBody')}
           </Text>
-          <Button tone="accent" className="mt-4" onPress={() => router.replace(settingsHref)}>
+          <Button
+            tone="accent"
+            style={{ marginTop: 16 }}
+            onPress={() => router.replace(settingsHref)}
+          >
             {current.connectionId === undefined
               ? t('channels.wizard.backToChannels')
               : t('channels.wizard.chooseWhatToImport')}
