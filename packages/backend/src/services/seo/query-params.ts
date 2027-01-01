@@ -116,6 +116,8 @@ const CANONICAL_PARAMS_BY_ROUTE: Readonly<Record<PublicRouteId, readonly SeoCano
     // One document listing every store currently discounting, for
     // `category_index`'s own reason: no second page for `?page=` to name.
     deals: [],
+    // One document; its lists are bounded and there is no second page.
+    price_tracker: [],
   });
 
 /** The canonical parameter kinds one route recognises. */

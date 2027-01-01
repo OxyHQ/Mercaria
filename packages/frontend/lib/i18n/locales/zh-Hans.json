@@ -2148,5 +2148,23 @@
     },
     "paidBody": "如果某个结果是付费展示位，会予以标注。",
     "howItWorksLink": "排序如何运作"
+  },
+  "priceTracker": {
+    "title": "价格追踪",
+    "documentTitle": "%{title} — Mercaria",
+    "intro": "Mercaria 会记录每位卖家公布的价格并保留历史。只显示真正观察到的价格：没有观察的日子是空白，而不是估算值。",
+    "howTitle": "价格追踪如何运作",
+    "howRecord": "每当卖家的价格、库存或成色发生变化，Mercaria 都会记录观察到的内容和时间。价格保持卖家公布时使用的币种。",
+    "howShown": "商品页面会以表格和图表展示全新、二手和翻新商品已记录的历史。不做任何估算，卖家已撤下的价格绝不会被当作当前价格。",
+    "howAlerts": "想在价格下降时收到通知，请为商品设置个人价格提醒。提醒仅对你可见。",
+    "dropsTitle": "近期降价（最近 %{days} 天）",
+    "dropsEmpty": "近期没有记录到降价。",
+    "dropNote": "%{from} → %{to}（−%{percent}%），%{since} 至 %{until}",
+    "trackedTitle": "已记录价格历史的商品",
+    "trackedEmpty": "目前还没有商品记录了价格历史。",
+    "trackedNote": "自 %{since} 起共 %{count} 次观察",
+    "categoriesTitle": "按类别浏览",
+    "alertsLink": "管理你的价格提醒",
+    "loadError": "无法加载价格追踪。"
   }
 }

@@ -2149,5 +2149,23 @@
     },
     "paidBody": "If a result is paid placement, it is labelled as such.",
     "howItWorksLink": "How ranking works"
+  },
+  "priceTracker": {
+    "title": "Price tracker",
+    "documentTitle": "%{title} — Mercaria",
+    "intro": "Mercaria records the price each seller publishes and keeps the history. Only observed prices are shown; days without an observation are gaps, never estimates.",
+    "howTitle": "How price tracking works",
+    "howRecord": "Every time a seller's price, stock or condition changes, Mercaria records what was observed and when. Prices stay in the currency the seller published them in.",
+    "howShown": "A product page shows the recorded history as a table and a chart for new, used and refurbished items. Nothing is estimated, and a price a seller has withdrawn is never presented as current.",
+    "howAlerts": "To be told when a price drops, set a personal price alert on a product. Alerts are private to you.",
+    "dropsTitle": "Recent price drops (last %{days} days)",
+    "dropsEmpty": "No price drops have been recorded recently.",
+    "dropNote": "%{from} → %{to} (−%{percent}%), %{since} to %{until}",
+    "trackedTitle": "Products with recorded price history",
+    "trackedEmpty": "No product has recorded price history yet.",
+    "trackedNote": "%{count} observations since %{since}",
+    "categoriesTitle": "Browse by category",
+    "alertsLink": "Manage your price alerts",
+    "loadError": "The price tracker could not be loaded."
   }
 }

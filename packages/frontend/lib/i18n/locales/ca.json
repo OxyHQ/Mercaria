@@ -2166,5 +2166,23 @@
     },
     "paidBody": "Si un resultat és posicionament de pagament, s'etiqueta com a tal.",
     "howItWorksLink": "Com funciona la classificació"
+  },
+  "priceTracker": {
+    "title": "Seguiment de preus",
+    "documentTitle": "%{title} — Mercaria",
+    "intro": "Mercaria registra el preu que publica cada venedor i en conserva l'historial. Només es mostren preus realment observats: els dies sense observació són buits, mai estimacions.",
+    "howTitle": "Com funciona el seguiment de preus",
+    "howRecord": "Cada vegada que canvia el preu, l'estoc o l'estat d'un venedor, Mercaria registra el que s'ha observat i quan. Els preus es mantenen en la moneda en què el venedor els va publicar.",
+    "howShown": "La pàgina d'un producte mostra l'historial registrat en una taula i un gràfic per a articles nous, usats i reacondicionats. No s'estima res i un preu que el venedor ha retirat mai es presenta com a vigent.",
+    "howAlerts": "Per rebre un avís quan baixi un preu, crea una alerta de preu personal en un producte. Les alertes són privades.",
+    "dropsTitle": "Baixades de preu recents (darrers %{days} dies)",
+    "dropsEmpty": "No s'han registrat baixades de preu recentment.",
+    "dropNote": "%{from} → %{to} (−%{percent}%), del %{since} al %{until}",
+    "trackedTitle": "Productes amb historial de preus registrat",
+    "trackedEmpty": "Encara cap producte té historial de preus registrat.",
+    "trackedNote": "%{count} observacions des del %{since}",
+    "categoriesTitle": "Explora per categoria",
+    "alertsLink": "Gestiona les teves alertes de preu",
+    "loadError": "No s'ha pogut carregar el seguiment de preus."
   }
 }

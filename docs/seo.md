@@ -44,7 +44,7 @@ same read the page renders.
 
 ## The route registry
 
-`services/seo/routes.ts` is the ONE place a public path is spelled. Twelve
+`services/seo/routes.ts` is the ONE place a public path is spelled. Thirteen
 patterns, each with its identity scheme, its availability, the expo-router
 screen that renders it and its sitemap collection.
 
@@ -62,6 +62,7 @@ screen that renders it and its sitemap collection.
 | `category_browse` | `/categories/:handle` | id or slug | live | `categories` |
 | `category_index` | `/categories` | — | live | — |
 | `deals` | `/deals` | — | live | — |
+| `price_tracker` | `/price-tracker` | — | live | — |
 
 **`availability` is the honesty column.** A `planned` pattern is recorded and
 reserved and is never indexable, never in a sitemap and never served metadata:
@@ -282,6 +283,53 @@ static page is already `index`), so no lever position can noindex the front page
 A page whose entity has no prose gets a specific description built from its name
 and real count (`descriptions.ts`). A native shop is judged by its real, non-demo
 active listings rather than by its description and logo.
+
+## Product pages, recorded history and the price tracker (M3)
+
+`/p/:handle` is composed from real catalogue data and nothing else:
+
+- **Title and snippet.** `{Brand} {Product}: prices and price history | Mercaria`
+  while there is a CURRENT priced offer, `{Product}: details and sellers |
+  Mercaria` when there is none (`product-copy.ts`). The title never carries a
+  price; the snippet states one only from a current, priced, non-stale offer, so
+  it is regenerated whenever a price moves. Across two currencies it states no
+  range.
+- **Offers** are grouped by condition and listed with seller (linked to its
+  hub), condition, item price, the seller's currency, shipping (`Unknown` when
+  nobody published it — never "free"), availability and the date last checked. A
+  STALE offer (past its freshness warning) is shown as "Last seen {date} (not
+  current)" and is in no JSON-LD node and no bound.
+- **JSON-LD** prices are the seller's own amount and currency; `AggregateOffer`
+  bounds exist only for one currency. Specifications become `additionalProperty`.
+  `shippingDetails` and `hasMerchantReturnPolicy` are not emitted (no offer
+  carries the destination or a policy Mercaria can state in that vocabulary).
+- **Price history** (`#price-history`) reads the immutable observations LIVE with
+  the same `derivePointsForScope` the rebuild and `GET /price-history` use, for
+  the last 90 days, at most 30 daily points per condition group, measure
+  `lowest_item_price`. It never writes (`readPriceHistory` creates a series on a
+  miss). Only recorded points are shown: no interpolation, no invented start, no
+  `compareAtPrice`; lowest/highest/change come from the points shown, over a named
+  period, and only for one currency. One point is one dated point; none says so.
+  A failed read omits the section instead of claiming there is no history.
+- **Variants.** `?variant=` canonicalizes to the PARENT product: a configuration
+  has no distinct demand or content yet, so a self-canonical variant URL would
+  be a thin duplicate. Approving a variant means adding `variant` back to the
+  route's canonical parameters and to the sitemap together.
+- **Lifecycle.** A merged product is a 301 to the survivor. A temporarily
+  unavailable product keeps its 200 and its history. A DISCONTINUED product
+  stays (indexable) while it has an offer or history in the window; past that it
+  is **410** (`gone`), never a redirect to the home page.
+- **Condition.** An open-data adapter that lists only new goods records its
+  offers as `declared` `new` (no label) instead of `unknown` beside a label no
+  ruleset reads; a retailer's free text still goes through #90's rulesets.
+
+`/price-tracker` (`price_tracker`) explains tracking and lists the products with
+recorded history and the REAL recent drops: one offer against itself in one
+currency, neither observation anomalous, the later lower and the offer in stock,
+over active non-demo products (`priceTrackerRepository.ts`). The screen reads
+`GET /seo/price-tracker`, the same `readPriceTracker` the SEO document uses. It
+is indexable only while at least two products are tracked. Personal alerts stay
+at the private `/price-alerts`.
 
 ## Structured data
 

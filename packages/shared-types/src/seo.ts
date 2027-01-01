@@ -100,7 +100,17 @@ export type PublicRouteId =
    * the storefront's own navigation. It carries no `sitemapCollection` for the
    * same reason too — there is one of it.
    */
-  | 'deals';
+  | 'deals'
+  /**
+   * `/price-tracker` — how price tracking works, and the products with real
+   * recorded history and the actual recent price drops (SEO M3).
+   *
+   * Public and indexable like `category_index`: the same content for every
+   * visitor, built from recorded observations rather than a shopper-assembled
+   * combination. Personal alerts stay at the private `/price-alerts`. It has no
+   * `sitemapCollection` because there is one of it.
+   */
+  | 'price_tracker';
 
 export const PUBLIC_ROUTE_IDS: readonly PublicRouteId[] = [
   'home',
@@ -115,6 +125,7 @@ export const PUBLIC_ROUTE_IDS: readonly PublicRouteId[] = [
   'category_browse',
   'category_index',
   'deals',
+  'price_tracker',
 ];
 
 /**
@@ -757,3 +768,49 @@ export const SEO_ROBOTS_DISALLOWED_PATHS: readonly string[] = [
   '/3d',
   '/creators/',
 ];
+
+/* ────────────────────────────────────────────────────────────────────────── */
+/* The price tracker hub                                                      */
+/* ────────────────────────────────────────────────────────────────────────── */
+
+/**
+ * One real price drop: the SAME offer, in the SAME currency, observed at a
+ * higher price and later at a lower one, with neither observation flagged
+ * anomalous. Never a drop between two sellers, and never a `compareAtPrice`.
+ */
+export interface PriceTrackerDrop {
+  readonly slug: string;
+  readonly name: string;
+  readonly currency: CurrencyCode;
+  /** Integer minor units of the earlier, higher price. */
+  readonly fromAmount: number;
+  /** Integer minor units of the later, lower price. */
+  readonly toAmount: number;
+  /** The fall as a percentage of the earlier price, one decimal. */
+  readonly percent: number;
+  /** `YYYY-MM-DD` of the earlier observation. */
+  readonly since: string;
+  /** `YYYY-MM-DD` of the later observation. */
+  readonly until: string;
+}
+
+/** One product that has recorded price history. */
+export interface PriceTrackerProduct {
+  readonly slug: string;
+  readonly name: string;
+  /** How many observations were recorded in the window. */
+  readonly observations: number;
+  /** `YYYY-MM-DD` of the first observation in the window. */
+  readonly since: string;
+  /** `YYYY-MM-DD` of the latest. */
+  readonly latest: string;
+}
+
+/** What `/price-tracker` shows — the page and its API read the SAME value. */
+export interface PriceTrackerRead {
+  readonly windowDays: number;
+  readonly drops: readonly PriceTrackerDrop[];
+  readonly tracked: readonly PriceTrackerProduct[];
+  /** The published top-level categories the page links to. */
+  readonly categories: readonly { readonly slug: string; readonly name: string }[];
+}

@@ -65,6 +65,7 @@ import { resolveOfferComparisonMode } from '../backfill/read-mode.js';
 import { DEFAULT_PRESENTMENT_CURRENCY } from '../user-preference.service.js';
 import { composeDocument } from './document.js';
 import { readProductHistory } from './product-history.js';
+import { priceTrackerFacts, readPriceTracker } from './price-tracker.js';
 import { buildHistorySections, buildRelatedSection, firstRecordedDay } from './product-sections.js';
 import { readProductSpecifications } from './specifications.js';
 import {
@@ -270,6 +271,7 @@ const ROUTE_RESOLVERS: Readonly<Record<PublicRouteId, RouteResolver | null>> = O
   category_browse: ({ handle, request, origin }) => resolveCategoryPage(handle, request, origin),
   category_index: ({ origin }) => resolveCategoryIndex(origin),
   deals: ({ origin }) => resolveDealsPage(origin),
+  price_tracker: ({ origin }) => resolvePriceTracker(origin),
   /** Reserved patterns: `planned` and `redirect_only` are answered above. */
   native_store_legacy: null,
 });
@@ -396,6 +398,49 @@ function resolveDealsPage(origin: string): SeoDiagnosis {
         routeId: 'deals',
         facts,
         canonicalUrl: buildCanonicalUrl(origin, buildRoutePath('deals')),
+        origin,
+        indexability: verdict,
+      }),
+    },
+    indexability: verdict,
+  };
+}
+
+/** The price tracker hub's title and description. English and static, like the other hubs. */
+const PRICE_TRACKER_TITLE = 'Price tracker';
+const PRICE_TRACKER_DESCRIPTION =
+  'Mercaria records the price each seller publishes and keeps the history. Only observed prices are shown; days without an observation are gaps, never estimates.';
+
+/**
+ * `/price-tracker` — judged by what it lists.
+ *
+ * A hub of tracked products is a result only while it has products to link to,
+ * so it is judged like a brand or a shelf (`assessCatalogueContent` over the
+ * tracked products): with fewer than two recorded products it says so to a
+ * shopper and `noindex` to a crawler.
+ */
+async function resolvePriceTracker(origin: string): Promise<SeoDiagnosis> {
+  const read = await readPriceTracker();
+  const facts = priceTrackerFacts(read, PRICE_TRACKER_TITLE, PRICE_TRACKER_DESCRIPTION);
+  const verdict = decideIndexability({
+    routeAvailability: 'live',
+    indexingPermitted: indexingPermittedFor(null),
+    identity: 'canonical',
+    moderation: 'clear',
+    inventory: 'real',
+    sourceIndexRight: 'granted',
+    content: assessCatalogueContent(PRICE_TRACKER_TITLE, read.tracked.length),
+    offerInformation: 'not_applicable',
+    locale: 'complete',
+    filterUniqueness: 'not_a_filter_page',
+  });
+  return {
+    resolution: {
+      outcome: 'document',
+      document: composeDocument({
+        routeId: 'price_tracker',
+        facts,
+        canonicalUrl: buildCanonicalUrl(origin, buildRoutePath('price_tracker')),
         origin,
         indexability: verdict,
       }),

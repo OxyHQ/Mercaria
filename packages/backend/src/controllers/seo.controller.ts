@@ -31,6 +31,7 @@ import { config } from '../config/index.js';
 import { renderSeoHead } from '../services/seo/head.js';
 import { renderApiRobotsTxt, renderRobotsTxt } from '../services/seo/robots.js';
 import { resolveSeoUrl } from '../services/seo/seo.service.js';
+import { readPriceTracker } from '../services/seo/price-tracker.js';
 import { readSitemapIndex, readSitemapPage } from '../services/seo/sitemap.service.js';
 import { isSitemapCollection, renderSitemapIndex, renderUrlset } from '../services/seo/sitemap.js';
 import { respondWithError } from '../lib/errors/error-codes.js';
@@ -75,6 +76,21 @@ export async function resolveSeoDocumentHandler(req: Request, res: Response): Pr
     sendSuccess(res, resolution);
   } catch (error) {
     respondWithError(res, error, 'Failed to resolve the URL');
+  }
+}
+
+/**
+ * `GET /seo/price-tracker` — the data behind `/price-tracker`.
+ *
+ * The same `readPriceTracker` the SEO document is composed from, so the screen
+ * and the crawler's copy of the page cannot name different products.
+ */
+export async function seoPriceTrackerHandler(_req: Request, res: Response): Promise<void> {
+  try {
+    res.setHeader('Cache-Control', documentCacheControl());
+    sendSuccess(res, await readPriceTracker());
+  } catch (error) {
+    respondWithError(res, error, 'Failed to read the price tracker');
   }
 }
 

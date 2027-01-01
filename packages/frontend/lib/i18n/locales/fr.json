@@ -2166,5 +2166,23 @@
     },
     "paidBody": "Si un résultat est un placement payant, il est signalé comme tel.",
     "howItWorksLink": "Comment fonctionne le classement"
+  },
+  "priceTracker": {
+    "title": "Suivi des prix",
+    "documentTitle": "%{title} — Mercaria",
+    "intro": "Mercaria enregistre le prix publié par chaque vendeur et en garde l'historique. Seuls les prix réellement observés sont affichés : les jours sans observation sont des vides, jamais des estimations.",
+    "howTitle": "Comment fonctionne le suivi des prix",
+    "howRecord": "Chaque fois que le prix, le stock ou l'état d'un vendeur change, Mercaria enregistre ce qui a été observé et quand. Les prix restent dans la devise dans laquelle le vendeur les a publiés.",
+    "howShown": "La page d'un produit affiche l'historique enregistré sous forme de tableau et de graphique pour les articles neufs, d'occasion et reconditionnés. Rien n'est estimé, et un prix retiré par le vendeur n'est jamais présenté comme actuel.",
+    "howAlerts": "Pour être prévenu quand un prix baisse, créez une alerte de prix personnelle sur un produit. Les alertes sont privées.",
+    "dropsTitle": "Baisses de prix récentes (%{days} derniers jours)",
+    "dropsEmpty": "Aucune baisse de prix n'a été enregistrée récemment.",
+    "dropNote": "%{from} → %{to} (−%{percent} %), du %{since} au %{until}",
+    "trackedTitle": "Produits avec un historique de prix enregistré",
+    "trackedEmpty": "Aucun produit n'a encore d'historique de prix enregistré.",
+    "trackedNote": "%{count} observations depuis le %{since}",
+    "categoriesTitle": "Parcourir par catégorie",
+    "alertsLink": "Gérer vos alertes de prix",
+    "loadError": "Le suivi des prix n'a pas pu être chargé."
   }
 }

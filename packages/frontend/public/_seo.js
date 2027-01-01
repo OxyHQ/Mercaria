@@ -49,6 +49,7 @@ export const APP_ROUTES = [
   '/orders/past',
   '/p/:handle',
   '/price-alerts',
+  '/price-tracker',
   '/products/:id',
   '/profile',
   '/ranking',

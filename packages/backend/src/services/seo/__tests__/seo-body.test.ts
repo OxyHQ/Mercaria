@@ -207,6 +207,7 @@ describe('every public template renders a non-empty body', () => {
     category_browse: facts({ entityName: 'Games', offers: [], gtins: [] }),
     category_index: facts({ entityName: 'Explore', offers: [], gtins: [] }),
     deals: facts({ entityName: 'Deals', offers: [], gtins: [] }),
+    price_tracker: facts({ entityName: 'Price tracker', offers: [], gtins: [] }),
   };
 
   it('covers every route id', () => {

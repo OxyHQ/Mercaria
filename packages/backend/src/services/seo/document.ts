@@ -135,6 +135,7 @@ const STRUCTURED_DATA_BY_ROUTE: Readonly<Record<PublicRouteId, StructuredDataBui
     native_store_legacy: null,
     category_index: null,
     deals: null,
+    price_tracker: null,
   });
 
 /** The structured-data graph for one page. */

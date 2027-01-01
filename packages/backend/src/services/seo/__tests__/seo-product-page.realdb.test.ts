@@ -22,6 +22,7 @@ import { insertOffer } from '../../../db/offers/offerRepository.js';
 import { recordExternalOffer } from '../../offers/offer.service.js';
 import { deleteTestCanonicalRows } from '../../../db/__tests__/canonical-teardown.js';
 import { recordOfferPriceObservation } from '../../price-history/record.service.js';
+import { readPriceTracker } from '../price-tracker.js';
 import { resolveSeoUrl } from '../seo.service.js';
 
 let db: Database;
@@ -394,5 +395,81 @@ describe('an adapter that lists only new goods', () => {
     expect(declared?.conditionSourceLabel).toBeNull();
     // A retailer's free text is STILL not turned into a key by an adapter.
     expect(labelled?.condition).toBe('unknown');
+  });
+});
+
+describe('the price tracker hub', () => {
+  const dayMs = 24 * 60 * 60 * 1_000;
+
+  async function observe(
+    offer: Awaited<ReturnType<typeof mintOffer>>['offer'],
+    priceMinor: number,
+    daysAgo: number,
+  ) {
+    await recordOfferPriceObservation(
+      db,
+      { ...offer, priceAmount: priceMinor },
+      { observedAt: new Date(Date.now() - daysAgo * dayMs), freshnessLevel: 'current' },
+    );
+  }
+
+  it('lists a real drop — one offer against itself — and the tracked product', async () => {
+    const product = await mintProduct('tracked', LONG_DESCRIPTION);
+    const { offer } = await mintOffer({
+      label: 'tracked',
+      variantId: product.variantId,
+      priceMinor: 10_900,
+    });
+    await observe(offer, 12_900, 10);
+    await observe(offer, 10_900, 2);
+
+    const read = await readPriceTracker();
+    const drop = read.drops.find((entry) => entry.slug === product.slug);
+    expect(drop).toMatchObject({
+      currency: 'EUR',
+      fromAmount: 12_900,
+      toAmount: 10_900,
+      percent: 15.5,
+    });
+    expect(read.tracked.some((entry) => entry.slug === product.slug)).toBe(true);
+
+    const resolution = await resolveSeoUrl({
+      pathname: '/price-tracker',
+      query: new URLSearchParams(),
+    });
+    expect(resolution.outcome).toBe('document');
+    if (resolution.outcome !== 'document') return;
+    expect(resolution.document.bodyHtml).toContain(`<a href="/p/${product.slug}">`);
+    expect(resolution.document.bodyHtml).toContain('129.00 EUR → 109.00 EUR (−15.5%)');
+    expect(resolution.document.robots).toMatch(/^index,follow/u);
+  });
+
+  it('does not list a price RISE, or a product flagged demo', async () => {
+    const rising = await mintProduct('rising', LONG_DESCRIPTION);
+    const risingOffer = await mintOffer({
+      label: 'rising',
+      variantId: rising.variantId,
+      priceMinor: 12_900,
+    });
+    await observe(risingOffer.offer, 10_900, 10);
+    await observe(risingOffer.offer, 12_900, 2);
+
+    const demo = await mintProduct('demo', LONG_DESCRIPTION);
+    await db
+      .update(canonicalProducts)
+      .set({ isDemo: true })
+      .where(eq(canonicalProducts.id, demo.productId));
+    const demoOffer = await mintOffer({
+      label: 'demo',
+      variantId: demo.variantId,
+      priceMinor: 5_000,
+    });
+    await observe(demoOffer.offer, 9_000, 10);
+    await observe(demoOffer.offer, 5_000, 2);
+
+    const read = await readPriceTracker();
+    expect(read.drops.some((entry) => entry.slug === rising.slug)).toBe(false);
+    expect(read.drops.some((entry) => entry.slug === demo.slug)).toBe(false);
+    expect(read.tracked.some((entry) => entry.slug === demo.slug)).toBe(false);
   });
 });
