@@ -286,6 +286,28 @@ export const ID_COLUMNS_WITHOUT_FOREIGN_KEY: readonly { column: string; reason: 
   { column: 'supervised_purchase_operations.approval_id', reason: OXY_PURCHASE_APPROVAL },
   // ── Oxy account ids ───────────────────────────────────────────────────────
   { column: 'abuse_reports.reporter_oxy_user_id', reason: OXY_ACCOUNT },
+  // Notice and action (DSA Art. 16, 17, 20, 22): notifiers, recipients, operators and
+  // complainants are people, read from Oxy.
+  { column: 'dsa_notices.reporter_oxy_user_id', reason: OXY_ACCOUNT },
+  { column: 'dsa_notices.decided_by_oxy_user_id', reason: OXY_ACCOUNT },
+  { column: 'trusted_flaggers.awarded_by_oxy_user_id', reason: OXY_ACCOUNT },
+  { column: 'dsa_statements_of_reasons.recipient_oxy_user_id', reason: OXY_ACCOUNT },
+  { column: 'dsa_statements_of_reasons.issued_by_oxy_user_id', reason: OXY_ACCOUNT },
+  { column: 'dsa_complaints.complainant_oxy_user_id', reason: OXY_ACCOUNT },
+  { column: 'dsa_complaints.decided_by_oxy_user_id', reason: OXY_ACCOUNT },
+  { column: 'dsa_complaints.logged_by_oxy_user_id', reason: OXY_ACCOUNT },
+  {
+    column: 'dsa_notices.subject_id',
+    reason:
+      'Polymorphic by subject_type — a listing, review, seller or store — exactly as ' +
+      'abuse_reports.reported_id is. A notice outlives the listing it names.',
+  },
+  {
+    column: 'dsa_statements_of_reasons.subject_id',
+    reason:
+      'Polymorphic by subject_type, as dsa_notices.subject_id is; a statement of reasons is a ' +
+      'record of what was decided about an object that may since have been deleted.',
+  },
   // Seller legal type (DSA Art. 30-32): declarations, verification actors and the
   // operator who published an illegal-product notice are people, read from Oxy.
   { column: 'seller_type_declarations.oxy_user_id', reason: OXY_ACCOUNT },

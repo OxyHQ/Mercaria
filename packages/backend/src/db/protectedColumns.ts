@@ -48,6 +48,10 @@
 import type { ProtectedColumnRegistry } from '@oxy.so/db/assert';
 
 export const PROTECTED_COLUMNS = {
+  /** A notifier's name and email (DSA Art. 16): personal data on a table an operator reads whole. */
+  dsa_notices: ['reporterName', 'reporterEmail'],
+  /** A complainant's email, for someone who was not signed in. */
+  dsa_complaints: ['complainantEmail'],
   /**
    * The reference to a trader's identification document or eID (DSA Art. 30(1)(b)).
    * The buyer-facing trader identity (name, address, contact, register) is public by

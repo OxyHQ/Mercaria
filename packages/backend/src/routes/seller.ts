@@ -21,6 +21,7 @@ import {
   getSellerActivationPoliciesHandler,
 } from '../controllers/merchant-activation.controller.js';
 import { getMyProfile, updateMyProfile } from '../controllers/seller-profile.controller.js';
+import { listMyStatementsHandler } from '../controllers/dsa-notices.controller.js';
 import { requireMayPublish } from '../middleware/seller-publish-gate.js';
 import {
   declareSellerTypeSchema,
@@ -113,6 +114,9 @@ router.use(authenticateToken);
 
 // Seller profile.
 router.get('/me', makeRateLimiter('stores'), getMyProfile);
+
+// Statements of reasons addressed to this seller (DSA Art. 17).
+router.get('/statements', makeRateLimiter('stores'), listMyStatementsHandler);
 
 // Seller legal type and trader identity (DSA Art. 30-31; Omnibus Directive).
 router.get('/compliance', makeRateLimiter('stores'), getMyComplianceHandler);
