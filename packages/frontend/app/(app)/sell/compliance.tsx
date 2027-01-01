@@ -159,7 +159,6 @@ export default function SellerComplianceScreen() {
                 </View>
               </>
             ) : null}
-
           </>
         ) : null}
       </View>
