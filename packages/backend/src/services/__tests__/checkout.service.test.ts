@@ -276,6 +276,7 @@ function listingRow(
   owner: { ownerType: 'store'; storeId: string } | { ownerType: 'user'; oxyUserId: string },
 ): ListingRecord {
   return {
+    isDemo: false,
     id,
     ownerType: owner.ownerType,
     oxyUserId: owner.ownerType === 'user' ? owner.oxyUserId : null,

@@ -44,6 +44,7 @@ import type {
 import { config } from '../../config/index.js';
 import { getDb } from '../../db/postgres.js';
 import { findListingById } from '../../db/catalog/listingRepository.js';
+import { findDemoOfferIds, findListingIsDemo } from '../../db/catalog/demoInventoryRepository.js';
 import { findStoreByHandle } from '../../db/stores/storeRepository.js';
 import { findCanonicalProductIdForListing } from '../../db/reviews/reviewTargetResolver.js';
 import {
@@ -284,6 +285,7 @@ function resolveHome(origin: string): SeoDiagnosis {
     indexingPermitted: indexingPermittedFor(null),
     identity: 'canonical',
     moderation: 'clear',
+    inventory: 'real',
     sourceIndexRight: 'granted',
     content: 'sufficient',
     offerInformation: 'not_applicable',
@@ -324,6 +326,7 @@ function resolveCategoryIndex(origin: string): SeoDiagnosis {
     indexingPermitted: indexingPermittedFor(null),
     identity: 'canonical',
     moderation: 'clear',
+    inventory: 'real',
     sourceIndexRight: 'granted',
     content: 'sufficient',
     offerInformation: 'not_applicable',
@@ -364,6 +367,7 @@ function resolveDealsPage(origin: string): SeoDiagnosis {
     indexingPermitted: indexingPermittedFor(null),
     identity: 'canonical',
     moderation: 'clear',
+    inventory: 'real',
     sourceIndexRight: 'granted',
     content: 'sufficient',
     offerInformation: 'not_applicable',
@@ -428,7 +432,20 @@ async function resolveCanonicalProduct(
   }
 
   const brand = await readBrand(product.brandId);
-  const facts = productPageFacts(page, brand);
+  const allFacts = productPageFacts(page, brand);
+  // An offer projected from a demo listing or demo store is never part of what a
+  // crawler is told (SEO M1): the page may show it, the facts may not.
+  const demoOfferIds = await findDemoOfferIds(
+    getDb(),
+    allFacts.offers.map((offer) => offer.offerId),
+  );
+  const facts =
+    demoOfferIds.size === 0
+      ? allFacts
+      : {
+          ...allFacts,
+          offers: allFacts.offers.filter((offer) => !demoOfferIds.has(offer.offerId)),
+        };
   const seoFacts = await findProductSeoFacts(getDb(), product.id);
 
   const verdict = decideIndexability({
@@ -436,6 +453,7 @@ async function resolveCanonicalProduct(
     indexingPermitted: indexingPermittedFor(product.categoryId ?? null),
     identity: 'canonical',
     moderation: product.status === 'active' ? 'clear' : 'suppressed',
+    inventory: seoFacts?.isDemo === true ? 'demo' : 'real',
     sourceIndexRight: seoFacts?.indexRightGranted === false ? 'withheld' : 'granted',
     content: assessVisibleContent(facts),
     offerInformation: productOfferInformation(facts.offers.length),
@@ -501,8 +519,13 @@ async function resolveLegacyListing(id: string, origin: string): Promise<SeoDiag
   const canonicalProductSlug =
     canonicalProductId === null ? undefined : await readProductSlug(canonicalProductId);
 
+  // Demo inventory is withdrawn from search engines, so it must not borrow a
+  // real product's canonical: `noindex` beside a cross-page canonical is a
+  // contradiction. It is self-canonical and noindex.
+  const isDemo = (await findListingIsDemo(getDb(), row.id)) === true;
+
   const canonicalUrl =
-    canonicalProductSlug === undefined
+    canonicalProductSlug === undefined || isDemo
       ? buildCanonicalUrl(origin, buildRoutePath('legacy_listing', row.id))
       : buildCanonicalUrl(origin, buildRoutePath('canonical_product', canonicalProductSlug));
 
@@ -514,6 +537,7 @@ async function resolveLegacyListing(id: string, origin: string): Promise<SeoDiag
     indexingPermitted: indexingPermittedFor(null),
     identity: 'canonical',
     moderation: 'clear',
+    inventory: isDemo ? 'demo' : 'real',
     sourceIndexRight: 'granted',
     content: assessVisibleContent(facts),
     offerInformation: 'current',
@@ -555,6 +579,7 @@ async function resolveNativeStore(handle: string, origin: string): Promise<SeoDi
     indexingPermitted: indexingPermittedFor(null),
     identity: 'canonical',
     moderation: 'clear',
+    inventory: store.isDemo ? 'demo' : 'real',
     sourceIndexRight: 'granted',
     // A storefront IS its catalogue, and this read does not count it — so the
     // page is judged on its own description and logo, exactly as a brand page
@@ -645,6 +670,7 @@ async function resolveMerchant(
     indexingPermitted: indexingPermittedFor(null),
     identity: 'canonical',
     moderation: merchant.status === 'active' ? 'clear' : 'suppressed',
+    inventory: 'real',
     // A merchant is Mercaria's own canonical organisation record; the products
     // beneath it carry their sources' rights on their own pages.
     sourceIndexRight: 'granted',
@@ -840,6 +866,7 @@ async function resolveCategoryPage(
     indexingPermitted: indexingPermittedFor(category.id),
     identity: 'canonical',
     moderation: 'clear',
+    inventory: 'real',
     sourceIndexRight: 'granted',
     content: assessCatalogueContent(category.name, counts.get(category.slug) ?? 0),
     offerInformation: 'not_applicable',
@@ -937,6 +964,7 @@ function catalogueDiagnosis(input: CatalogueDiagnosisInput): SeoDiagnosis {
     indexingPermitted: indexingPermittedFor(input.categoryId),
     identity: 'canonical',
     moderation: input.active ? 'clear' : 'suppressed',
+    inventory: 'real',
     // Mercaria's own canonical record; the products beneath it carry their
     // sources' rights on their own pages.
     sourceIndexRight: 'granted',

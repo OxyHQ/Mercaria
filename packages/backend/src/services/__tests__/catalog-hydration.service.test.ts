@@ -129,6 +129,7 @@ const NATIVE_SOURCE = {
 /** A store-owned listing row (belongs to `STORE`); provenance is spread in per-test. */
 function listingRow(source: Partial<ListingRecord> = NATIVE_SOURCE): ListingRecord {
   return {
+    isDemo: false,
     id: uuidv7(),
     ownerType: 'store',
     oxyUserId: null,
@@ -278,6 +279,7 @@ function storeRow(
   >,
 ): StoreRow {
   return {
+    isDemo: false,
     oxyAccountId: 'oxy-account-fixture',
     id: 'store-1',
     handle: 'acme',

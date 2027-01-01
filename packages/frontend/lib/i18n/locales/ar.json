@@ -1477,7 +1477,7 @@
     "soldByOn": "يبيعه %{seller} على %{channel}",
     "visitProfileA11y": "عرض الملف الشخصي لـ %{name}",
     "sellerNotIdentified": "البائع غير محدَّد",
-    "listedAt": "معروض بسعر %{amount}",
+    "convertedApprox": "بعد التحويل: حوالي %{amount}",
     "priceNotAvailable": "السعر غير متاح",
     "priceNotConvertible": "لا يمكننا تحويل هذا السعر إلى عملتك.",
     "priceNotPublished": "لم ينشر هذا البائع أي سعر.",
@@ -1497,7 +1497,9 @@
     "availabilityChecked": "%{availability} · تم التحقق في %{date}",
     "availabilityCheckedStale": "%{availability} · تم التحقق في %{date} · لم نتمكن من إعادة التحقق مؤخرًا",
     "goToHost": "الانتقال إلى %{host}",
-    "continueOnHost": "ستتابع على %{host}. قد تحصل Mercaria على عمولة.",
+    "continueOnHost": "ستتابع على %{host}.",
+    "affiliateLabel": "رابط تابع: قد تحصل Oxy على عمولة",
+    "priceUpdated": "تم تحديث السعر في %{date}",
     "cannotOpenYetA11y": "لا يمكن فتح هذا العرض بعد",
     "openingNotAvailableA11y": "فتح %{host} غير متاح بعد",
     "noLinkPublished": "لا يوجد رابط منشور",
@@ -1752,7 +1754,10 @@
         "terms": "الشروط",
         "removeStore": "إزالة متجري",
         "sourceCode": "الشيفرة المصدرية",
-        "mention": "Mention"
+        "mention": "Mention",
+        "buyerTerms": "شروط المشترين",
+        "sellerTerms": "شروط البائعين",
+        "priceTrackerNotice": "إشعار مقارن الأسعار"
       },
       "madeBy": "Mercaria منتج من %{maker}."
     },
@@ -2074,5 +2079,84 @@
   },
   "alia": {
     "viewResults": "عرض نتائج البحث"
+  },
+  "legal": {
+    "documentTitle": "%{title} | Mercaria",
+    "englishOnlyNotice": "هذا المستند غير متوفر بلغتك بعد. تُعرض النسخة الإنجليزية، وهي النسخة المعتمدة عند الاختلاف.",
+    "oxyTermsLink": "شروط وأحكام Oxy"
+  },
+  "ranking": {
+    "documentTitle": "كيف يعمل الترتيب | Mercaria",
+    "title": "كيف يعمل الترتيب",
+    "intro": "عندما تعرض Mercaria عدة عروض لمنتج واحد، فإنها ترتبها بترتيب افتراضي. تشرح هذه الصفحة على أي أساس يقوم هذا الترتيب، وما الذي لا يقوم عليه أبدًا.",
+    "parametersHeading": "ما الذي يأخذه الترتيب الافتراضي في الاعتبار",
+    "parametersIntro": "هذه هي المعايير الرئيسية. لسعر السلعة الوزن الأكبر، وتُعدّل المعايير الأخرى الترتيب. وعندما لا نعرف قيمة ما، نستبعدها ونذكر ذلك بدلًا من التخمين.",
+    "param": {
+      "itemPrice": {
+        "name": "سعر السلعة",
+        "description": "ما تكلفه السلعة، محوّلًا إلى عملة واحدة ليمكن مقارنة العروض."
+      },
+      "deliveryCost": {
+        "name": "تكلفة التوصيل",
+        "description": "ما يضيفه التوصيل إلى السعر، عندما ينشره البائع."
+      },
+      "taxInclusion": {
+        "name": "شمول الضريبة",
+        "description": "هل يتضمن السعر الضريبة أصلًا."
+      },
+      "deliverySpeed": {
+        "name": "سرعة التوصيل",
+        "description": "متى يقول البائع إن السلعة ستصل."
+      },
+      "condition": {
+        "name": "الحالة",
+        "description": "جديدة أو مستعملة أو مجدَّدة، ومدى جودة حالتها."
+      },
+      "merchantRating": {
+        "name": "تقييم البائع",
+        "description": "تقييم مراجعات البائع، ولا يُحتسب إلا عندما يكون لديه عدد كافٍ من المراجعات."
+      },
+      "returnPolicy": {
+        "name": "سياسة الإرجاع",
+        "description": "مدى سهولة إعادة السلعة وفق سياسة الإرجاع لدى البائع."
+      },
+      "availabilityConfidence": {
+        "name": "الثقة في التوفّر",
+        "description": "مدى تأكدنا من أن السلعة متوفرة في المخزون."
+      },
+      "observationFreshness": {
+        "name": "حداثة السعر",
+        "description": "منذ متى رأينا هذا السعر آخر مرة."
+      },
+      "verifiedRelationship": {
+        "name": "علاقة موثَّقة",
+        "description": "هل البائع هو المتجر الرسمي للعلامة التجارية أو موزّع معتمد."
+      },
+      "pickupProximity": {
+        "name": "مسافة الاستلام",
+        "description": "المسافة إلى نقطة استلام، فقط إذا شاركت موقعك."
+      }
+    },
+    "yourSortHeading": "عندما تختار طريقة ترتيب",
+    "yourSortBody": "إذا اخترت طريقة ترتيب مثل الأقل سعرًا أو الأسرع توصيلًا، فإن اختيارك يأتي أولًا ولا يُستخدم الترتيب الافتراضي إلا عند التعادل. وتأتي العروض التي لا تُعرف قيمتها لهذا الترتيب في النهاية.",
+    "unknownHeading": "المجهول ليس صفرًا أبدًا",
+    "unknownBody": "إذا لم ينشر البائع تكلفة التوصيل، فإننا نعرض «تكلفة التوصيل غير معروفة» وليس «مجانًا» ولا صفرًا، ولا نرتّب العرض كأن التكلفة معدومة.",
+    "neverHeading": "ما لا يؤثر في الترتيب أبدًا",
+    "neverIntro": "لا يؤثر أي مما يلي في الترتيب العضوي بأي شكل. ولا يمكن شراء أي شيء من هذه القائمة.",
+    "never": {
+      "affiliateCommission": "عمولة التسويق بالعمولة",
+      "commercialMargin": "الهامش التجاري",
+      "marketplaceFee": "رسوم السوق لدينا",
+      "retailMargin": "هامش التجزئة",
+      "fairCoinAcceptance": "قبول FairCoin",
+      "merchantPlan": "الخطة المدفوعة للبائع",
+      "nativeOfferPreference": "إمكانية شراء العرض من Mercaria نفسها",
+      "popularity": "شهرة العلامة التجارية أو التاجر",
+      "sponsoredPlacement": "الموضع الممول",
+      "sensitiveAttributes": "السمات الشخصية الحساسة"
+    },
+    "paidBody": "إذا كانت النتيجة موضعًا مدفوعًا، فإنها تُوسَم بذلك.",
+    "termsLink": "اقرأ شروط المشترين",
+    "howItWorksLink": "كيف يعمل الترتيب"
   }
 }

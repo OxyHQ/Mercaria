@@ -1488,7 +1488,7 @@
     "soldByOn": "Vendu par %{seller} sur %{channel}",
     "visitProfileA11y": "Voir le profil de %{name}",
     "sellerNotIdentified": "Vendeur non identifié",
-    "listedAt": "Affiché à %{amount}",
+    "convertedApprox": "Converti : environ %{amount}",
     "priceNotAvailable": "Prix non disponible",
     "priceNotConvertible": "Nous ne pouvons pas convertir ce prix dans votre devise.",
     "priceNotPublished": "Ce vendeur n'a pas publié de prix.",
@@ -1508,7 +1508,9 @@
     "availabilityChecked": "%{availability} · Vérifié le %{date}",
     "availabilityCheckedStale": "%{availability} · Vérifié le %{date} · nous n'avons pas pu le revérifier récemment",
     "goToHost": "Aller sur %{host}",
-    "continueOnHost": "Vous continuerez sur %{host}. Mercaria peut percevoir une commission.",
+    "continueOnHost": "Vous continuerez sur %{host}.",
+    "affiliateLabel": "Lien d'affiliation : Oxy peut percevoir une commission",
+    "priceUpdated": "Prix mis à jour le %{date}",
     "cannotOpenYetA11y": "Cette offre ne peut pas encore être ouverte",
     "openingNotAvailableA11y": "Ouvrir %{host} n'est pas encore possible",
     "noLinkPublished": "Aucun lien publié",
@@ -1765,7 +1767,10 @@
         "terms": "Conditions",
         "removeStore": "Retirer ma boutique",
         "sourceCode": "Code source",
-        "mention": "Mention"
+        "mention": "Mention",
+        "buyerTerms": "Conditions pour les acheteurs",
+        "sellerTerms": "Conditions pour les vendeurs",
+        "priceTrackerNotice": "Avis sur le comparateur de prix"
       },
       "madeBy": "Mercaria est un produit %{maker}."
     },
@@ -2087,5 +2092,84 @@
   },
   "alia": {
     "viewResults": "Voir les résultats"
+  },
+  "legal": {
+    "documentTitle": "%{title} | Mercaria",
+    "englishOnlyNotice": "Ce document n'est pas encore disponible dans votre langue. La version anglaise est affichée ; c'est elle qui prévaut.",
+    "oxyTermsLink": "Conditions générales d'Oxy"
+  },
+  "ranking": {
+    "documentTitle": "Comment fonctionne le classement | Mercaria",
+    "title": "Comment fonctionne le classement",
+    "intro": "Quand Mercaria affiche plusieurs offres pour un même produit, elle les range dans un ordre par défaut. Cette page explique sur quoi repose cet ordre, et sur quoi il ne repose jamais.",
+    "parametersHeading": "Ce que l'ordre par défaut prend en compte",
+    "parametersIntro": "Voici les principaux paramètres. Le prix de l'article pèse le plus, les autres ajustent l'ordre. Quand nous ne connaissons pas une valeur, nous l'écartons et nous le disons au lieu de deviner.",
+    "param": {
+      "itemPrice": {
+        "name": "Prix de l'article",
+        "description": "Ce que coûte l'article, converti dans une seule devise pour pouvoir comparer les offres."
+      },
+      "deliveryCost": {
+        "name": "Frais de livraison",
+        "description": "Ce que la livraison ajoute au prix, quand le vendeur le publie."
+      },
+      "taxInclusion": {
+        "name": "Taxes incluses",
+        "description": "Si le prix inclut déjà les taxes."
+      },
+      "deliverySpeed": {
+        "name": "Délai de livraison",
+        "description": "Le délai dans lequel le vendeur indique que l'article arrivera."
+      },
+      "condition": {
+        "name": "État",
+        "description": "Neuf, d'occasion ou reconditionné, et dans quel état il se trouve."
+      },
+      "merchantRating": {
+        "name": "Note du vendeur",
+        "description": "La note issue des avis sur le vendeur, prise en compte seulement lorsqu'il a assez d'avis."
+      },
+      "returnPolicy": {
+        "name": "Politique de retour",
+        "description": "La facilité avec laquelle la politique de retour du vendeur permet de renvoyer un article."
+      },
+      "availabilityConfidence": {
+        "name": "Fiabilité de la disponibilité",
+        "description": "Notre degré de certitude que l'article est en stock."
+      },
+      "observationFreshness": {
+        "name": "Fraîcheur du prix",
+        "description": "Depuis combien de temps nous avons vu ce prix pour la dernière fois."
+      },
+      "verifiedRelationship": {
+        "name": "Relation vérifiée",
+        "description": "Si le vendeur est la boutique officielle de la marque ou un revendeur agréé."
+      },
+      "pickupProximity": {
+        "name": "Distance de retrait",
+        "description": "La distance jusqu'à un point de retrait, uniquement si vous partagez votre position."
+      }
+    },
+    "yourSortHeading": "Quand vous choisissez un tri",
+    "yourSortBody": "Si vous choisissez un tri comme le prix le plus bas ou la livraison la plus rapide, ce choix passe en premier et l'ordre par défaut ne sert qu'à départager les égalités. Les offres dont la valeur pour ce tri est inconnue arrivent en dernier.",
+    "unknownHeading": "Inconnu n'est jamais zéro",
+    "unknownBody": "Si un vendeur ne publie pas ses frais de livraison, nous affichons « frais de livraison inconnus », jamais « gratuit » ni zéro, et nous ne classons pas l'offre comme si ces frais étaient nuls.",
+    "neverHeading": "Ce qui n'influence jamais le classement",
+    "neverIntro": "Rien de ce qui suit n'influence le classement organique, de quelque manière que ce soit. Rien sur cette liste ne peut s'acheter.",
+    "never": {
+      "affiliateCommission": "La commission d'affiliation",
+      "commercialMargin": "La marge commerciale",
+      "marketplaceFee": "Nos frais de place de marché",
+      "retailMargin": "La marge de détail",
+      "fairCoinAcceptance": "Le fait que FairCoin soit accepté",
+      "merchantPlan": "L'abonnement payant d'un vendeur",
+      "nativeOfferPreference": "Le fait qu'une offre puisse être achetée sur Mercaria même",
+      "popularity": "La popularité d'une marque ou d'un marchand",
+      "sponsoredPlacement": "Le placement sponsorisé",
+      "sensitiveAttributes": "Les attributs personnels sensibles"
+    },
+    "paidBody": "Si un résultat est un placement payant, il est signalé comme tel.",
+    "termsLink": "Lire les Conditions pour les acheteurs",
+    "howItWorksLink": "Comment fonctionne le classement"
   }
 }

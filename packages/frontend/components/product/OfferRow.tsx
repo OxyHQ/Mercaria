@@ -13,6 +13,7 @@ import {
   OfferLabelBadge,
   Text,
   formatDate,
+  formatDateTime,
   useFormatters,
 } from '@mercaria/ui';
 import config from '../../lib/config';
@@ -142,7 +143,14 @@ export function OfferRow({
           </Pressable>
         </View>
       ) : outbound.kind === 'outbound' ? (
-        <OutboundAction outbound={outbound} disabled={isUpdating} />
+        <OutboundAction
+          outbound={outbound}
+          disabled={isUpdating}
+          affiliate={offer.kind === 'affiliate'}
+          priceUpdatedAt={
+            offer.freshness.level === 'unknown' ? undefined : offer.freshness.observedAt
+          }
+        />
       ) : outbound.reason === 'no_destination' && row.source?.observedAt !== undefined ? (
         // A crowd-sourced shelf price has no page to send anyone to, and a
         // disabled "no link" button would read as a defect. What the shopper
@@ -269,12 +277,14 @@ function SellerLine({ seller }: { seller: ProductPageSeller }) {
 }
 
 /**
- * The price, in the comparison currency, with the source currency beside it.
+ * The price: the seller's published amount and currency first, with the
+ * conversion beneath it, labeled as one.
  *
- * Both, because #71 offer row 3 asks for both: the figure a shopper compares on
- * and the amount the seller actually published. An unconvertible price shows
- * the source amount alone and says so — never a converted figure Mercaria could
- * not compute.
+ * Both, because #71 offer row 3 asks for both: the amount the seller actually
+ * published and the figure a shopper compares on. The seller's amount leads
+ * (SEO M1) so the visible price, the page's JSON-LD and any feed name the same
+ * number. An unconvertible price shows the source amount alone and says so —
+ * never a converted figure Mercaria could not compute.
  */
 function PriceBlock({
   price,
@@ -288,14 +298,22 @@ function PriceBlock({
   const source = sourcePrice === undefined ? null : formatSourceMoney(sourcePrice);
 
   if (price.known === true) {
+    // The seller's own amount and currency come FIRST (SEO M1): what the
+    // seller asks is the fact, and it is what the page's structured data and
+    // any feed name. The conversion into the shopper's currency is beneath it,
+    // labeled as a conversion, and shown only when it is a different currency.
+    const converted =
+      source !== null && sourcePrice !== undefined && sourcePrice.currency !== price.amount.currency
+        ? formatMoney(price.amount)
+        : null;
     return (
       <View className="items-end gap-space-2">
-        <Text className="text-shop-bodyTitleLarge text-text">{formatMoney(price.amount)}</Text>
-        {source !== null &&
-        sourcePrice !== undefined &&
-        sourcePrice.currency !== price.amount.currency ? (
+        <Text className="text-shop-bodyTitleLarge text-text">
+          {source ?? formatMoney(price.amount)}
+        </Text>
+        {converted !== null ? (
           <Text className="text-shop-caption text-text-secondary">
-            {t('offer.listedAt', { amount: source })}
+            {t('offer.convertedApprox', { amount: converted })}
           </Text>
         ) : null}
       </View>
@@ -439,19 +457,38 @@ const AVAILABILITY_UNKNOWN_KEY = 'offer.availability.notPublished';
 function OutboundAction({
   outbound,
   disabled,
+  affiliate,
+  priceUpdatedAt,
 }: {
   outbound: Extract<ProductPageOfferRow['outbound'], { kind: 'outbound' }>;
   disabled: boolean;
+  /** The offer's routing earns Oxy a commission: say so on the control itself. */
+  affiliate: boolean;
+  /** When the source last observed this price, when the offer has a bounded source. */
+  priceUpdatedAt: string | undefined;
 }) {
-  const { t } = useTranslation();
+  const { t, locale } = useTranslation();
   const anchor = outboundAnchor(outbound, config.apiUrl);
+  const updated = priceUpdatedAt === undefined ? null : formatDateTime(priceUpdatedAt, locale);
 
   return (
     <View className="gap-space-4">
+      {affiliate ? (
+        // A paid link is disclosed ON the control, not only on a policy page
+        // (DSA Art. 26; the Price Tracker Notice, section 4.2). The destination
+        // is named below, before anyone leaves Mercaria.
+        <Text className="text-shop-caption font-semibold text-text-secondary">
+          {t('offer.affiliateLabel')}
+        </Text>
+      ) : null}
       <Link href={anchor.href} target={anchor.target} rel={anchor.rel} asChild>
         <Pressable
           accessibilityRole="link"
-          accessibilityLabel={t('offer.goToHost', { host: outbound.destinationHost })}
+          accessibilityLabel={
+            affiliate
+              ? `${t('offer.affiliateLabel')}. ${t('offer.goToHost', { host: outbound.destinationHost })}`
+              : t('offer.goToHost', { host: outbound.destinationHost })
+          }
           disabled={disabled}
           accessibilityState={{ disabled }}
           className="items-center rounded-radius-max border border-border-secondary p-space-12"
@@ -464,6 +501,11 @@ function OutboundAction({
       <Text className="text-shop-caption text-text-secondary">
         {t('offer.continueOnHost', { host: outbound.destinationHost })}
       </Text>
+      {updated === null ? null : (
+        <Text className="text-shop-caption text-text-secondary">
+          {t('offer.priceUpdated', { date: updated })}
+        </Text>
+      )}
     </View>
   );
 }

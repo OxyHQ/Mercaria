@@ -1,6 +1,6 @@
 /**
  * The indexability policy (#75 §"Indexability policy") — one deterministic
- * function over nine stated inputs, and the ONLY place a page becomes
+ * function over ten stated inputs, and the ONLY place a page becomes
  * crawlable.
  *
  * ## What this policy does NOT decide
@@ -18,7 +18,7 @@
  * decided whether the locale is complete cannot omit the answer and get a soft
  * yes — `tsc` refuses. That is the whole difference between a policy and a pile
  * of `if`s: the EIGHT questions #75 asks — plus the rollout lever and the
- * route's availability, which are Mercaria's own and make nine — are asked
+ * route's availability, which are Mercaria's own, and the inventory class (SEO M1), which make ten — are asked
  * every time, for every page, in the same order.
  *
  * ## Every input is a STRING discriminant
@@ -68,6 +68,15 @@ export type SeoIdentityQuality = 'canonical' | 'merged' | 'duplicate';
 /** Moderation and lifecycle suppression (#75 policy rule 6). */
 export type SeoModerationState = 'clear' | 'suppressed';
 
+/**
+ * Whether the entity is real inventory or demo/preview/test data (SEO M1).
+ *
+ * A string discriminant like every other input: the backend compiles with
+ * `strictNullChecks` off, and "demo" is a decision somebody stated, not a
+ * boolean that defaults to a soft yes.
+ */
+export type SeoInventoryClass = 'real' | 'demo';
+
 /** Whether every contributing catalogue source grants `index` (#75 policy rule 4). */
 export type SeoSourceIndexRight = 'granted' | 'withheld';
 
@@ -97,7 +106,7 @@ export type SeoLocaleCompleteness = 'complete' | 'incomplete';
  */
 export type SeoFilterUniqueness = 'not_a_filter_page' | 'unique' | 'not_unique';
 
-/** Everything the policy considers. Nine fields, none optional. */
+/** Everything the policy considers. Ten fields, none optional. */
 export interface SeoIndexabilityFacts {
   /** Does a storefront screen render this route at all. */
   readonly routeAvailability: SeoRouteAvailability;
@@ -105,6 +114,7 @@ export interface SeoIndexabilityFacts {
   readonly indexingPermitted: boolean;
   readonly identity: SeoIdentityQuality;
   readonly moderation: SeoModerationState;
+  readonly inventory: SeoInventoryClass;
   readonly sourceIndexRight: SeoSourceIndexRight;
   readonly content: SeoContentSufficiency;
   readonly offerInformation: SeoOfferInformation;
@@ -134,6 +144,7 @@ export function decideIndexability(facts: SeoIndexabilityFacts): SeoIndexability
   if (facts.routeAvailability !== 'live') return refuse('route_not_live');
   if (facts.identity !== 'canonical') return refuse('merged_or_duplicate');
   if (facts.moderation !== 'clear') return refuse('suppressed');
+  if (facts.inventory !== 'real') return refuse('demo_inventory');
   if (facts.sourceIndexRight !== 'granted') return refuse('source_withholds_index_right');
   if (facts.content !== 'sufficient') return refuse('thin_content');
   if (facts.offerInformation === 'none') return refuse('no_offer_information');

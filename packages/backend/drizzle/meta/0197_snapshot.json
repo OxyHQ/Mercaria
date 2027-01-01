@@ -1,5 +1,5 @@
 {
-  "id": "4a86ed59-da71-4b62-b2aa-fa55bd61dc75",
+  "id": "8df584be-96d1-4380-9824-e76348052992",
   "prevId": "fa82b70c-39ba-44aa-b209-577a9456d81e",
   "version": "7",
   "dialect": "postgresql",
@@ -698,6 +698,13 @@
           "primaryKey": false,
           "notNull": true,
           "default": "'active'"
+        },
+        "is_demo": {
+          "name": "is_demo",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
         },
         "policies_return_window_days": {
           "name": "policies_return_window_days",
@@ -3006,6 +3013,13 @@
           "primaryKey": false,
           "notNull": true,
           "default": "'{}'::text[]"
+        },
+        "is_demo": {
+          "name": "is_demo",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
         },
         "price_range_min_amount": {
           "name": "price_range_min_amount",
@@ -8049,7 +8063,7 @@
         },
         "orders_payment_provider_check": {
           "name": "orders_payment_provider_check",
-          "value": "\"orders\".\"payment_provider\" in ('external', 'manual_pos', 'mock', 'peable', 'peable_direct', 'peable_faircoin')"
+          "value": "\"orders\".\"payment_provider\" in ('external', 'manual_pos', 'mock', 'peable', 'peable_faircoin')"
         },
         "orders_shipping_cost_shop_currency_check": {
           "name": "orders_shipping_cost_shop_currency_check",
@@ -8642,7 +8656,7 @@
         },
         "refunds_provider_check": {
           "name": "refunds_provider_check",
-          "value": "\"refunds\".\"provider\" in ('external', 'manual_pos', 'mock', 'peable', 'peable_direct', 'peable_faircoin')"
+          "value": "\"refunds\".\"provider\" in ('external', 'manual_pos', 'mock', 'peable', 'peable_faircoin')"
         },
         "refunds_provider_state_check": {
           "name": "refunds_provider_state_check",
@@ -9655,7 +9669,7 @@
       "checkConstraints": {
         "disputes_provider_check": {
           "name": "disputes_provider_check",
-          "value": "\"disputes\".\"provider\" in ('external', 'manual_pos', 'mock', 'peable', 'peable_direct', 'peable_faircoin')"
+          "value": "\"disputes\".\"provider\" in ('external', 'manual_pos', 'mock', 'peable', 'peable_faircoin')"
         },
         "disputes_status_check": {
           "name": "disputes_status_check",
@@ -9838,7 +9852,7 @@
       "checkConstraints": {
         "payment_attempts_provider_check": {
           "name": "payment_attempts_provider_check",
-          "value": "\"payment_attempts\".\"provider\" in ('external', 'manual_pos', 'mock', 'peable', 'peable_direct', 'peable_faircoin')"
+          "value": "\"payment_attempts\".\"provider\" in ('external', 'manual_pos', 'mock', 'peable', 'peable_faircoin')"
         },
         "payment_attempts_status_check": {
           "name": "payment_attempts_status_check",
@@ -10303,7 +10317,7 @@
       "checkConstraints": {
         "payment_provider_events_provider_check": {
           "name": "payment_provider_events_provider_check",
-          "value": "\"payment_provider_events\".\"provider\" in ('external', 'manual_pos', 'mock', 'peable', 'peable_direct', 'peable_faircoin')"
+          "value": "\"payment_provider_events\".\"provider\" in ('external', 'manual_pos', 'mock', 'peable', 'peable_faircoin')"
         },
         "payment_provider_events_status_check": {
           "name": "payment_provider_events_status_check",
@@ -10431,12 +10445,6 @@
           "primaryKey": false,
           "notNull": false
         },
-        "seller_key": {
-          "name": "seller_key",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false
-        },
         "created_at": {
           "name": "created_at",
           "type": "timestamp with time zone",
@@ -10480,29 +10488,7 @@
             }
           ],
           "isUnique": true,
-          "where": "\"payments\".\"provider\" <> 'external' and \"payments\".\"seller_key\" is null",
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "payments_checkout_group_seller_key_key": {
-          "name": "payments_checkout_group_seller_key_key",
-          "columns": [
-            {
-              "expression": "checkout_group_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "seller_key",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": true,
-          "where": "\"payments\".\"seller_key\" is not null",
+          "where": "\"payments\".\"provider\" <> 'external'",
           "concurrently": false,
           "method": "btree",
           "with": {}
@@ -10595,11 +10581,7 @@
       "checkConstraints": {
         "payments_provider_check": {
           "name": "payments_provider_check",
-          "value": "\"payments\".\"provider\" in ('external', 'manual_pos', 'mock', 'peable', 'peable_direct', 'peable_faircoin')"
-        },
-        "payments_direct_seller_key_check": {
-          "name": "payments_direct_seller_key_check",
-          "value": "\"payments\".\"provider\" <> 'peable_direct' or \"payments\".\"seller_key\" is not null"
+          "value": "\"payments\".\"provider\" in ('external', 'manual_pos', 'mock', 'peable', 'peable_faircoin')"
         },
         "payments_status_check": {
           "name": "payments_status_check",
@@ -10774,7 +10756,7 @@
       "checkConstraints": {
         "payouts_provider_check": {
           "name": "payouts_provider_check",
-          "value": "\"payouts\".\"provider\" in ('external', 'manual_pos', 'mock', 'peable', 'peable_direct', 'peable_faircoin')"
+          "value": "\"payouts\".\"provider\" in ('external', 'manual_pos', 'mock', 'peable', 'peable_faircoin')"
         },
         "payouts_status_check": {
           "name": "payouts_status_check",
@@ -11074,7 +11056,7 @@
       "checkConstraints": {
         "provider_accounts_provider_check": {
           "name": "provider_accounts_provider_check",
-          "value": "\"provider_accounts\".\"provider\" in ('external', 'manual_pos', 'mock', 'peable', 'peable_direct', 'peable_faircoin')"
+          "value": "\"provider_accounts\".\"provider\" in ('external', 'manual_pos', 'mock', 'peable', 'peable_faircoin')"
         },
         "provider_accounts_owner_type_check": {
           "name": "provider_accounts_owner_type_check",
@@ -11332,7 +11314,7 @@
       "checkConstraints": {
         "transfers_provider_check": {
           "name": "transfers_provider_check",
-          "value": "\"transfers\".\"provider\" in ('external', 'manual_pos', 'mock', 'peable', 'peable_direct', 'peable_faircoin')"
+          "value": "\"transfers\".\"provider\" in ('external', 'manual_pos', 'mock', 'peable', 'peable_faircoin')"
         },
         "transfers_status_check": {
           "name": "transfers_status_check",
@@ -11467,7 +11449,7 @@
       "checkConstraints": {
         "order_fee_outcomes_method_check": {
           "name": "order_fee_outcomes_method_check",
-          "value": "\"order_fee_outcomes\".\"method\" in ('card', 'card_direct', 'faircoin')"
+          "value": "\"order_fee_outcomes\".\"method\" in ('card', 'faircoin')"
         },
         "order_fee_outcomes_fee_currency_check": {
           "name": "order_fee_outcomes_fee_currency_check",
@@ -12095,7 +12077,7 @@
         },
         "payment_discrepancies_provider_check": {
           "name": "payment_discrepancies_provider_check",
-          "value": "\"payment_discrepancies\".\"provider\" in ('external', 'manual_pos', 'mock', 'peable', 'peable_direct', 'peable_faircoin')"
+          "value": "\"payment_discrepancies\".\"provider\" in ('external', 'manual_pos', 'mock', 'peable', 'peable_faircoin')"
         },
         "payment_discrepancies_correlation_key_check": {
           "name": "payment_discrepancies_correlation_key_check",
@@ -25406,6 +25388,13 @@
           "type": "text",
           "primaryKey": false,
           "notNull": false
+        },
+        "is_demo": {
+          "name": "is_demo",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
         },
         "search_tokens": {
           "name": "search_tokens",

@@ -142,6 +142,7 @@ const AT = new Date('2026-01-01T00:00:00.000Z');
  */
 function listingRow(overrides: Partial<ListingRecord> = {}): ListingRecord {
   return {
+    isDemo: false,
     id: LISTING_ID,
     ownerType: 'store',
     oxyUserId: null,

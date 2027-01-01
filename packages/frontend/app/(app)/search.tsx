@@ -13,6 +13,7 @@ import { ScreenShell } from '@/components/shell/ScreenShell';
 import { useTranslation } from '@/lib/i18n';
 import { useSearchIntent } from '@/lib/hooks/use-search-intent';
 import { SearchResultRow } from '@/components/search/SearchResultRow';
+import { RankingLink } from '@/components/legal/LegalLinks';
 
 /**
  * `/search` — natural-language shopping search (#95 "Client experience").
@@ -131,6 +132,10 @@ export default function SearchScreen() {
         >
           {initialQuery || t('search.box.label')}
         </Text>
+
+        <View className="items-center">
+          <RankingLink />
+        </View>
 
         {interpret.isPending ? (
           <View className="items-center py-4">

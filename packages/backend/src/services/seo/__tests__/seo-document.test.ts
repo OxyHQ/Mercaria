@@ -272,7 +272,6 @@ describe('a merchant page', () => {
 
   it('carries NO offers — a shopper buys on the product page', () => {
     expect(facts.offers).toEqual([]);
-    expect(facts.offerCurrency).toBeUndefined();
   });
 
   it('emits an Organization node and no Product', () => {
@@ -348,7 +347,6 @@ describe('a brand page', () => {
   it('carries no offers and no identifiers — it is not about acquiring a thing', () => {
     expect(facts.offers).toEqual([]);
     expect(facts.gtins).toEqual([]);
-    expect(facts.offerCurrency).toBeUndefined();
   });
 
   it('emits a Brand node', () => {

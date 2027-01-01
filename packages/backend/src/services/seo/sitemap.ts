@@ -155,6 +155,7 @@ export function classifySitemapRows(
       indexingPermitted: indexingPermitted(row.categoryId),
       identity,
       moderation,
+      inventory: row.isDemo ? 'demo' : 'real',
       sourceIndexRight: row.indexRightGranted ? 'granted' : 'withheld',
       content,
       // A catalogue page is not about offers; a product with no offer at all is

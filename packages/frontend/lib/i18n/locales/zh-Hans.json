@@ -1472,7 +1472,7 @@
     "soldByOn": "由 %{seller} 在 %{channel} 出售",
     "visitProfileA11y": "查看 %{name} 的主页",
     "sellerNotIdentified": "卖家未识别",
-    "listedAt": "标价 %{amount}",
+    "convertedApprox": "换算后：约 %{amount}",
     "priceNotAvailable": "暂无价格",
     "priceNotConvertible": "我们无法将该价格换算成你的货币。",
     "priceNotPublished": "该卖家未公布价格。",
@@ -1492,7 +1492,9 @@
     "availabilityChecked": "%{availability} · 于 %{date} 核对",
     "availabilityCheckedStale": "%{availability} · 于 %{date} 核对 · 我们最近未能重新核对",
     "goToHost": "前往 %{host}",
-    "continueOnHost": "你将前往 %{host}。Mercaria 可能获得佣金。",
+    "continueOnHost": "您将继续前往 %{host}。",
+    "affiliateLabel": "联盟链接：Oxy 可能获得佣金",
+    "priceUpdated": "价格更新于 %{date}",
     "cannotOpenYetA11y": "该报价暂时无法打开",
     "openingNotAvailableA11y": "暂时无法打开 %{host}",
     "noLinkPublished": "未公布链接",
@@ -1747,7 +1749,10 @@
         "terms": "条款",
         "removeStore": "移除我的店铺",
         "sourceCode": "源代码",
-        "mention": "Mention"
+        "mention": "Mention",
+        "buyerTerms": "买家条款",
+        "sellerTerms": "卖家条款",
+        "priceTrackerNotice": "价格追踪说明"
       },
       "madeBy": "Mercaria 由 %{maker} 打造。"
     },
@@ -2069,5 +2074,84 @@
   },
   "alia": {
     "viewResults": "查看搜索结果"
+  },
+  "legal": {
+    "documentTitle": "%{title} | Mercaria",
+    "englishOnlyNotice": "本文件暂无您所用语言的版本。此处显示英文版，且以英文版为准。",
+    "oxyTermsLink": "Oxy 条款与条件"
+  },
+  "ranking": {
+    "documentTitle": "排序如何运作 | Mercaria",
+    "title": "排序如何运作",
+    "intro": "当 Mercaria 为同一商品显示多个报价时，会按默认顺序排列。本页说明该顺序基于什么，以及绝不基于什么。",
+    "parametersHeading": "默认顺序考虑哪些因素",
+    "parametersIntro": "以下是主要参数。商品价格权重最大，其余参数用于调整顺序。对于我们不知道的值，我们会将其排除并如实说明，而不是猜测。",
+    "param": {
+      "itemPrice": {
+        "name": "商品价格",
+        "description": "商品的价格，换算为同一种货币，以便比较报价。"
+      },
+      "deliveryCost": {
+        "name": "配送费用",
+        "description": "卖家公布时，配送给价格增加的费用。"
+      },
+      "taxInclusion": {
+        "name": "是否含税",
+        "description": "价格是否已包含税费。"
+      },
+      "deliverySpeed": {
+        "name": "配送速度",
+        "description": "卖家声明商品多快能送达。"
+      },
+      "condition": {
+        "name": "成色",
+        "description": "全新、二手或翻新，以及成色好坏。"
+      },
+      "merchantRating": {
+        "name": "卖家评分",
+        "description": "卖家的评价评分，仅在评价数量足够时才计入。"
+      },
+      "returnPolicy": {
+        "name": "退货政策",
+        "description": "按卖家的退货政策，退回商品有多容易。"
+      },
+      "availabilityConfidence": {
+        "name": "库存可信度",
+        "description": "我们有多确定商品有货。"
+      },
+      "observationFreshness": {
+        "name": "价格新鲜度",
+        "description": "我们上一次看到这个价格是多久以前。"
+      },
+      "verifiedRelationship": {
+        "name": "已验证的关系",
+        "description": "卖家是品牌官方店铺还是授权经销商。"
+      },
+      "pickupProximity": {
+        "name": "自提距离",
+        "description": "到自提点的距离，仅在您共享位置时适用。"
+      }
+    },
+    "yourSortHeading": "当您选择排序方式时",
+    "yourSortBody": "如果您选择了“价格最低”或“配送最快”等排序方式，该选择优先，默认顺序仅用于打破并列。该排序所需的值未知的报价排在最后。",
+    "unknownHeading": "未知绝不等于零",
+    "unknownBody": "如果卖家未公布配送费用，我们会显示“配送费用未知”，绝不显示“免费”或零，也不会把该报价当作费用为零来排序。",
+    "neverHeading": "绝不影响排序的因素",
+    "neverIntro": "以下任何因素都不会以任何方式影响自然排序。此列表中的任何内容都无法购买。",
+    "never": {
+      "affiliateCommission": "联盟佣金",
+      "commercialMargin": "商业利润率",
+      "marketplaceFee": "我们的市场费用",
+      "retailMargin": "零售利润率",
+      "fairCoinAcceptance": "是否接受 FairCoin",
+      "merchantPlan": "卖家的付费套餐",
+      "nativeOfferPreference": "报价能否直接在 Mercaria 上购买",
+      "popularity": "品牌或商家的知名度",
+      "sponsoredPlacement": "赞助展示位",
+      "sensitiveAttributes": "敏感个人属性"
+    },
+    "paidBody": "如果某个结果是付费展示位，会予以标注。",
+    "termsLink": "阅读买家条款",
+    "howItWorksLink": "排序如何运作"
   }
 }

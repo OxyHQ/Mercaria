@@ -497,8 +497,9 @@ export type NewListing = Omit<
   | 'publishedAt'
   | 'archivedBy'
   | 'archivedFromStatus'
+  | 'isDemo'
 > &
-  Partial<Pick<ListingRecord, 'id' | 'publishedAt'>>;
+  Partial<Pick<ListingRecord, 'id' | 'publishedAt' | 'isDemo'>>;
 
 /**
  * A patch of a listing's own columns.

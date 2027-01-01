@@ -286,6 +286,7 @@ function pricingResult(subtotal: number): PricingResult {
 /** A store-owned `listings` row. */
 function listingRow(): ListingRecord {
   return {
+    isDemo: false,
     id: LISTING,
     ownerType: 'store',
     oxyUserId: null,
