@@ -67,6 +67,7 @@ export function ProductReviewsDialog({
   initialReviewId?: string;
   onClose: () => void;
 }) {
+  const { colors } = useColorScheme();
   const { t } = useTranslation();
   // Shop changes the search inset at 976px, before Tailwind's default lg.
   const { width } = useWindowDimensions();
@@ -202,9 +203,14 @@ export function ProductReviewsDialog({
               iconSize={24}
               clearButtonProps={{ size: 24, iconSize: 24, icon: ReviewSearchClearIcon }}
               role="searchbox"
-              fieldClassName={`h-[44px] ${width >= 976 ? 'px-[18px]' : 'px-space-16'}`}
+              fieldStyle={{ height: 44, paddingHorizontal: width >= 976 ? 18 : 16 }}
               style={{ fontSize: 14, lineHeight: 20 }}
-              fieldChromeClassName="rounded-radius-28 border border-border-image bg-transparent"
+              fieldChromeStyle={{
+                borderRadius: 28,
+                borderWidth: 1,
+                borderColor: colors.border,
+                backgroundColor: 'transparent',
+              }}
               label={t('reviews.search.placeholder')}
               value={searchText}
               onChangeText={setSearchText}

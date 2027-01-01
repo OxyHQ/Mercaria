@@ -169,7 +169,7 @@ export function FaircoinSellerPayments({
             loading={busy}
             disabled={busy}
             accessibilityLabel={actionLabel}
-            className="mt-3 self-start"
+            style={{ marginTop: 12, alignSelf: 'flex-start' }}
           >
             {actionLabel}
           </Button>

@@ -399,7 +399,7 @@ function ProductEditor({ storeId, product }: { storeId: string; product: Listing
           <View className="flex-row gap-3">
             <Button
               tone="accent"
-              className="flex-1"
+              style={{ flex: 1 }}
               onPress={save}
               disabled={
                 archiveProduct.isPending ||

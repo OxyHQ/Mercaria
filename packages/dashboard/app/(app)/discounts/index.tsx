@@ -267,7 +267,12 @@ function CreateDiscountDialog({
             placeholder={valueType === 'percentage' ? '20' : '10.00'}
           />
         </Field>
-        <Button tone="accent" onPress={submit} loading={createDiscount.isPending} className="mt-1">
+        <Button
+          tone="accent"
+          onPress={submit}
+          loading={createDiscount.isPending}
+          style={{ marginTop: 4 }}
+        >
           {t('common.create')}
         </Button>
       </View>

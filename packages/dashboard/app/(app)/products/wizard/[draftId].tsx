@@ -185,7 +185,7 @@ function WizardBody({ storeId, draft, schema, onReload }: WizardBodyProps) {
         {draft.publishedListingId === null ? null : (
           <Button
             tone="accent"
-            className="self-center"
+            style={{ alignSelf: 'center' }}
             onPress={() =>
               router.replace({
                 pathname: '/products/[id]',
@@ -230,7 +230,12 @@ function WizardBody({ storeId, draft, schema, onReload }: WizardBodyProps) {
           <Text className="text-xs text-muted-foreground">
             {t('products.wizard.save.conflictBody')}
           </Text>
-          <Button appearance="outline" tone="neutral" className="self-start" onPress={onReload}>
+          <Button
+            appearance="outline"
+            tone="neutral"
+            style={{ alignSelf: 'flex-start' }}
+            onPress={onReload}
+          >
             {t('products.wizard.save.reload')}
           </Button>
         </View>
@@ -310,7 +315,7 @@ function WizardBody({ storeId, draft, schema, onReload }: WizardBodyProps) {
               <Button
                 appearance="outline"
                 tone="neutral"
-                className="self-start"
+                style={{ alignSelf: 'flex-start' }}
                 onPress={() =>
                   setForm((current) => ({
                     ...current,

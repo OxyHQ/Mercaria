@@ -145,7 +145,23 @@ export function ReviewCard({
     <Button
       material="flat"
       testID={`review-${review.id}`}
-      className={`${className} items-stretch justify-start`}
+      fill={isDarkColorScheme ? '#121212' : '#ffffff'}
+      style={{
+        width: '100%',
+        ...(embedded
+          ? null
+          : {
+              height: 'auto',
+              minHeight: 140,
+              flexShrink: 0,
+              borderRadius: 20,
+              borderWidth: 0.5,
+              borderColor: isDarkColorScheme ? 'rgba(255,255,255,0.2)' : 'rgba(0,0,0,0.1)',
+              padding: 16,
+            }),
+        alignItems: 'stretch',
+        justifyContent: 'flex-start',
+      }}
       accessibilityLabel={`${t('ui.review.open', { author })}${review.title ? `: ${review.title}` : ''}`}
       onPress={onPress}
     >

@@ -31,7 +31,7 @@ export function ShoppingHistoryShelves() {
     <>
       <ThreadShelf
         title={t('home.keepShopping')}
-        items={recentConversations(conversations.data?.pages ?? [], locale)}
+        items={recentConversations(conversations.conversations, locale)}
         onPress={(conversationId) => resume(undefined, conversationId)}
       />
       {recentProducts.length ? (

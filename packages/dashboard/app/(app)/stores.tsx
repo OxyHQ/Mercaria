@@ -149,7 +149,12 @@ function CreateStoreDialog({
             placeholder={t('stores.create.descriptionPlaceholder')}
           />
         </Field>
-        <Button tone="accent" onPress={submit} loading={createStore.isPending} className="mt-2">
+        <Button
+          tone="accent"
+          onPress={submit}
+          loading={createStore.isPending}
+          style={{ marginTop: 8 }}
+        >
           {t('stores.createStore')}
         </Button>
       </View>

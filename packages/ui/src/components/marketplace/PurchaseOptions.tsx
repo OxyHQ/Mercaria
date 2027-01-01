@@ -12,7 +12,7 @@ import { Button } from '@oxy.so/bloom/button';
 import { ShopDetailIcon } from './ShopDetailIcon';
 import { Text } from '../ui/text';
 import { useSharedUiTranslation } from '../../i18n/ui-translation';
-import { useShopControlClassName } from '../../lib/useShopControlClassName';
+import { useShopControlProps } from '../../lib/useShopControlProps';
 import { useColorScheme } from '../../lib/useColorScheme';
 import { usePrefersReducedMotion } from '@oxy.so/bloom/hooks';
 
@@ -107,7 +107,7 @@ export function PurchaseOptions({
   onBuyNow,
 }: PurchaseOptionsProps) {
   const t = useSharedUiTranslation();
-  const controlClassName = useShopControlClassName();
+  const shopControl = useShopControlProps();
   const { colors } = useColorScheme();
   const checkoutLabel = t(
     purchaseKind === 'subscription' ? 'ui.purchase.subscribeNow' : 'ui.purchase.buyNow',
@@ -117,9 +117,15 @@ export function PurchaseOptions({
     : t(added ? 'ui.purchase.added' : 'ui.purchase.addToCart');
   if (!canBuy && hasSelection && unavailableSaveAction) {
     const action = unavailableSaveAction;
+    const saveControl = shopControl(
+      action.saved ? 'primary-flat' : 'secondary-flat',
+      action.pending,
+      action.pending,
+    );
     return (
       <View testID="product-purchase-actions" className="gap-space-16">
         <Button
+          {...saveControl}
           testID="sold-out-save"
           material="flat"
           pressed={action.saved}
@@ -127,12 +133,7 @@ export function PurchaseOptions({
           loading={action.pending}
           accessibilityLabel={action.accessibilityLabel}
           onPress={action.onPress}
-          className={controlClassName(
-            action.saved ? 'primary-flat' : 'secondary-flat',
-            action.pending,
-            action.pending,
-          )}
-          textStyle={{ flexShrink: 1, textAlign: 'center' }}
+          textStyle={[saveControl.textStyle, { flexShrink: 1, textAlign: 'center' }]}
         >
           {action.label}
         </Button>
@@ -151,31 +152,36 @@ export function PurchaseOptions({
       </View>
     );
   }
+  const addControl = shopControl('primary', !canBuy, isPending);
+  const checkoutControl = shopControl('secondary', isPending);
   return (
     <View
       className={horizontal ? 'flex-row-reverse gap-space-8' : 'gap-space-8'}
       testID="product-purchase-actions"
     >
       <Button
+        {...addControl}
         material="flat"
         accessibilityLabel={label}
         disabled={!canBuy || isPending}
         loading={isPending}
         onPress={onAddToCart}
-        className={controlClassName('primary', !canBuy, isPending)}
-        style={horizontal ? (canBuy ? { width: '50%', flexShrink: 0 } : { flex: 1 }) : undefined}
+        style={[
+          addControl.style,
+          horizontal ? (canBuy ? { width: '50%', flexShrink: 0 } : { flex: 1 }) : undefined,
+        ]}
       >
         {canBuy ? <AddToCartLabel added={added} /> : label}
       </Button>
       {canBuy ? (
         <Button
+          {...checkoutControl}
           material="flat"
           accessibilityLabel={checkoutLabel}
           disabled={isPending}
           onPress={onBuyNow}
-          className={controlClassName('secondary', isPending)}
-          style={horizontal ? { flex: 1 } : undefined}
-          textStyle={{ flexShrink: 1, textAlign: 'center' }}
+          style={[checkoutControl.style, horizontal ? { flex: 1 } : undefined]}
+          textStyle={[checkoutControl.textStyle, { flexShrink: 1, textAlign: 'center' }]}
         >
           {checkoutLabel}
         </Button>

@@ -5,6 +5,7 @@ import { Button } from '@oxy.so/bloom/button';
 import { Checkbox } from '@oxy.so/bloom/checkbox';
 import { Collapsible } from '@oxy.so/bloom/collapsible';
 import { Loading } from '@oxy.so/bloom/loading';
+import { useColorTokens } from '@oxy.so/bloom/theme';
 import { Text, useSharedUiTranslation } from '@mercaria/ui';
 import { useVariantImages, useReplaceVariantImages } from '@/lib/hooks/use-products';
 import { useTranslation } from '@/lib/i18n';
@@ -26,6 +27,7 @@ export function VariantImages({
 }) {
   const { t } = useTranslation();
   const uiT = useSharedUiTranslation();
+  const colors = useColorTokens();
   const [open, setOpen] = useState(false);
   const [hasOpened, setHasOpened] = useState(false);
   const panelId = useId();
@@ -105,7 +107,13 @@ export function VariantImages({
           open={open}
           nativeID={panelId}
           testID="merchant-variant-image-picker"
-          contentClassName="gap-3 rounded-lg border border-border p-3"
+          contentStyle={{
+            gap: 12,
+            borderRadius: 16,
+            borderWidth: 1,
+            borderColor: colors.border,
+            padding: 12,
+          }}
         >
           <View className="min-h-6" accessibilityLiveRegion="polite">
             {query.isFetching ? (

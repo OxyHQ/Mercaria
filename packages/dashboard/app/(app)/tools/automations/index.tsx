@@ -589,7 +589,7 @@ function RuleForm({
         tone="accent"
         onPress={submit}
         loading={create.isPending || update.isPending}
-        className="mt-1"
+        style={{ marginTop: 4 }}
       >
         {rule ? t('common.save') : t('common.create')}
       </Button>

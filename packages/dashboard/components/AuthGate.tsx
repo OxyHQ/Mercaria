@@ -53,7 +53,11 @@ function SignInScreen() {
         <Text className="mt-2 text-center text-sm text-muted-foreground">
           {t('auth.signInBody')}
         </Text>
-        <Button tone="accent" className="mt-8 w-full" onPress={() => openAccountDialog()}>
+        <Button
+          tone="accent"
+          style={{ marginTop: 32, width: '100%' }}
+          onPress={() => openAccountDialog()}
+        >
           {t('auth.signInAction')}
         </Button>
       </View>

@@ -190,8 +190,7 @@ function TenderButton({
       pressed={active}
       leadingIcon={toBloomIcon(icon)}
       onPress={onPress}
-      className="flex-1"
-      style={{ height: 64 }}
+      style={{ flex: 1, height: 64 }}
     >
       {label}
     </Button>
