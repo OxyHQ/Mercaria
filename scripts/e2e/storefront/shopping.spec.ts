@@ -1,3 +1,4 @@
+import { scrollPage } from './page-scroller';
 import { expect, test } from '@playwright/test';
 import type { Feed } from '../../../packages/shared-types/src';
 
@@ -98,18 +99,18 @@ for (const viewport of [
   { width: 1440, height: 1000 },
   { width: 1920, height: 1080 },
 ]) {
-  test(`the end of the home page clears the floating composer at ${viewport.width}px`, async ({
+  test(`the end of the home page ends above the docked composer at ${viewport.width}px`, async ({
     page,
   }) => {
     await page.setViewportSize(viewport);
     await page.goto('/');
     const copyright = page.getByText(/^© \d{4} Mercaria/);
     await expect(copyright).toBeVisible();
-    // The floating composer appears once the hero's own field has scrolled away,
-    // and only then does the page reserve room for it: scroll until it settles.
+    // The docked composer appears once the hero's own field has scrolled away,
+    // and the page region shrinks to make room for it: scroll until it settles.
     const composer = page.getByTestId('shopping-composer-footer').getByTestId('shopping-composer');
     for (let attempt = 0; attempt < 3; attempt++) {
-      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+      await scrollPage(page, 'end');
       await page.waitForTimeout(300);
     }
     await expect(composer).toBeVisible();
@@ -123,18 +124,17 @@ for (const viewport of [
   { width: 390, height: 844 },
   { width: 1440, height: 1000 },
 ]) {
-  test(`scrolling a link into view stops above the floating composer and bar at ${viewport.width}px`, async ({
+  test(`scrolling a link into view stops above the docked composer and bar at ${viewport.width}px`, async ({
     page,
   }) => {
     await page.setViewportSize(viewport);
     await page.goto('/');
     await expect(page.getByText(/^© \d{4} Mercaria/)).toBeVisible();
-    await page.evaluate(() => window.scrollTo(0, 700));
+    await scrollPage(page, 700);
     const composer = page.getByTestId('shopping-composer-footer').getByTestId('shopping-composer');
     await expect(composer).toBeVisible();
-    // Anchors, find-in-page and focus all park their target at the window's
-    // edge, which is where the floating surfaces are drawn; the document's
-    // `scroll-padding-bottom` moves that edge above them.
+    // Anchors, find-in-page and focus park their target at the scroller's edge,
+    // and the scroller ends where the docked bars begin.
     const link = page.getByRole('link', { name: 'Source code', exact: true });
     await link.evaluate((element) => element.scrollIntoView({ block: 'nearest' }));
     await page.waitForTimeout(500);
@@ -252,12 +252,14 @@ test('seeded product variants and guest cart work through the real API', async (
   await expect(badge).toHaveCount(0);
 });
 
-test('document footer stays in the content column after scroll and resize', async ({ page }) => {
+test('the docked composer stays in the content column after scroll and resize', async ({
+  page,
+}) => {
   await page.goto('/');
   await expect(page.getByText('New arrivals', { exact: true })).toBeVisible();
   await page.getByTestId('shopping-composer').getByRole('textbox').fill('linen jacket');
   await page.getByTestId('shopping-composer').getByRole('textbox').press('Escape');
-  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await scrollPage(page, 'end');
   const footer = page.getByTestId('shopping-composer-footer');
   await expect(footer).toBeVisible();
   const composer = footer.getByTestId('shopping-composer');
@@ -365,13 +367,16 @@ test('composer measures its real width and shrinks after clearing multiline inpu
 }) => {
   await page.goto('/explore');
   const composer = page.getByTestId('shopping-composer');
+  // The bar itself: a focused composer also shows its suggestions above the bar,
+  // inside the docked region, and that list is not the bar.
+  const bar = composer.getByTestId('shopping-composer-bar');
   const input = composer.getByRole('textbox');
-  await expect.poll(async () => (await composer.boundingBox())?.height).toBe(64);
+  await expect.poll(async () => (await bar.boundingBox())?.height).toBe(64);
   await input.fill('A jacket\nFor rainy days\nIn blue\nUnder 100');
   await expect.poll(async () => (await input.boundingBox())?.height).toBe(96);
   await page.setViewportSize({ width: 390, height: 844 });
   await input.fill('');
-  await expect.poll(async () => (await composer.boundingBox())?.height).toBe(64);
+  await expect.poll(async () => (await bar.boundingBox())?.height).toBe(64);
   // NativeWind's viewport subscription and the input's content-size update
   // settle independently. A collapsed height does not yet imply mobile width.
   await expect.poll(async () => (await composer.boundingBox())?.x).toBeGreaterThanOrEqual(0);
@@ -415,7 +420,7 @@ test('editorial scroll fades the pinned title and scales the cover', async ({ pa
   await page.goto('/curations/courtney-grow');
   const cover = page.getByTestId('editorial-cover');
   await expect(cover).toBeVisible();
-  await page.evaluate(() => window.scrollTo(0, 400));
+  await scrollPage(page, 400);
   await expect
     .poll(() =>
       page.getByTestId('editorial-heading').evaluate((e) => Number(getComputedStyle(e).opacity)),

@@ -10,6 +10,7 @@ import { Loading } from '@oxy.so/bloom/loading';
 import { EmptyState } from '@oxy.so/bloom/empty-state';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { Logo } from '@/components/Logo';
+import { StorefrontViewport } from '@/components/shell/StorefrontViewport';
 import { useTranslation } from '@/lib/i18n';
 
 /** Advisory navigation only: the server validates every operation with Oxy. Unknown never renders the ordinary feed. */
@@ -109,7 +110,7 @@ export function SupervisedStorefrontGate({ children }: { children: ReactNode }) 
       <AppShell
         variant="feed"
         panels
-        scroll={Platform.OS === 'web' ? 'document' : 'fixed'}
+        scroll="fixed"
         header={
           <View className="flex-row items-center justify-between gap-3 px-4 py-3">
             <Button
@@ -131,7 +132,13 @@ export function SupervisedStorefrontGate({ children }: { children: ReactNode }) 
         }
       >
         <AppShellPanel>
-          {Platform.OS === 'web' ? <Slot /> : <Stack screenOptions={{ headerShown: false }} />}
+          {Platform.OS === 'web' ? (
+            <StorefrontViewport>
+              <Slot />
+            </StorefrontViewport>
+          ) : (
+            <Stack screenOptions={{ headerShown: false }} />
+          )}
         </AppShellPanel>
       </AppShell>
     </GestureHandlerRootView>

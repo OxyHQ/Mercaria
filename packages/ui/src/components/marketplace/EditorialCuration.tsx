@@ -175,12 +175,12 @@ export function EditorialCuration({
       progress = 0,
       lastTime = 0;
     const animate = (time: number) => {
-      const rootTop = root.getBoundingClientRect().top + window.scrollY;
-      const mediaTop = media.getBoundingClientRect().top + window.scrollY;
-      const target = Math.max(
-        0,
-        Math.min(1, (window.scrollY - rootTop) / Math.max(1, mediaTop - rootTop)),
-      );
+      // Viewport-relative rects only: how far the page has travelled is how far
+      // the root's top is above the viewport's, whichever element scrolls (the
+      // document, or the storefront's own scroller).
+      const rootTop = root.getBoundingClientRect().top;
+      const mediaTop = media.getBoundingClientRect().top;
+      const target = Math.max(0, Math.min(1, -rootTop / Math.max(1, mediaTop - rootTop)));
       progress +=
         (target - progress) * (1 - Math.exp(-Math.min(64, time - (lastTime || time - 16)) / 100));
       lastTime = time;
@@ -199,12 +199,14 @@ export function EditorialCuration({
         frame = requestAnimationFrame(animate);
       }
     };
-    window.addEventListener('scroll', update, { passive: true });
+    // Capture: a scroll event does not bubble, so an inner scroller's reaches the
+    // window only in the capture phase. The document's own is caught the same way.
+    window.addEventListener('scroll', update, { passive: true, capture: true });
     window.addEventListener('resize', update);
     update();
     return () => {
       cancelAnimationFrame(frame);
-      window.removeEventListener('scroll', update);
+      window.removeEventListener('scroll', update, { capture: true });
       window.removeEventListener('resize', update);
       titleNode.style.opacity = '';
       titleNode.style.filter = '';
