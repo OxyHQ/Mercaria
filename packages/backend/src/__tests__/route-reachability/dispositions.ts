@@ -151,26 +151,6 @@ export const ROUTE_DISPOSITIONS: Readonly<
         'off itself. In-app code opens Settings with useSettingsDialog().open() and must never ' +
         'navigate here — that would push a screen whose only act is to pop itself.',
     },
-    '/sell': {
-      kind: 'awaiting_product_decision',
-      question:
-        'Where does selling enter the storefront? The #91 draft flow shipped whole and its ' +
-        'entry point is unowned: nothing in the storefront links to /sell (the unplaced ' +
-        'SellYoursButton component was deleted as dead code), and #71 records the ' +
-        'product-page "Sell yours" control as deliberately absent pending #41. The top-level entries (scan, search, "something unique") need no product ' +
-        'and belong to nobody. A "Sell" nav item changes the primary navigation model for every ' +
-        'user, which is a product call rather than a wiring fix.',
-      recordedIn: '#366 (this gate); the flow itself is #91, the product-page control #41',
-    },
-    '/sell/[draftId]': {
-      kind: 'awaiting_product_decision',
-      question:
-        'Reachable the moment /sell is: the draft list links to it. It is listed separately ' +
-        'rather than folded into /sell because the gate scores routes, not flows, and a ' +
-        'disposition covering a route it does not name would be exactly the silence this map ' +
-        'refuses.',
-      recordedIn: '#366 (this gate); the flow itself is #91',
-    },
     '/notifications': {
       kind: 'awaiting_product_decision',
       question:

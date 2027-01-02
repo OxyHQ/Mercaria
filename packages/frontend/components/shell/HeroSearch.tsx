@@ -1,3 +1,10 @@
+import {
+  circularSpot,
+  collageTopClearance,
+  merchantCardWidth,
+  productCardWidth,
+  productSpot,
+} from '@/lib/hero-layout';
 import { STOREFRONT_NAV_FROM } from '@/lib/layout';
 import { useTranslation } from '@/lib/i18n';
 import { CatalogImage, merchantImageSource } from '@mercaria/ui';
@@ -149,8 +156,9 @@ export function HeroSearch({
   const pointerX = useSharedValue(0);
   const pointerY = useSharedValue(0);
   const desktop = viewport >= STOREFRONT_NAV_FROM;
-  const collageHeight = desktop ? Math.min(windowHeight * 0.4, 400) : 0;
-  const productWidth = desktop ? Math.min(viewport * 0.12, 240) : Math.min(width * 0.27, 132);
+  const baseHeight = desktop ? Math.min(windowHeight * 0.4, 400) : 0;
+  const productWidth = productCardWidth({ viewport, stage: width, desktop });
+  const merchantWidth = merchantCardWidth(viewport);
   useFrameCallback((frame) => {
     if (active.value && !paused.value && !reduced)
       clock.value += Math.min(frame.timeSincePreviousFrame ?? 0, 50);
@@ -188,19 +196,20 @@ export function HeroSearch({
     };
   }, [active, onVisibilityChange]);
 
-  // These are the reference's circular card positions, centred on the search.
-  const position = (index: number, merchant: boolean) => {
-    const angle =
-      (index - Math.PI * 0.2 - (merchant ? 0 : 0.8) + (index % 2) * Math.PI * 1.3) *
-      ((2 * Math.PI) / 10);
-    if (Math.sin(angle) > 0) return null;
-    const offset =
-      merchant && Math.cos(angle) > 0 ? 20 : !merchant && Math.cos(angle) < 0 ? -50 : 0;
-    return {
-      x: width * (0.5 + 0.4 * Math.cos(angle)),
-      y: collageHeight * (0.65 + 0.4 * Math.sin(angle)) + offset,
-    };
-  };
+  // Cards are placed by their centre, so the highest would poke out above the
+  // collage (which clips) at a wide viewport; `collageTopClearance` is how far to
+  // push them down, and the collage grows by the same amount.
+  const topClearance = desktop
+    ? collageTopClearance({
+        width,
+        height: baseHeight,
+        productWidth,
+        merchantWidth,
+        productCount: products.length,
+        merchantCount: merchants.length,
+      })
+    : 0;
+  const collageHeight = baseHeight + topClearance;
   const current = products.length
     ? Array.from(
         { length: Math.min(4, products.length) },
@@ -234,10 +243,8 @@ export function HeroSearch({
       >
         {desktop
           ? current.map((product, index) => {
-              const coordinates = position(index, false) ?? {
-                x: width * (index === 1 ? 0.4 : 0.59),
-                y: collageHeight * (index === 1 ? 0.28 : 0.22),
-              };
+              const spot = productSpot(index, width, baseHeight);
+              const coordinates = { x: spot.x, y: spot.y + topClearance };
               return (
                 <HeroCard
                   key={index}
@@ -260,7 +267,7 @@ export function HeroSearch({
                       className="aspect-square w-full overflow-hidden rounded-2xl bg-muted"
                     />
                     <View className="gap-1 px-1 pb-1">
-                      <Text numberOfLines={1} className="text-xs font-semibold text-foreground">
+                      <Text numberOfLines={2} className="text-xs font-semibold text-foreground">
                         {product.title}
                       </Text>
                       <PriceDisplay
@@ -285,13 +292,14 @@ export function HeroSearch({
                 resolveImage,
                 merchant.logoFileId,
               );
-              const coordinates = position(index, true);
-              if (!coordinates) return null;
+              const spot = circularSpot(index, true, width, baseHeight);
+              if (!spot) return null;
+              const coordinates = { x: spot.x, y: spot.y + topClearance };
               return (
                 <HeroCard
                   key={merchant.id}
                   index={index + 4}
-                  width={Math.min(viewport * 0.09, 180)}
+                  width={merchantWidth}
                   {...coordinates}
                   clock={clock}
                   pointerX={pointerX}

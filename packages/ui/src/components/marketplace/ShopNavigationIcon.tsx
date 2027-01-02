@@ -1,4 +1,5 @@
 import type { BloomIconComponent } from '@oxy.so/bloom/icons';
+import { RiCoinsFill } from '@oxy.so/bloom/icons/RiCoinsFill';
 import { SvgXml } from 'react-native-svg';
 import vectors from './shop-navigation-icons.json';
 
@@ -15,7 +16,11 @@ const names = {
   profile: 'navigation-profile-filled',
 } as const;
 
-export type ShopNavigationIconName = keyof typeof names;
+/**
+ * Shop's capture has no "sell" destination, so that one glyph is Bloom's filled
+ * coins icon: the same solid weight as the vectors above, tinted the same way.
+ */
+export type ShopNavigationIconName = keyof typeof names | 'sell';
 
 export function ShopNavigationIcon({
   name,
@@ -26,11 +31,12 @@ export function ShopNavigationIcon({
   fill?: string;
   size?: number;
 }) {
+  if (name === 'sell') return <RiCoinsFill width={size} height={size} fill={fill} />;
   return <SvgXml xml={vectors[names[name]]} width={size} height={size} color={fill} />;
 }
 
 const icons = Object.fromEntries(
-  Object.keys(names).map((key) => {
+  [...Object.keys(names), 'sell'].map((key) => {
     const name = key as ShopNavigationIconName;
     const Icon: BloomIconComponent = ({ width, fill }) => (
       <ShopNavigationIcon name={name} size={width} fill={fill} />

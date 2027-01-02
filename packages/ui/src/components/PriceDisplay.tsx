@@ -8,8 +8,13 @@ import { useFx } from './FxContext';
 
 /** Radix used to convert between a currency's major value and its minor units. */
 const DECIMAL_RADIX = 10;
-/** Prefix marking the secondary figure as an approximate conversion. */
-const APPROX_PREFIX = '≈ ';
+/**
+ * Prefix marking the secondary figure as an approximate conversion. The space
+ * is a NO-BREAK space (U+00A0): a plain one is a line-break opportunity, and a
+ * narrow card wrapped right after the `≈`, leaving the sign alone at the end of
+ * one line and the number on the next.
+ */
+const APPROX_PREFIX = '≈\u00A0';
 /**
  * The pivot this DISPLAY conversion uses, matching how the `/rates` endpoint
  * quotes by default (per 1 FAIR). It is a property of the rate map this
@@ -57,7 +62,7 @@ function convertMoney(
  * The two figures `PriceDisplay` draws, as STRINGS — for a Bloom component that
  * takes pre-formatted amounts (`PriceLine.amount` / `secondaryAmount`,
  * `CartLine.price` / `secondaryPrice`, `CheckoutConfirm.amount` /
- * `secondaryAmount`). `secondary` already carries the `≈ ` prefix, and is
+ * `secondaryAmount`). `secondary` already carries the `≈` prefix and its no-break space, and is
  * `null` whenever `PriceDisplay` would draw no second figure.
  */
 export interface PriceText {
@@ -132,12 +137,19 @@ export function PriceDisplay({
   const { primary, secondary } = usePriceText()(price);
 
   return (
-    <View className={cn('flex-row items-baseline gap-1', className)}>
-      <Text className={cn('text-sm font-semibold text-foreground', primaryClassName)}>
+    // Each figure is one unbreakable unit; the row wraps BETWEEN them, so a
+    // narrow container puts the converted figure under the price rather than
+    // splitting either one.
+    <View className={cn('flex-row flex-wrap items-baseline gap-x-1', className)}>
+      <Text
+        className={cn('whitespace-nowrap text-sm font-semibold text-foreground', primaryClassName)}
+      >
         {primary}
       </Text>
       {secondary !== null ? (
-        <Text className={cn('text-xs text-muted-foreground', secondaryClassName)}>{secondary}</Text>
+        <Text className={cn('whitespace-nowrap text-xs text-muted-foreground', secondaryClassName)}>
+          {secondary}
+        </Text>
       ) : null}
     </View>
   );
