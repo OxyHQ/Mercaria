@@ -14,7 +14,14 @@ import type {
 } from '@mercaria/shared-types';
 import { SEO_SITEMAP_COLLECTIONS } from '@mercaria/shared-types';
 import { config } from '../../config/index.js';
-import { getDb } from '../../db/postgres.js';
+import { getDb, type DatabaseOrTransaction } from '../../db/postgres.js';
+import { withStatementTimeout } from '../../db/seo/statementTimeout.js';
+import { countSecondHandListings } from '../../db/seo/hubRepository.js';
+import { listTopLevelCategories } from '../../db/seo/seoRepository.js';
+import { readBrandDirectory, readStoreDirectory } from './directory.js';
+import { readPriceTracker } from './price-tracker.js';
+import { SEO_STALE_MS, seoReadCache } from '../../lib/swr-cache.js';
+import { MIN_SECOND_HAND_ENTRIES, assessCatalogueContent } from './indexability.js';
 import {
   countBrandsForSitemap,
   countCategoriesForSitemap,
@@ -30,7 +37,7 @@ import {
   type SeoSitemapCandidateRow,
 } from '../../db/seo/seoRepository.js';
 import { indexingPermittedFor } from './rollout.js';
-import { resolveSeoUrl, routeServesDocument } from './seo.service.js';
+import { routeServesDocument } from './seo.service.js';
 import { buildRoutePath, publicRoute } from './routes.js';
 import {
   classifySitemapRows,
@@ -72,9 +79,11 @@ type CollectionReader = {
  * has no resolver, so it has no reader. What used to be a hardcoded exception
  * now falls out of the rule.
  */
-function readerFor(collection: SeoSitemapCollection): CollectionReader | null {
+function readerFor(
+  collection: SeoSitemapCollection,
+  db: DatabaseOrTransaction = getDb(),
+): CollectionReader | null {
   if (!routeServesDocument(ROUTE_BY_COLLECTION[collection])) return null;
-  const db = getDb();
   switch (collection) {
     case 'static':
       // The static hubs are not database rows; they are read by resolving each
@@ -129,14 +138,52 @@ const STATIC_ROUTES = [
   'price_tracker',
 ] as const;
 
+/**
+ * Would this static hub's page be `index`? Decided by the SAME counts and the SAME
+ * `assessCatalogueContent` thresholds the hub's resolver uses, WITHOUT rendering
+ * the page.
+ *
+ * The first version resolved each hub (`resolveSeoUrl`): six full page
+ * compositions, including the home page's product selection and the price
+ * tracker's window queries, per sitemap fetch — the static sitemap did not answer
+ * within 20 s. A probe is one cheap count per hub, and `static-sitemap` in the
+ * realdb suite pins that a probe and its page agree.
+ */
+async function staticHubIsIndexable(routeId: (typeof STATIC_ROUTES)[number]): Promise<boolean> {
+  // The front page is not catalogue inventory and is always indexable.
+  if (routeId === 'home') return true;
+  if (!indexingPermittedFor(null)) return false;
+  const db = getDb();
+  switch (routeId) {
+    case 'category_index':
+      return (
+        assessCatalogueContent('Explore', (await listTopLevelCategories(db)).length, 1) ===
+        'sufficient'
+      );
+    case 'brand_index':
+      return (await readBrandDirectory()).entries.length >= 1;
+    case 'store_index':
+      return (await readStoreDirectory()).entries.length >= 1;
+    case 'second_hand':
+      return (
+        assessCatalogueContent(
+          'Second-hand',
+          await countSecondHandListings(db),
+          MIN_SECOND_HAND_ENTRIES,
+        ) === 'sufficient'
+      );
+    case 'price_tracker':
+      return (
+        assessCatalogueContent('Price tracker', (await readPriceTracker()).tracked.length) ===
+        'sufficient'
+      );
+  }
+}
+
 export async function readStaticEntries(origin: string): Promise<SeoSitemapEntry[]> {
   const entries: SeoSitemapEntry[] = [];
   for (const routeId of STATIC_ROUTES) {
-    const resolution = await resolveSeoUrl({
-      pathname: buildRoutePath(routeId),
-      query: new URLSearchParams(),
-    });
-    if (resolution.outcome !== 'document' || !resolution.document.indexable) continue;
+    if (!(await staticHubIsIndexable(routeId))) continue;
     entries.push({ loc: new URL(buildRoutePath(routeId), origin).toString() });
   }
   // The static legal pages are always listed: they are not judged by a resolver (see
@@ -145,6 +192,24 @@ export async function readStaticEntries(origin: string): Promise<SeoSitemapEntry
     entries.push({ loc: new URL(path, origin).toString() });
   }
   return entries;
+}
+
+/**
+ * How long ONE sitemap read may hold the database before Postgres cancels it.
+ *
+ * Far inside the edge Worker's own sitemap deadline, so a read that cannot finish
+ * fails quickly and loudly (a 5xx the Worker turns into its last good copy or a
+ * 503) instead of pinning a pooled connection while everything else queues.
+ */
+export const SITEMAP_QUERY_BUDGET_MS = 20_000;
+
+/** How long a computed page is served from memory: a listing page is shorter-lived. */
+function cacheTtlMs(collection: SeoSitemapCollection): number {
+  const seconds =
+    collection === 'listings'
+      ? Math.min(config.seo.sitemapCacheSeconds, 300)
+      : config.seo.sitemapCacheSeconds;
+  return seconds * 1_000;
 }
 
 /** A listing sitemap page is smaller, so it can be refreshed on its own. */
@@ -196,20 +261,38 @@ export async function readSitemapPage(
   page: number,
   origin: string,
 ): Promise<readonly SeoSitemapEntry[] | undefined> {
+  if (page < 1) return undefined;
+  // Cached and single-flight (`read-cache.ts`): a crawl of every page, or two
+  // crawlers at once, computes each page once, and a page that is stale is served
+  // at once while ONE refresh runs.
+  const { value } = await seoReadCache.get(
+    `sitemap:${collection}:${page}:${origin}`,
+    { ttlMs: cacheTtlMs(collection), staleMs: SEO_STALE_MS },
+    async () => ({ value: await computeSitemapPage(collection, page, origin) }),
+  );
+  return value;
+}
+
+/** Every database read of one sitemap page, inside ONE bounded transaction. */
+async function computeSitemapPage(
+  collection: SeoSitemapCollection,
+  page: number,
+  origin: string,
+): Promise<readonly SeoSitemapEntry[] | undefined> {
   if (collection === 'static') {
     return page === 1 ? readStaticEntries(origin) : undefined;
   }
-  const reader = readerFor(collection);
-  if (reader === null) return undefined;
+  return withStatementTimeout(SITEMAP_QUERY_BUDGET_MS, async (db) => {
+    const reader = readerFor(collection, db);
+    if (reader === null) return undefined;
 
-  const pageSize = pageSizeFor(collection);
-  if (page < 1) return undefined;
+    const pageSize = pageSizeFor(collection);
+    const total = await reader.count();
+    if (page > sitemapPageCount(total, pageSize)) return undefined;
 
-  const total = await reader.count();
-  if (page > sitemapPageCount(total, pageSize)) return undefined;
-
-  const rows = await reader.page((page - 1) * pageSize, pageSize);
-  return sitemapEntriesFor(collection, rows, origin, indexingPermittedFor);
+    const rows = await reader.page((page - 1) * pageSize, pageSize);
+    return sitemapEntriesFor(collection, rows, origin, indexingPermittedFor);
+  });
 }
 
 /**
@@ -226,37 +309,44 @@ export async function readSitemapPage(
  * `<urlset>`, which is valid and honest.
  */
 export async function readSitemapIndex(origin: string): Promise<SeoSitemapIndexEntry[]> {
-  const lastmod = await latestProductLastmod(getDb());
-  const entries: SeoSitemapIndexEntry[] = [];
+  return seoReadCache.get(
+    `sitemap-index:${origin}`,
+    { ttlMs: config.seo.sitemapCacheSeconds * 1_000, staleMs: SEO_STALE_MS },
+    () =>
+      withStatementTimeout(SITEMAP_QUERY_BUDGET_MS, async (db) => {
+        const lastmod = await latestProductLastmod(db);
+        const entries: SeoSitemapIndexEntry[] = [];
 
-  for (const collection of SEO_SITEMAP_COLLECTIONS) {
-    if (collection === 'static') {
-      entries.push({
-        collection,
-        page: 1,
-        loc: new URL(sitemapPagePath(collection, 1), origin).toString(),
-      });
-      continue;
-    }
-    const reader = readerFor(collection);
-    if (reader === null) continue;
-    const pages = sitemapPageCount(await reader.count(), pageSizeFor(collection));
-    for (let page = 1; page <= pages; page += 1) {
-      entries.push({
-        collection,
-        page,
-        loc: new URL(sitemapPagePath(collection, page), origin).toString(),
-        // The catalogue's own most recent meaningful change. A per-page value
-        // would need the page read, which is the cost the index avoids; a
-        // per-collection one is still a true statement about every child, and
-        // it is what tells a crawler whether re-fetching is worth it at all.
-        ...(collection === 'products' && lastmod !== null
-          ? { lastmod: lastmod.toISOString() }
-          : {}),
-      });
-    }
-  }
-  return entries;
+        for (const collection of SEO_SITEMAP_COLLECTIONS) {
+          if (collection === 'static') {
+            entries.push({
+              collection,
+              page: 1,
+              loc: new URL(sitemapPagePath(collection, 1), origin).toString(),
+            });
+            continue;
+          }
+          const reader = readerFor(collection, db);
+          if (reader === null) continue;
+          const pages = sitemapPageCount(await reader.count(), pageSizeFor(collection));
+          for (let page = 1; page <= pages; page += 1) {
+            entries.push({
+              collection,
+              page,
+              loc: new URL(sitemapPagePath(collection, page), origin).toString(),
+              // The catalogue's own most recent meaningful change. A per-page value
+              // would need the page read, which is the cost the index avoids; a
+              // per-collection one is still a true statement about every child, and
+              // it is what tells a crawler whether re-fetching is worth it at all.
+              ...(collection === 'products' && lastmod !== null
+                ? { lastmod: lastmod.toISOString() }
+                : {}),
+            });
+          }
+        }
+        return entries;
+      }),
+  );
 }
 
 /**

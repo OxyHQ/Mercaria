@@ -41,7 +41,21 @@
  * `lastmod` where it was, and an operator correction must move it.
  */
 
-import { and, asc, count, eq, inArray, isNotNull, isNull, max, sql } from 'drizzle-orm';
+import {
+  type AnyColumn,
+  and,
+  asc,
+  count,
+  eq,
+  gte,
+  inArray,
+  isNotNull,
+  isNull,
+  lte,
+  max,
+  or,
+  sql,
+} from 'drizzle-orm';
 import { qualified } from '@oxy.so/db';
 import type { DatabaseOrTransaction } from '../postgres.js';
 import {
@@ -53,7 +67,7 @@ import {
   productIdentifiers,
 } from '../schema/canonicalCatalog.js';
 import { categories, listingImages, listings } from '../schema/catalog.js';
-import { LISTING_EXPIRY_DAYS, listingIsPubliclyLive } from '../catalog/listingVisibility.js';
+import { listingIsPubliclyLive } from '../catalog/listingVisibility.js';
 import { offerPriceSnapshots } from '../schema/priceHistory.js';
 import {
   countCategoryListings,
@@ -108,96 +122,199 @@ export interface SeoSitemapCandidateRow {
 }
 
 /**
- * The `lastmod` expression for one product, as SQL.
+ * Per-product SEO aggregates for a CONTIGUOUS RANGE of product ids — the page of
+ * a sitemap, or one product.
  *
- * A single scalar subquery per component rather than a join, so a product with
- * forty images and twelve provenance rows produces one row and not four
- * hundred and eighty. Every correlated reference is qualified — an unqualified
- * drizzle column in a correlated subquery renders bare and silently compares
- * the subquery's own columns to each other (`CONVENTIONS.md`).
+ * ## Why this is not a correlated subquery per row
+ *
+ * The first version computed `lastmod`, the index right and the counts as scalar
+ * subqueries beside each product row. Its offer and price-snapshot components join
+ * `offers` from the variant, and every index on `offers.canonical_variant_id` is
+ * PARTIAL (`where status = 'active'`), so a component that also wants RETIRED
+ * offers cannot use one: the planner scanned the whole offers table once per
+ * product. Measured on 60,000 products, 2,000 rows took 27.6 s; a 25,000-row
+ * sitemap page was minutes, and the runaway query held its connection while every
+ * other sitemap queued behind it.
+ *
+ * Here each component is ONE grouped statement over the range, so the offers scan
+ * happens once per page and every other component is an index range scan. A
+ * sitemap page is `ORDER BY id LIMIT n OFFSET m`, so its rows are exactly the
+ * products whose id lies between the page's first and last id — the range IS the
+ * page, and no id list (25,000 bind parameters) is needed.
+ *
+ * ## Meaning is unchanged
+ *
+ * `lastmod` is the latest of: created, operator-reviewed, a field that actually
+ * CHANGED (`canonical_field_provenance.selected_at`), an active image change, an
+ * offer first seen or retired, and a price-history observation whose change
+ * reasons include `initial`, `price`, `availability` or `condition` (an unchanged
+ * re-observation and the daily anchor move nothing). Postgres `greatest` ignores
+ * NULL, and so does the fold below. The index right is `not exists` a
+ * contributing source whose ACTIVE policy withholds it (`docs/seo.md` §"Source
+ * display rights"): a source with no ingestion CONFIG is not governed by one, a
+ * configured source with no active policy permits nothing.
  */
-function productLastmodExpression() {
-  return sql<Date | null>`greatest(
-    ${qualified(canonicalProducts.createdAt)},
-    ${qualified(canonicalProducts.lastReviewedAt)},
-    (
-      select max(${qualified(canonicalFieldProvenance.selectedAt)})
-      from ${canonicalFieldProvenance}
-      where ${qualified(canonicalFieldProvenance.productId)} = ${qualified(canonicalProducts.id)}
-    ),
-    (
-      select max(${qualified(canonicalImages.updatedAt)})
-      from ${canonicalImages}
-      where ${qualified(canonicalImages.productId)} = ${qualified(canonicalProducts.id)}
-        and ${qualified(canonicalImages.status)} = 'active' and ${qualified(canonicalImages.kind)} = 'image'
-    ),
-    -- An offer appearing or disappearing is a change a visitor sees: the first
-    -- time an offer was seen, and the moment one was retired.
-    (
-      select greatest(max(${qualified(offers.firstSeenAt)}), max(${qualified(offers.retiredAt)}))
-      from ${offers}
-      join ${canonicalVariants} on ${qualified(canonicalVariants.id)} = ${qualified(offers.canonicalVariantId)}
-      where ${qualified(canonicalVariants.productId)} = ${qualified(canonicalProducts.id)}
-    ),
-    -- A price, availability or condition CHANGE. The recorded observations are
-    -- written on change and on a daily anchor, so only the rows whose reasons say
-    -- something changed count: an unchanged re-observation and an anchor move
-    -- nothing, or every product would be "modified" every day.
-    (
-      select max(${qualified(offerPriceSnapshots.observedAt)})
-      from ${offerPriceSnapshots}
-      join ${offers} on ${qualified(offers.id)} = ${qualified(offerPriceSnapshots.offerId)}
-      join ${canonicalVariants} on ${qualified(canonicalVariants.id)} = ${qualified(offers.canonicalVariantId)}
-      where ${qualified(canonicalVariants.productId)} = ${qualified(canonicalProducts.id)}
-        and ${qualified(offerPriceSnapshots.changeReasons)} && array['initial', 'price', 'availability', 'condition']::text[]
-    )
-  )`;
+interface ProductSeoAggregate {
+  readonly lastmod: Date | null;
+  readonly indexRightGranted: boolean;
+  readonly imageCount: number;
+  readonly identifierCount: number;
 }
 
-/**
- * Does EVERY catalogue source behind this product grant the `index` right?
- *
- * `not exists (a contributing source that withholds it)`, and the two joins
- * decide who is even asked.
- *
- * **A source with no ingestion CONFIG is not governed by a rights policy**, and
- * the join onto `catalog_source_configs` is INNER for exactly that reason. The
- * operator surface and #60's backfill mint `catalog_sources` rows that are
- * Mercaria's own provenance registry entries with no agreement behind them;
- * applying #62's "no active policy means NO rights" to those would answer
- * `noindex` for the entire backfilled catalogue, which is the permissive rule
- * failing in the destructive direction. A CONFIGURED source is a commercial
- * relationship and gets #62's rule verbatim: no active policy permits nothing.
- *
- * The conjunction is conservative the other way round — ONE feed that forbids
- * indexing withdraws the page, because Mercaria cannot tell a crawler to ignore
- * the paragraph that feed supplied.
- *
- * The right is read from the ACTIVE policy version, exactly as
- * `resolveSourceRights` does: `catalog_sources` projects three coarse columns
- * and `may_index` is not one of them, so reading the projection would answer a
- * different question. The status is the CONFIG's, the same argument the
- * derivation takes.
- */
-function indexRightExpression() {
-  return sql<boolean>`not exists (
-    select 1
-    from ${canonicalProductSourceLinks}
-    join ${sourceRecords}
-      on ${qualified(sourceRecords.id)} = ${qualified(canonicalProductSourceLinks.sourceRecordId)}
-    join ${catalogSourceConfigs}
-      on ${qualified(catalogSourceConfigs.sourceId)} = ${qualified(sourceRecords.sourceId)}
-    left join ${catalogSourcePolicies}
-      on ${qualified(catalogSourcePolicies.sourceId)} = ${qualified(sourceRecords.sourceId)}
-     and ${qualified(catalogSourcePolicies.status)} = 'active'
-    where ${qualified(canonicalProductSourceLinks.productId)} = ${qualified(canonicalProducts.id)}
-      and ${qualified(canonicalProductSourceLinks.status)} = 'active'
-      and (
-        ${qualified(catalogSourcePolicies.id)} is null
-        or ${qualified(catalogSourcePolicies.mayIndex)} = false
-        or ${qualified(catalogSourceConfigs.status)} not in ('active', 'paused', 'failed')
+/** The reasons an observation moved what a visitor sees. */
+const PRICE_CHANGE_REASONS = ['initial', 'price', 'availability', 'condition'] as const;
+
+function latest(...values: readonly (Date | null | undefined)[]): Date | null {
+  let best: Date | null = null;
+  for (const value of values) {
+    if (value === null || value === undefined) continue;
+    if (best === null || value.getTime() > best.getTime()) best = value;
+  }
+  return best;
+}
+
+async function aggregatesForProductRange(
+  db: DatabaseOrTransaction,
+  minId: string,
+  maxId: string,
+): Promise<{
+  readonly provenance: ReadonlyMap<string, Date | null>;
+  readonly images: ReadonlyMap<string, { readonly updatedAt: Date | null; readonly count: number }>;
+  readonly identifiers: ReadonlyMap<string, number>;
+  readonly offerEvents: ReadonlyMap<string, Date | null>;
+  readonly priceChanges: ReadonlyMap<string, Date | null>;
+  readonly withheld: ReadonlySet<string>;
+}> {
+  const inRange = (column: AnyColumn) => and(gte(column, minId), lte(column, maxId));
+
+  const [provenance, images, identifiers, offerEvents, priceChanges, withheld] = await Promise.all([
+    db
+      .select({
+        productId: canonicalFieldProvenance.productId,
+        at: max(canonicalFieldProvenance.selectedAt),
+      })
+      .from(canonicalFieldProvenance)
+      .where(inRange(canonicalFieldProvenance.productId))
+      .groupBy(canonicalFieldProvenance.productId),
+    db
+      .select({
+        productId: canonicalImages.productId,
+        at: max(canonicalImages.updatedAt),
+        total: count(),
+      })
+      .from(canonicalImages)
+      .where(
+        and(
+          inRange(canonicalImages.productId),
+          eq(canonicalImages.status, 'active'),
+          eq(canonicalImages.kind, 'image'),
+        ),
       )
-  )`;
+      .groupBy(canonicalImages.productId),
+    db
+      .select({ productId: productIdentifiers.productId, total: count() })
+      .from(productIdentifiers)
+      .where(and(inRange(productIdentifiers.productId), eq(productIdentifiers.status, 'active')))
+      .groupBy(productIdentifiers.productId),
+    // An offer appearing or disappearing is a change a visitor sees.
+    db
+      .select({
+        productId: canonicalVariants.productId,
+        firstSeen: max(offers.firstSeenAt),
+        retired: max(offers.retiredAt),
+      })
+      .from(canonicalVariants)
+      .innerJoin(offers, eq(offers.canonicalVariantId, canonicalVariants.id))
+      .where(inRange(canonicalVariants.productId))
+      .groupBy(canonicalVariants.productId),
+    // A price, availability or condition CHANGE, from the recorded observations.
+    db
+      .select({
+        productId: canonicalVariants.productId,
+        at: max(offerPriceSnapshots.observedAt),
+      })
+      .from(canonicalVariants)
+      .innerJoin(offers, eq(offers.canonicalVariantId, canonicalVariants.id))
+      .innerJoin(offerPriceSnapshots, eq(offerPriceSnapshots.offerId, offers.id))
+      .where(
+        and(
+          inRange(canonicalVariants.productId),
+          sql`${offerPriceSnapshots.changeReasons} && array[${sql.join(
+            PRICE_CHANGE_REASONS.map((reason) => sql`${reason}`),
+            sql`, `,
+          )}]::text[]`,
+        ),
+      )
+      .groupBy(canonicalVariants.productId),
+    // Products with at least one contributing source that withholds `index`.
+    db
+      .selectDistinct({ productId: canonicalProductSourceLinks.productId })
+      .from(canonicalProductSourceLinks)
+      .innerJoin(sourceRecords, eq(sourceRecords.id, canonicalProductSourceLinks.sourceRecordId))
+      .innerJoin(catalogSourceConfigs, eq(catalogSourceConfigs.sourceId, sourceRecords.sourceId))
+      .leftJoin(
+        catalogSourcePolicies,
+        and(
+          eq(catalogSourcePolicies.sourceId, sourceRecords.sourceId),
+          eq(catalogSourcePolicies.status, 'active'),
+        ),
+      )
+      .where(
+        and(
+          inRange(canonicalProductSourceLinks.productId),
+          eq(canonicalProductSourceLinks.status, 'active'),
+          or(
+            isNull(catalogSourcePolicies.id),
+            eq(catalogSourcePolicies.mayIndex, false),
+            sql`${catalogSourceConfigs.status} not in ('active', 'paused', 'failed')`,
+          ),
+        ),
+      ),
+  ]);
+
+  const toDate = (value: Date | string | null): Date | null =>
+    value === null ? null : new Date(value);
+  return {
+    provenance: new Map(provenance.map((row) => [row.productId ?? '', toDate(row.at)])),
+    images: new Map(
+      images.map((row) => [
+        row.productId ?? '',
+        { updatedAt: toDate(row.at), count: Number(row.total) },
+      ]),
+    ),
+    identifiers: new Map(identifiers.map((row) => [row.productId ?? '', Number(row.total)])),
+    offerEvents: new Map(
+      offerEvents.map((row) => [row.productId, latest(toDate(row.firstSeen), toDate(row.retired))]),
+    ),
+    priceChanges: new Map(priceChanges.map((row) => [row.productId, toDate(row.at)])),
+    withheld: new Set(withheld.map((row) => row.productId ?? '')),
+  };
+}
+
+/** A product row as the aggregates need it. */
+interface ProductBaseRow {
+  readonly id: string;
+  readonly createdAt: Date;
+  readonly lastReviewedAt: Date | null;
+}
+
+function aggregateFor(
+  row: ProductBaseRow,
+  parts: Awaited<ReturnType<typeof aggregatesForProductRange>>,
+): ProductSeoAggregate {
+  return {
+    lastmod: latest(
+      row.createdAt,
+      row.lastReviewedAt,
+      parts.provenance.get(row.id),
+      parts.images.get(row.id)?.updatedAt,
+      parts.offerEvents.get(row.id),
+      parts.priceChanges.get(row.id),
+    ),
+    indexRightGranted: !parts.withheld.has(row.id),
+    imageCount: parts.images.get(row.id)?.count ?? 0,
+    identifierCount: parts.identifiers.get(row.id) ?? 0,
+  };
 }
 
 /** How many products in this ordered page of the catalogue. */
@@ -231,40 +348,37 @@ export async function listCanonicalProductSitemapPage(
       description: canonicalProducts.description,
       modelCode: canonicalProducts.modelCode,
       isDemo: canonicalProducts.isDemo,
-      lastmod: productLastmodExpression(),
-      indexRightGranted: indexRightExpression(),
-      imageCount: sql<number>`(
-        select count(*)::int
-        from ${canonicalImages}
-        where ${qualified(canonicalImages.productId)} = ${qualified(canonicalProducts.id)}
-          and ${qualified(canonicalImages.status)} = 'active' and ${qualified(canonicalImages.kind)} = 'image'
-      )`,
-      identifierCount: sql<number>`(
-        select count(*)::int
-        from ${productIdentifiers}
-        where ${qualified(productIdentifiers.productId)} = ${qualified(canonicalProducts.id)}
-          and ${qualified(productIdentifiers.status)} = 'active'
-      )`,
+      createdAt: canonicalProducts.createdAt,
+      lastReviewedAt: canonicalProducts.lastReviewedAt,
     })
     .from(canonicalProducts)
     .orderBy(asc(canonicalProducts.id))
     .limit(limit)
     .offset(offset);
+  const first = rows[0];
+  const last = rows[rows.length - 1];
+  if (first === undefined || last === undefined) return [];
 
-  return rows.map((row) => ({
-    id: row.id,
-    slug: row.slug,
-    name: row.name,
-    status: row.status,
-    categoryId: row.categoryId,
-    lastmod: row.lastmod === null ? null : new Date(row.lastmod),
-    indexRightGranted: row.indexRightGranted,
-    isDemo: row.isDemo,
-    descriptionLength: (row.description ?? '').trim().length,
-    imageCount: Number(row.imageCount),
-    identifierCount: Number(row.identifierCount) + (row.modelCode === null ? 0 : 1),
-    catalogueEntryCount: 0,
-  }));
+  // The page IS the id range between its first and last row (see
+  // `aggregatesForProductRange`).
+  const parts = await aggregatesForProductRange(db, first.id, last.id);
+  return rows.map((row) => {
+    const aggregate = aggregateFor(row, parts);
+    return {
+      id: row.id,
+      slug: row.slug,
+      name: row.name,
+      status: row.status,
+      categoryId: row.categoryId,
+      lastmod: aggregate.lastmod,
+      indexRightGranted: aggregate.indexRightGranted,
+      isDemo: row.isDemo,
+      descriptionLength: (row.description ?? '').trim().length,
+      imageCount: aggregate.imageCount,
+      identifierCount: aggregate.identifierCount + (row.modelCode === null ? 0 : 1),
+      catalogueEntryCount: 0,
+    };
+  });
 }
 
 /** How many brands the sitemap considers. */
@@ -294,16 +408,6 @@ export async function listBrandSitemapPage(
       name: brands.name,
       status: brands.status,
       description: brands.description,
-      // The REAL count the brand page is judged by: active, non-demo products with
-      // something to buy — not the `product_count` rollup, which counts products
-      // nobody can buy and demo data.
-      productCount: sql<number>`(
-        select count(*)::int from ${canonicalProducts}
-        where ${qualified(canonicalProducts.brandId)} = ${qualified(brands.id)}
-          and ${qualified(canonicalProducts.status)} = 'active'
-          and ${qualified(canonicalProducts.isDemo)} = false
-          and ${hasActiveOffer()}
-      )`,
       logoFileId: brands.logoFileId,
       updatedAt: brands.updatedAt,
       lastReviewedAt: brands.lastReviewedAt,
@@ -312,6 +416,28 @@ export async function listBrandSitemapPage(
     .orderBy(asc(brands.id))
     .limit(limit)
     .offset(offset);
+  const first = rows[0];
+  const last = rows[rows.length - 1];
+  if (first === undefined || last === undefined) return [];
+
+  // The REAL count the brand page is judged by: active, non-demo products with
+  // something to buy — not the `product_count` rollup, which counts products
+  // nobody can buy and demo data. One grouped statement over the page's id range
+  // (see `aggregatesForProductRange` for why not a subquery per brand).
+  const counts = await db
+    .select({ brandId: canonicalProducts.brandId, total: count() })
+    .from(canonicalProducts)
+    .where(
+      and(
+        gte(canonicalProducts.brandId, first.id),
+        lte(canonicalProducts.brandId, last.id),
+        eq(canonicalProducts.status, 'active'),
+        eq(canonicalProducts.isDemo, false),
+        hasActiveOffer(),
+      ),
+    )
+    .groupBy(canonicalProducts.brandId);
+  const productCounts = new Map(counts.map((row) => [row.brandId ?? '', Number(row.total)]));
 
   return rows.map((row) => ({
     id: row.id,
@@ -328,69 +454,7 @@ export async function listBrandSitemapPage(
     descriptionLength: (row.description ?? '').trim().length,
     imageCount: row.logoFileId === null ? 0 : 1,
     identifierCount: 0,
-    catalogueEntryCount: Number(row.productCount),
-  }));
-}
-
-/** How many merchants the sitemap considers. */
-export async function countMerchantsForSitemap(db: DatabaseOrTransaction): Promise<number> {
-  const [row] = await db.select({ total: count() }).from(merchants);
-  return row?.total ?? 0;
-}
-
-/** One page of merchant sitemap candidates. */
-export async function listMerchantSitemapPage(
-  db: DatabaseOrTransaction,
-  offset: number,
-  limit: number,
-): Promise<SeoSitemapCandidateRow[]> {
-  const rows = await db
-    .select({
-      id: merchants.id,
-      slug: merchants.slug,
-      name: merchants.name,
-      status: merchants.status,
-      description: merchants.description,
-      // The products the merchant has an active offer for — what its page lists.
-      offerCount: sql<number>`(
-        select count(distinct ${qualified(canonicalProducts.id)})::int from ${canonicalProducts}
-        join ${canonicalVariants} on ${qualified(canonicalVariants.productId)} = ${qualified(canonicalProducts.id)}
-        join ${offers} on ${qualified(offers.canonicalVariantId)} = ${qualified(canonicalVariants.id)}
-        where ${qualified(offers.merchantId)} = ${qualified(merchants.id)}
-          and ${qualified(offers.status)} = 'active'
-          and ${qualified(canonicalProducts.status)} = 'active'
-          and ${qualified(canonicalProducts.isDemo)} = false
-      )`,
-      // A merchant that IS a native shop is served at `/stores/:handle` and this
-      // address 301s there, so it is not a sitemap URL (one URL per business).
-      isNativeShop: sql<boolean>`exists (
-        select 1 from ${nativeStoreLinks}
-        join ${stores} on ${qualified(stores.id)} = ${qualified(nativeStoreLinks.storeId)}
-        where ${qualified(nativeStoreLinks.merchantId)} = ${qualified(merchants.id)}
-          and ${qualified(nativeStoreLinks.status)} = 'active'
-          and ${qualified(stores.status)} = 'active'
-      )`,
-      updatedAt: merchants.updatedAt,
-      lastReviewedAt: merchants.lastReviewedAt,
-    })
-    .from(merchants)
-    .orderBy(asc(merchants.id))
-    .limit(limit)
-    .offset(offset);
-
-  return rows.map((row) => ({
-    id: row.id,
-    slug: row.slug,
-    name: row.name,
-    status: row.isNativeShop ? 'merged' : row.status,
-    categoryId: null,
-    lastmod: row.lastReviewedAt ?? row.updatedAt,
-    indexRightGranted: true,
-    isDemo: false,
-    descriptionLength: (row.description ?? '').trim().length,
-    imageCount: 0,
-    identifierCount: 0,
-    catalogueEntryCount: Number(row.offerCount),
+    catalogueEntryCount: productCounts.get(row.id) ?? 0,
   }));
 }
 
@@ -406,17 +470,19 @@ export async function findProductSeoFacts(
 ): Promise<{ lastmod: Date | null; indexRightGranted: boolean; isDemo: boolean } | undefined> {
   const [row] = await db
     .select({
-      lastmod: productLastmodExpression(),
-      indexRightGranted: indexRightExpression(),
+      id: canonicalProducts.id,
       isDemo: canonicalProducts.isDemo,
+      createdAt: canonicalProducts.createdAt,
+      lastReviewedAt: canonicalProducts.lastReviewedAt,
     })
     .from(canonicalProducts)
     .where(eq(canonicalProducts.id, productId))
     .limit(1);
   if (!row) return undefined;
+  const aggregate = aggregateFor(row, await aggregatesForProductRange(db, row.id, row.id));
   return {
-    lastmod: row.lastmod === null ? null : new Date(row.lastmod),
-    indexRightGranted: row.indexRightGranted,
+    lastmod: aggregate.lastmod,
+    indexRightGranted: aggregate.indexRightGranted,
     isDemo: row.isDemo,
   };
 }
@@ -729,22 +795,6 @@ export async function listCategorySitemapPage(
 /* Shops and listings (SEO M5)                                                */
 /* ────────────────────────────────────────────────────────────────────────── */
 
-/**
- * The live-listing predicate as SQL text for the raw `shops` query, with `alias`
- * the listing's table alias. The twin of `listingIsPubliclyLive()` for a
- * statement a query builder cannot express (a `union all` across two tables).
- * Only a constant and a fixed alias are interpolated.
- */
-function liveListingSql(alias: string) {
-  return sql.raw(
-    `${alias}.status = 'active'
-      and (${alias}.owner_type <> 'user'
-           or ${alias}.updated_at > now() - make_interval(days => ${LISTING_EXPIRY_DAYS}))
-      and not ${alias}.is_demo
-      and not exists (select 1 from stores ds where ds.id = ${alias}.store_id and ds.is_demo)`,
-  );
-}
-
 /** How many shops the sitemap lists: chosen native shops plus unlinked external merchants. */
 export async function countShopsForSitemap(db: DatabaseOrTransaction): Promise<number> {
   const [row] = await db.execute<{ total: number }>(sql`
@@ -767,6 +817,10 @@ export async function countShopsForSitemap(db: DatabaseOrTransaction): Promise<n
  * merchants that are NOT a native shop. One business appears once, at its chosen
  * canonical URL (`/stores/:handle` for a native shop, `/merchants/:slug`
  * otherwise).
+ *
+ * Two steps, for `aggregatesForProductRange`'s reason: a cheap ordered page of
+ * rows, then ONE grouped statement per kind over the page's id range for the
+ * counts and the `lastmod` — never a subquery per shop.
  */
 export async function listShopSitemapPage(
   db: DatabaseOrTransaction,
@@ -780,26 +834,16 @@ export async function listShopSitemapPage(
     name: string;
     status: string;
     description: string | null;
-    entries: number;
     lastmod: Date | string | null;
   }>(sql`
     select * from (
       select 'native' as kind, s.id as id, s.handle as slug, s.name as name, s.status as status,
-             s.description as description,
-             (select count(*)::int from listings l where l.store_id = s.id and ${liveListingSql('l')}) as entries,
-             (select max(l.updated_at) from listings l where l.store_id = s.id and ${liveListingSql('l')}) as lastmod
+             s.description as description, null::timestamptz as lastmod
       from stores s
       where s.status = 'active' and not s.is_demo
       union all
       select 'merchant' as kind, m.id as id, m.slug as slug, m.name as name, m.status as status,
-             m.description as description,
-             (select count(distinct p.id)::int
-                from canonical_products p
-                join canonical_variants v on v.product_id = p.id
-                join offers o on o.canonical_variant_id = v.id
-               where o.merchant_id = m.id and o.status = 'active'
-                 and p.status = 'active' and not p.is_demo) as entries,
-             coalesce(m.last_reviewed_at, m.updated_at) as lastmod
+             m.description as description, coalesce(m.last_reviewed_at, m.updated_at) as lastmod
       from merchants m
       where not exists (
         select 1 from native_store_links nl
@@ -810,21 +854,83 @@ export async function listShopSitemapPage(
     order by kind, id
     offset ${offset} limit ${limit}
   `);
-  return [...rows].map((row) => ({
-    id: row.id,
-    slug: row.slug,
-    name: row.name,
-    status: row.status,
-    categoryId: null,
-    lastmod: row.lastmod === null ? null : new Date(row.lastmod),
-    indexRightGranted: true,
-    isDemo: false,
-    descriptionLength: (row.description ?? '').trim().length,
-    imageCount: 0,
-    identifierCount: 0,
-    catalogueEntryCount: Number(row.entries),
-    routeId: row.kind === 'native' ? 'native_store' : 'merchant',
-  }));
+  const page = [...rows];
+  const natives = page.filter((row) => row.kind === 'native');
+  const merchantRows = page.filter((row) => row.kind === 'merchant');
+
+  // `order by kind, id` makes each kind's rows a contiguous id range.
+  const [nativeStats, merchantCounts] = await Promise.all([
+    natives.length === 0
+      ? Promise.resolve([])
+      : db
+          .select({
+            storeId: listings.storeId,
+            total: count(),
+            lastmod: max(listings.updatedAt),
+          })
+          .from(listings)
+          .where(
+            and(
+              gte(listings.storeId, natives[0]?.id ?? ''),
+              lte(listings.storeId, natives[natives.length - 1]?.id ?? ''),
+              listingIsPubliclyLive(),
+            ),
+          )
+          .groupBy(listings.storeId),
+    merchantRows.length === 0
+      ? Promise.resolve([])
+      : db
+          .select({
+            merchantId: offers.merchantId,
+            total: sql<number>`count(distinct ${canonicalProducts.id})`,
+          })
+          .from(offers)
+          .innerJoin(canonicalVariants, eq(canonicalVariants.id, offers.canonicalVariantId))
+          .innerJoin(canonicalProducts, eq(canonicalProducts.id, canonicalVariants.productId))
+          .where(
+            and(
+              gte(offers.merchantId, merchantRows[0]?.id ?? ''),
+              lte(offers.merchantId, merchantRows[merchantRows.length - 1]?.id ?? ''),
+              eq(offers.status, 'active'),
+              eq(canonicalProducts.status, 'active'),
+              eq(canonicalProducts.isDemo, false),
+            ),
+          )
+          .groupBy(offers.merchantId),
+  ]);
+  const nativeByStore = new Map(
+    nativeStats.map((row) => [
+      row.storeId ?? '',
+      { total: Number(row.total), lastmod: row.lastmod === null ? null : new Date(row.lastmod) },
+    ]),
+  );
+  const merchantProducts = new Map(
+    merchantCounts.map((row) => [row.merchantId ?? '', Number(row.total)]),
+  );
+
+  return page.map((row) => {
+    const isNative = row.kind === 'native';
+    const stats = isNative ? nativeByStore.get(row.id) : undefined;
+    return {
+      id: row.id,
+      slug: row.slug,
+      name: row.name,
+      status: row.status,
+      categoryId: null,
+      lastmod: isNative
+        ? (stats?.lastmod ?? null)
+        : row.lastmod === null
+          ? null
+          : new Date(row.lastmod),
+      indexRightGranted: true,
+      isDemo: false,
+      descriptionLength: (row.description ?? '').trim().length,
+      imageCount: 0,
+      identifierCount: 0,
+      catalogueEntryCount: isNative ? (stats?.total ?? 0) : (merchantProducts.get(row.id) ?? 0),
+      routeId: isNative ? ('native_store' as const) : ('merchant' as const),
+    };
+  });
 }
 
 /**
@@ -853,11 +959,6 @@ export async function listListingSitemapPage(
       status: listings.status,
       updatedAt: listings.updatedAt,
       descriptionLength: sql<number>`char_length(btrim(${qualified(listings.description)}))`,
-      imageCount: sql<number>`(
-        select count(*)::int from ${listingImages}
-        where ${qualified(listingImages.listingId)} = ${qualified(listings.id)}
-          and ${qualified(listingImages.kind)} = 'image'
-      )`,
       priced: sql<boolean>`${qualified(listings.priceRangeMinAmount)} is not null`,
     })
     .from(listings)
@@ -865,6 +966,24 @@ export async function listListingSitemapPage(
     .orderBy(asc(listings.id))
     .limit(limit)
     .offset(offset);
+  const first = rows[0];
+  const last = rows[rows.length - 1];
+  if (first === undefined || last === undefined) return [];
+
+  // Photos: one grouped statement over the page's id range, not a subquery per row.
+  const photos = await db
+    .select({ listingId: listingImages.listingId, total: count() })
+    .from(listingImages)
+    .where(
+      and(
+        gte(listingImages.listingId, first.id),
+        lte(listingImages.listingId, last.id),
+        eq(listingImages.kind, 'image'),
+      ),
+    )
+    .groupBy(listingImages.listingId);
+  const imageCounts = new Map(photos.map((row) => [row.listingId, Number(row.total)]));
+
   return rows.map((row) => ({
     id: row.id,
     slug: row.id,
@@ -875,7 +994,7 @@ export async function listListingSitemapPage(
     indexRightGranted: true,
     isDemo: false,
     descriptionLength: Number(row.descriptionLength),
-    imageCount: Number(row.imageCount),
+    imageCount: imageCounts.get(row.id) ?? 0,
     identifierCount: 0,
     catalogueEntryCount: 0,
     priced: row.priced,

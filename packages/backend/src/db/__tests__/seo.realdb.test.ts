@@ -572,6 +572,43 @@ describe('the sitemap page read', () => {
     expect(row?.lastmod).toBeInstanceOf(Date);
   });
 
+  it('gives each product in one page its OWN aggregates, equal to the single-product read', async () => {
+    // The page reads its aggregates for the whole id range at once. Products that
+    // sit side by side in that range must not lend each other an image, a
+    // withheld source or a lastmod.
+    const plain = await makeProduct();
+    const imaged = await makeProduct();
+    const refused = await makeProduct();
+    const { recordId } = await makeGovernedSource(true);
+    await db.insert(canonicalImages).values({
+      id: uuidv7(),
+      productId: imaged,
+      fileId: `file-${RUN}-${uuidv7().slice(-8)}`,
+      sourceRecordId: recordId,
+      position: 0,
+      status: 'active',
+    });
+    const withheld = await makeGovernedSource(false);
+    await linkSource(refused, withheld.recordId);
+
+    const total = await countCanonicalProductsForSitemap(db);
+    const rows = await listCanonicalProductSitemapPage(db, 0, total + 10);
+    for (const id of [plain, imaged, refused]) {
+      const row = rows.find((candidate) => candidate.id === id);
+      const facts = await findProductSeoFacts(db, id);
+      expect(row, id).toBeDefined();
+      expect(row?.lastmod?.getTime() ?? null, id).toBe(facts?.lastmod?.getTime() ?? null);
+      expect(row?.indexRightGranted, id).toBe(facts?.indexRightGranted);
+      expect(row?.isDemo, id).toBe(facts?.isDemo);
+    }
+    const byId = new Map(rows.map((row) => [row.id, row]));
+    expect(byId.get(plain)?.imageCount).toBe(0);
+    expect(byId.get(imaged)?.imageCount).toBe(1);
+    expect(byId.get(refused)?.imageCount).toBe(0);
+    expect(byId.get(plain)?.indexRightGranted).toBe(true);
+    expect(byId.get(refused)?.indexRightGranted).toBe(false);
+  });
+
   it('answers nothing for an offset past the end', async () => {
     const total = await countCanonicalProductsForSitemap(db);
     expect(await listCanonicalProductSitemapPage(db, total + 100, 10)).toEqual([]);

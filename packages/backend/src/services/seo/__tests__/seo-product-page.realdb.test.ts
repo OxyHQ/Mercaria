@@ -24,6 +24,7 @@ import { deleteTestCanonicalRows } from '../../../db/__tests__/canonical-teardow
 import { recordOfferPriceObservation } from '../../price-history/record.service.js';
 import { findProductSeoFacts } from '../../../db/seo/seoRepository.js';
 import { readPriceTracker } from '../price-tracker.js';
+import { seoReadCache } from '../../../lib/swr-cache.js';
 import { resolveSeoUrl } from '../seo.service.js';
 
 let db: Database;
@@ -424,6 +425,7 @@ describe('the price tracker hub', () => {
     await observe(offer, 12_900, 10);
     await observe(offer, 10_900, 2);
 
+    seoReadCache.clear();
     const read = await readPriceTracker();
     const drop = read.drops.find((entry) => entry.slug === product.slug);
     expect(drop).toMatchObject({
@@ -434,6 +436,7 @@ describe('the price tracker hub', () => {
     });
     expect(read.tracked.some((entry) => entry.slug === product.slug)).toBe(true);
 
+    seoReadCache.clear();
     const resolution = await resolveSeoUrl({
       pathname: '/price-tracker',
       query: new URLSearchParams(),
@@ -468,6 +471,7 @@ describe('the price tracker hub', () => {
     await observe(demoOffer.offer, 9_000, 10);
     await observe(demoOffer.offer, 5_000, 2);
 
+    seoReadCache.clear();
     const read = await readPriceTracker();
     expect(read.drops.some((entry) => entry.slug === rising.slug)).toBe(false);
     expect(read.drops.some((entry) => entry.slug === demo.slug)).toBe(false);
