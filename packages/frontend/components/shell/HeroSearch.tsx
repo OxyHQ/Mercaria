@@ -1,4 +1,8 @@
 import {
+  CARD_HOVER_SCALE,
+  CARD_PERSPECTIVE,
+  CARD_TILT_DEGREES,
+  CARD_TURN_DEGREES,
   circularSpot,
   collageTopClearance,
   merchantCardWidth,
@@ -79,11 +83,13 @@ function HeroCard({
     return {
       opacity,
       transform: [
-        { perspective: 1000 },
+        { perspective: CARD_PERSPECTIVE },
         { translateX: -width / 2 - turn * width - progress * width * 0.2 },
         { translateY: -width / 2 + float },
-        { rotateY: `${-turn * 90 + (reduced ? 0 : pointerX.value * 15)}deg` },
-        { rotateX: `${reduced ? 0 : pointerY.value * -15}deg` },
+        {
+          rotateY: `${-turn * CARD_TURN_DEGREES + (reduced ? 0 : pointerX.value * CARD_TILT_DEGREES)}deg`,
+        },
+        { rotateX: `${reduced ? 0 : pointerY.value * -CARD_TILT_DEGREES}deg` },
         { scale: hover.value },
       ],
     };
@@ -98,7 +104,7 @@ function HeroCard({
           accessibilityRole="link"
           accessibilityLabel={label}
           onHoverIn={() => {
-            hover.value = withTiming(1.025, { duration: reduced ? 0 : 200 });
+            hover.value = withTiming(CARD_HOVER_SCALE, { duration: reduced ? 0 : 200 });
             onInteraction(`${index}:hover`, true);
           }}
           onHoverOut={() => {
@@ -196,9 +202,10 @@ export function HeroSearch({
     };
   }, [active, onVisibilityChange]);
 
-  // Cards are placed by their centre, so the highest would poke out above the
-  // collage (which clips) at a wide viewport; `collageTopClearance` is how far to
-  // push them down, and the collage grows by the same amount.
+  // The collage clips, and a card is drawn higher than it rests while it turns
+  // and tilts (and higher still the taller and wider it is); `collageTopClearance`
+  // is how far to push the cards down for the highest one's TOP OF MOTION to stay
+  // inside, and the collage grows by the same amount.
   const topClearance = desktop
     ? collageTopClearance({
         width,
@@ -236,11 +243,11 @@ export function HeroSearch({
       className="relative pb-8 md:pb-10"
       testID="home-hero"
     >
-      <View
-        className="relative overflow-hidden"
-        style={{ height: collageHeight }}
-        pointerEvents="box-none"
-      >
+      {/* NOT clipped: the collage's height already holds every card at the top
+          of its motion (`collageTopClearance`), and a card that turns out slides
+          sideways while it fades, which a clip at the collage's edge cut off in
+          the middle of the page. The page region's own edge is the only clip. */}
+      <View className="relative" style={{ height: collageHeight }} pointerEvents="box-none">
         {desktop
           ? current.map((product, index) => {
               const spot = productSpot(index, width, baseHeight);
