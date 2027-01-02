@@ -12,6 +12,12 @@ import {
 import { ScreenShell } from '@/components/shell/ScreenShell';
 import { useTranslation } from '@/lib/i18n';
 import { useSearchIntent } from '@/lib/hooks/use-search-intent';
+import {
+  SEARCH_HEADING_KEYS,
+  SEARCH_TEXT_SUBJECT_ID,
+  headingQuery,
+  searchPhase,
+} from '@/lib/search-status';
 import { SearchResultRow } from '@/components/search/SearchResultRow';
 import { RankingLink } from '@/components/legal/LegalLinks';
 
@@ -44,7 +50,7 @@ export default function SearchScreen() {
   const { t } = useTranslation();
   const params = useLocalSearchParams<{ q?: string }>();
   const initialQuery = typeof params.q === 'string' ? params.q : '';
-  const { term, setTerm, interpret, interpretation, removed, removeChip, dismiss, results } =
+  const { term, setTerm, interpret, interpretation, removed, removeChip, dismiss, reset, results } =
     useSearchIntent();
 
   // The URL is the source of the term on entry, so a shared link and a typed
@@ -53,6 +59,8 @@ export default function SearchScreen() {
   // would re-parse on every focus, and a parse may call a provider.
   // biome-ignore lint/correctness/useExhaustiveDependencies: `interpret` is stable per mutation instance; the URL's query is the only real input
   useEffect(() => {
+    reset();
+    interpret.reset();
     if (initialQuery.trim().length === 0) return;
     setTerm(initialQuery);
     interpret.mutate({ query: initialQuery });
@@ -98,13 +106,19 @@ export default function SearchScreen() {
       }));
   }, [interpretation, removed]);
 
+  // The heading says what was searched for, in the shopper's language and with
+  // the request's real state; the server's own "Searching for …" line is that same
+  // statement in English and in the present progressive, which stays true on the
+  // page long after the search has answered.
   const paraphrase = useMemo(
     () =>
-      (interpretation?.paraphrase ?? []).map((line) => ({
-        id: line.subjectId,
-        text: line.text,
-        origin: line.origin,
-      })),
+      (interpretation?.paraphrase ?? [])
+        .filter((line) => line.subjectId !== SEARCH_TEXT_SUBJECT_ID)
+        .map((line) => ({
+          id: line.subjectId,
+          text: line.text,
+          origin: line.origin,
+        })),
     [interpretation],
   );
 
@@ -120,6 +134,17 @@ export default function SearchScreen() {
 
   const clarification = interpretation?.clarifications[0];
 
+  // The phase follows the results request for the URL's query, so it settles on
+  // every way that request can end: results, none, or an error.
+  // `term` catches up with the URL in an effect, so for one render after the URL
+  // changes the results are still the PREVIOUS query's: they are not an answer.
+  const current = term === initialQuery;
+  const phase = searchPhase({
+    term: initialQuery,
+    isError: current && results.isError,
+    resultCount: current ? results.data?.results.length : undefined,
+  });
+
   return (
     <ScreenShell>
       <Head>
@@ -129,20 +154,18 @@ export default function SearchScreen() {
       <View className="w-full max-w-3xl gap-4 self-center px-4 py-6">
         <Text
           accessibilityRole="header"
+          // The heading changes from "Searching" to its outcome in place: say so.
+          accessibilityLiveRegion="polite"
           className="text-center text-shop-headerBold text-foreground"
         >
-          {initialQuery || t('search.box.label')}
+          {phase === 'idle'
+            ? t('search.box.label')
+            : t(SEARCH_HEADING_KEYS[phase], { query: headingQuery(initialQuery) })}
         </Text>
 
         <View className="items-center">
           <RankingLink />
         </View>
-
-        {interpret.isPending ? (
-          <View className="items-center py-4">
-            <Loading variant="inline" size="sm" />
-          </View>
-        ) : null}
 
         {interpret.isError ? (
           <Text className="text-sm text-muted-foreground">
@@ -176,17 +199,17 @@ export default function SearchScreen() {
           />
         ) : null}
 
-        {results.isPending && term.trim().length > 0 ? (
+        {phase === 'searching' ? (
           <View className="items-center py-6">
             <Loading variant="inline" size="sm" />
           </View>
         ) : null}
 
-        {results.isError ? (
+        {current && results.isError ? (
           <Text className="text-sm text-muted-foreground">{t('search.resultsUnavailable')}</Text>
         ) : null}
 
-        {results.data !== undefined ? (
+        {current && results.data !== undefined ? (
           <View className="gap-3">
             {results.data.results.length === 0 ? (
               <Text className="text-sm text-muted-foreground">{t('search.noMatches')}</Text>

@@ -9,6 +9,7 @@ import { STOREFRONT_NAV_FROM } from '@/lib/layout';
 import { AppErrorBoundary } from '@/components/error-boundary';
 import { useStorefrontSidebar } from '@/components/shell/useStorefrontSidebar';
 import { BottomTabBar } from '@/components/shell/BottomTabBar';
+import { StorefrontViewport } from '@/components/shell/StorefrontViewport';
 import { useNotificationSetup } from '@/lib/hooks/use-notification-setup';
 import { ShoppingActionsProvider } from '@/components/shell/ShoppingActionsProvider';
 import { ReferralDisclosureNotice } from '@/components/referrals/ReferralDisclosureNotice';
@@ -80,10 +81,11 @@ function StorefrontLayout() {
             presentation="framed"
             safeArea
             panels
-            // WEB scrolls the DOCUMENT (sticky navigation, the address bar
-            // collapsing, scroll restoration); NATIVE is one fixed frame and each
-            // page owns its scroller (`ScreenShell`).
-            scroll="page"
+            // Both platforms are one fixed frame and the page owns its scroller:
+            // NATIVE in each `ScreenShell`, WEB once, here (`StorefrontViewport`),
+            // so the composer and the tab bar dock BELOW the scroller instead of
+            // floating over a scrolling document and hiding what passes under them.
+            scroll={IS_WEB ? 'fixed' : 'page'}
             sidebar={sidebar}
             // Mobile destinations live in the bottom bar or Profile (Orders),
             // so no drawer trigger is needed. Pages draw their own headings.
@@ -93,9 +95,11 @@ function StorefrontLayout() {
             contentWidth={CONTENT_WIDTH}
           >
             <AppShellPanel role="main">
-              {/* Web only: a referral link opens in the browser, never the app. */}
-              {IS_WEB ? <ReferralDisclosureNotice /> : null}
-              <CartPaymentProvider>{routed}</CartPaymentProvider>
+              <StorefrontViewport>
+                {/* Web only: a referral link opens in the browser, never the app. */}
+                {IS_WEB ? <ReferralDisclosureNotice /> : null}
+                <CartPaymentProvider>{routed}</CartPaymentProvider>
+              </StorefrontViewport>
             </AppShellPanel>
           </AppShell>
         </GestureHandlerRootView>

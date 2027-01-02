@@ -605,6 +605,12 @@
       "label": "Search",
       "placeholder": "What are you shopping for today?"
     },
+    "heading": {
+      "searching": "Searching for “%{query}”",
+      "results": "Results for “%{query}”",
+      "empty": "No results for “%{query}”",
+      "failed": "We couldn’t search for “%{query}”"
+    },
     "readError": "We could not read that search.",
     "resultsUnavailable": "Results are not available here yet — this is what we understood from your search.",
     "noMatches": "Nothing matched every requirement above. Removing one may help.",

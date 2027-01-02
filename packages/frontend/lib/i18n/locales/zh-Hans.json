@@ -603,6 +603,12 @@
       "label": "搜索",
       "placeholder": "今天想找点什么？"
     },
+    "heading": {
+      "searching": "正在搜索“%{query}”",
+      "results": "“%{query}”的搜索结果",
+      "empty": "没有找到“%{query}”的结果",
+      "failed": "无法搜索“%{query}”"
+    },
     "readError": "我们无法理解这次搜索。",
     "resultsUnavailable": "这里还无法显示结果 —— 以下是我们对你这次搜索的理解。",
     "noMatches": "没有内容同时满足以上全部条件。去掉其中一个可能会有帮助。",

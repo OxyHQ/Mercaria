@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import type { SearchFilters, ShoppingIntentResult } from '@mercaria/shared-types';
 import { getLocales } from 'expo-localization';
@@ -42,7 +42,14 @@ function deviceLocale(): string {
 }
 
 export function useSearchIntent() {
-  const [term, setTerm] = useState('');
+  const [term, setTermState] = useState('');
+  // The query the screen is on NOW, readable from a callback that was created for
+  // an earlier one (see `onSuccess`).
+  const latestTerm = useRef('');
+  const setTerm = useCallback((value: string) => {
+    latestTerm.current = value;
+    setTermState(value);
+  }, []);
   const [state, setState] = useState<SearchIntentState>({ filters: {}, removed: [] });
   const [dismissed, setDismissed] = useState(false);
 
@@ -58,7 +65,10 @@ export function useSearchIntent() {
         ...(input.sessionId === undefined ? {} : { sessionId: input.sessionId }),
         ...(input.answer === undefined ? {} : { clarificationAnswer: input.answer }),
       }),
-    onSuccess: (result) => {
+    onSuccess: (result, input) => {
+      // A slow answer to a query the shopper has since left must not become the
+      // page's interpretation: it would filter the new query's results.
+      if (input.query !== latestTerm.current) return;
       setState({ interpretation: result, filters: result.filters, removed: [] });
       setDismissed(false);
     },
@@ -89,6 +99,17 @@ export function useSearchIntent() {
     setState({ filters: {}, removed: [] });
   }, []);
 
+  /**
+   * Forget the previous query's interpretation. The screen stays mounted when the
+   * URL's query changes (a second search from the composer is the same route), and
+   * without this the card and filters of the LAST query stay on the page — and
+   * keep filtering the new results — until the new interpretation lands.
+   */
+  const reset = useCallback(() => {
+    setState({ filters: {}, removed: [] });
+    setDismissed(false);
+  }, []);
+
   const effectiveFilters = dismissed ? {} : state.filters;
 
   const results = useQuery({
@@ -110,9 +131,21 @@ export function useSearchIntent() {
       removed: state.removed,
       removeChip,
       dismiss,
+      reset,
       results,
     }),
-    [term, interpret, dismissed, state.interpretation, state.removed, removeChip, dismiss, results],
+    [
+      term,
+      setTerm,
+      interpret,
+      dismissed,
+      state.interpretation,
+      state.removed,
+      removeChip,
+      dismiss,
+      reset,
+      results,
+    ],
   );
 }
 

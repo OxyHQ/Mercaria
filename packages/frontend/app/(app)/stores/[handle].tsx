@@ -51,7 +51,7 @@ import {
 import { REVIEW_SCOPE_HEADING_KEYS } from '@/lib/hooks/use-reviews';
 import { useListings } from '@/lib/hooks/use-listings';
 import { useDebouncedCallback } from '@/lib/hooks/use-debounced-callback';
-import { useWindowScrollY } from '@/lib/hooks/use-window-scroll';
+import { useStorefrontScrollY } from '@/lib/hooks/use-storefront-scroll';
 import { useTranslation } from '@/lib/i18n';
 import { ProductGridSkeleton } from '@/components/catalog/ProductGridSkeleton';
 
@@ -189,7 +189,7 @@ function CollectionPill({
 
 /**
  * The hero cover image with a web scroll-linked parallax drift. It's a tiny
- * isolated subtree subscribing to {@link useWindowScrollY} so only the cover
+ * isolated subtree subscribing to {@link useStorefrontScrollY} so only the cover
  * re-renders per scroll frame (not the whole store body). The image is oversized
  * upward by {@link PARALLAX_EXTRA} and translates DOWN a fraction of the scroll,
  * so relative to the page it lags (parallax) while never revealing an edge
@@ -199,7 +199,7 @@ function CollectionPill({
 function ParallaxCover({ uri, fileId }: { uri?: string; fileId?: string }) {
   const resolveImage = useImageResolver();
   const source = merchantImageSource(uri, resolveImage, fileId);
-  const scrollY = useWindowScrollY();
+  const scrollY = useStorefrontScrollY();
   const translateY = Math.min(scrollY * PARALLAX_FACTOR, PARALLAX_EXTRA);
   return (
     <Image

@@ -610,6 +610,12 @@
       "label": "Cerca",
       "placeholder": "Què estàs buscant avui?"
     },
+    "heading": {
+      "searching": "S’està cercant «%{query}»",
+      "results": "Resultats per a «%{query}»",
+      "empty": "Cap resultat per a «%{query}»",
+      "failed": "No hem pogut cercar «%{query}»"
+    },
     "readError": "No hem pogut interpretar aquesta cerca.",
     "resultsUnavailable": "Els resultats encara no estan disponibles aquí; això és el que hem entès de la teva cerca.",
     "noMatches": "No hi ha res que compleixi tots els requisits de dalt. Treure'n algun pot ajudar.",
