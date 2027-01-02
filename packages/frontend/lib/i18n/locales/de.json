@@ -605,6 +605,12 @@
       "label": "Suchen",
       "placeholder": "Wonach suchst du heute?"
     },
+    "heading": {
+      "searching": "Suche nach „%{query}“",
+      "results": "Ergebnisse für „%{query}“",
+      "empty": "Keine Ergebnisse für „%{query}“",
+      "failed": "Die Suche nach „%{query}“ ist fehlgeschlagen"
+    },
     "readError": "Wir konnten diese Suche nicht auswerten.",
     "resultsUnavailable": "Ergebnisse gibt es hier noch nicht – das ist, was wir aus deiner Suche verstanden haben.",
     "noMatches": "Nichts erfüllt alle Anforderungen oben. Eine davon zu entfernen kann helfen.",

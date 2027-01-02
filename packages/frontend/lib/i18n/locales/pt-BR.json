@@ -610,6 +610,12 @@
       "label": "Buscar",
       "placeholder": "O que você está procurando hoje?"
     },
+    "heading": {
+      "searching": "Buscando por “%{query}”",
+      "results": "Resultados para “%{query}”",
+      "empty": "Nenhum resultado para “%{query}”",
+      "failed": "Não foi possível buscar por “%{query}”"
+    },
     "readError": "Não conseguimos interpretar essa busca.",
     "resultsUnavailable": "Os resultados ainda não estão disponíveis aqui — isto é o que entendemos da sua busca.",
     "noMatches": "Nada atendeu a todos os requisitos acima. Remover um deles pode ajudar.",
