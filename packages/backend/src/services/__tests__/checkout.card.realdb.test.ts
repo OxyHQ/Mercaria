@@ -562,9 +562,12 @@ describe('card checkout on the Peable rail — single seller', () => {
         mercaria_payment_id: payment.id,
         mercaria_checkout_group_id: result.checkoutGroupId,
       },
-      payment_intent_data: { metadata },
+      // The fee is stated, and it is 2% of the ITEM subtotal (4_500), not of the
+      // order's grand total with its delivery (ADR 0022 D5).
+      payment_intent_data: { metadata, application_fee_amount: '90' },
       expires_at: expect.any(Number),
     });
+    expect(order.totalsGrandTotalPresentmentAmount).toBeGreaterThan(4_500);
     expect(call.idempotencyKey).toBe(`cs:${payment.id}`);
     // The payer's card payment carries Mercaria's marker, so its events link.
     expect(gateway.intent(payment.providerObjectId).metadata).toEqual(metadata);
@@ -664,8 +667,9 @@ describe('card checkout on the Peable rail — single seller', () => {
     expect(settled.sellerKey).toBe(`user:${seller.sellerId}`);
     expect(settled.platformAmount).toBeNull();
 
-    // The fee outcome is what Peable took — 2% of the gross, rounded half up,
-    // exactly as the gateway reported it on the payment — and NOT the 5% + $0.30
+    // The fee outcome is what Peable took — the 2% Mercaria stated, of the ITEM
+    // subtotal after discounts (4_500), never of the gross with its delivery —
+    // exactly as the gateway reported it on the payment, and NOT the 5% + $0.30
     // snapshot of the platform charge.
     const [outcome] = await db
       .select()
@@ -673,9 +677,20 @@ describe('card checkout on the Peable rail — single seller', () => {
       .where(eq(feeOutcomeSchema.orderFeeOutcomes.orderId, order.id));
     expect(outcome).toMatchObject({
       method: 'card_direct',
-      feeAmount: Math.floor((gross * 200 + 5_000) / 10_000),
+      feeAmount: Math.floor(
+        (order.items.reduce(
+          (sum, item) =>
+            sum + item.lineTotalPresentmentAmount - (item.discountTotalPresentmentAmount ?? 0),
+          0,
+        ) *
+          200 +
+          5_000) /
+          10_000,
+      ),
       feeCurrency: 'USD',
     });
+    expect(outcome.feeAmount).toBe(90);
+    expect(outcome.feeAmount).toBeLessThan(Math.floor((gross * 200 + 5_000) / 10_000));
     expect(gateway.intent(intentId).direct?.applicationFee).toBe(BigInt(outcome.feeAmount));
 
     // No exception was raised: the only outbox row is the success itself.
@@ -1962,9 +1977,21 @@ describe('one Peable session per seller; the fee follows the method used (ADR 00
         .sort(),
     ).toEqual([first.accountId, second.accountId].sort());
 
+    // Each seller's session states ITS OWN fee: 2% of that seller's item subtotal
+    // ($30.00 and $70.00), not of the charge with its delivery, and not one fee for
+    // the cart (ADR 0022 D5).
+    const feeBySeller = new Map(
+      payments.map((payment) => [
+        gateway.session(payment.providerCheckoutSessionId as string).lines[0]?.connectedAccount,
+        gateway.session(payment.providerCheckoutSessionId as string).applicationFee,
+      ]),
+    );
+    expect(feeBySeller.get(first.accountId)).toBe(60n);
+    expect(feeBySeller.get(second.accountId)).toBe(140n);
+
     for (const payment of payments) {
       const intent = gateway.confirmSession(payment.providerCheckoutSessionId as string, 'card');
-      // The card payment is a direct charge on the seller, with Peable's fee.
+      // The card payment is a direct charge on the seller, with the stated fee.
       expect(intent.direct?.applicationFee).toBeGreaterThan(0n);
       gateway.succeed(intent.id);
       await deliverIntentEvent({

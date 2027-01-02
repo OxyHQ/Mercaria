@@ -491,7 +491,9 @@ export interface OpenCheckoutSessionRequest {
    * The application fee Mercaria takes on a DIRECT card charge, in minor units of
    * `currency` (ADR 0022 D5): the fee the order's schedule snapshot states, passed
    * to Peable as `payment_intent_data.application_fee_amount`. Never more than the
-   * session's total, and omitted when there is none. Only a card session carries one.
+   * session's total. A DIRECT card session always states one, and **zero is stated as
+   * `"0"`**, never omitted: omitted means Peable's default (2% of the whole charge,
+   * delivery and tax included). A FairCoin-only session states none — FairCoin is 0%.
    */
   readonly applicationFeeMinor?: number;
   /** Merchant-owned account notifications, or payer-supplied receipt email. */

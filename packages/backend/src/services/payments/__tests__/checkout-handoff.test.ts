@@ -85,16 +85,34 @@ let service: typeof import('../checkout-payment.service.js');
  * for exactly one seller).
  */
 function orders(): OrderRecord[] {
-  const of = (id: string, amount: number) =>
-    ({
-      id,
-      orderNumber: `MRC-${id.slice(0, 4)}`,
-      sellerType: 'store',
-      storeId: `store-${id}`,
-      totalsGrandTotalPresentmentAmount: amount,
-      totalsGrandTotalPresentmentCurrency: 'EUR',
-    }) as unknown as OrderRecord;
-  return [of(ORDER_A, 4_000), of(ORDER_B, 1_000)];
+  return [order(ORDER_A, 4_000), order(ORDER_B, 1_000)];
+}
+
+/**
+ * One seller order whose charge is `amount`, with ONE item line priced at the whole
+ * amount unless told otherwise (no delivery, no tax, no discount).
+ */
+function order(
+  id: string,
+  amount: number,
+  extra: {
+    items?: { lineTotal: number; discount?: number | null }[];
+    seller?: string;
+  } = {},
+): OrderRecord {
+  const items = extra.items ?? [{ lineTotal: amount, discount: null }];
+  return {
+    id,
+    orderNumber: `MRC-${id.slice(0, 4)}`,
+    sellerType: 'store',
+    storeId: extra.seller ?? `store-${id}`,
+    totalsGrandTotalPresentmentAmount: amount,
+    totalsGrandTotalPresentmentCurrency: 'EUR',
+    items: items.map((item) => ({
+      lineTotalPresentmentAmount: item.lineTotal,
+      discountTotalPresentmentAmount: item.discount ?? null,
+    })),
+  } as unknown as OrderRecord;
 }
 
 /** The metadata the one `createPayment` call carried. */
@@ -284,19 +302,66 @@ describe('the application fee on a direct charge (ADR 0022 D5)', () => {
     };
     return request.applicationFeeMinor;
   };
+  const open = (list: OrderRecord[]) =>
+    service.openCheckoutPayment({ rail: 'card', checkoutGroupId: GROUP, orders: list });
 
-  it('states none: Peable applies its own 2% of the charge, whatever a schedule snapshot says', async () => {
+  it('is 2% of the seller’s item subtotal, whatever a schedule snapshot says', async () => {
     guestCheckoutId.mockResolvedValue(undefined);
     // Even an order carrying a fee snapshot (v1's 5% + $0.30 until v2 is active)
-    // must never be passed on top of the provider's fee.
+    // must never be what is stated.
     feeSnapshots.mockResolvedValue(
       new Map([[ORDER_A, { result: 'calculated', feeAmount: 530, feeCurrency: 'EUR' }]]),
     );
 
-    await service.openCheckoutPayment({ rail: 'card', checkoutGroupId: GROUP, orders: orders() });
+    await open(orders());
 
     expect(openCheckoutSession).toHaveBeenCalledTimes(2);
-    expect(feeOfCall(0)).toBeUndefined();
-    expect(feeOfCall(1)).toBeUndefined();
+    expect(feeOfCall(0)).toBe(80); // 2% of 4_000
+    expect(feeOfCall(1)).toBe(20); // 2% of 1_000
+  });
+
+  it('leaves delivery and tax out of the base', async () => {
+    guestCheckoutId.mockResolvedValue(undefined);
+    // Items $100.00; delivery $12.00 and tax $8.00 make the charge 12_000.
+    await open([order(ORDER_A, 12_000, { items: [{ lineTotal: 10_000 }] })]);
+
+    expect(feeOfCall(0)).toBe(200); // 2% of the item, not 2% of 12_000 (= 240)
+  });
+
+  it('takes the item discount off the base', async () => {
+    guestCheckoutId.mockResolvedValue(undefined);
+    await open([order(ORDER_A, 8_000, { items: [{ lineTotal: 10_000, discount: 2_500 }] })]);
+
+    expect(feeOfCall(0)).toBe(150); // 2% of 7_500
+  });
+
+  it('rounds half-up once over the seller’s lines, across its orders', async () => {
+    guestCheckoutId.mockResolvedValue(undefined);
+    // Two orders of ONE seller are one payment and one fee: 2% of (1_225 + 1_300).
+    await open([
+      order(ORDER_A, 1_225, { seller: 'store-same' }),
+      order(ORDER_B, 1_300, { seller: 'store-same' }),
+    ]);
+
+    expect(openCheckoutSession).toHaveBeenCalledTimes(1);
+    expect(feeOfCall(0)).toBe(51);
+  });
+
+  it('never exceeds the charge', async () => {
+    guestCheckoutId.mockResolvedValue(undefined);
+    // A line priced above what the order totals (a coupon the item rows do not carry):
+    // the fee is capped at what is charged.
+    await open([order(ORDER_A, 10, { items: [{ lineTotal: 1_000_000 }] })]);
+
+    expect(feeOfCall(0)).toBe(10);
+  });
+
+  it('states ZERO for a charge with no item subtotal, never Peable’s default on its delivery', async () => {
+    guestCheckoutId.mockResolvedValue(undefined);
+    // A free item, $5.00 delivery: a default 2% of the whole charge would be 10.
+    await open([order(ORDER_A, 500, { items: [{ lineTotal: 0 }] })]);
+
+    expect(feeOfCall(0)).toBe(0);
+    expect(openCheckoutSession.mock.calls[0]?.[0]).toHaveProperty('applicationFeeMinor', 0);
   });
 });

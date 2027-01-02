@@ -299,7 +299,9 @@ export class PeablePaymentProvider
             },
             // A direct card charge's fee is Mercaria's to state (ADR 0022 D5): an
             // integer string in the session's currency, never above its total.
-            ...(request.applicationFeeMinor
+            // Stated whenever the caller states one — ZERO included: Peable applies its own
+            // default (2% of the whole charge) only when none is sent, and "0" takes no fee.
+            ...(request.applicationFeeMinor !== undefined
               ? {
                   application_fee_amount: toGatewayAmount(
                     { amount: request.applicationFeeMinor, currency: request.currency },

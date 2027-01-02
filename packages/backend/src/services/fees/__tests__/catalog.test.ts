@@ -118,7 +118,7 @@ describe('the published marketplace commission (ADR 0018)', () => {
   });
 
   /**
-   * ADR 0022's terms for a direct charge: Peable's own 2%, no fixed part, chosen by
+   * ADR 0022's terms for a direct charge: 2% of the item subtotal, no fixed part, chosen by
    * the owners on 2027-01-01. The BREAK-EVEN against v1 would have been 2.1% — the
    * seller pays the processor's fee itself now (modelled at ADR 0018's 2.9% + $0.30),
    * so v1's fee less that is 2.1% + $0 — and the test pins the decision as exactly
@@ -135,7 +135,11 @@ describe('the published marketplace commission (ADR 0018)', () => {
       expect(draft.fixedFee).toBeUndefined();
       expect(draft.eligibleCurrency).toBe('USD');
       expect(draft.merchantSummary).toMatch(/charged directly on your own payment account/);
-      expect(draft.merchantSummary).toMatch(/2% application fee on each card charge/);
+      expect(draft.merchantSummary).toMatch(
+        /2% application fee on each card charge, on the item subtotal after discounts/,
+      );
+      expect(draft.merchantSummary).toMatch(/Delivery and tax are never included/);
+      expect(draft.merchantSummary).not.toMatch(/whole charge/);
       expect(draft.merchantSummary).not.toMatch(/processing is included/i);
       expect(draft.merchantSummary).not.toMatch(/stripe/i);
       const v1 = FEE_SCHEDULE_CATALOG.find(

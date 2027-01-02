@@ -91,22 +91,32 @@ never computed by Mercaria. The seller's order screen shows it as "Peable
 application fee", says the payment provider bills its own processing fee to the
 seller, and shows no "you receive" figure (only the seller's own payments know it).
 
-### D5. The rate is Peable's own 2% of the charge; Mercaria states no fee of its own
+### D5. The rate is 2% of the seller's item subtotal after discounts, stated to Peable per seller
 
-**Decided 2027-01-01 by the owners (Nate): 2% of the charge, no fixed part** — the rate
-Peable applies on a direct charge when the platform states none. Mercaria therefore
-sends **no** `application_fee_amount`, and the fee is 2% of the WHOLE charge (delivery and
-tax included), computed by Peable. The fee outcome (`card_direct`, D4) records what the
-gateway says it took.
+**Decided 2027-01-01 by the owners (Nate): 2% with no fixed part. Amended 2027-01-02:
+the base is the seller's item subtotal after discounts — delivery and tax are never in
+it.** The first build left the amount unstated, which makes Peable apply its default, 2%
+of the WHOLE charge; that took Oxy's commission on delivery and tax, so it was wrong and
+is replaced.
 
-The provider adapter still carries the capability `@peable.to/sdk` 8.2.0 added — an Oxy
-first-party platform may pass `payment_intent_data.application_fee_amount`, an integer
-string never above the session total (`OpenCheckoutSessionRequest.applicationFeeMinor`,
-wire-tested) — for the day a different rate is chosen. Nothing in checkout computes one: a
-fee read from a schedule snapshot would have been v1's 5% + $0.30 until v2 is active, on
-top of the provider's own fee, and a v2 snapshot is a percentage of the item subtotal, not
-of the charge. A direct refund sends `refund_application_fee: true`, so the application fee
-on the refunded amount comes back in proportion (ADR 0018 D1's `proportional` policy).
+Each seller's session now states `payment_intent_data.application_fee_amount` explicitly
+(`directChargeFeeMinor`, `services/fees/direct-charge-fee.ts`): 2% (`DIRECT_CHARGE_FEE_BPS`,
+the same constant the v2 schedules use) of THAT seller's item subtotal — each line's total
+less its item-level discount, across the seller's orders in the charge — rounded half-up
+once in minor units and never above that subtotal (nor the charge). It reuses
+`calculateFee`, ADR 0018 D1's engine, so the fee charged, the fee the terms describe and
+the fee snapshots share one definition. A multi-seller cart computes one per seller. A
+seller whose subtotal is zero is sent `"0"`: omitting the field would hand Peable the
+default, 2% of whatever delivery and tax remain. `"0"` takes no fee (the published
+contract: "Omitted: Peable's default fee. `"0"` takes no fee"), so a zero is always sent.
+A FairCoin-only payment states none (0%). The fee outcome (`card_direct`, D4) still records
+what the gateway says it took. A direct refund sends `refund_application_fee: true`, so the
+application fee on the refunded amount comes back in proportion (ADR 0018 D1's
+`proportional` policy).
+
+Peable re-checks the amount when the payer confirms: a discount or quantity change that
+leaves the order below the fee is refused, so the fee is taken from the order as it
+stands at checkout.
 
 **What it costs, against the break-even.** The seller now also pays the processor's fee
 itself (modelled at ADR 0018's 2.9% + $0.30). The break-even against v1 would have been
@@ -151,8 +161,9 @@ checkout turns it into the same message.
 1. **Activate v2** (D5): an operator dispatch of `publish-fee-schedules.yml` with
    `--activate`, after every payment-ready store and private seller has accepted v2 (the
    script refuses otherwise). Until it is active, sellers' accepted fee terms are still
-   v1's "processing included" while direct charges take Peable's 2% — a disclosure gap
-   that activation closes. The charge itself is correct either way: no fee is stated.
+   v1's "processing included" while direct charges take 2% of the item subtotal — a
+   disclosure gap that activation closes. The charge itself is correct either way: the
+   fee is stated per seller at checkout, independent of the active schedule.
 2. **Every seller who will be charged directly** has accepted the current terms (D6) and
    has an account the gateway accepts for a direct charge. Existing sellers are not
    ready until they do; Peable refuses a session for one that has not

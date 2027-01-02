@@ -1460,15 +1460,15 @@ never which lever fired.
 
 ### Pricing on direct charges (ADR 0022)
 
-What changes, for one card sale of gross `g` (the whole charge, delivery and tax
-included) with the processor's fee `p = 2.9% of g + $0.30` (the figure ADR 0018
+What changes, for one card sale with item subtotal `s` (after discounts; delivery and tax
+are never in the fee) and gross `g`, with the processor's fee `p = 2.9% of g + $0.30` (the figure ADR 0018
 used; the real fee is the provider's and is never read by Mercaria):
 
-| | Platform charge (ADR 0018, before ADR 0022) | Direct charge, application fee 2% of `g` |
+| | Platform charge (ADR 0018, before ADR 0022) | Direct charge, application fee 2% of `s` |
 |---|---|---|
 | Merchant of record | Mercaria | the seller |
-| Seller is charged | 5% of item subtotal + $0.30 (processing included) | 2% of `g` (application fee) **+ `p`** billed by the provider |
-| Oxy keeps | 5% + $0.30 − `p` = **2.1% of the subtotal** | **2% of `g`** (the application fee) |
+| Seller is charged | 5% of item subtotal + $0.30 (processing included) | 2% of `s` (application fee) **+ `p`** billed by the provider |
+| Oxy keeps | 5% + $0.30 − `p` = **2.1% of the subtotal** | **2% of `s`** (the application fee) |
 | Refund: the processor's fee | borne by Oxy | borne by the seller |
 | Dispute principal, fee, losses | Oxy (recovered from the seller where it can be) | the seller; the provider covers a negative balance |
 
@@ -1480,29 +1480,31 @@ Worked, for a single item with no delivery or tax:
 | $100.00 | fee $5.30, gets $94.70 | app fee $2.00 + provider $3.20, gets **$94.80** | $2.10 | **$2.00** |
 | $500.00 | fee $25.30, gets $474.70 | app fee $10.00 + provider $14.80, gets **$475.20** | $10.50 | **$10.00** |
 
-So at a 2% application fee (Peable's default, applied when a platform states none) the
-seller is about 0.1 point better off and Oxy about 0.1 point worse off than today, and the
-seller's all-in cost becomes 4.9% + $0.30 of the charge instead of 5% + $0.30 of the item
-subtotal. The two would be exactly equal only at an application fee of **2.1% of `g` with
-no fixed part**: the $0.30 Oxy used to add is the processor's own fixed fee, which now
+So at a 2% application fee the seller is about 0.1 point better off and Oxy about 0.1
+point worse off than today, and the seller's all-in cost becomes 4.9% + $0.30 of the item
+subtotal (the processor's fee is on the whole charge, so delivery and tax add to it) instead
+of 5% + $0.30. The two would be exactly equal only at an application fee of **2.1% of `s`
+with no fixed part**: the $0.30 Oxy used to add is the processor's own fixed fee, which now
 lands on the seller. That is the break-even the owners were shown; they chose 2%.
 
-**Decided (Nate, 2027-01-01): 2% of the charge, no fixed part — Peable's own rate.**
-Mercaria states no fee of its own, so Peable applies its 2% of the whole charge
-(`provider.ts` still carries `applicationFeeMinor` for another rate); a refund sends
-`refund_application_fee: true`. Against the break-even that was 2.1%: Oxy about 0.1 point
-worse off, sellers 0.1 better, as in the table above.
+**Decided (Nate, 2027-01-01; base amended 2027-01-02): 2% of the seller's item subtotal
+after discounts, no fixed part.** Each seller's session states it
+(`directChargeFeeMinor`: half-up once, capped at the subtotal; `"0"` sent when zero, because
+omitting it would hand Peable its default, 2% of the whole charge); delivery and tax are
+never in it. A multi-seller cart computes one per seller, FairCoin states none, and a refund
+sends `refund_application_fee: true`. Against the break-even that was 2.1%: Oxy about 0.1
+point worse off, sellers 0.1 better, as in the table above.
 
 What remains:
 
 1. **Activate v2** (`marketplace-card` and `-individual`, 200 bps, no fixed part): an
    operator dispatch of `publish-fee-schedules.yml`, which refuses until every
    payment-ready store and private seller has accepted v2. Until then sellers' accepted
-   fee terms still read v1's "processing included" while direct charges take Peable's 2% —
-   the charge is right, the disclosure lags.
-2. **The basis.** Peable's 2% is of the whole charge; the schedule engine's only basis is
-   the discounted item subtotal (ADR 0018 D1), so a snapshot taken before payment is an
-   estimate and the `card_direct` outcome recorded at payment is the fee that stood.
+   fee terms still read v1's "processing included" while direct charges take 2% of the
+   item subtotal — the charge is right, the disclosure lags.
+2. **The basis.** The fee and the schedule engine share one basis, the discounted item
+   subtotal (ADR 0018 D1), so a v2 snapshot and the stated fee agree; the `card_direct`
+   outcome recorded at payment is the fee the gateway reports it took.
 3. **What a seller accepts.** The payment terms (ADR 0022 D6) are separate from the fee
    terms: readiness requires the current terms version, migration 0202 re-asks every
    existing card seller, and a version bump from Peable does it again.
