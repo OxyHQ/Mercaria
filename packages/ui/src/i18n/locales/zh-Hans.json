@@ -1065,7 +1065,7 @@
       "taxInclusive": "税费已包含在此佣金内。",
       "version": "条款版本 %{version}",
       "effectiveFrom": "自 %{date} 起生效",
-      "directCharge": "银行卡销售直接在你自己的收款账户上收取。支付服务商收取的支付处理费用会单独从你的收款账户中扣除，不包含在本佣金中。",
+      "directCharge": "银行卡销售直接在你自己的收款账户上收取。Stripe 收取的支付处理费用会单独从你的 Stripe 账户中扣除，不包含在本佣金中。",
       "cardSalesOnly": "适用于以 %{currency} 进行的银行卡销售。",
       "faircoinNoFee": "以 FairCoin 支付的销售不收取费用。"
     },

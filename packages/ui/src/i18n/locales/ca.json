@@ -1072,7 +1072,7 @@
       "taxInclusive": "Els impostos estan inclosos en aquesta comissió.",
       "version": "Versió de les condicions %{version}",
       "effectiveFrom": "En vigor des del %{date}",
-      "directCharge": "Les vendes amb targeta es cobren directament al teu propi compte de pagament. Les comissions de processament de pagaments que cobra el proveïdor de pagaments es dedueixen del teu compte de pagament per separat i no estan incloses en aquesta comissió.",
+      "directCharge": "Les vendes amb targeta es cobren directament al teu propi compte de pagament. Les comissions de processament de pagaments que cobra Stripe es dedueixen del teu compte de Stripe per separat i no estan incloses en aquesta comissió.",
       "cardSalesOnly": "S'aplica a les vendes amb targeta en %{currency}.",
       "faircoinNoFee": "Les vendes pagades amb FairCoin no tenen cap comissió."
     },

@@ -130,13 +130,6 @@ does not set it. **Activating v2 is an operator dispatch** (`publish-fee-schedul
 `--activate`), not a migration or a deploy: it supersedes v1, and the script refuses while
 any payment-ready store or private seller has not accepted v2.
 
-**Fee base (open, 2027-01-02).** Oxy Legal's Seller Terms 8.2 (version 1.0) and the v2 `merchantSummary`
-state the fee as 2% of the **item subtotal after discounts**, never above that subtotal. What Peable takes is
-2% of the **whole charge** (`defaultApplicationFee(gross)`, `gross` = the seller's order grand total: items after
-discounts, flat delivery and tax), so the two differ by 2% of delivery and tax, and the fee can exceed the subtotal
-when `delivery + tax > 49 x subtotal` (for example a fully discounted order that still carries delivery). Charging is
-unchanged; either the words or the charge has to move before the terms go live for sellers.
-
 ### D6. Seller acceptance of the payment terms
 
 A direct charge is the seller's own, so the seller accepts the agreement set (the Oxy

@@ -2175,7 +2175,7 @@
         "title": "Commission de la marketplace",
         "summary": "%{percent} du sous-total des articles plus %{fixed} par commande sur les ventes par carte.",
         "summaryPercentOnly": "%{percent} du sous-total des articles sur les ventes par carte.",
-        "directCharge": "Les ventes par carte sont versées directement sur ton propre compte de paiement. Les frais de traitement des paiements facturés par le prestataire de paiement sont déduits de ton compte de paiement séparément et ne sont pas inclus dans cette commission.",
+        "directCharge": "Les ventes par carte sont versées directement sur ton propre compte de paiement. Les frais de traitement des paiements facturés par Stripe sont déduits de ton compte Stripe séparément et ne sont pas inclus dans cette commission.",
         "faircoin": "Les ventes payées en FairCoin sont sans frais.",
         "pending": "Acceptez les conditions de la commission pour que votre boutique puisse recevoir des commandes par carte.",
         "none": "Aucune commission de la marketplace ne s'applique à vos ventes aujourd'hui.",

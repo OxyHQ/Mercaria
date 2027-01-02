@@ -29,10 +29,10 @@ all twelve locale bundles.
   2 January 2027); the Price Tracker Notice still carries its draft notice.
 - Changing or adding a text is a legal change: route it through Oxy Legal and bump `version` in `documents.ts`.
 - Seller Terms clause 8.2 states the card-sale fee: 2% of the item subtotal after discounts, no fixed part, never
-  more than that subtotal, returned in proportion on a refund, and the provider's processing fees deducted from the
-  seller's own account separately (ADR 0022 D5). The fee catalogue's v2 `merchantSummary` and `ui.feeTerms.*` say the
-  same. Change them together, in all three languages, and bump `version`. **Open:** Peable takes 2% of the whole
-  charge, delivery and tax included, which is not the subtotal this clause names (ADR 0022 D5, "Fee base").
+  more than that subtotal, returned in proportion on a refund, and Stripe's processing fees deducted from the
+  seller's own Stripe account separately (ADR 0022 D5). Each seller's direct charge sends exactly that fee
+  (`services/fees/direct-charge-fee.ts`). The fee catalogue's v2 `merchantSummary` and `ui.feeTerms.*` say the
+  same. Change them together with the charge, in all three languages, and bump `version`.
 - The `/ranking` parameters mirror `OFFER_RANKING_SIGNALS` and its prohibitions mirror
   `OFFER_FORBIDDEN_RANKING_SIGNALS` (`docs/offer-ranking.md`); change them together.
 
