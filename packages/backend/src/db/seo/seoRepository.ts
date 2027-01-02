@@ -43,6 +43,7 @@
 
 import {
   type AnyColumn,
+  type SQL,
   and,
   asc,
   count,
@@ -161,6 +162,56 @@ interface ProductSeoAggregate {
   readonly identifierCount: number;
 }
 
+/**
+ * Products in a range with at least one contributing source that withholds the
+ * `index` right.
+ *
+ * The SOURCES that withhold are decided first, from the few dozen rows of the
+ * registry (production: 67 configs). Only when there is one does the read touch a
+ * product's source links, and then only through records of those sources. Joining
+ * every link to its record first — the obvious shape — is a join of the two
+ * largest tables in the system (tens of millions of rows each) to learn, on
+ * production today, that nothing is withheld: the statement was cancelled at 45 s.
+ */
+async function withheldProductIds(
+  db: DatabaseOrTransaction,
+  linkRange: SQL | undefined,
+): Promise<{ productId: string | null }[]> {
+  const withholding = await db
+    .select({ sourceId: catalogSourceConfigs.sourceId })
+    .from(catalogSourceConfigs)
+    .leftJoin(
+      catalogSourcePolicies,
+      and(
+        eq(catalogSourcePolicies.sourceId, catalogSourceConfigs.sourceId),
+        eq(catalogSourcePolicies.status, 'active'),
+      ),
+    )
+    .where(
+      or(
+        isNull(catalogSourcePolicies.id),
+        eq(catalogSourcePolicies.mayIndex, false),
+        sql`${catalogSourceConfigs.status} not in ('active', 'paused', 'failed')`,
+      ),
+    );
+  if (withholding.length === 0) return [];
+
+  return db
+    .selectDistinct({ productId: canonicalProductSourceLinks.productId })
+    .from(canonicalProductSourceLinks)
+    .innerJoin(sourceRecords, eq(sourceRecords.id, canonicalProductSourceLinks.sourceRecordId))
+    .where(
+      and(
+        linkRange,
+        eq(canonicalProductSourceLinks.status, 'active'),
+        inArray(
+          sourceRecords.sourceId,
+          withholding.map((row) => row.sourceId),
+        ),
+      ),
+    );
+}
+
 /** The reasons an observation moved what a visitor sees. */
 const PRICE_CHANGE_REASONS = ['initial', 'price', 'availability', 'condition'] as const;
 
@@ -246,30 +297,7 @@ async function aggregatesForProductRange(
         ),
       )
       .groupBy(canonicalVariants.productId),
-    // Products with at least one contributing source that withholds `index`.
-    db
-      .selectDistinct({ productId: canonicalProductSourceLinks.productId })
-      .from(canonicalProductSourceLinks)
-      .innerJoin(sourceRecords, eq(sourceRecords.id, canonicalProductSourceLinks.sourceRecordId))
-      .innerJoin(catalogSourceConfigs, eq(catalogSourceConfigs.sourceId, sourceRecords.sourceId))
-      .leftJoin(
-        catalogSourcePolicies,
-        and(
-          eq(catalogSourcePolicies.sourceId, sourceRecords.sourceId),
-          eq(catalogSourcePolicies.status, 'active'),
-        ),
-      )
-      .where(
-        and(
-          inRange(canonicalProductSourceLinks.productId),
-          eq(canonicalProductSourceLinks.status, 'active'),
-          or(
-            isNull(catalogSourcePolicies.id),
-            eq(catalogSourcePolicies.mayIndex, false),
-            sql`${catalogSourceConfigs.status} not in ('active', 'paused', 'failed')`,
-          ),
-        ),
-      ),
+    withheldProductIds(db, inRange(canonicalProductSourceLinks.productId)),
   ]);
 
   const toDate = (value: Date | string | null): Date | null =>

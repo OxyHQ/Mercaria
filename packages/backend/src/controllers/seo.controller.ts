@@ -37,6 +37,7 @@ import { readPriceTracker } from '../services/seo/price-tracker.js';
 import { readSitemapIndex, readSitemapPage } from '../services/seo/sitemap.service.js';
 import { isSitemapCollection, renderSitemapIndex, renderUrlset } from '../services/seo/sitemap.js';
 import { respondWithError } from '../lib/errors/error-codes.js';
+import { log } from '../lib/logger.js';
 import { ErrorCodes, sendError, sendSuccess } from '../utils/api-response.js';
 import { routeParam } from '../utils/request.js';
 
@@ -153,6 +154,8 @@ export async function seoSitemapIndexHandler(_req: Request, res: Response): Prom
     res.setHeader('Cache-Control', sitemapCacheControl());
     res.status(200).send(renderSitemapIndex(entries));
   } catch (error) {
+    // Logged: a sitemap that fails must say why, not only answer 500.
+    log.general.error({ err: error }, '[seo] the sitemap index failed');
     respondWithError(res, error, 'Failed to build the sitemap index');
   }
 }
@@ -191,6 +194,7 @@ export async function seoSitemapPageHandler(req: Request, res: Response): Promis
     );
     res.status(200).send(renderUrlset(entries));
   } catch (error) {
+    log.general.error({ err: error, collection, file }, '[seo] a sitemap page failed');
     respondWithError(res, error, 'Failed to build the sitemap page');
   }
 }
