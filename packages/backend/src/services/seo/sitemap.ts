@@ -27,15 +27,15 @@
  * is cacheable for an hour. A keyset cursor would be cheaper and could not be
  * addressed by page number, which is what a sitemap index has to name.
  *
- * ## A collection with no ROWS is omitted from the index
+ * ## Chunks are packed from the FILTERED set
  *
- * `sitemap.service.ts` derives each collection's page count from its row count,
- * so a collection with nothing in it contributes no child at all. It
- * deliberately does NOT derive the count from how many pages turn out to hold
- * an INDEXABLE url — computing that means reading every row of every collection
- * in order to build an index, which is the one thing an index exists to avoid.
- * A page whose rows the policy all refuses therefore renders an empty
- * `<urlset>`, which is valid, cheap and honest.
+ * `sitemap.service.ts` sizes each collection by how many rows the policy KEEPS and
+ * slices that set, so chunk N is the Nth slice of the indexable entries and the
+ * index names only children that were generated and hold a URL. (It used to derive
+ * the page count from the candidate rows and filter each page afterwards, which
+ * published empty `<urlset>`s.) For products the filter is SQL
+ * (`indexableProductWhere`), and `classifySitemapRows` remains the authority over
+ * every row it returns.
  */
 
 import type {
@@ -50,6 +50,7 @@ import {
   MIN_CATALOGUE_ENTRIES,
   MIN_SHOP_ENTRIES,
   assessCatalogueContent,
+  assessCategoryContent,
   assessListingContent,
   assessVisibleContent,
   decideIndexability,
@@ -175,6 +176,10 @@ export function classifySitemapRows(
         imageCount: row.imageCount,
         priced: row.priced !== false,
       });
+    } else if (collection === 'categories') {
+      // A category is judged by what it lists AND by the subcategories it leads
+      // to — the same `assessCategoryContent` its own page decides `robots` with.
+      content = assessCategoryContent(row.name, row.catalogueEntryCount, row.subcategoryCount ?? 0);
     } else if (pageIsCatalogue) {
       content = assessCatalogueContent(
         row.name,

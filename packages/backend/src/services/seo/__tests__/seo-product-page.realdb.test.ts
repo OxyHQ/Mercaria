@@ -135,11 +135,13 @@ async function mintOffer(input: {
   priceMinor: number | null;
   currency?: 'EUR' | 'USD';
   condition?: 'new' | 'used_good';
+  /** A quote with no place to buy it (`kind: 'informational'`, no destination). */
+  informational?: boolean;
 }) {
   const seller = await mintSeller(input.label);
   const now = new Date();
   const row = await insertOffer(db, {
-    kind: 'external',
+    kind: input.informational === true ? 'informational' : 'external',
     status: 'active',
     canonicalVariantId: input.variantId,
     merchantId: seller.merchantId,
@@ -147,11 +149,14 @@ async function mintOffer(input: {
     sourceRecordId: seller.recordId,
     provider: `seo-${input.label}-${RUN}`.toLowerCase().slice(0, 64),
     externalOfferId: `ext-${input.label}-${RUN}`,
-    destinationUrl: `https://${input.label}-${RUN}.example.test/item`.toLowerCase(),
+    ...(input.informational === true
+      ? {}
+      : { destinationUrl: `https://${input.label}-${RUN}.example.test/item`.toLowerCase() }),
     ...(input.priceMinor === null
       ? {}
       : { priceAmount: input.priceMinor, priceCurrency: input.currency ?? 'EUR' }),
-    availability: 'in_stock',
+    // A price quote says nothing about stock, so it is recorded `unknown`.
+    availability: input.informational === true ? 'unknown' : 'in_stock',
     condition: input.condition ?? 'new',
     conditionMappingState: 'declared',
     customerEligibility: 'anyone',
@@ -233,6 +238,50 @@ describe('a product with offers', () => {
     expect(document.title).toMatch(/: details and sellers \| Mercaria$/u);
     expect(document.bodyHtml).toContain('Price not published');
     expect(JSON.stringify(document.structuredData)).not.toMatch(/"price":/u);
+  });
+});
+
+describe('a product whose only offer is a price with no place to buy it', () => {
+  it('still shows the price and emits an Offer for it — without inventing a URL or a stock state', async () => {
+    const product = await mintProduct('quote', LONG_DESCRIPTION);
+    await mintOffer({
+      label: 'quote',
+      variantId: product.variantId,
+      priceMinor: 15,
+      informational: true,
+    });
+
+    const document = await productDocument(product.slug);
+    // Visible: the price, in the seller's own currency, and that it is not sold here.
+    expect(document.bodyHtml).toContain('<td>0.15</td><td>EUR</td>');
+    expect(document.bodyHtml).toContain('Not sold through Mercaria');
+    expect(document.title).toMatch(/: prices and price history \| Mercaria$/u);
+    expect(document.description).toContain('for 0.15 EUR');
+
+    // Structured data: the SAME price and currency as an Offer…
+    const productNode = document.structuredData.find((node) => node['@type'] === 'Product');
+    const offer = productNode?.offers as Record<string, unknown>;
+    expect(offer['@type']).toBe('Offer');
+    expect(offer.price).toBe('0.15');
+    expect(offer.priceCurrency).toBe('EUR');
+    // …and nothing the page cannot say: no purchase address, no guessed availability.
+    expect(offer.url).toBeUndefined();
+    expect(offer.availableAtOrFrom).toBeUndefined();
+    expect(offer.availability).toBeUndefined();
+  });
+
+  it('describes nothing for an offer that has neither a price nor a destination', async () => {
+    const product = await mintProduct('blank', LONG_DESCRIPTION);
+    await mintOffer({
+      label: 'blank',
+      variantId: product.variantId,
+      priceMinor: null,
+      informational: true,
+    });
+    const document = await productDocument(product.slug);
+    const productNode = document.structuredData.find((node) => node['@type'] === 'Product');
+    expect(productNode?.offers).toBeUndefined();
+    expect(document.bodyHtml).not.toContain('Not sold through Mercaria');
   });
 });
 

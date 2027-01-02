@@ -116,6 +116,7 @@ import {
 } from './descriptions.js';
 import {
   assessCatalogueContent,
+  assessCategoryContent,
   MIN_SECOND_HAND_ENTRIES,
   assessListingContent,
   assessVisibleContent,
@@ -705,13 +706,12 @@ async function resolveCanonicalProduct(
       readCategoryTrail(product.categoryId),
       readProductSpecifications(product.id),
       readProductHistory(product.id, now),
-      product.categoryId === undefined
-        ? Promise.resolve([])
-        : listRelatedProductsForSeo(db, {
-            productId: product.id,
-            categoryId: product.categoryId,
-            limit: RELATED_PRODUCT_LIMIT,
-          }),
+      listRelatedProductsForSeo(db, {
+        productId: product.id,
+        ...(product.categoryId === undefined ? {} : { categoryId: product.categoryId }),
+        ...(product.brandId === undefined ? {} : { brandId: product.brandId }),
+        limit: RELATED_PRODUCT_LIMIT,
+      }),
       findNativeStoreHandlesForMerchants(db, merchantIds),
       listSecondHandListingsForProduct(db, { productId: product.id, limit: RELATED_PRODUCT_LIMIT }),
     ]);
@@ -1481,7 +1481,11 @@ async function resolveCategoryPage(
       sections: hub.sections,
       itemList: hub.itemList,
     },
-    categoryDescription(category.name, entryTotal),
+    categoryDescription(
+      category.name,
+      entryTotal,
+      children.map((child) => child.name),
+    ),
   );
 
   const verdict = decideIndexability({
@@ -1491,7 +1495,7 @@ async function resolveCategoryPage(
     moderation: 'clear',
     inventory: 'real',
     sourceIndexRight: 'granted',
-    content: assessCatalogueContent(category.name, entryTotal),
+    content: assessCategoryContent(category.name, entryTotal, children.length),
     offerInformation: 'not_applicable',
     locale: 'complete',
     // A bare `/categories/:handle` is the shelf itself. #75's filter-uniqueness

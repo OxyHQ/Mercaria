@@ -264,3 +264,28 @@ export function assessCatalogueContent(
   if (entityName.trim() === '') return 'thin';
   return entryCount >= minimum ? 'sufficient' : 'thin';
 }
+
+/**
+ * Is a category hub worth a result of its own?
+ *
+ * A category page is a directory, and a directory is useful in two ways: it
+ * lists what is for sale under it (`entryCount`, products and unattached
+ * listings, descendants included), or it is the way INTO the taxonomy — a
+ * grouping level whose own content is a set of subcategory links
+ * (`subcategoryCount`, published and active children). Either meets the bar of
+ * {@link MIN_CATALOGUE_ENTRIES}; a category with neither is an empty shelf and
+ * stays `noindex`.
+ *
+ * ONE function for the page and the sitemap, so a hub the sitemap lists is a hub
+ * whose `<head>` says `index`.
+ */
+export function assessCategoryContent(
+  entityName: string,
+  entryCount: number,
+  subcategoryCount: number,
+): SeoContentSufficiency {
+  if (entityName.trim() === '') return 'thin';
+  return entryCount >= MIN_CATALOGUE_ENTRIES || subcategoryCount >= MIN_CATALOGUE_ENTRIES
+    ? 'sufficient'
+    : 'thin';
+}

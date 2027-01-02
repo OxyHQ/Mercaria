@@ -11,7 +11,11 @@
 
 import { describe, expect, it } from 'vitest';
 import type { SeoSitemapCandidateRow } from '../../../db/seo/seoRepository.js';
-import { decideIndexability, MIN_DESCRIPTION_CHARACTERS } from '../indexability.js';
+import {
+  assessCategoryContent,
+  decideIndexability,
+  MIN_DESCRIPTION_CHARACTERS,
+} from '../indexability.js';
 import {
   isSitemapCollection,
   renderSitemapIndex,
@@ -262,6 +266,48 @@ describe('categories reach the sitemap now their screen exists', () => {
         INDEXING_ON,
       ),
     ).toEqual([]);
+  });
+
+  it('lists a grouping hub: three subcategory links are content even with no items of its own', () => {
+    expect(
+      sitemapEntriesFor(
+        'categories',
+        [categoryRow({ catalogueEntryCount: 0, subcategoryCount: 3 })],
+        ORIGIN,
+        INDEXING_ON,
+      ).map((entry) => entry.loc),
+    ).toEqual(['https://mercaria.co/categories/phones']);
+    // Two links lead nowhere worth a result; the policy is the same number the page uses.
+    expect(
+      sitemapEntriesFor(
+        'categories',
+        [categoryRow({ catalogueEntryCount: 0, subcategoryCount: 2 })],
+        ORIGIN,
+        INDEXING_ON,
+      ),
+    ).toEqual([]);
+  });
+
+  it('judges a category exactly as its own page does', () => {
+    for (const [entries, subcategories] of [
+      [0, 0],
+      [2, 2],
+      [3, 0],
+      [0, 3],
+      [5, 5],
+    ] as const) {
+      expect(assessCategoryContent('Phones', entries, subcategories)).toBe(
+        sitemapEntriesFor(
+          'categories',
+          [categoryRow({ catalogueEntryCount: entries, subcategoryCount: subcategories })],
+          ORIGIN,
+          INDEXING_ON,
+        ).length === 1
+          ? 'sufficient'
+          : 'thin',
+      );
+    }
+    expect(assessCategoryContent('   ', 9, 9)).toBe('thin');
   });
 
   it('refuses a withdrawn category', () => {

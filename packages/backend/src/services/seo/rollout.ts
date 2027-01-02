@@ -45,6 +45,21 @@
  */
 
 import { config } from '../../config/index.js';
+import type { IndexingCategoryScope } from '../../db/seo/seoRepository.js';
+
+/** The lever as data: the mode and, for a canary, the categories it names. */
+export interface IndexingLever {
+  readonly mode: 'on' | 'canary' | 'off';
+  readonly canaryCategoryIds: readonly string[];
+}
+
+/** The lever as this deployment has it set. */
+function currentLever(): IndexingLever {
+  return {
+    mode: config.seo.indexingMode,
+    canaryCategoryIds: config.seo.canaryCategoryIds,
+  };
+}
 
 /**
  * May this entity be indexed right now?
@@ -52,15 +67,42 @@ import { config } from '../../config/index.js';
  * @param categoryId The entity's own category, or `null` when it has none.
  *   `null` is refused under `canary` — a canary that leaked the objects it
  *   could not classify is the failure `canonicalReadAllowedFor` documents.
+ * @param lever Defaults to the deployment's; a parameter so the answer is testable
+ *   in every mode (the config object is frozen).
  */
-export function indexingPermittedFor(categoryId: string | null): boolean {
-  switch (config.seo.indexingMode) {
+export function indexingPermittedFor(
+  categoryId: string | null,
+  lever: IndexingLever = currentLever(),
+): boolean {
+  switch (lever.mode) {
     case 'on':
       return true;
     case 'canary':
       if (categoryId === null) return false;
-      return config.seo.canaryCategoryIds.includes(categoryId);
+      return lever.canaryCategoryIds.includes(categoryId);
     case 'off':
       return false;
+  }
+}
+
+/**
+ * {@link indexingPermittedFor} as a SQL-side scope: which categories a PRODUCT
+ * may be indexed under. A sitemap that packs its pages from the filtered set
+ * needs the lever as data, and this is the one place that translates it, so the
+ * statement and the per-row answer cannot drift (`seo-rollout-scope.test.ts` pins
+ * that they agree in every mode).
+ */
+export function indexingCategoryScope(
+  lever: IndexingLever = currentLever(),
+): IndexingCategoryScope {
+  switch (lever.mode) {
+    case 'on':
+      return { kind: 'all' };
+    case 'canary':
+      return lever.canaryCategoryIds.length === 0
+        ? { kind: 'none' }
+        : { kind: 'categories', ids: lever.canaryCategoryIds };
+    case 'off':
+      return { kind: 'none' };
   }
 }

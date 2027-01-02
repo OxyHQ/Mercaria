@@ -111,6 +111,8 @@ export interface SeoSitemapCandidateRow {
   readonly identifierCount: number;
   /** Products beneath a brand or merchant. Zero for a product row. */
   readonly catalogueEntryCount: number;
+  /** Published, active child categories a category hub links to. Absent outside categories. */
+  readonly subcategoryCount?: number;
   /** The route this row's URL is built from, when it is not its collection's own. */
   readonly routeId?: import('@mercaria/shared-types').PublicRouteId;
   /**
@@ -173,10 +175,7 @@ interface ProductSeoAggregate {
  * largest tables in the system (tens of millions of rows each) to learn, on
  * production today, that nothing is withheld: the statement was cancelled at 45 s.
  */
-async function withheldProductIds(
-  db: DatabaseOrTransaction,
-  linkRange: SQL | undefined,
-): Promise<{ productId: string | null }[]> {
+async function withholdingSourceIds(db: DatabaseOrTransaction): Promise<string[]> {
   const withholding = await db
     .select({ sourceId: catalogSourceConfigs.sourceId })
     .from(catalogSourceConfigs)
@@ -194,7 +193,15 @@ async function withheldProductIds(
         sql`${catalogSourceConfigs.status} not in ('active', 'paused', 'failed')`,
       ),
     );
-  if (withholding.length === 0) return [];
+  return withholding.map((row) => row.sourceId);
+}
+
+async function withheldProductIds(
+  db: DatabaseOrTransaction,
+  linkScope: SQL | undefined,
+): Promise<{ productId: string | null }[]> {
+  const sourceIds = await withholdingSourceIds(db);
+  if (sourceIds.length === 0) return [];
 
   return db
     .selectDistinct({ productId: canonicalProductSourceLinks.productId })
@@ -202,12 +209,9 @@ async function withheldProductIds(
     .innerJoin(sourceRecords, eq(sourceRecords.id, canonicalProductSourceLinks.sourceRecordId))
     .where(
       and(
-        linkRange,
+        linkScope,
         eq(canonicalProductSourceLinks.status, 'active'),
-        inArray(
-          sourceRecords.sourceId,
-          withholding.map((row) => row.sourceId),
-        ),
+        inArray(sourceRecords.sourceId, sourceIds),
       ),
     );
 }
@@ -224,10 +228,18 @@ function latest(...values: readonly (Date | null | undefined)[]): Date | null {
   return best;
 }
 
+/**
+ * Which products an aggregate read covers: a CONTIGUOUS id range (a page of the
+ * whole catalogue, or one product) or an explicit id list (a page of the FILTERED
+ * catalogue, whose ids are sparse across the range).
+ */
+type ProductScope =
+  | { readonly kind: 'range'; readonly minId: string; readonly maxId: string }
+  | { readonly kind: 'ids'; readonly ids: readonly string[] };
+
 async function aggregatesForProductRange(
   db: DatabaseOrTransaction,
-  minId: string,
-  maxId: string,
+  scope: ProductScope,
 ): Promise<{
   readonly provenance: ReadonlyMap<string, Date | null>;
   readonly images: ReadonlyMap<string, { readonly updatedAt: Date | null; readonly count: number }>;
@@ -236,7 +248,10 @@ async function aggregatesForProductRange(
   readonly priceChanges: ReadonlyMap<string, Date | null>;
   readonly withheld: ReadonlySet<string>;
 }> {
-  const inRange = (column: AnyColumn) => and(gte(column, minId), lte(column, maxId));
+  const inRange = (column: AnyColumn) =>
+    scope.kind === 'range'
+      ? and(gte(column, scope.minId), lte(column, scope.maxId))
+      : inArray(column, [...scope.ids]);
 
   const [provenance, images, identifiers, offerEvents, priceChanges, withheld] = await Promise.all([
     db
@@ -352,6 +367,128 @@ export async function countCanonicalProductsForSitemap(db: DatabaseOrTransaction
 }
 
 /**
+ * Which categories the rollout lever lets a product be indexed under.
+ *
+ * `all` (indexing on), `none` (indexing off, or a canary that named nothing) or a
+ * CANARY's explicit category list — the SQL-side statement of
+ * `indexingPermittedFor(product.categoryId)`.
+ */
+export type IndexingCategoryScope =
+  | { readonly kind: 'all' }
+  | { readonly kind: 'none' }
+  | { readonly kind: 'categories'; readonly ids: readonly string[] };
+
+/**
+ * What the indexability policy asks of a product, stated as data so this module
+ * needs no import from the service that owns the policy: the rollout scope and
+ * the shortest description that counts as content (`MIN_DESCRIPTION_CHARACTERS`).
+ */
+export interface IndexableProductCriteria {
+  readonly scope: IndexingCategoryScope;
+  readonly minDescriptionCharacters: number;
+}
+
+/** What `btrim` must strip to agree with JavaScript's `String.prototype.trim` on ordinary text. */
+const TRIM_SET = sql.raw(`E' \t\n\r\f\v'`);
+
+/**
+ * The SQL statement of "this product is on a sitemap": every input
+ * `classifySitemapRows` hands `decideIndexability` for a product, expressed as a
+ * `where` clause so a page can be the Nth slice of the FILTERED set.
+ *
+ * The packing bug this exists for: a page used to be `rows N..N+25000` of the
+ * WHOLE catalogue with the policy applied afterwards, so the URL count of page N
+ * was whatever fraction of its slice happened to be indexable — some pages held a
+ * few hundred URLs and others none (`/sitemaps/products/2.xml` and `6.xml`
+ * rendered empty `<urlset>`s while the index advertised them). Filtering here,
+ * before the offset, makes page N exactly the Nth slice of the indexable set.
+ *
+ * It is NOT a second authority. `classifySitemapRows` still runs over every row
+ * this returns and drops any the policy refuses (logged as drift), and
+ * `seo-sitemap-packing.realdb.test.ts` pins that the two agree row for row. The
+ * rules, in the policy's own order: rollout permission, active (not merged,
+ * discontinued or suppressed), real inventory, no contributing source withholding
+ * the `index` right, and sufficient content (a description of at least
+ * `minDescriptionCharacters`, or an image beside an identifier). A
+ * product with no current offer stays in — `offerInformation` is `historical`.
+ *
+ * Returns `null` when nothing can be indexable (rollout `none`).
+ */
+export async function indexableProductWhere(
+  db: DatabaseOrTransaction,
+  criteria: IndexableProductCriteria,
+): Promise<SQL | null> {
+  const { scope, minDescriptionCharacters } = criteria;
+  if (scope.kind === 'none') return null;
+  if (scope.kind === 'categories' && scope.ids.length === 0) return null;
+
+  const withheldSources = await withholdingSourceIds(db);
+  const hasDescription = sql`char_length(btrim(coalesce(${canonicalProducts.description}, ''), ${TRIM_SET})) >= ${minDescriptionCharacters}`;
+  const hasImage = sql`exists (
+    select 1 from ${canonicalImages}
+    where ${qualified(canonicalImages.productId)} = ${qualified(canonicalProducts.id)}
+      and ${qualified(canonicalImages.status)} = 'active'
+      and ${qualified(canonicalImages.kind)} = 'image'
+  )`;
+  const hasIdentifier = sql`(
+    ${canonicalProducts.modelCode} is not null
+    or exists (
+      select 1 from ${productIdentifiers}
+      where ${qualified(productIdentifiers.productId)} = ${qualified(canonicalProducts.id)}
+        and ${qualified(productIdentifiers.status)} = 'active'
+    )
+  )`;
+
+  return (
+    and(
+      scope.kind === 'categories'
+        ? inArray(canonicalProducts.categoryId, [...scope.ids])
+        : undefined,
+      eq(canonicalProducts.status, 'active'),
+      eq(canonicalProducts.isDemo, false),
+      sql`btrim(${canonicalProducts.name}, ${TRIM_SET}) <> ''`,
+      withheldSources.length === 0
+        ? undefined
+        : sql`not exists (
+            select 1 from ${canonicalProductSourceLinks}
+            join ${sourceRecords}
+              on ${qualified(sourceRecords.id)} = ${qualified(canonicalProductSourceLinks.sourceRecordId)}
+            where ${qualified(canonicalProductSourceLinks.productId)} = ${qualified(canonicalProducts.id)}
+              and ${qualified(canonicalProductSourceLinks.status)} = 'active'
+              and ${qualified(sourceRecords.sourceId)} in (${sql.join(
+                withheldSources.map((id) => sql`${id}`),
+                sql`, `,
+              )})
+          )`,
+      or(hasDescription, and(hasImage, hasIdentifier)),
+    ) ?? null
+  );
+}
+
+/** How many products the sitemap LISTS: the size of the filtered, indexable set. */
+export async function countIndexableProductsForSitemap(
+  db: DatabaseOrTransaction,
+  criteria: IndexableProductCriteria,
+): Promise<number> {
+  const where = await indexableProductWhere(db, criteria);
+  if (where === null) return 0;
+  const [row] = await db.select({ total: count() }).from(canonicalProducts).where(where);
+  return row?.total ?? 0;
+}
+
+/** One page of the FILTERED, indexable product set, ordered by id. */
+export async function listIndexableProductSitemapPage(
+  db: DatabaseOrTransaction,
+  criteria: IndexableProductCriteria,
+  offset: number,
+  limit: number,
+): Promise<SeoSitemapCandidateRow[]> {
+  const where = await indexableProductWhere(db, criteria);
+  if (where === null) return [];
+  return listCanonicalProductSitemapPage(db, offset, limit, where);
+}
+
+/**
  * One page of product sitemap candidates, ordered by id.
  *
  * `ORDER BY id` with `OFFSET` rather than a keyset cursor: a sitemap index has
@@ -360,11 +497,17 @@ export async function countCanonicalProductsForSitemap(db: DatabaseOrTransaction
  * same rows across a regeneration unless the catalogue itself changed — which
  * is what makes a failed fetch of `/seo/sitemaps/products/7.xml` resumable by
  * fetching that one URL again, with no job state anywhere.
+ *
+ * With no `filter` this is a page of the WHOLE catalogue (the operator coverage
+ * read, which wants the refused rows too); with one — {@link indexableProductWhere}
+ * — it is a page of that filtered set, and the aggregates are read for exactly
+ * the page's own ids because they are sparse across the id range.
  */
 export async function listCanonicalProductSitemapPage(
   db: DatabaseOrTransaction,
   offset: number,
   limit: number,
+  filter?: SQL,
 ): Promise<SeoSitemapCandidateRow[]> {
   const rows = await db
     .select({
@@ -380,6 +523,7 @@ export async function listCanonicalProductSitemapPage(
       lastReviewedAt: canonicalProducts.lastReviewedAt,
     })
     .from(canonicalProducts)
+    .where(filter)
     .orderBy(asc(canonicalProducts.id))
     .limit(limit)
     .offset(offset);
@@ -387,9 +531,14 @@ export async function listCanonicalProductSitemapPage(
   const last = rows[rows.length - 1];
   if (first === undefined || last === undefined) return [];
 
-  // The page IS the id range between its first and last row (see
-  // `aggregatesForProductRange`).
-  const parts = await aggregatesForProductRange(db, first.id, last.id);
+  // An unfiltered page IS the id range between its first and last row (see
+  // `aggregatesForProductRange`); a filtered one is sparse across that range.
+  const parts = await aggregatesForProductRange(
+    db,
+    filter === undefined
+      ? { kind: 'range', minId: first.id, maxId: last.id }
+      : { kind: 'ids', ids: rows.map((row) => row.id) },
+  );
   return rows.map((row) => {
     const aggregate = aggregateFor(row, parts);
     return {
@@ -507,7 +656,10 @@ export async function findProductSeoFacts(
     .where(eq(canonicalProducts.id, productId))
     .limit(1);
   if (!row) return undefined;
-  const aggregate = aggregateFor(row, await aggregatesForProductRange(db, row.id, row.id));
+  const aggregate = aggregateFor(
+    row,
+    await aggregatesForProductRange(db, { kind: 'range', minId: row.id, maxId: row.id }),
+  );
   return {
     lastmod: aggregate.lastmod,
     indexRightGranted: aggregate.indexRightGranted,
@@ -522,8 +674,8 @@ export interface RelatedProductRow {
 }
 
 /**
- * Other products worth linking from a product page (SEO M3): the same category,
- * active, real (not demo), and with at least one ACTIVE offer — a related link
+ * Other products worth linking from a product page (SEO M3): the same category
+ * (or, for a product filed under none, the same brand), active, real (not demo), and with at least one ACTIVE offer — a related link
  * to a product nobody sells is a dead end for a shopper and a thin page for a
  * crawler.
  *
@@ -532,14 +684,30 @@ export interface RelatedProductRow {
  */
 export async function listRelatedProductsForSeo(
   db: DatabaseOrTransaction,
-  input: { readonly productId: string; readonly categoryId: string; readonly limit: number },
+  input: {
+    readonly productId: string;
+    /** The product's category, when it has one. */
+    readonly categoryId?: string;
+    /** Its brand: what "related" means for a product filed under no category. */
+    readonly brandId?: string;
+    readonly limit: number;
+  },
 ): Promise<RelatedProductRow[]> {
+  // Nothing to relate on: a product with neither a category nor a brand has no
+  // honest neighbours, and an unrelated list is a link farm.
+  const sameGroup =
+    input.categoryId !== undefined
+      ? eq(canonicalProducts.categoryId, input.categoryId)
+      : input.brandId !== undefined
+        ? eq(canonicalProducts.brandId, input.brandId)
+        : undefined;
+  if (sameGroup === undefined) return [];
   return db
     .select({ slug: canonicalProducts.slug, name: canonicalProducts.name })
     .from(canonicalProducts)
     .where(
       and(
-        eq(canonicalProducts.categoryId, input.categoryId),
+        sameGroup,
         eq(canonicalProducts.status, 'active'),
         eq(canonicalProducts.isDemo, false),
         sql`${canonicalProducts.id} <> ${input.productId}`,
@@ -795,6 +963,27 @@ export async function listCategorySitemapPage(
     entryCounts.set(row.id, products + unattached);
   }
 
+  // Published, active children per parent in this page's range: the links a hub
+  // renders, counted the way `listChildCategories` lists them.
+  const childCounts = new Map<string, number>();
+  if (rows.length > 0) {
+    const children = await db
+      .select({ parentId: categories.parentId, total: count() })
+      .from(categories)
+      .where(
+        and(
+          inArray(
+            categories.parentId,
+            rows.map((row) => row.id),
+          ),
+          eq(categories.lifecycle, 'published'),
+          eq(categories.isActive, true),
+        ),
+      )
+      .groupBy(categories.parentId);
+    for (const child of children) childCounts.set(child.parentId ?? '', Number(child.total));
+  }
+
   return rows.map((row) => ({
     id: row.id,
     slug: row.slug,
@@ -816,6 +1005,7 @@ export async function listCategorySitemapPage(
     imageCount: 0,
     identifierCount: 0,
     catalogueEntryCount: entryCounts.get(row.id) ?? 0,
+    subcategoryCount: childCounts.get(row.id) ?? 0,
   }));
 }
 

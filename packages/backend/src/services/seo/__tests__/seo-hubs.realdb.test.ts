@@ -296,12 +296,61 @@ describe('a category hub', () => {
     expect(JSON.stringify(collection)).not.toContain('"price"');
   });
 
+  it('is indexable as a grouping level: three subcategory links are real content with no products', async () => {
+    const parent = await mintCategory('group');
+    const children = [];
+    for (const label of ['g1', 'g2', 'g3']) children.push(await mintCategory(label, parent.id));
+
+    const document = await documentFor(`/categories/${parent.slug}`);
+    expect(document.robots).toMatch(/^index,follow/u);
+    expect(document.canonicalUrl).toBe(`https://mercaria.co/categories/${parent.slug}`);
+    // Crawlable subcategory links, and a description that names them — unique to this hub.
+    for (const child of children) {
+      expect(document.bodyHtml).toContain(`<a href="/categories/${child.slug}">`);
+      expect(document.description).toContain(`Hub ${child.slug.split('-')[1]} ${RUN}`);
+    }
+    expect(document.description).toMatch(/^Browse Hub group /u);
+    // A subcategory that leads nowhere is an empty shelf and stays noindex.
+    expect((await documentFor(`/categories/${children[0]?.slug}`)).robots).toBe('noindex,follow');
+  });
+
+  it('stays noindex with two subcategories and nothing filed under it', async () => {
+    const parent = await mintCategory('pair');
+    await mintCategory('p1', parent.id);
+    await mintCategory('p2', parent.id);
+    expect((await documentFor(`/categories/${parent.slug}`)).robots).toBe('noindex,follow');
+  });
+
   it('is noindex with fewer than three entries', async () => {
     const category = await mintCategory('thin');
     const seller = await mintSeller('thin');
     await mintProductWithOffer({ label: 't1', seller, categoryId: category.id });
     await mintProductWithOffer({ label: 't2', seller, categoryId: category.id });
     expect((await documentFor(`/categories/${category.slug}`)).robots).toBe('noindex,follow');
+  });
+});
+
+describe('a product filed under no category', () => {
+  it('still links onward: its brand, the same brand’s other products and the directories', async () => {
+    const brand = await mintBrand('rel');
+    const seller = await mintSeller('rel');
+    const subject = await mintProductWithOffer({ label: 'rel-a', seller, brandId: brand.id });
+    const sibling = await mintProductWithOffer({ label: 'rel-b', seller, brandId: brand.id });
+    const lonely = await mintProductWithOffer({ label: 'rel-lone', seller });
+
+    const document = await documentFor(`/p/${subject.slug}`);
+    expect(document.bodyHtml).toContain(`<a href="/brands/${brand.slug}">`);
+    expect(document.bodyHtml).toContain(`<a href="/p/${sibling.slug}">`);
+    expect(document.bodyHtml).not.toContain(`<a href="/p/${subject.slug}">`);
+    // The site's own way in, on every page.
+    expect(document.bodyHtml).toContain('<a href="/explore">');
+    expect(document.bodyHtml).toContain('<a href="/brands">');
+    expect(document.bodyHtml).toContain('<a href="/stores">');
+
+    // No category and no brand means no honest neighbours: no invented list.
+    const alone = await documentFor(`/p/${lonely.slug}`);
+    expect(alone.bodyHtml).not.toContain(`/p/${sibling.slug}`);
+    expect(alone.bodyHtml).toContain('<a href="/explore">');
   });
 });
 

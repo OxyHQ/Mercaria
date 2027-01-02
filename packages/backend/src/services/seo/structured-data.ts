@@ -90,7 +90,7 @@ export function formatSchemaPrice(amount: number, currency: CurrencyCode): strin
   return `${negative ? '-' : ''}${whole}${fraction}`;
 }
 
-/** One `Offer` node, with a `url` exactly when checkout happens on Mercaria. */
+/** One `Offer` node, with a `url` exactly when checkout happens on Mercaria (never invented). */
 function offerNode(offer: SeoVisibleOffer): SeoJsonLdNode {
   const node: Record<string, SeoJsonLdValue> = { '@type': 'Offer' };
 
@@ -116,9 +116,10 @@ function offerNode(offer: SeoVisibleOffer): SeoJsonLdNode {
   // The one asymmetry, and the point of the union: a Mercaria offer names the
   // address a shopper completes the purchase at, and an external one names the
   // host it happens on. Neither branch can produce the other's field.
-  if (offer.checkout.kind === 'mercaria') {
+  // An offer with no destination (an informational price) names neither.
+  if (offer.checkout?.kind === 'mercaria') {
     node.url = offer.checkout.url;
-  } else {
+  } else if (offer.checkout?.kind === 'external') {
     node.availableAtOrFrom = { '@type': 'Organization', url: `https://${offer.checkout.host}` };
   }
   return node;

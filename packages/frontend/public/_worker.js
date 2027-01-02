@@ -173,19 +173,61 @@ function getExtension(pathname) {
 }
 
 /**
+ * What the `Sec-Fetch-Dest` header says a browser is loading as a PAGE.
+ * Anything else (`empty` for `fetch()`, `script`, `image`, `style`, `worker`…)
+ * is a sub-resource or an API-like fetch, not a document.
+ */
+const DOCUMENT_FETCH_DESTINATIONS = new Set([
+  'document',
+  'iframe',
+  'frame',
+  'fencedframe',
+  'embed',
+  'object',
+]);
+
+/**
+ * Could an HTML page satisfy this `Accept` header?
+ *
+ * A missing or empty header accepts anything, and so does the any-type wildcard
+ * range — which is what `curl`, most HTTP libraries and Googlebot's fetcher send. The
+ * server still decides the representation; a client that asks ONLY for another
+ * type (`application/json`, `image/*`) is not asking for a page.
+ */
+function acceptsHtml(accept) {
+  if (accept === null || accept.trim() === '') return true;
+  return accept.split(',').some((range) => {
+    const type = range.split(';')[0].trim().toLowerCase();
+    return (
+      type === '*/*' ||
+      type === 'text/*' ||
+      type === 'text/html' ||
+      type === 'application/xhtml+xml'
+    );
+  });
+}
+
+/**
  * Is this a request for an HTML DOCUMENT?
  *
- * `GET`/`HEAD` only, and the client must actually say it wants HTML — an
- * `fetch()` from the app itself, a preflight or a service-worker revalidation
- * must not pay for a metadata lookup.
+ * `GET`/`HEAD` for a path that is not a static file. The answer does NOT depend
+ * on the `Accept` header naming `text/html`, nor on the user agent: a crawler
+ * that sends the any-type wildcard range (or no Accept at all) is asking for the same page a
+ * browser is, and it must be served the same server-rendered HTML. What is NOT a
+ * document is a request a browser marks as a sub-resource (`Sec-Fetch-Dest` that
+ * is not a document destination — the app's own `fetch()`), and one whose
+ * `Accept` asks only for a non-HTML type (an API-like fetch).
  *
  * Exported for the backend's tests.
  */
 export function isDocumentRequest(request, pathname) {
   if (request.method !== 'GET' && request.method !== 'HEAD') return false;
   if (STATIC_EXTENSIONS.has(getExtension(pathname))) return false;
-  const accept = request.headers.get('accept') || '';
-  return accept.includes('text/html');
+  const destination = request.headers.get('sec-fetch-dest');
+  if (destination !== null && !DOCUMENT_FETCH_DESTINATIONS.has(destination.trim().toLowerCase())) {
+    return false;
+  }
+  return acceptsHtml(request.headers.get('accept'));
 }
 
 /**
@@ -400,9 +442,12 @@ const assetWorker = {
         }
         const stale = await readLastKnownGood(url, 'crawl');
         if (stale) return stale;
-        if (isSitemapPage) {
-          // A sitemap page has no static fallback. 404 only when the API said
-          // the page does not exist; when it merely did not answer, the file is
+        const isSitemapIndex = pathname === '/sitemap.xml';
+        if (isSitemapPage || (isSitemapIndex && result.kind === 'failed')) {
+          // A sitemap page has no static fallback, and neither has the index
+          // while the API is merely failing: the one-URL static file would tell
+          // a crawler the catalogue vanished. 404 only when the API said the
+          // page does not exist; when it merely did not answer, the file is
           // there and a crawler must come back, so 503 and never a 404 that
           // would read as "this sitemap is gone".
           if (result.kind === 'missing') return new Response('Not Found', { status: 404 });

@@ -39,6 +39,7 @@ import type {
   SeoVisibleOffer,
 } from '@mercaria/shared-types';
 import { escapeHtml } from './head.js';
+import { buildRoutePath, routeIsLive } from './routes.js';
 import { formatSchemaPrice } from './structured-data.js';
 
 /** The element id the worker injects and the hide rule targets. */
@@ -165,9 +166,11 @@ function renderOfferRow(offer: SeoVisibleOffer): string {
   const sellerCell =
     offer.sellerPath === undefined ? seller : link(offer.sellerPath, offer.sellerName ?? 'Seller');
   const where =
-    offer.checkout.kind === 'mercaria'
-      ? link(offer.checkout.url, 'Buy on Mercaria')
-      : `Sold on ${escapeHtml(offer.checkout.host)}`;
+    offer.checkout === undefined
+      ? 'Not sold through Mercaria'
+      : offer.checkout.kind === 'mercaria'
+        ? link(offer.checkout.url, 'Buy on Mercaria')
+        : `Sold on ${escapeHtml(offer.checkout.host)}`;
   return (
     `<tr><td>${sellerCell}</td><td>${escapeHtml(condition)}</td>` +
     `<td>${escapeHtml(amount ?? 'Price not published')}</td>` +
@@ -237,6 +240,28 @@ function renderSpecifications(
     )
     .join('');
   return `<section id="specifications"><h2>Specifications</h2><table><caption>Specifications</caption><tbody>${rows}</tbody></table></section>`;
+}
+
+/**
+ * The site's own way in, as crawlable links in every page's footer: the
+ * category tree, the brand and shop directories. A page with no category, brand
+ * or seller of its own (a product nobody sells yet) would otherwise link nowhere
+ * but the home page, and a crawler arriving on it could go no deeper.
+ */
+const FOOTER_BROWSE: readonly {
+  id: 'category_index' | 'brand_index' | 'store_index';
+  label: string;
+}[] = [
+  { id: 'category_index', label: 'All categories' },
+  { id: 'brand_index', label: 'Brands' },
+  { id: 'store_index', label: 'Shops' },
+];
+
+function renderFooterNav(): string {
+  const links = FOOTER_BROWSE.filter((entry) => routeIsLive(entry.id))
+    .map((entry) => `<li>${link(buildRoutePath(entry.id), entry.label)}</li>`)
+    .join('');
+  return links === '' ? '' : `<nav aria-label="Browse Mercaria"><ul>${links}</ul></nav>`;
 }
 
 /**
@@ -311,7 +336,7 @@ export function renderSeoBody(facts: SeoVisibleFacts): string {
   return (
     `<div id="${SEO_BODY_ELEMENT_ID}" style="flex:1;flex-direction:column;overflow:auto;` +
     'padding:24px;font-family:system-ui,sans-serif;line-height:1.5"><main>' +
-    `${parts.join('')}</main><footer><p>${link('/', 'Mercaria')} — buy and sell new and ` +
+    `${parts.join('')}</main><footer>${renderFooterNav()}<p>${link('/', 'Mercaria')} — buy and sell new and ` +
     'secondhand items. Made by <a href="https://oxy.so/">Oxy</a>.</p></footer></div>'
   );
 }
