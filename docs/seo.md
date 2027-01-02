@@ -279,7 +279,8 @@ before); and a failure (5xx, timeout, bad JSON). For a catalogue path
 `/families`) a failure serves the last good rendering of the SAME page
 (`caches.default`, 7 days, `X-Seo-Cache: stale`) or a **503 with `Retry-After`** —
 never a 200 empty shell. A failed sitemap or `robots.txt` fetch serves the last
-known good copy too.
+known good copy too; a failed sitemap INDEX with no copy is a 503 (not the one-URL
+static file, which is only the floor for `SEO_ROUTES_ENABLED` off).
 
 **Defaults.** `SEO_ROUTES_ENABLED` now defaults `true` and `SEO_INDEXING_MODE`
 `on`. The home page is always indexable (it is not catalogue inventory and the
@@ -388,9 +389,9 @@ includes price comparison ("Mercaria — compare prices, buy new and secondhand"
 | Collection | Holds | `lastmod` |
 |---|---|---|
 | `/sitemaps/static/1.xml` | home, `/explore`, `/brands`, `/stores`, `/second-hand`, `/price-tracker` — each only while its own page is indexable | omitted |
-| `/sitemaps/categories/N.xml` | published categories with ≥3 real entries | category `updated_at` |
+| `/sitemaps/categories/N.xml` | published categories with ≥3 real entries beneath them (products with an active offer, and unattached listings, descendants included) | category `updated_at` |
 | `/sitemaps/brands/N.xml` | active brands with ≥3 real products | reviewed/updated |
-| `/sitemaps/products/N.xml` | canonical products | see below |
+| `/sitemaps/products/N.xml` | the INDEXABLE canonical products, packed into consecutive chunks | see below |
 | `/sitemaps/shops/N.xml` | ONE URL per business: a native shop at `/stores/:handle` (≥2 real listings), an external merchant at `/merchants/:slug` only when it is not a native shop | newest live listing / reviewed |
 | `/sitemaps/listings/N.xml` | live, self-canonical listings (second-hand, or attached to no product) with a photo, ≥60 chars and a price; 5,000 per page, cached 300 s | `updated_at` |
 
@@ -399,6 +400,36 @@ the SAME counts (grouped SQL in `seoRepository.ts`), so a sitemap never names a
 page whose own head says `noindex`. `/deals` is not listed (whether it has a real
 deal is a discovery-feed read this collection does not make); it is linked from
 the home page.
+
+**Category hubs are judged on what is really under them, and only that.** A hub is
+indexable from three real entries; links to subcategories do NOT count (a parent of
+four empty shelves is four links to empty pages), and only the subcategories that
+hold a real product are linked and named in the description. Products reach a
+category because `reference_products` shelves them when it mints and the
+`product_categories` backfill stage shelves the ones minted before
+(`docs/backfill.md` rule 12; the mint sites used to write `categoryId: null`, so no
+hub had a product). The app's category shelf reads the same `canonical_products.
+category_id`, so the page a crawler gets and the one a shopper sees list the same
+products. Sources whose products have no shelf in the taxonomy (trading cards,
+games, fuel) stay unfiled; a new shelf for them is a taxonomy decision, not a
+mapping one.
+
+**Chunks are packed from the FILTERED set.** Chunk N of a collection is the Nth
+slice of what the policy keeps, never a slice of the candidates with the policy
+applied afterwards — that was the bug that published `/sitemaps/products/2.xml` and
+`6.xml` as empty `<urlset>`s and listed only a fraction of the indexable products.
+For products the filter is SQL (`indexableProductWhere`: the rollout scope, active,
+not demo, no withholding source, sufficient content), so the count and the
+`OFFSET`/`LIMIT` are exact without reading every row; `classifySitemapRows` still
+runs over each page as the authority and logs any row the SQL admitted and the
+policy refused (`seo-sitemap-packing.realdb.test.ts` pins that the two agree). The
+smaller collections (categories, brands, shops, listings) are walked in full, once
+per cache lifetime, and sliced. The **index names a child only after generating it
+and finding a URL in it**, so it lists exactly the files that exist and are worth
+fetching; a child that fails to generate fails the index. Any generation failure is
+a **503 with `Retry-After`** from the API (never a 404, whatever the error says),
+which the Worker turns into the last good copy or its own 503; a 404 is sent only
+for a page past the end.
 
 **Product `lastmod`** is the latest of: created, operator-reviewed, a field that
 actually changed, an active image change, an offer first seen or retired, and a
@@ -507,7 +538,8 @@ over them, and **membership decided by the same `decideIndexability` call the
 `<head>` decides `robots` with**. Two implementations would eventually disagree,
 and a sitemap advertising `noindex` pages is invisible without a crawler.
 
-**Resumable means stateless, not checkpointed.** There is no generation job:
+**Resumable means stateless, not checkpointed.** (Membership is packed from the
+filtered set; see "Chunks are packed" above.) There is no generation job:
 `/sitemaps/products/7.xml` is an ordinary read ordered by primary key with an
 offset, and a crawler that failed to fetch it fetches it again. A page holds the
 same rows across a regeneration unless the catalogue changed. The cost is the
@@ -711,6 +743,18 @@ happen.
 `packages/frontend/public/_worker.js` proxies `/robots.txt`, `/sitemap.xml` and
 `/sitemaps/*` to the API, asks `/seo/resolve` about every document request, and
 splices the rendered head into the shell.
+
+**A document is a document whatever the client sends.** The lookup runs for
+every `GET`/`HEAD` to a path that is not a static file — NOT only when `Accept`
+names `text/html`. `curl`, most HTTP libraries and Googlebot's default fetch send
+the any-type wildcard (or no `Accept` at all) and used to be handed the empty shell
+at 200, while a browser got the rendered page; the same bytes now go to everyone,
+and an unknown product or merchant is a real 404 for every `Accept`. What is NOT a
+document is a request a browser marks as a sub-resource (`Sec-Fetch-Dest` other than
+`document`/`iframe`…, i.e. the app's own `fetch()`) and one whose `Accept` asks only
+for a non-HTML type (`application/json`, `image/*`). Static assets, the referral
+redirect and the sitemaps are handled before and independently of that test.
+`seo-worker-body.test.ts` drives every variant.
 
 **Every lookup fails open.** No `SEO_API_ORIGIN`, a slow API, a non-200,
 unparseable JSON, a shell with no `</head>` — every one serves the storefront as

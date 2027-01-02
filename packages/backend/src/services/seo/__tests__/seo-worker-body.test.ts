@@ -14,7 +14,11 @@
  */
 
 import { afterEach, describe, expect, it } from 'vitest';
-import worker, { injectSeoBody, isCatalogPath } from '../../../../../frontend/public/_worker.js';
+import worker, {
+  injectSeoBody,
+  isCatalogPath,
+  isDocumentRequest,
+} from '../../../../../frontend/public/_worker.js';
 import { composeDocument } from '../document.js';
 import { renderSeoHead } from '../head.js';
 import type { SeoIndexability, SeoVisibleFacts } from '@mercaria/shared-types';
@@ -246,6 +250,217 @@ describe('a product that does not exist', () => {
   });
 });
 
+/**
+ * Every way a client can ask for the SAME page.
+ *
+ * Production served the server-rendered page only to a request whose `Accept`
+ * named `text/html`; `curl`, Googlebot's default fetch and any HTTP library send the
+ * any-type wildcard range (or nothing) and were handed the empty shell at 200. A
+ * document is a document whoever asks.
+ */
+const ASK_FOR_A_PAGE: readonly [string, Record<string, string>][] = [
+  ['a browser navigation', { accept: 'text/html,application/xhtml+xml;q=0.9,*/*;q=0.8' }],
+  ['curl’s default Accept', { accept: '*/*' }],
+  ['no Accept header at all', {}],
+  ['Googlebot with its default Accept', { 'user-agent': 'Googlebot/2.1', accept: '*/*' }],
+  ['a browser navigation with Sec-Fetch-Dest: document', { 'sec-fetch-dest': 'document' }],
+  ['text/* only', { accept: 'text/*' }],
+];
+
+function asking(path: string, headers: Record<string, string>, method = 'GET'): Request {
+  return new Request(`${ORIGIN}${path}`, { method, headers });
+}
+
+describe('a document is a document whatever the client sends', () => {
+  it.each(ASK_FOR_A_PAGE)('renders the product page for %s', async (_label, headers) => {
+    stubGlobal('fetch', async () => apiJson(documentPayload()));
+    const response = await runWorker(asking('/p/iphone-16-pro', headers));
+    const html = await response.text();
+    expect(response.status).toBe(200);
+    // Not the 2.8 KB empty shell: a unique title, a canonical, JSON-LD and a body.
+    expect(html).not.toBe(SHELL);
+    expect(html).toContain('<h1>iPhone 16 Pro</h1>');
+    expect(html).toMatch(
+      /<link data-rh="true" rel="canonical" href="https:\/\/mercaria\.co\/p\/iphone-16-pro">/u,
+    );
+    expect(html).toContain('application/ld+json');
+    expect(html).toMatch(/<div id="root"><div id="seo-content"/u);
+  });
+
+  it.each(ASK_FOR_A_PAGE)(
+    'serves the SAME bytes for %s as for a browser',
+    async (_label, headers) => {
+      stubGlobal('fetch', async () => apiJson(documentPayload()));
+      const browser = await (await runWorker(navigation('/p/iphone-16-pro'))).text();
+      const other = await (await runWorker(asking('/p/iphone-16-pro', headers))).text();
+      expect(other).toBe(browser);
+    },
+  );
+
+  it.each(ASK_FOR_A_PAGE)('renders a merchant page for %s', async (_label, headers) => {
+    stubGlobal('fetch', async () => apiJson(documentPayload()));
+    const response = await runWorker(asking('/merchants/mercadona', headers));
+    expect(response.status).toBe(200);
+    expect(await response.text()).toContain('<h1>iPhone 16 Pro</h1>');
+  });
+
+  it.each(ASK_FOR_A_PAGE)(
+    'answers a HEAD request for %s with the page’s status',
+    async (_label, headers) => {
+      stubGlobal('fetch', async () => apiJson(documentPayload()));
+      const response = await runWorker(asking('/p/iphone-16-pro', headers, 'HEAD'));
+      expect(response.status).toBe(200);
+      expect(await response.text()).toBe('');
+    },
+  );
+
+  it.each(ASK_FOR_A_PAGE)(
+    'answers an unknown product with a real 404 for %s',
+    async (_label, headers) => {
+      stubGlobal('fetch', async () => apiJson({ outcome: 'not_found' }));
+      const response = await runWorker(
+        asking('/p/this-product-does-not-exist-0000000000', headers),
+      );
+      expect(response.status).toBe(404);
+      expect(response.headers.get('x-robots-tag')).toBe('noindex');
+    },
+  );
+
+  it.each(ASK_FOR_A_PAGE)(
+    'answers an unknown merchant with a real 404 for %s',
+    async (_label, headers) => {
+      stubGlobal('fetch', async () => apiJson({ outcome: 'not_found' }));
+      expect((await runWorker(asking('/merchants/nobody-sells-here', headers))).status).toBe(404);
+    },
+  );
+
+  it.each(ASK_FOR_A_PAGE)(
+    'never serves an empty 200 shell for %s when the API fails',
+    async (_label, headers) => {
+      stubGlobal('fetch', async () => new Response('boom', { status: 500 }));
+      const response = await runWorker(asking('/p/iphone-16-pro', headers));
+      expect(response.status).toBe(503);
+      expect(response.headers.get('retry-after')).toBe('120');
+      expect(await response.text()).not.toBe('');
+    },
+  );
+
+  it.each(ASK_FOR_A_PAGE)(
+    'serves the last good copy for %s when the API fails later',
+    async (_label, headers) => {
+      const cache = memoryCache();
+      stubGlobal('caches', cache);
+      const ctx = makeCtx();
+      stubGlobal('fetch', async () => apiJson(documentPayload()));
+      await runWorker(asking('/p/iphone-16-pro', headers), ctx);
+      await Promise.all(ctx.pending);
+      stubGlobal('fetch', async () => new Response('boom', { status: 502 }));
+      const stale = await runWorker(asking('/p/iphone-16-pro', headers));
+      expect(stale.status).toBe(200);
+      expect(stale.headers.get('x-seo-cache')).toBe('stale');
+      expect(await stale.text()).toContain('<h1>iPhone 16 Pro</h1>');
+    },
+  );
+
+  it('gives the home page its catalogue links for a wildcard Accept too', async () => {
+    const homeDocument = composeDocument({
+      routeId: 'home',
+      facts: {
+        title: 'Mercaria',
+        entityName: 'Mercaria',
+        imageUrls: [],
+        breadcrumbs: [],
+        gtins: [],
+        offers: [],
+        variantNames: [],
+        sectionsOnly: true,
+        sections: [
+          {
+            id: 'categories',
+            heading: 'Categories',
+            links: [{ name: 'Women', path: '/categories/women' }],
+          },
+        ],
+      },
+      canonicalUrl: `${ORIGIN}/`,
+      origin: ORIGIN,
+      indexability: INDEXABLE,
+    });
+    stubGlobal('fetch', async () =>
+      apiJson({ outcome: 'document', document: homeDocument, head: renderSeoHead(homeDocument) }),
+    );
+    const html = await (await runWorker(asking('/', { accept: '*/*' }))).text();
+    expect(html).toContain('<a href="/categories/women">Women</a>');
+  });
+});
+
+describe('what is NOT a document is left alone', () => {
+  it('never asks the API about a hashed static asset, whatever the Accept', async () => {
+    let lookups = 0;
+    stubGlobal('fetch', async () => {
+      lookups += 1;
+      return apiJson({ outcome: 'not_found' });
+    });
+    for (const accept of ['*/*', 'text/html', '']) {
+      const response = await runWorker(
+        asking('/_expo/static/js/web/entry-abc123.js', accept === '' ? {} : { accept }),
+      );
+      // The stub asset pipeline answers an HTML shell for it, which is the
+      // "stale bundle" case: a clean 404, and never a lookup or an injected page.
+      expect(response.status).toBe(404);
+    }
+    expect(lookups).toBe(0);
+  });
+
+  it.each([
+    ['an API-like fetch that asks only for JSON', { accept: 'application/json' }],
+    ['the app’s own fetch() (Sec-Fetch-Dest: empty)', { accept: '*/*', 'sec-fetch-dest': 'empty' }],
+    ['an image request', { accept: 'image/avif,image/webp,*/*', 'sec-fetch-dest': 'image' }],
+    ['a script load', { accept: '*/*', 'sec-fetch-dest': 'script' }],
+    ['a service-worker revalidation', { accept: 'image/*', 'sec-fetch-dest': 'serviceworker' }],
+  ])('does not pay for a page lookup: %s', async (_label, headers) => {
+    let lookups = 0;
+    stubGlobal('fetch', async () => {
+      lookups += 1;
+      return apiJson(documentPayload());
+    });
+    await runWorker(asking('/p/iphone-16-pro', headers));
+    expect(lookups).toBe(0);
+    expect(isDocumentRequest(asking('/p/iphone-16-pro', headers), '/p/iphone-16-pro')).toBe(false);
+  });
+
+  it('does not treat a write as a document', () => {
+    expect(isDocumentRequest(asking('/p/x', { accept: '*/*' }, 'POST'), '/p/x')).toBe(false);
+    expect(isDocumentRequest(asking('/p/x', { accept: '*/*' }, 'OPTIONS'), '/p/x')).toBe(false);
+  });
+
+  it('still redirects a referral link to the API, before any lookup', async () => {
+    let lookups = 0;
+    stubGlobal('fetch', async () => {
+      lookups += 1;
+      return apiJson({ outcome: 'not_found' });
+    });
+    const response = await runWorker(
+      asking('/r/eyJsaW5rSWQiOiJ4In0.c2lnbmF0dXJl', { accept: '*/*' }),
+    );
+    expect(response.status).toBe(302);
+    expect(response.headers.get('location')).toBe(`${API}/r/eyJsaW5rSWQiOiJ4In0.c2lnbmF0dXJl`);
+    expect(lookups).toBe(0);
+  });
+
+  it('keeps following a redirect the API names, for a wildcard Accept as for a browser', async () => {
+    stubGlobal('fetch', async () =>
+      apiJson({
+        outcome: 'redirect',
+        redirect: { status: 301, location: '/p/new-slug', reason: 'merged' },
+      }),
+    );
+    const response = await runWorker(asking('/p/old-slug', { accept: '*/*' }));
+    expect(response.status).toBe(301);
+    expect(response.headers.get('location')).toBe('/p/new-slug');
+  });
+});
+
 describe('sitemaps', () => {
   it('serves the last known good sitemap when the API fails', async () => {
     const cache = memoryCache();
@@ -271,6 +486,14 @@ describe('sitemaps', () => {
   it('answers 503 with Retry-After, not 404, when the API fails and no copy exists', async () => {
     stubGlobal('fetch', async () => new Response('boom', { status: 500 }));
     const response = await runWorker(new Request(`${ORIGIN}/sitemaps/products/3.xml`));
+    expect(response.status).toBe(503);
+    expect(response.headers.get('retry-after')).not.toBeNull();
+    expect(response.headers.get('cache-control')).toBe('no-store');
+  });
+
+  it('answers 503, not the one-URL static file, when the INDEX fails and no copy exists', async () => {
+    stubGlobal('fetch', async () => new Response('boom', { status: 500 }));
+    const response = await runWorker(new Request(`${ORIGIN}/sitemap.xml`));
     expect(response.status).toBe(503);
     expect(response.headers.get('retry-after')).not.toBeNull();
     expect(response.headers.get('cache-control')).toBe('no-store');

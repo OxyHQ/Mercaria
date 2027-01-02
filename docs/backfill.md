@@ -93,6 +93,22 @@ listings:
     `promotion_awaiting_image`, and a later run promotes it. Migration 0177
     returned to draft every active reference-minted product with no image and no
     store selling it.
+12. **`product_categories`** — a draft or active product with NO category (and none
+    pinned by a person) is filed under the shelf its source names:
+    `services/canonical/source-category.ts` maps the record's category words (Open
+    Facts tags and PNNS groups, a Shopify `productType`) to a category of
+    `scripts/taxonomy.ts`. `reference_products` applies the same mapping when it
+    MINTS, so a new product is born shelved; this stage files the ones minted before
+    (`categoryId: null` was the mint sites' only value, which is why every category
+    hub was empty). The write is one column, only while it is empty
+    (`WHERE category_id IS NULL`), with field provenance naming the record it was read
+    from — no pin, no review stamp. A product the taxonomy has no shelf for (cards,
+    games, fuel) is `unmatched` / `category_unmapped` and is remembered for the
+    current `SOURCE_CATEGORY_RULES_VERSION`, so the sweep does not re-read it each
+    cycle; bump the version to re-examine. A slug the database lacks is `skipped` /
+    `category_shelf_missing` (the taxonomy is provisioned by `provision-taxonomy`,
+    never created here). Only the records of category-bearing sources are read
+    (a product's links can number in the hundreds), newest first, three at most.
 
 ### The four rules `provisional_products` decides by
 

@@ -473,7 +473,13 @@ export type SeoOfferAvailability =
 /** One offer, exactly as the page displays it. */
 export interface SeoVisibleOffer {
   readonly offerId: string;
-  readonly checkout: SeoOfferCheckout;
+  /**
+   * Where the purchase happens, when the page can say. Absent for an offer that is
+   * PRICED but has no destination Mercaria can follow — an informational price
+   * from a source that publishes no buy link. The price is still a fact the page
+   * shows, so the offer is described without a URL rather than left out.
+   */
+  readonly checkout?: SeoOfferCheckout;
   readonly price: SeoOfferPrice;
   readonly availability: SeoOfferAvailability;
   /** The seller's display name, when the page names one. */

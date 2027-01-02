@@ -12,18 +12,20 @@
  * literal response `/product-page/:idOrSlug` serves and the screen consumes.
  * For the others it is the same public read the screen's own API call makes.
  *
- * ## An offer nobody can place is not emitted
+ * ## An offer with no price AND no destination is not emitted
  *
- * `SeoOfferCheckout` needs to say where the purchase happens, and for some
- * rows Mercaria cannot: a native offer whose checkout verdict currently
- * refuses, or an external offer whose source published no destination at all.
- * Those rows are OMITTED from the facts rather than emitted with a guess. The
- * page still shows them — a shopper reads "this seller has it, you cannot buy
- * it here right now" — and structured data says nothing, because saying
- * anything would mean choosing between two false statements.
+ * `SeoOfferCheckout` says where the purchase happens, and for some rows Mercaria
+ * cannot: a native offer whose checkout verdict currently refuses, or an
+ * external offer whose source published no destination at all. Such a row is
+ * still described when it carries a PRICE — the price is a fact the page shows,
+ * and the offer is emitted with no purchase address rather than with a guess.
+ * (These were once dropped wholesale, which left every product whose only offer
+ * is an informational price — a card-market quote, say — with no visible price
+ * and no `Offer` in its structured data.) A row with neither a price nor a
+ * destination has nothing true to say and is OMITTED.
  *
- * That is a deliberate asymmetry: the facts may hold LESS than the page shows,
- * never more. `seo-visible-facts.test.ts` pins both directions.
+ * The facts may hold LESS than the page shows, never more.
+ * `seo-visible-facts.test.ts` pins both directions.
  */
 
 import type {
@@ -247,13 +249,18 @@ export function productPageFacts(
     for (const row of page.offers.rows) {
       if (extras.excludeOfferIds?.has(row.offer.id)) continue;
       const checkout = checkoutOf(row, productPath);
-      if (checkout === undefined) continue;
+      const price = priceOf(row);
+      // An offer nobody can place AND nobody can price says nothing a page could
+      // assert. One that is priced but has no destination (an informational
+      // price) is still a visible, true price, so it is described without a
+      // purchase address.
+      if (checkout === undefined && !price.known) continue;
       const sellerName = sellerNameOf(row);
       const sellerPath = sellerPathOf(row.seller, extras.storeHandleByMerchantId);
       offers.push({
         offerId: row.offer.id,
-        checkout,
-        price: priceOf(row),
+        ...(checkout === undefined ? {} : { checkout }),
+        price,
         availability: mapAvailability(row.offer.availability),
         ...(sellerName === undefined ? {} : { sellerName }),
         ...(sellerPath === undefined ? {} : { sellerPath }),

@@ -50,6 +50,7 @@
 
 import { observationNamesAnImage } from '../../catalog-media/source-media-urls.js';
 import { isScrapedStorefrontProvider } from '../../open-data/scraped-content.js';
+import { categoryForRecord } from './product-categories.js';
 import { findCatalogSourceConfig } from '../../../db/ingestion/catalogSourceConfigRepository.js';
 import { createHash } from 'node:crypto';
 import { and, asc, eq, gt, inArray, type SQL } from 'drizzle-orm';
@@ -220,6 +221,10 @@ async function decideObject(context: StageContext, object: ObjectRow): Promise<S
   }
 
   const description = readDescription(payload);
+  // Shelved from what the source says (`source-category.ts`); a record whose
+  // words name no shelf mints unfiled, exactly as before.
+  const sourceConfig = await findCatalogSourceConfig(db, object.sourceId);
+  const category = await categoryForRecord(sourceConfig?.provider, payload);
   const product =
     reused === undefined
       ? await context.writer.createDraftProduct({
@@ -228,7 +233,7 @@ async function decideObject(context: StageContext, object: ObjectRow): Promise<S
           name: title,
           slug: `${slugFromName(title) ?? 'product'}-${gtin.value}`,
           ...(description === undefined ? {} : { description }),
-          categoryId: null,
+          categoryId: category?.id ?? null,
           // One trade item per GTIN: no option axes, so the default variant
           // the product is minted with IS the variant the GTIN identifies.
           variantDefiningAttributeKeys: [],
@@ -329,7 +334,7 @@ async function decideAnchored(
           // key never does, so a digest of it makes the slug unique and stable.
           slug: `${slugFromName(title) ?? 'product'}-${anchorDigest(object.sourceId, groupKey)}`,
           ...(description === undefined ? {} : { description }),
-          categoryId: null,
+          categoryId: (await categoryForRecord(sourceConfig?.provider, payload))?.id ?? null,
           variantDefiningAttributeKeys: options.map((option) => option.key),
           actorOxyUserId: context.actorOxyUserId,
         })

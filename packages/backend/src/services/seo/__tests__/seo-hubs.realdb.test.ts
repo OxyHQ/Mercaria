@@ -23,7 +23,9 @@ import { insertListing, type NewListing } from '../../../db/catalog/listingRepos
 import { insertStore } from '../../../db/stores/storeRepository.js';
 import { deleteTestCanonicalRows } from '../../../db/__tests__/canonical-teardown.js';
 import { deleteTestStores } from '../../../db/__tests__/store-teardown.js';
+import { seoReadCache } from '../../../lib/swr-cache.js';
 import { resolveSeoUrl } from '../seo.service.js';
+import { readSitemapPage } from '../sitemap.service.js';
 
 let db: Database;
 const RUN = uuidv7().slice(-12);
@@ -296,12 +298,74 @@ describe('a category hub', () => {
     expect(JSON.stringify(collection)).not.toContain('"price"');
   });
 
+  it('does not count links to empty subcategories: a hub of empty shelves stays noindex', async () => {
+    const parent = await mintCategory('empty-group');
+    const children = [];
+    for (const label of ['e1', 'e2', 'e3']) children.push(await mintCategory(label, parent.id));
+
+    const document = await documentFor(`/categories/${parent.slug}`);
+    expect(document.robots).toBe('noindex,follow');
+    // The empty shelves are not advertised either.
+    for (const child of children)
+      expect(document.bodyHtml).not.toContain(`/categories/${child.slug}`);
+    expect(document.description).toBe(`Browse Hub empty-group ${RUN} on Mercaria.`);
+  });
+
+  it('lists and names only the subcategories that hold real products, and is a sitemap URL', async () => {
+    const parent = await mintCategory('stocked');
+    const stocked = await mintCategory('s1', parent.id);
+    const empty = await mintCategory('s2', parent.id);
+    const seller = await mintSeller('stocked');
+    for (const label of ['sp1', 'sp2', 'sp3']) {
+      await mintProductWithOffer({ label, seller, categoryId: stocked.id });
+    }
+
+    const document = await documentFor(`/categories/${parent.slug}`);
+    expect(document.robots).toMatch(/^index,follow/u);
+    expect(document.bodyHtml).toContain(`<a href="/categories/${stocked.slug}">`);
+    expect(document.bodyHtml).not.toContain(`/categories/${empty.slug}`);
+    expect(document.description).toContain(`Hub s1 ${RUN}`);
+    expect(document.description).not.toContain(`Hub s2 ${RUN}`);
+
+    seoReadCache.clear();
+    const urls = ((await readSitemapPage('categories', 1, 'https://mercaria.co')) ?? []).map(
+      (entry) => entry.loc,
+    );
+    expect(urls).toContain(`https://mercaria.co/categories/${parent.slug}`);
+    expect(urls).toContain(`https://mercaria.co/categories/${stocked.slug}`);
+    expect(urls).not.toContain(`https://mercaria.co/categories/${empty.slug}`);
+  });
+
   it('is noindex with fewer than three entries', async () => {
     const category = await mintCategory('thin');
     const seller = await mintSeller('thin');
     await mintProductWithOffer({ label: 't1', seller, categoryId: category.id });
     await mintProductWithOffer({ label: 't2', seller, categoryId: category.id });
     expect((await documentFor(`/categories/${category.slug}`)).robots).toBe('noindex,follow');
+  });
+});
+
+describe('a product filed under no category', () => {
+  it('still links onward: its brand, the same brand’s other products and the directories', async () => {
+    const brand = await mintBrand('rel');
+    const seller = await mintSeller('rel');
+    const subject = await mintProductWithOffer({ label: 'rel-a', seller, brandId: brand.id });
+    const sibling = await mintProductWithOffer({ label: 'rel-b', seller, brandId: brand.id });
+    const lonely = await mintProductWithOffer({ label: 'rel-lone', seller });
+
+    const document = await documentFor(`/p/${subject.slug}`);
+    expect(document.bodyHtml).toContain(`<a href="/brands/${brand.slug}">`);
+    expect(document.bodyHtml).toContain(`<a href="/p/${sibling.slug}">`);
+    expect(document.bodyHtml).not.toContain(`<a href="/p/${subject.slug}">`);
+    // The site's own way in, on every page.
+    expect(document.bodyHtml).toContain('<a href="/explore">');
+    expect(document.bodyHtml).toContain('<a href="/brands">');
+    expect(document.bodyHtml).toContain('<a href="/stores">');
+
+    // No category and no brand means no honest neighbours: no invented list.
+    const alone = await documentFor(`/p/${lonely.slug}`);
+    expect(alone.bodyHtml).not.toContain(`/p/${sibling.slug}`);
+    expect(alone.bodyHtml).toContain('<a href="/explore">');
   });
 });
 

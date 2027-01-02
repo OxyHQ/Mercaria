@@ -56,9 +56,9 @@ export function hasActiveOffer() {
 export async function listChildCategories(
   db: DatabaseOrTransaction,
   parentId: string,
-): Promise<HubEntry[]> {
+): Promise<(HubEntry & { readonly id: string })[]> {
   return db
-    .select({ slug: categories.slug, name: categories.name })
+    .select({ id: categories.id, slug: categories.slug, name: categories.name })
     .from(categories)
     .where(
       and(

@@ -43,7 +43,11 @@ import type { NativeListingLinkMethod, CatalogBackfillMode } from '@mercaria/sha
 import { config } from '../../config/index.js';
 import { getDb, type DatabaseOrTransaction } from '../../db/postgres.js';
 import { insertNativeListingLink } from '../../db/offers/nativeListingLinkRepository.js';
-import { insertCanonicalProductSourceLink } from '../../db/canonical/canonicalProductRepository.js';
+import {
+  fileProductUnderCategoryIfUnset,
+  insertCanonicalProductSourceLink,
+} from '../../db/canonical/canonicalProductRepository.js';
+import { recordFieldProvenance } from '../../db/canonical/attributeRepository.js';
 import { insertCanonicalVariantSourceLink } from '../../db/canonical/canonicalVariantRepository.js';
 import { createMerchant } from '../commerce-graph/merchant.service.js';
 import { linkNativeStore } from '../commerce-graph/native-store-link.service.js';
@@ -180,6 +184,18 @@ export interface CanonicalGraphWriter {
   promoteProduct(input: { productId: string; actorOxyUserId: string }): Promise<GraphWriteResult>;
 
   /**
+   * File a product under a category its source names, when it has none
+   * (`product_categories`). Writes the column and its provenance (the
+   * observation the category was read from) and nothing else: no pin, no review
+   * stamp. `persisted` is `false` when the product already had a category.
+   */
+  fileProductUnderCategory(input: {
+    productId: string;
+    categoryId: string;
+    sourceRecordId: string;
+  }): Promise<GraphWriteResult>;
+
+  /**
    * Anchor a source-seeded product to the observation it was minted from
    * (ADR 0016): the product and variant source links, `connector_declared` —
    * the source asserted the object's product identity itself. The matcher's
@@ -231,6 +247,8 @@ export const dryRunGraphWriter: CanonicalGraphWriter = {
     }),
   promoteProduct: (input) =>
     Promise.resolve({ id: dryRunId(`promote:${input.productId}`), persisted: false }),
+  fileProductUnderCategory: (input) =>
+    Promise.resolve({ id: dryRunId(`category:${input.productId}`), persisted: false }),
   anchorSourceObservation: (input) =>
     Promise.resolve({ id: dryRunId(`anchor:${input.sourceRecordId}`), persisted: false }),
 };
@@ -388,6 +406,30 @@ export function applyGraphWriter(tx?: DatabaseOrTransaction): CanonicalGraphWrit
         actorOxyUserId: input.actorOxyUserId,
       });
       return { id: product.id, persisted: true };
+    },
+
+    async fileProductUnderCategory(input) {
+      const run = async (handle: DatabaseOrTransaction) => {
+        const filed = await fileProductUnderCategoryIfUnset(
+          handle,
+          input.productId,
+          input.categoryId,
+        );
+        // The provenance rides with the write: `lastmod` moves on a changed field,
+        // and the page's breadcrumb and shelf really did change.
+        if (filed) {
+          await recordFieldProvenance(handle, {
+            grain: { kind: 'product', id: input.productId },
+            field: 'categoryId',
+            sourceRecordId: input.sourceRecordId,
+            method: 'connector_declared',
+            selectedAt: new Date(),
+          });
+        }
+        return filed;
+      };
+      const filed = tx === undefined ? await getDb().transaction(run) : await run(tx);
+      return { id: input.productId, persisted: filed };
     },
 
     async anchorSourceObservation(input) {

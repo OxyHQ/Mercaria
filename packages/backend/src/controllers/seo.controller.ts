@@ -27,6 +27,11 @@
  */
 
 import type { Request, Response } from 'express';
+import type {
+  SeoSitemapCollection,
+  SeoSitemapEntry,
+  SeoSitemapIndexEntry,
+} from '@mercaria/shared-types';
 import { config } from '../config/index.js';
 import { renderSeoHead } from '../services/seo/head.js';
 import { renderApiRobotsTxt, renderRobotsTxt } from '../services/seo/robots.js';
@@ -146,58 +151,101 @@ export async function seoSecondHandHandler(req: Request, res: Response): Promise
   }
 }
 
-/** `GET /seo/sitemap.xml` — the index over every collection. */
-export async function seoSitemapIndexHandler(_req: Request, res: Response): Promise<void> {
-  try {
-    const entries = await readSitemapIndex(config.web.origin);
-    res.setHeader('Content-Type', 'application/xml; charset=utf-8');
-    res.setHeader('Cache-Control', sitemapCacheControl());
-    res.status(200).send(renderSitemapIndex(entries));
-  } catch (error) {
-    // Logged: a sitemap that fails must say why, not only answer 500.
-    log.general.error({ err: error }, '[seo] the sitemap index failed');
-    respondWithError(res, error, 'Failed to build the sitemap index');
-  }
+/**
+ * How long a crawler is told to wait after a sitemap could not be generated.
+ * Two minutes, the edge Worker's own figure (`RETRY_AFTER_SECONDS`).
+ */
+const SITEMAP_RETRY_AFTER_SECONDS = 120;
+
+/**
+ * A sitemap that could not be GENERATED — a database error, a timeout, anything
+ * thrown — is a temporary condition, so it is ALWAYS a 503 with `Retry-After`.
+ * Never a 404, whatever the error's own status says: a listed child that answers
+ * 404 reads to a crawler as "this sitemap is gone", and a transient failure that
+ * cached as one costs the catalogue its crawl until it expires. The only 404s a
+ * sitemap route sends are for an address that is genuinely not one (an unknown
+ * collection, a malformed file name, a page past the end).
+ */
+function sitemapUnavailable(res: Response): void {
+  res.setHeader('Retry-After', String(SITEMAP_RETRY_AFTER_SECONDS));
+  res.setHeader('Cache-Control', 'no-store');
+  sendError(res, ErrorCodes.SERVICE_UNAVAILABLE, 'The sitemap is being generated', 503);
 }
 
-/** `GET /seo/sitemaps/:collection/:file` — one page of one collection. */
-export async function seoSitemapPageHandler(req: Request, res: Response): Promise<void> {
-  const collection = routeParam(req, 'collection');
-  const file = routeParam(req, 'file');
-  try {
-    if (!isSitemapCollection(collection)) {
-      sendError(res, ErrorCodes.NOT_FOUND, 'Not found', 404);
-      return;
-    }
-    // Exactly `<digits>.xml`. `Number.parseInt` would accept `3abc`, and two
-    // spellings of one address make a crawler fetch the same rows twice.
-    const match = /^(\d+)\.xml$/u.exec(file);
-    if (match === null) {
-      sendError(res, ErrorCodes.NOT_FOUND, 'Not found', 404);
-      return;
-    }
-
-    const entries = await readSitemapPage(
-      collection,
-      Number.parseInt(match[1], 10),
-      config.web.origin,
-    );
-    if (entries === undefined) {
-      sendError(res, ErrorCodes.NOT_FOUND, 'Not found', 404);
-      return;
-    }
-
-    res.setHeader('Content-Type', 'application/xml; charset=utf-8');
-    res.setHeader(
-      'Cache-Control',
-      collection === 'listings' ? listingSitemapCacheControl() : sitemapCacheControl(),
-    );
-    res.status(200).send(renderUrlset(entries));
-  } catch (error) {
-    log.general.error({ err: error, collection, file }, '[seo] a sitemap page failed');
-    respondWithError(res, error, 'Failed to build the sitemap page');
-  }
+/** What the sitemap handlers read. A seam, so a failing generation is testable without a mock. */
+export interface SitemapReaders {
+  readonly readIndex: (origin: string) => Promise<SeoSitemapIndexEntry[]>;
+  readonly readPage: (
+    collection: SeoSitemapCollection,
+    page: number,
+    origin: string,
+  ) => Promise<readonly SeoSitemapEntry[] | undefined>;
 }
+
+/** The two sitemap handlers over a pair of readers. */
+export function createSitemapHandlers(readers: SitemapReaders) {
+  /** `GET /seo/sitemap.xml` — the index over every collection. */
+  async function seoSitemapIndexHandler(_req: Request, res: Response): Promise<void> {
+    try {
+      const entries = await readers.readIndex(config.web.origin);
+      res.setHeader('Content-Type', 'application/xml; charset=utf-8');
+      res.setHeader('Cache-Control', sitemapCacheControl());
+      res.status(200).send(renderSitemapIndex(entries));
+    } catch (error) {
+      // Logged: a sitemap that fails must say why, not only answer 503.
+      log.general.error({ err: error }, '[seo] the sitemap index failed');
+      sitemapUnavailable(res);
+    }
+  }
+
+  /** `GET /seo/sitemaps/:collection/:file` — one page of one collection. */
+  async function seoSitemapPageHandler(req: Request, res: Response): Promise<void> {
+    const collection = routeParam(req, 'collection');
+    const file = routeParam(req, 'file');
+    try {
+      if (!isSitemapCollection(collection)) {
+        sendError(res, ErrorCodes.NOT_FOUND, 'Not found', 404);
+        return;
+      }
+      // Exactly `<digits>.xml`. `Number.parseInt` would accept `3abc`, and two
+      // spellings of one address make a crawler fetch the same rows twice.
+      const match = /^(\d+)\.xml$/u.exec(file);
+      if (match === null) {
+        sendError(res, ErrorCodes.NOT_FOUND, 'Not found', 404);
+        return;
+      }
+
+      const entries = await readers.readPage(
+        collection,
+        Number.parseInt(match[1], 10),
+        config.web.origin,
+      );
+      if (entries === undefined) {
+        // The ONLY way a well-formed sitemap address answers 404: the page is
+        // past the end of the packed set, so it does not exist.
+        sendError(res, ErrorCodes.NOT_FOUND, 'Not found', 404);
+        return;
+      }
+
+      res.setHeader('Content-Type', 'application/xml; charset=utf-8');
+      res.setHeader(
+        'Cache-Control',
+        collection === 'listings' ? listingSitemapCacheControl() : sitemapCacheControl(),
+      );
+      res.status(200).send(renderUrlset(entries));
+    } catch (error) {
+      log.general.error({ err: error, collection, file }, '[seo] a sitemap page failed');
+      sitemapUnavailable(res);
+    }
+  }
+
+  return { seoSitemapIndexHandler, seoSitemapPageHandler };
+}
+
+export const { seoSitemapIndexHandler, seoSitemapPageHandler } = createSitemapHandlers({
+  readIndex: readSitemapIndex,
+  readPage: readSitemapPage,
+});
 
 /** `GET /robots.txt` — the API host's own crawl rules. */
 export function apiRobotsHandler(_req: Request, res: Response): void {

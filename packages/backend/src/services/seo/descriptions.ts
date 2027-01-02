@@ -34,10 +34,33 @@ export function merchantDescription(name: string, offerCount: number): string {
     : `${name} on Mercaria.`;
 }
 
-export function categoryDescription(name: string, listingCount: number): string {
+/** `A, B and C`: the list a description names, English and static like the rest. */
+function joinNames(names: readonly string[]): string {
+  if (names.length <= 1) return names.join('');
+  return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+}
+
+/** How many subcategories a description names before it says "and more". */
+const DESCRIPTION_SUBCATEGORIES = 4;
+
+/**
+ * A category hub's description: its real item count when it has one, and the
+ * subcategories it leads to, named — so two hubs never share a sentence, and a
+ * grouping level with no items of its own still says what is beneath it.
+ */
+export function categoryDescription(
+  name: string,
+  listingCount: number,
+  subcategoryNames: readonly string[] = [],
+): string {
+  const named = subcategoryNames.slice(0, DESCRIPTION_SUBCATEGORIES);
+  const more = subcategoryNames.length > named.length ? ' and more' : '';
+  const beneath = named.length === 0 ? '' : ` Browse ${joinNames(named)}${more}.`;
   return listingCount > 0
-    ? `Browse ${name} on Mercaria: ${countOf(listingCount, 'item')}, new from shops and secondhand from people.`
-    : `Browse ${name} on Mercaria.`;
+    ? `Browse ${name} on Mercaria: ${countOf(listingCount, 'item')}, new from shops and secondhand from people.${beneath}`
+    : named.length > 0
+      ? `Browse ${name} on Mercaria, from ${joinNames(named)}${more}.`
+      : `Browse ${name} on Mercaria.`;
 }
 
 export function storeDescription(name: string, listingCount: number): string {

@@ -20,23 +20,30 @@ import { countSecondHandListings } from '../../db/seo/hubRepository.js';
 import { listTopLevelCategories } from '../../db/seo/seoRepository.js';
 import { readBrandDirectory, readStoreDirectory } from './directory.js';
 import { readPriceTracker } from './price-tracker.js';
+import { log } from '../../lib/logger.js';
 import { SEO_STALE_MS, seoReadCache } from '../../lib/swr-cache.js';
-import { MIN_SECOND_HAND_ENTRIES, assessCatalogueContent } from './indexability.js';
+import {
+  MIN_DESCRIPTION_CHARACTERS,
+  MIN_SECOND_HAND_ENTRIES,
+  assessCatalogueContent,
+} from './indexability.js';
 import {
   countBrandsForSitemap,
   countCategoriesForSitemap,
   countCanonicalProductsForSitemap,
+  countIndexableProductsForSitemap,
   countListingsForSitemap,
   countShopsForSitemap,
   latestProductLastmod,
   listBrandSitemapPage,
   listCategorySitemapPage,
   listCanonicalProductSitemapPage,
+  listIndexableProductSitemapPage,
   listListingSitemapPage,
   listShopSitemapPage,
   type SeoSitemapCandidateRow,
 } from '../../db/seo/seoRepository.js';
-import { indexingPermittedFor } from './rollout.js';
+import { indexingCategoryScope, indexingPermittedFor } from './rollout.js';
 import { routeServesDocument } from './seo.service.js';
 import { buildRoutePath, publicRoute } from './routes.js';
 import {
@@ -249,12 +256,74 @@ export function assertSitemapCollectionsResolve(): void {
 assertSitemapCollectionsResolve();
 
 /**
- * One page of one collection.
+ * How many candidate rows one scan batch reads. A scan is a sequence of ordinary
+ * bounded page reads, each its own statement under the sitemap's time budget.
+ */
+const SCAN_BATCH_ROWS = 5_000;
+
+/**
+ * Every INDEXABLE entry of a small collection, in its natural order — the
+ * "packed" set a page is sliced from.
+ *
+ * Categories, brands, shops and listings are judged from per-row counts the
+ * policy needs in TypeScript, and they are small enough to walk in full: the walk
+ * is cached and single-flight like every page (`seoReadCache`), so it happens
+ * once per TTL however many crawlers ask. The PRODUCT collection is the one that
+ * is not small, and it filters in SQL instead (`indexableProductWhere`).
+ *
+ * Opens its OWN bounded transaction: the result is shared between requests
+ * through the cache, so it must not ride on the transaction of whichever
+ * request happened to start it.
+ */
+async function readIndexableEntries(
+  collection: SeoSitemapCollection,
+  origin: string,
+): Promise<readonly SeoSitemapEntry[]> {
+  return seoReadCache.get(
+    `sitemap-pack:${collection}:${origin}`,
+    { ttlMs: cacheTtlMs(collection), staleMs: SEO_STALE_MS },
+    () =>
+      withStatementTimeout(SITEMAP_QUERY_BUDGET_MS, async (db) => {
+        const reader = readerFor(collection, db);
+        if (reader === null) return [] as SeoSitemapEntry[];
+        const total = await reader.count();
+        const entries: SeoSitemapEntry[] = [];
+        for (let offset = 0; offset < total; offset += SCAN_BATCH_ROWS) {
+          const rows = await reader.page(offset, SCAN_BATCH_ROWS);
+          entries.push(...sitemapEntriesFor(collection, rows, origin, indexingPermittedFor));
+        }
+        return entries;
+      }),
+  );
+}
+
+/** How many URLs a collection will list: the size of its FILTERED, indexable set. */
+async function indexableCount(collection: SeoSitemapCollection, origin: string): Promise<number> {
+  if (collection === 'static') return 1;
+  if (!routeServesDocument(ROUTE_BY_COLLECTION[collection])) return 0;
+  if (collection === 'products') {
+    return withStatementTimeout(SITEMAP_QUERY_BUDGET_MS, (db) =>
+      countIndexableProductsForSitemap(db, productCriteria()),
+    );
+  }
+  return (await readIndexableEntries(collection, origin)).length;
+}
+
+function productCriteria() {
+  return {
+    scope: indexingCategoryScope(),
+    minDescriptionCharacters: MIN_DESCRIPTION_CHARACTERS,
+  };
+}
+
+/**
+ * One page of one collection: the Nth slice of the FILTERED set.
  *
  * Returns `undefined` for a page number past the end, which the controller
  * answers 404 — a crawler asking for page 40 of a 12-page collection has a
  * stale index and should be told so rather than handed an empty document it
- * will keep re-fetching.
+ * will keep re-fetching. A page that EXISTS is never empty by construction: the
+ * count that sizes the set is the count of what the page slices.
  */
 export async function readSitemapPage(
   collection: SeoSitemapCollection,
@@ -273,7 +342,7 @@ export async function readSitemapPage(
   return value;
 }
 
-/** Every database read of one sitemap page, inside ONE bounded transaction. */
+/** Every database read of one sitemap page, each inside a bounded transaction. */
 async function computeSitemapPage(
   collection: SeoSitemapCollection,
   page: number,
@@ -282,70 +351,90 @@ async function computeSitemapPage(
   if (collection === 'static') {
     return page === 1 ? readStaticEntries(origin) : undefined;
   }
-  return withStatementTimeout(SITEMAP_QUERY_BUDGET_MS, async (db) => {
-    const reader = readerFor(collection, db);
-    if (reader === null) return undefined;
+  if (!routeServesDocument(ROUTE_BY_COLLECTION[collection])) return undefined;
 
-    const pageSize = pageSizeFor(collection);
-    const total = await reader.count();
-    if (page > sitemapPageCount(total, pageSize)) return undefined;
+  const pageSize = pageSizeFor(collection);
+  const offset = (page - 1) * pageSize;
 
-    const rows = await reader.page((page - 1) * pageSize, pageSize);
-    return sitemapEntriesFor(collection, rows, origin, indexingPermittedFor);
-  });
+  if (collection === 'products') {
+    return withStatementTimeout(SITEMAP_QUERY_BUDGET_MS, async (db) => {
+      const criteria = productCriteria();
+      const total = await countIndexableProductsForSitemap(db, criteria);
+      if (page > sitemapPageCount(total, pageSize)) return undefined;
+      const rows = await listIndexableProductSitemapPage(db, criteria, offset, pageSize);
+      const entries = sitemapEntriesFor(collection, rows, origin, indexingPermittedFor);
+      if (entries.length !== rows.length) {
+        // The SQL filter and the policy disagreed about a row. The policy wins
+        // (it is the authority on what a page says), and the disagreement is a
+        // bug to find, so it is loud.
+        log.general.warn(
+          { page, filtered: rows.length, listed: entries.length },
+          '[seo] the product sitemap filter and the indexability policy disagree',
+        );
+      }
+      return entries;
+    });
+  }
+
+  const entries = await readIndexableEntries(collection, origin);
+  if (page > sitemapPageCount(entries.length, pageSize)) return undefined;
+  return entries.slice(offset, offset + pageSize);
 }
 
 /**
  * The sitemap index.
  *
- * A collection with no rows contributes NO entry: an index naming a child that
- * holds no URL costs a crawler a fetch to learn nothing, and for a route with
- * no screen behind it would advertise a target that does not exist.
+ * ## Children are generated BEFORE the index is published
  *
- * The page COUNT is derived from the row count rather than from how many pages
- * turn out to hold an indexable URL — computing the latter means reading every
- * row of every collection to build an index, which is the one thing an index
- * exists to avoid. A page whose rows are all refused therefore renders an empty
- * `<urlset>`, which is valid and honest.
+ * The index names a child only after that child has been read and holds at least
+ * one URL, so it lists exactly the files that exist and are worth fetching — never
+ * an empty `<urlset>`, and never a page a crawler would then be told is missing.
+ * Generating each child also warms the cache the child requests are answered from
+ * (`readSitemapPage`), which makes a listed child cheap to serve.
+ *
+ * A child that FAILS to generate fails the index: the answer is a 5xx, which the
+ * edge turns into the last good copy or a 503 with `Retry-After`. It is never a
+ * shorter index, which would tell a crawler that part of the catalogue is gone.
+ *
+ * The page COUNT comes from the size of the FILTERED set (see
+ * `readSitemapPage`), so the chunks are packed consecutively: chunk N is the Nth
+ * slice of what is indexable.
  */
 export async function readSitemapIndex(origin: string): Promise<SeoSitemapIndexEntry[]> {
   return seoReadCache.get(
     `sitemap-index:${origin}`,
     { ttlMs: config.seo.sitemapCacheSeconds * 1_000, staleMs: SEO_STALE_MS },
-    () =>
-      withStatementTimeout(SITEMAP_QUERY_BUDGET_MS, async (db) => {
-        const lastmod = await latestProductLastmod(db);
-        const entries: SeoSitemapIndexEntry[] = [];
+    async () => {
+      const lastmod = await withStatementTimeout(SITEMAP_QUERY_BUDGET_MS, (db) =>
+        latestProductLastmod(db),
+      );
+      const entries: SeoSitemapIndexEntry[] = [];
 
-        for (const collection of SEO_SITEMAP_COLLECTIONS) {
-          if (collection === 'static') {
-            entries.push({
-              collection,
-              page: 1,
-              loc: new URL(sitemapPagePath(collection, 1), origin).toString(),
-            });
-            continue;
-          }
-          const reader = readerFor(collection, db);
-          if (reader === null) continue;
-          const pages = sitemapPageCount(await reader.count(), pageSizeFor(collection));
-          for (let page = 1; page <= pages; page += 1) {
-            entries.push({
-              collection,
-              page,
-              loc: new URL(sitemapPagePath(collection, page), origin).toString(),
-              // The catalogue's own most recent meaningful change. A per-page value
-              // would need the page read, which is the cost the index avoids; a
-              // per-collection one is still a true statement about every child, and
-              // it is what tells a crawler whether re-fetching is worth it at all.
-              ...(collection === 'products' && lastmod !== null
-                ? { lastmod: lastmod.toISOString() }
-                : {}),
-            });
-          }
+      for (const collection of SEO_SITEMAP_COLLECTIONS) {
+        const pages = sitemapPageCount(
+          await indexableCount(collection, origin),
+          pageSizeFor(collection),
+        );
+        for (let page = 1; page <= pages; page += 1) {
+          // Generate the child first; list it only if it holds a URL.
+          const children = await readSitemapPage(collection, page, origin);
+          if (children === undefined || children.length === 0) continue;
+          entries.push({
+            collection,
+            page,
+            loc: new URL(sitemapPagePath(collection, page), origin).toString(),
+            // The catalogue's own most recent meaningful change. A per-page value
+            // would need the page read, which is the cost the index avoids; a
+            // per-collection one is still a true statement about every child, and
+            // it is what tells a crawler whether re-fetching is worth it at all.
+            ...(collection === 'products' && lastmod !== null
+              ? { lastmod: lastmod.toISOString() }
+              : {}),
+          });
         }
-        return entries;
-      }),
+      }
+      return entries;
+    },
   );
 }
 

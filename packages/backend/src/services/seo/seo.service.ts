@@ -705,13 +705,12 @@ async function resolveCanonicalProduct(
       readCategoryTrail(product.categoryId),
       readProductSpecifications(product.id),
       readProductHistory(product.id, now),
-      product.categoryId === undefined
-        ? Promise.resolve([])
-        : listRelatedProductsForSeo(db, {
-            productId: product.id,
-            categoryId: product.categoryId,
-            limit: RELATED_PRODUCT_LIMIT,
-          }),
+      listRelatedProductsForSeo(db, {
+        productId: product.id,
+        ...(product.categoryId === undefined ? {} : { categoryId: product.categoryId }),
+        ...(product.brandId === undefined ? {} : { brandId: product.brandId }),
+        limit: RELATED_PRODUCT_LIMIT,
+      }),
       findNativeStoreHandlesForMerchants(db, merchantIds),
       listSecondHandListingsForProduct(db, { productId: product.id, limit: RELATED_PRODUCT_LIMIT }),
     ]);
@@ -1470,7 +1469,24 @@ async function resolveCategoryPage(
     countCategoryListings(db, category.slug),
   ]);
   const entryTotal = productTotal + listingTotal;
-  const hub = categoryHub({ children, products: shelfProducts, listings: shelfListings });
+  // Only a subcategory with something real in it is advertised — as a link or in
+  // the description. A link to an empty shelf is a dead end for a shopper and a
+  // thin page for a crawler, and it must not make its parent look fuller than it is.
+  const childEntryTotals = await Promise.all(
+    children.map(async (child) => {
+      const [childProducts, childListings] = await Promise.all([
+        countCategoryProducts(db, child.id),
+        countCategoryListings(db, child.slug),
+      ]);
+      return childProducts + childListings;
+    }),
+  );
+  const stockedChildren = children.filter((_, index) => (childEntryTotals[index] ?? 0) > 0);
+  const hub = categoryHub({
+    children: stockedChildren,
+    products: shelfProducts,
+    listings: shelfListings,
+  });
   const facts = withFallbackDescription(
     {
       ...categoryPageFacts({
@@ -1481,7 +1497,11 @@ async function resolveCategoryPage(
       sections: hub.sections,
       itemList: hub.itemList,
     },
-    categoryDescription(category.name, entryTotal),
+    categoryDescription(
+      category.name,
+      entryTotal,
+      stockedChildren.map((child) => child.name),
+    ),
   );
 
   const verdict = decideIndexability({

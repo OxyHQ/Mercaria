@@ -71,7 +71,14 @@ export type CatalogBackfillStage =
    */
   | 'source_readvance'
   /** ADR 0014: a seeded draft with a displayable offer becomes `active`. */
-  | 'reference_promotion';
+  | 'reference_promotion'
+  /**
+   * A seeded product filed under no category is shelved from what its source says
+   * (`services/canonical/source-category.ts`), so a category hub lists real
+   * products. It writes one column, only while it is empty, and never overrides a
+   * person's choice.
+   */
+  | 'product_categories';
 
 export const CATALOG_BACKFILL_STAGES: readonly CatalogBackfillStage[] = [
   'store_merchants',
@@ -85,6 +92,7 @@ export const CATALOG_BACKFILL_STAGES: readonly CatalogBackfillStage[] = [
   'reference_products',
   'source_readvance',
   'reference_promotion',
+  'product_categories',
 ];
 
 /**
@@ -322,6 +330,13 @@ export type CatalogBackfillReasonCode =
   | 'promotion_awaiting_offer'
   /** Priced and identified, but it SHOWS no image yet (its imagery is still importing). */
   | 'promotion_awaiting_image'
+  // ── product_categories ─────────────────────────────────────────────────────
+  /** The product was filed under the shelf its source names. */
+  | 'category_filed'
+  /** The source names no shelf the taxonomy has (a card, a game, a fuel price). */
+  | 'category_unmapped'
+  /** The rules named a shelf this deployment's taxonomy does not have. */
+  | 'category_shelf_missing'
   // ── cross-stage ────────────────────────────────────────────────────────────
   | 'out_of_cohort'
   | 'write_publication_disabled'
@@ -366,6 +381,9 @@ export const CATALOG_BACKFILL_REASON_CODES: readonly CatalogBackfillReasonCode[]
   'reference_product_promoted',
   'promotion_awaiting_offer',
   'promotion_awaiting_image',
+  'category_filed',
+  'category_unmapped',
+  'category_shelf_missing',
   'out_of_cohort',
   'write_publication_disabled',
   'record_error',
@@ -429,6 +447,9 @@ export const CATALOG_BACKFILL_REASON_OUTCOMES: Readonly<
   reference_product_promoted: ['created'],
   promotion_awaiting_offer: ['skipped'],
   promotion_awaiting_image: ['skipped'],
+  category_filed: ['matched'],
+  category_unmapped: ['unmatched'],
+  category_shelf_missing: ['skipped'],
   out_of_cohort: ['skipped'],
   write_publication_disabled: ['skipped'],
   record_error: ['failed'],
