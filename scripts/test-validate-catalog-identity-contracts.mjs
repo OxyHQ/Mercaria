@@ -475,7 +475,7 @@ check('CONTROL — an unmutated copy of the real tree is GREEN', () => {}, {
     // properties) and `SellerPaymentSettings.terms` (+1 property), and the
     // `urls` object's three. Measured by the real guard.
 
-    'walked 152 contract module(s), 2545 exported type(s), 8636 property signature(s)',
+    'walked 152 contract module(s), 2545 exported type(s), 8637 property signature(s)',
     'check A arms exercised by real declarations: 6/9',
   ],
 });
