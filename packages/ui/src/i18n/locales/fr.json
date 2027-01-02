@@ -1072,7 +1072,7 @@
       "taxInclusive": "La taxe est comprise dans cette commission.",
       "version": "Conditions version %{version}",
       "effectiveFrom": "En vigueur depuis le %{date}",
-      "directCharge": "Les ventes par carte sont encaissées directement sur ton propre compte de paiement. Le prestataire de paiement te facture ses frais de traitement des cartes à part, en plus de la commission ci-dessus.",
+      "directCharge": "Les ventes par carte sont encaissées directement sur ton propre compte de paiement. Les frais de traitement des paiements facturés par Stripe sont déduits de ton compte Stripe séparément et ne sont pas inclus dans cette commission.",
       "cardSalesOnly": "S'applique aux ventes par carte en %{currency}.",
       "faircoinNoFee": "Les ventes payées en FairCoin ne sont soumises à aucuns frais."
     },

@@ -85,21 +85,23 @@ const CARD_SALES_SUMMARY =
  * The words of the DIRECT-charge card-sales terms (ADR 0022), English only by
  * design. ONE string for a store and a private seller, as above.
  *
- * What it says is what happens: the seller is charged directly on its own payment
- * account as merchant of record, Mercaria states a 2% application fee on each
- * card charge, on the seller's item prices after discounts — delivery and tax are
- * never in it (ADR 0022 D5) — the payment provider bills its own processing fee to
- * the seller separately, and a refund returns the application fee on the refunded
- * amount.
+ * It states the fee exactly as the Seller Terms do (clause 8.2, version 1.0): 2% of
+ * the item subtotal after discounts — delivery and tax are never in it — never more
+ * than that subtotal, returned in proportion on a refund, nothing on FairCoin. The
+ * processing fees are Stripe's, deducted from the seller's own Stripe account
+ * separately and not part of the commission. Charging matches it: each seller's
+ * direct card charge sends an explicit `application_fee_amount` of 2% of that seller's
+ * item subtotal after discounts (ADR 0022 D5).
  */
 const DIRECT_CARD_SALES_SUMMARY =
   'Card sales are charged directly on your own payment account, with you as the ' +
-  'merchant of record (Oxy Terms of Service, section 24). Oxy takes a 2% ' +
-  'application fee on each card charge, on the item subtotal after discounts. ' +
-  'Delivery and tax are never included. The payment provider bills its card ' +
-  'processing fee to your payment account separately. Mercaria does not hold your ' +
-  'card sales. Sales paid in FairCoin carry no fee. If you refund an order, the application fee on the refunded amount is ' +
-  'returned to you in proportion.';
+  'merchant of record (Oxy Terms of Service, section 24). Mercaria charges 2% of the ' +
+  'item subtotal after discounts, with no fixed part; delivery and tax are never ' +
+  'included. The fee never exceeds that subtotal, and it is returned in proportion ' +
+  'when an order is refunded. Payment processing fees charged by Stripe are deducted ' +
+  'from your Stripe account separately and are not included in this commission. ' +
+  'Mercaria does not hold your card sales. Sales paid in FairCoin carry no fee. The ' +
+  'fee schedule you accept prevails over this summary.';
 
 export const FEE_SCHEDULE_CATALOG: readonly FeeScheduleDefinition[] = [
   /**

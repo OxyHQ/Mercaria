@@ -1,13 +1,15 @@
 /**
  * Condiciones para vendedores de Mercaria, español. Traducción de conveniencia:
  * prevalece la versión en inglés (`seller-terms.en.ts`). Texto de Oxy Legal,
- * reproducido tal cual, incluido su propio aviso de borrador.
+ * reproducido tal cual.
  */
 export const SELLER_TERMS_ES = `# Condiciones para vendedores de Mercaria
 
-**BORRADOR, versión 0.1, 1 de enero de 2027. No publicado. Traducción de conveniencia: prevalece la versión en inglés.**
+**Versión 1.0. En vigor desde el 2 de enero de 2027.**
 
 Estas Condiciones para vendedores de Mercaria (las «Condiciones para vendedores») son un acuerdo entre tú y Oxy Platforms, Inc., una sociedad de Delaware, 2810 N Church St, STE 91894, Wilmington, DE 19802, EE. UU. («Oxy», «nosotros»). Se aplican cuando publicas o vendes artículos en Mercaria (mercaria.co), el mercado en línea de Oxy. Forman parte de los Términos y condiciones de Oxy (los «Términos de Oxy»), incluida la sección 24 sobre pagos a través de Peable. Si estas Condiciones y los Términos de Oxy difieren en una cuestión propia de la venta en Mercaria, se aplican estas Condiciones a esa cuestión. No se limitan los derechos imperativos.
+
+La versión en inglés prevalece. Las traducciones se ofrecen por comodidad.
 
 ## 1. Quién vende en Mercaria
 
@@ -84,7 +86,7 @@ Estas Condiciones para vendedores de Mercaria (las «Condiciones para vendedores
 
 8.1 Publicar en Mercaria es gratis, salvo que se te muestre un precio antes de elegir una opción de pago. Los planes opcionales para tiendas son suscripciones aparte, al precio que se muestra antes de contratarlas.
 
-8.2 **Comisión por venta.** En las ventas pagadas con tarjeta u otro medio en moneda fiduciaria a través del pago de Mercaria, la comisión de Oxy es la comisión de aplicación que se cobra a través de Peable, la plataforma de pagos de Oxy, según la tarifa que aceptas antes de tu primera venta de ese tipo. La tarifa vigente cuando se redactaron estas Condiciones es el 2 % del cargo, sin parte fija. El proveedor de pagos te factura aparte su propia comisión de procesamiento; esa comisión no forma parte de la comisión de Oxy. La comisión de Oxy se devuelve proporcionalmente cuando se reembolsa un pedido. Oxy no recibe ni retiene el pago (sección 9.2). Las ventas pagadas en FairCoin no tienen comisión del mercado. La tarifa que aceptas, tal como se te muestra, prevalece sobre este resumen.
+8.2 **Comisión por venta.** En las ventas pagadas con tarjeta u otro medio en moneda fiduciaria a través del pago de Mercaria, la comisión de Oxy es la comisión de aplicación que se cobra a través de Peable, la plataforma de pagos de Oxy, según la tarifa que aceptas antes de tu primera venta de ese tipo. La tarifa vigente en la fecha de estas Condiciones es el 2 % del subtotal de los artículos después de descuentos, sin parte fija; la comisión nunca supera ese subtotal y se devuelve proporcionalmente cuando se reembolsa un pedido. Las comisiones de procesamiento de pagos que cobra Stripe se deducen de tu cuenta de Stripe por separado y no están incluidas en esta comisión. Oxy no recibe ni retiene el pago (sección 9.2). Las ventas pagadas en FairCoin no tienen comisión del mercado. La tarifa que aceptas, tal como se te muestra, prevalece sobre este resumen.
 
 8.3 Podemos cambiar las comisiones para ventas futuras avisándote al menos 30 días antes de que el cambio se aplique. Puedes dejar de vender antes de que el cambio surta efecto.
 

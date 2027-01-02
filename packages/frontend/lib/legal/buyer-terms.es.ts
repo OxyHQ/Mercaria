@@ -1,13 +1,15 @@
 /**
  * Condiciones para compradores de Mercaria, español. Traducción de conveniencia:
  * prevalece la versión en inglés (`buyer-terms.en.ts`). Texto de Oxy Legal,
- * reproducido tal cual, incluido su propio aviso de borrador.
+ * reproducido tal cual.
  */
 export const BUYER_TERMS_ES = `# Condiciones para compradores de Mercaria
 
-**BORRADOR, versión 0.1, 1 de enero de 2027. No publicado. Traducción de conveniencia: prevalece la versión en inglés.**
+**Versión 1.0. En vigor desde el 2 de enero de 2027.**
 
 Estas Condiciones para compradores de Mercaria (las «Condiciones para compradores») explican cómo funciona comprar en Mercaria (mercaria.co). Mercaria está gestionado por Oxy Platforms, Inc., una sociedad de Delaware, 2810 N Church St, STE 91894, Wilmington, DE 19802, EE. UU. («Oxy», «nosotros»). Forman parte de los Términos y condiciones de Oxy (los «Términos de Oxy»). Si eres consumidor, nada de lo aquí dispuesto limita tus derechos imperativos.
+
+La versión en inglés prevalece. Las traducciones se ofrecen por comodidad.
 
 ## 1. El papel de Mercaria
 

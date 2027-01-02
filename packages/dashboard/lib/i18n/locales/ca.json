@@ -2175,7 +2175,7 @@
         "title": "Comissió del marketplace",
         "summary": "%{percent} del subtotal dels articles més %{fixed} per comanda en vendes amb targeta.",
         "summaryPercentOnly": "%{percent} del subtotal dels articles en vendes amb targeta.",
-        "directCharge": "Les vendes amb targeta s'ingressen directament al teu propi compte de pagament. El proveïdor de pagaments et carrega la seva comissió de processament.",
+        "directCharge": "Les vendes amb targeta s'ingressen directament al teu propi compte de pagament. Les comissions de processament de pagaments que cobra Stripe es dedueixen del teu compte de Stripe per separat i no estan incloses en aquesta comissió.",
         "faircoin": "Les vendes pagades en FairCoin no tenen comissió.",
         "pending": "Accepta les condicions de la comissió perquè la teva botiga pugui rebre comandes amb targeta.",
         "none": "Avui no s'aplica cap comissió del marketplace a les teves vendes.",

@@ -2175,7 +2175,7 @@
         "title": "Taxa do marketplace",
         "summary": "%{percent} do subtotal dos itens mais %{fixed} por pedido em vendas com cartão.",
         "summaryPercentOnly": "%{percent} do subtotal dos itens em vendas com cartão.",
-        "directCharge": "As vendas com cartão são pagas diretamente na sua própria conta de pagamento. O provedor de pagamentos cobra de você a taxa de processamento.",
+        "directCharge": "As vendas com cartão são pagas diretamente na sua própria conta de pagamento. As taxas de processamento de pagamento cobradas pela Stripe são deduzidas da sua conta Stripe separadamente e não estão incluídas nesta comissão.",
         "faircoin": "Vendas pagas em FairCoin não têm taxa.",
         "pending": "Aceite os termos da taxa para que sua loja possa receber pedidos com cartão.",
         "none": "Nenhuma taxa do marketplace se aplica às suas vendas hoje.",

@@ -1,12 +1,12 @@
 /**
  * Mercaria Seller Terms, English — the authoritative version ("The English version
- * prevails"). Drafted by Oxy Legal; the text is reproduced verbatim, including its
- * own draft notice. A change here is a legal change: route it through Oxy Legal and
+ * prevails"). Approved by Oxy Legal (version 1.0, effective 2 January 2027); the text is
+ * reproduced verbatim. A change here is a legal change: route it through Oxy Legal and
  * bump `version` in `documents.ts`.
  */
 export const SELLER_TERMS_EN = `# Mercaria Seller Terms
 
-**DRAFT, version 0.1, 1 January 2027. Not published. Not legal advice; review before use.**
+**Version 1.0. Effective 2 January 2027.**
 
 These Mercaria Seller Terms (the "Seller Terms") are an agreement between you and Oxy Platforms, Inc., a Delaware corporation, 2810 N Church St, STE 91894, Wilmington, DE 19802, USA ("Oxy", "we" or "us"). They apply when you list or sell items on Mercaria (mercaria.co), Oxy's online marketplace. They form part of the Oxy Terms & Conditions (the "Oxy Terms"), including section 24 on payments through Peable. If these Seller Terms and the Oxy Terms differ on a matter specific to selling on Mercaria, these Seller Terms apply to that matter. Mandatory rights are not limited.
 
@@ -87,7 +87,7 @@ The English version prevails. Translations are provided for convenience.
 
 8.1 Listing on Mercaria is free unless a price is shown to you before you choose a paid option. Optional merchant plans are separate subscriptions, sold at the prices shown before you subscribe.
 
-8.2 **Sales commission.** On sales paid by card or another fiat method through Mercaria checkout, Oxy's commission is the application fee taken through Peable, Oxy's payment platform, as set out in the fee schedule you accept before your first such sale. The schedule in force when these Seller Terms were drafted is 2% of the charge, with no fixed part. The payment provider bills its own processing fee to you separately; that fee is not part of Oxy's commission. Oxy's fee is returned in proportion when an order is refunded. Oxy does not receive or hold the payment (section 9.2). Sales paid in FairCoin carry no marketplace commission. The fee schedule you accept, as shown to you, prevails over this summary.
+8.2 **Sales commission.** On sales paid by card or another fiat method through Mercaria checkout, Oxy's commission is the application fee taken through Peable, Oxy's payment platform, as set out in the fee schedule you accept before your first such sale. The schedule in force on the date of these Seller Terms is 2% of the item subtotal after discounts, with no fixed part; the fee never exceeds that subtotal, and it is returned in proportion when an order is refunded. Payment processing fees charged by Stripe are deducted from your Stripe account separately and are not included in this commission. Oxy does not receive or hold the payment (section 9.2). Sales paid in FairCoin carry no marketplace commission. The fee schedule you accept, as shown to you, prevails over this summary.
 
 8.3 We may change fees for future sales by telling you at least 30 days before the change applies. You may stop selling before the change takes effect.
 

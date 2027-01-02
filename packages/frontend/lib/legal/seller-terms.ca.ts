@@ -1,13 +1,15 @@
 /**
  * Condicions per a venedors de Mercaria, català. Traducció de conveniència:
  * preval la versió en anglès (`seller-terms.en.ts`). Text d'Oxy Legal, reproduït
- * tal qual, inclòs el seu propi avís d'esborrany.
+ * tal qual.
  */
 export const SELLER_TERMS_CA = `# Condicions per a venedors de Mercaria
 
-**ESBORRANY, versió 0.1, 1 de gener de 2027. No publicat. Traducció de conveniència: preval la versió en anglès.**
+**Versió 1.0. En vigor des del 2 de gener de 2027.**
 
 Aquestes Condicions per a venedors de Mercaria (les «Condicions per a venedors») són un acord entre tu i Oxy Platforms, Inc., una societat de Delaware, 2810 N Church St, STE 91894, Wilmington, DE 19802, EUA («Oxy», «nosaltres»). S'apliquen quan publiques o vens articles a Mercaria (mercaria.co), el mercat en línia d'Oxy. Formen part dels Termes i condicions d'Oxy (els «Termes d'Oxy»), inclosa la secció 24 sobre pagaments a través de Peable. Si aquestes Condicions i els Termes d'Oxy difereixen en una qüestió pròpia de la venda a Mercaria, s'apliquen aquestes Condicions a aquesta qüestió. No es limiten els drets imperatius.
+
+La versió en anglès preval. Les traduccions s'ofereixen per conveniència.
 
 ## 1. Qui ven a Mercaria
 
@@ -84,7 +86,7 @@ Aquestes Condicions per a venedors de Mercaria (les «Condicions per a venedors�
 
 8.1 Publicar a Mercaria és gratuït, llevat que se't mostri un preu abans de triar una opció de pagament. Els plans opcionals per a botigues són subscripcions a part, al preu que es mostra abans de contractar-les.
 
-8.2 **Comissió per venda.** En les vendes pagades amb targeta o un altre mitjà en moneda fiduciària a través del pagament de Mercaria, la comissió d'Oxy és la comissió d'aplicació que es cobra a través de Peable, la plataforma de pagaments d'Oxy, segons la tarifa que acceptes abans de la teva primera venda d'aquest tipus. La tarifa vigent quan es van redactar aquestes Condicions és el 2 % del càrrec, sense part fixa. El proveïdor de pagaments et factura a part la seva pròpia comissió de processament; aquesta comissió no forma part de la comissió d'Oxy. La comissió d'Oxy es retorna proporcionalment quan es reemborsa una comanda. Oxy no rep ni reté el pagament (secció 9.2). Les vendes pagades en FairCoin no tenen comissió del mercat. La tarifa que acceptes, tal com se't mostra, preval sobre aquest resum.
+8.2 **Comissió per venda.** En les vendes pagades amb targeta o un altre mitjà en moneda fiduciària a través del pagament de Mercaria, la comissió d'Oxy és la comissió d'aplicació que es cobra a través de Peable, la plataforma de pagaments d'Oxy, segons la tarifa que acceptes abans de la teva primera venda d'aquest tipus. La tarifa vigent a la data d'aquestes Condicions és el 2 % del subtotal dels articles després de descomptes, sense part fixa; la comissió mai no supera aquest subtotal i es retorna proporcionalment quan es reemborsa una comanda. Les comissions de processament de pagaments que cobra Stripe es dedueixen del teu compte de Stripe per separat i no estan incloses en aquesta comissió. Oxy no rep ni reté el pagament (secció 9.2). Les vendes pagades en FairCoin no tenen comissió del mercat. La tarifa que acceptes, tal com se't mostra, preval sobre aquest resum.
 
 8.3 Podem canviar les comissions per a vendes futures avisant-te almenys 30 dies abans que el canvi s'apliqui. Pots deixar de vendre abans que el canvi tingui efecte.
 

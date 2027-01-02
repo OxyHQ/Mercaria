@@ -1065,7 +1065,7 @@
       "taxInclusive": "Die Steuer ist in dieser Gebühr enthalten.",
       "version": "Bedingungen Version %{version}",
       "effectiveFrom": "Gültig seit %{date}",
-      "directCharge": "Kartenverkäufe werden direkt auf deinem eigenen Zahlungskonto abgerechnet. Der Zahlungsanbieter stellt dir die Kartenabwicklungsgebühr separat zur obigen Gebühr in Rechnung.",
+      "directCharge": "Kartenverkäufe werden direkt auf deinem eigenen Zahlungskonto abgerechnet. Die von Stripe berechneten Zahlungsabwicklungsgebühren werden separat von deinem Stripe-Konto abgezogen und sind in dieser Provision nicht enthalten.",
       "cardSalesOnly": "Gilt für Kartenverkäufe in %{currency}.",
       "faircoinNoFee": "Für mit FairCoin bezahlte Verkäufe fällt keine Gebühr an."
     },

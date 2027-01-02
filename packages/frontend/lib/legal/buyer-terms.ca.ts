@@ -1,13 +1,15 @@
 /**
  * Condicions per a compradors de Mercaria, català. Traducció de conveniència:
  * preval la versió en anglès (`buyer-terms.en.ts`). Text d'Oxy Legal, reproduït
- * tal qual, inclòs el seu propi avís d'esborrany.
+ * tal qual.
  */
 export const BUYER_TERMS_CA = `# Condicions per a compradors de Mercaria
 
-**ESBORRANY, versió 0.1, 1 de gener de 2027. No publicat. Traducció de conveniència: preval la versió en anglès.**
+**Versió 1.0. En vigor des del 2 de gener de 2027.**
 
 Aquestes Condicions per a compradors de Mercaria (les «Condicions per a compradors») expliquen com funciona comprar a Mercaria (mercaria.co). Mercaria està gestionat per Oxy Platforms, Inc., una societat de Delaware, 2810 N Church St, STE 91894, Wilmington, DE 19802, EUA («Oxy», «nosaltres»). Formen part dels Termes i condicions d'Oxy (els «Termes d'Oxy»). Si ets consumidor, res del que aquí es disposa limita els teus drets imperatius.
+
+La versió en anglès preval. Les traduccions s'ofereixen per conveniència.
 
 ## 1. El paper de Mercaria
 

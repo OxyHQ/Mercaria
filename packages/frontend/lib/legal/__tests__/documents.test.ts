@@ -95,12 +95,34 @@ describe('parseLegalDocument', () => {
 
 describe('the Seller Terms fee clause (8.2)', () => {
   const clause = (text: string) => text.split('\n').find((line) => line.startsWith('8.2 ')) ?? '';
+  const STRIPE_SENTENCE = {
+    en: 'Payment processing fees charged by Stripe are deducted from your Stripe account separately and are not included in this commission.',
+    es: 'Las comisiones de procesamiento de pagos que cobra Stripe se deducen de tu cuenta de Stripe por separado y no están incluidas en esta comisión.',
+    ca: 'Les comissions de processament de pagaments que cobra Stripe es dedueixen del teu compte de Stripe per separat i no estan incloses en aquesta comissió.',
+  } as const;
+  const SUBTOTAL = {
+    en: 'item subtotal after discounts',
+    es: 'subtotal de los artículos después de descuentos',
+    ca: 'subtotal dels articles després de descomptes',
+  } as const;
 
-  it('states 2% of the charge with no fixed part, the direct-charge rate (ADR 0022 D5)', () => {
-    for (const language of ['en', 'es', 'ca']) {
+  it('states 2% of the item subtotal after discounts, with no fixed part and no per-order amount', () => {
+    for (const language of ['en', 'es', 'ca'] as const) {
       const text = clause(LEGAL_DOCUMENTS['seller-terms'].texts[language] as string);
       expect(text, language).toMatch(/2 ?%/);
-      expect(text, language).not.toMatch(/5 ?%|0[.,]30/);
+      expect(text, language).toContain(SUBTOTAL[language]);
+      expect(text, language).not.toMatch(/5 ?%|0[.,]30|USD/);
+    }
+  });
+
+  it('says the provider processing fees are deducted from the seller separately, once', () => {
+    for (const language of ['en', 'es', 'ca'] as const) {
+      const text = clause(LEGAL_DOCUMENTS['seller-terms'].texts[language] as string);
+      expect(text, language).toContain(STRIPE_SENTENCE[language]);
+      expect(text.match(/Stripe/g)?.length, language).toBe(2);
+      expect(text, language).not.toMatch(
+        /processing included|procesamiento de la tarjeta incluido/i,
+      );
     }
   });
 
@@ -109,6 +131,36 @@ describe('the Seller Terms fee clause (8.2)', () => {
       expect(clause(LEGAL_DOCUMENTS['seller-terms'].texts[language] as string), language).toMatch(
         /9\.2/,
       );
+    }
+  });
+});
+
+describe.each(['buyer-terms', 'seller-terms'] as const)('the final %s', (id) => {
+  const VERSION_LINE = {
+    en: '**Version 1.0. Effective 2 January 2027.**',
+    es: '**Versión 1.0. En vigor desde el 2 de enero de 2027.**',
+    ca: '**Versió 1.0. En vigor des del 2 de gener de 2027.**',
+  } as const;
+
+  it('is version 1.0 and carries no draft notice in any language', () => {
+    expect(LEGAL_DOCUMENTS[id].version).toBe('1.0');
+    for (const language of ['en', 'es', 'ca'] as const) {
+      const text = LEGAL_DOCUMENTS[id].texts[language] as string;
+      expect(text, language).toContain(VERSION_LINE[language]);
+      expect(text, language).not.toMatch(
+        /DRAFT|BORRADOR|ESBORRANY|Not published|No publicado|No publicat/,
+      );
+    }
+  });
+
+  it('still says the English version prevails, in every language', () => {
+    const PREVAILS = {
+      en: 'The English version prevails.',
+      es: 'La versión en inglés prevalece.',
+      ca: 'La versió en anglès preval.',
+    } as const;
+    for (const language of ['en', 'es', 'ca'] as const) {
+      expect(LEGAL_DOCUMENTS[id].texts[language] as string, language).toContain(PREVAILS[language]);
     }
   });
 });
