@@ -72,20 +72,26 @@ export interface CanonicalProductCardProps {
   className?: string;
 }
 
-export function CanonicalProductCard({
-  product,
-  resolveImage,
+/**
+ * A product's lowest price and offer count — or the honest absence of both.
+ *
+ * Lifted out of {@link CanonicalProductCard} so every surface that lists
+ * canonical products says the same thing in the same words: the catalogue grid,
+ * the conversation's results and `/search`. A second rendering of "From X ·
+ * Offers: N" is how two screens come to disagree about a price, and this one
+ * carries the rules that matter (condition beside every figure, a code and no
+ * number for a currency Mercaria cannot express, "no current offers" instead of
+ * a zero).
+ */
+export function CanonicalOfferSummary({
+  offers,
   offersIncluded = true,
-  onPress,
-  className,
-}: CanonicalProductCardProps) {
+}: {
+  offers: CatalogProductCard['offers'];
+  offersIncluded?: boolean;
+}) {
   const { formatMoney } = useFormatters();
-  const ratingDisplay = useRatingDisplay();
   const t = useSharedUiTranslation();
-  const asset = product.image;
-  const imageUrl =
-    asset?.state === 'displayable' && resolveImage ? resolveImage(asset.fileId) : undefined;
-  const offers = product.offers;
   const lowestPrice = offers?.summary.lowestPrice;
   // Narrowed by MEMBERSHIP rather than an `as CurrencyCode` cast: `find` hands
   // back a real `CurrencyCode | undefined`, so the presentable branch reaches
@@ -94,6 +100,71 @@ export function CanonicalProductCard({
     (code) => code === lowestPrice?.currency,
   );
 
+  if (!offersIncluded) {
+    return (
+      <Text className="text-xs text-muted-foreground">
+        {t(CANONICAL_CARD_PRICES_UNAVAILABLE_KEY)}
+      </Text>
+    );
+  }
+  if (offers === undefined || lowestPrice === undefined) {
+    return <Text className="text-xs text-muted-foreground">{t(CANONICAL_CARD_NO_OFFERS_KEY)}</Text>;
+  }
+  return (
+    <View className="flex flex-col">
+      {/*
+        An offer's currency is the SOURCE's own code, shape-checked and
+        deliberately not enumerated (#57) — a Romanian retailer's RON price
+        is a real offer even where Mercaria cannot present in RON.
+
+        A code outside the presentment set therefore gets the CODE AND NO
+        NUMBER (#441). It used to render `lowestPrice.amount` raw, which is
+        integer MINOR units: `From 32000 RON` for a price of 320.00. That
+        is a worse failure than the missing symbol it was avoiding, because
+        a wrong number reads as a real one. Membership here is the same
+        question as a known `CURRENCY_PRECISION` entry, so this is the
+        branch where `formatSourceMoney` returns `null` — with no precision
+        there is no divisor, and every digit printed would be a guess.
+
+        `formatMoney` and not `PriceDisplay` on the other branch: "From X"
+        is the lowest price a SELLER published, and the offer count beside
+        it is counted in that same currency. `PriceDisplay` would convert
+        to the viewer's display currency, which needs an `FxProvider` this
+        grid does not require and would restate the offer's own figure as
+        an approximation.
+      */}
+      {presentable === undefined ? (
+        <Text className="text-sm font-semibold">
+          {t(CANONICAL_CARD_PRICE_IN_CURRENCY_KEY, { currency: lowestPrice.currency })}
+        </Text>
+      ) : (
+        <Text className="text-sm font-semibold">
+          {t(CANONICAL_CARD_FROM_PRICE_KEY, {
+            price: formatMoney({ amount: lowestPrice.amount, currency: presentable }),
+          })}
+        </Text>
+      )}
+      <Text className="text-xs text-muted-foreground">
+        {t(CANONICAL_CARD_OFFER_LINE_KEY, {
+          conditions: CONDITION_SCOPE_TEXT[offers.conditionScope],
+          offers: offers.summary.currentOfferCount,
+        })}
+      </Text>
+    </View>
+  );
+}
+
+export function CanonicalProductCard({
+  product,
+  resolveImage,
+  offersIncluded = true,
+  onPress,
+  className,
+}: CanonicalProductCardProps) {
+  const ratingDisplay = useRatingDisplay();
+  const asset = product.image;
+  const imageUrl =
+    asset?.state === 'displayable' && resolveImage ? resolveImage(asset.fileId) : undefined;
   return (
     <View className={cn('group flex flex-col gap-2', className)}>
       <Pressable
@@ -136,54 +207,7 @@ export function CanonicalProductCard({
           />
         )}
 
-        {!offersIncluded ? (
-          <Text className="text-xs text-muted-foreground">
-            {t(CANONICAL_CARD_PRICES_UNAVAILABLE_KEY)}
-          </Text>
-        ) : offers === undefined || lowestPrice === undefined ? (
-          <Text className="text-xs text-muted-foreground">{t(CANONICAL_CARD_NO_OFFERS_KEY)}</Text>
-        ) : (
-          <View className="flex flex-col">
-            {/*
-              An offer's currency is the SOURCE's own code, shape-checked and
-              deliberately not enumerated (#57) — a Romanian retailer's RON price
-              is a real offer even where Mercaria cannot present in RON.
-
-              A code outside the presentment set therefore gets the CODE AND NO
-              NUMBER (#441). It used to render `lowestPrice.amount` raw, which is
-              integer MINOR units: `From 32000 RON` for a price of 320.00. That
-              is a worse failure than the missing symbol it was avoiding, because
-              a wrong number reads as a real one. Membership here is the same
-              question as a known `CURRENCY_PRECISION` entry, so this is the
-              branch where `formatSourceMoney` returns `null` — with no precision
-              there is no divisor, and every digit printed would be a guess.
-
-              `formatMoney` and not `PriceDisplay` on the other branch: "From X"
-              is the lowest price a SELLER published, and the offer count beside
-              it is counted in that same currency. `PriceDisplay` would convert
-              to the viewer's display currency, which needs an `FxProvider` this
-              grid does not require and would restate the offer's own figure as
-              an approximation.
-            */}
-            {presentable === undefined ? (
-              <Text className="text-sm font-semibold">
-                {t(CANONICAL_CARD_PRICE_IN_CURRENCY_KEY, { currency: lowestPrice.currency })}
-              </Text>
-            ) : (
-              <Text className="text-sm font-semibold">
-                {t(CANONICAL_CARD_FROM_PRICE_KEY, {
-                  price: formatMoney({ amount: lowestPrice.amount, currency: presentable }),
-                })}
-              </Text>
-            )}
-            <Text className="text-xs text-muted-foreground">
-              {t(CANONICAL_CARD_OFFER_LINE_KEY, {
-                conditions: CONDITION_SCOPE_TEXT[offers.conditionScope],
-                offers: offers.summary.currentOfferCount,
-              })}
-            </Text>
-          </View>
-        )}
+        <CanonicalOfferSummary offers={product.offers} offersIncluded={offersIncluded} />
       </Pressable>
     </View>
   );

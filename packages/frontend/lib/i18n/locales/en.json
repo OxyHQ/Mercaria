@@ -299,7 +299,16 @@
         "other": "No offers were observed for %{count} periods in this window."
       },
       "notFullyBuilt": "Part of this window has not been built yet.",
-      "conversionDisplayOnly": "Converted figures are for display only."
+      "conversionDisplayOnly": "Converted figures are for display only.",
+      "title": "Price history",
+      "conditionNotStated": "Price history is not shown: the sellers do not state this item's condition, and new, refurbished and used prices are never mixed.",
+      "observations": {
+        "one": "%{count} price observation between %{from} and %{to}.",
+        "other": "%{count} price observations between %{from} and %{to}."
+      },
+      "noneObserved": "No price was observed in this window.",
+      "lowestOn": "The lowest price in this range was %{amount} on %{date}.",
+      "latestOn": "The most recent was %{amount} on %{date}."
     },
     "reviews": "Reviews",
     "purchasePreview": {

@@ -22,7 +22,7 @@ import Animated, {
   withTiming,
   type SharedValue,
 } from 'react-native-reanimated';
-import { PriceDisplay, Text, type ProductSummary } from '@mercaria/ui';
+import { PriceDisplay, SoldOutLabel, Text, type ProductSummary } from '@mercaria/ui';
 import type { StoreSummary } from '@mercaria/shared-types';
 import { MercariaWordmark } from '@/components/ui/mercaria-wordmark';
 import { ShoppingComposer } from './ShoppingComposer';
@@ -274,6 +274,7 @@ export function HeroSearch({
                         price={product.price}
                         primaryClassName="text-xs font-semibold"
                       />
+                      <SoldOutLabel soldOut={product.soldOut} />
                     </View>
                   </View>
                 </HeroCard>

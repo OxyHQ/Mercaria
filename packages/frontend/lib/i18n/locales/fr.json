@@ -302,7 +302,17 @@
         "many": "Aucune offre observée pendant %{count} d’intervalles de cette période."
       },
       "notFullyBuilt": "Une partie de cette période n'a pas encore été constituée.",
-      "conversionDisplayOnly": "Les montants convertis sont donnés à titre indicatif."
+      "conversionDisplayOnly": "Les montants convertis sont donnés à titre indicatif.",
+      "title": "Historique des prix",
+      "conditionNotStated": "L'historique des prix n'est pas affiché : les vendeurs n'indiquent pas l'état de cet article, et les prix du neuf, du reconditionné et de l'occasion ne sont jamais mélangés.",
+      "observations": {
+        "one": "%{count} relevé de prix entre le %{from} et le %{to}.",
+        "other": "%{count} relevés de prix entre le %{from} et le %{to}.",
+        "many": "%{count} relevés de prix entre le %{from} et le %{to}."
+      },
+      "noneObserved": "Aucun prix n'a été relevé sur cette période.",
+      "lowestOn": "Le prix le plus bas sur cette période était de %{amount} le %{date}.",
+      "latestOn": "Le plus récent était de %{amount} le %{date}."
     },
     "reviews": "Avis",
     "purchasePreview": {

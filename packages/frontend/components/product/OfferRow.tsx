@@ -20,6 +20,10 @@ import {
 import config from '../../lib/config';
 import { outboundAnchor } from '@/lib/outbound-link';
 import { useTranslation } from '@/lib/i18n';
+import {
+  OFFER_AVAILABILITY_TEXT_KEYS,
+  OFFER_AVAILABILITY_UNKNOWN_KEY,
+} from '@/lib/offer-availability';
 
 /**
  * One offer, as a shopper reads it (#71 §"Offer row").
@@ -397,7 +401,9 @@ function AvailabilityLine({
   const { t, locale } = useTranslation();
   const checked = formatDate(freshness.lastSeenAt, locale);
   const stale = freshness.level === 'warning';
-  const availabilityText = t(AVAILABILITY_TEXT_KEYS[availability] ?? AVAILABILITY_UNKNOWN_KEY);
+  const availabilityText = t(
+    OFFER_AVAILABILITY_TEXT_KEYS[availability] ?? OFFER_AVAILABILITY_UNKNOWN_KEY,
+  );
 
   // Both "checked" sentences NAME the date. With no renderable one the
   // availability term stands alone — it is already a complete translated
@@ -415,24 +421,6 @@ function AvailabilityLine({
     </Text>
   );
 }
-
-/**
- * The availability vocabulary, as KEYS.
- *
- * A `switch` returning English would be evaluated per render and would still be
- * English; a map of KEYS is resolved at the render site against the locale in
- * force. An availability the server publishes and this map does not name falls
- * to the "not published" key, which is the same answer the `default` gave.
- */
-const AVAILABILITY_TEXT_KEYS: Readonly<Record<string, string | undefined>> = {
-  in_stock: 'offer.availability.inStock',
-  out_of_stock: 'offer.availability.outOfStock',
-  preorder: 'offer.availability.preorder',
-  unavailable: 'offer.availability.unavailable',
-};
-Object.freeze(AVAILABILITY_TEXT_KEYS);
-
-const AVAILABILITY_UNKNOWN_KEY = 'offer.availability.notPublished';
 
 /**
  * "Go to <merchant>" — the handoff to #67's redirect.

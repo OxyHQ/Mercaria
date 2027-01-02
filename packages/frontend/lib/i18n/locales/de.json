@@ -299,7 +299,16 @@
         "other": "Für %{count} Zeitabschnitte in diesem Zeitraum wurde kein Angebot beobachtet."
       },
       "notFullyBuilt": "Ein Teil dieses Zeitraums wurde noch nicht aufgebaut.",
-      "conversionDisplayOnly": "Umgerechnete Beträge dienen nur der Anzeige."
+      "conversionDisplayOnly": "Umgerechnete Beträge dienen nur der Anzeige.",
+      "title": "Preisverlauf",
+      "conditionNotStated": "Der Preisverlauf wird nicht angezeigt, weil die Verkäufer den Zustand dieses Artikels nicht angeben; Preise für Neu-, generalüberholte und gebrauchte Ware werden nie vermischt.",
+      "observations": {
+        "one": "%{count} Preisbeobachtung zwischen %{from} und %{to}.",
+        "other": "%{count} Preisbeobachtungen zwischen %{from} und %{to}."
+      },
+      "noneObserved": "In diesem Zeitraum wurde kein Preis beobachtet.",
+      "lowestOn": "Der niedrigste Preis in diesem Zeitraum war %{amount} am %{date}.",
+      "latestOn": "Zuletzt lag er bei %{amount} am %{date}."
     },
     "reviews": "Bewertungen",
     "purchasePreview": {

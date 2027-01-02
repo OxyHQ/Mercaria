@@ -298,7 +298,15 @@
         "other": "この期間のうち %{count} 区間では出品が確認されませんでした。"
       },
       "notFullyBuilt": "この期間の一部はまだ作成されていません。",
-      "conversionDisplayOnly": "換算後の金額は表示用です。"
+      "conversionDisplayOnly": "換算後の金額は表示用です。",
+      "title": "価格の推移",
+      "conditionNotStated": "出品者がこの商品の状態を記載していないため、価格の推移は表示されません。新品・整備済み・中古の価格が混ざることはありません。",
+      "observations": {
+        "other": "%{from}から%{to}までに、価格を %{count} 件観測しました。"
+      },
+      "noneObserved": "この期間に観測された価格はありません。",
+      "lowestOn": "この期間の最安値は、%{date}の %{amount} でした。",
+      "latestOn": "直近の価格は、%{date}の %{amount} でした。"
     },
     "reviews": "レビュー",
     "purchasePreview": {

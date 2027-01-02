@@ -302,7 +302,17 @@
         "many": "No s'ha observat cap oferta durant %{count} de períodes d'aquest interval."
       },
       "notFullyBuilt": "Una part d'aquest període encara no s'ha calculat.",
-      "conversionDisplayOnly": "Les xifres convertides són només informatives."
+      "conversionDisplayOnly": "Les xifres convertides són només informatives.",
+      "title": "Historial de preus",
+      "conditionNotStated": "No es mostra l'historial de preus perquè els venedors no indiquen l'estat d'aquest article, i els preus de nou, reacondicionat i usat no es barregen mai.",
+      "observations": {
+        "one": "%{count} observació de preu entre %{from} i %{to}.",
+        "other": "%{count} observacions de preu entre %{from} i %{to}.",
+        "many": "%{count} observacions de preu entre %{from} i %{to}."
+      },
+      "noneObserved": "No s'ha observat cap preu en aquest període.",
+      "lowestOn": "El preu més baix d'aquest període va ser %{amount} el %{date}.",
+      "latestOn": "L'últim va ser %{amount} el %{date}."
     },
     "reviews": "Ressenyes",
     "purchasePreview": {

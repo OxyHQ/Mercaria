@@ -17,7 +17,7 @@ export async function submitFeedback(oxy: OxyServices, baseURL: string, input: F
       body: JSON.stringify(input),
     });
     if (response.ok) {
-      await response.body?.cancel();
+      await response.arrayBuffer();
       return { ok: true as const };
     }
     const body: unknown = await response.json();
