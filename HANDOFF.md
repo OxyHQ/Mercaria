@@ -1709,8 +1709,8 @@ Still open, deliberately:
 ## ADR 0022 — card sales are direct charges
 
 Built and merged: `peable_direct`, a payment and Peable session per seller, no ledger and
-no transfer on it, Peable's own 2% of the charge (Mercaria states no fee;
-`applicationFeeMinor` stays in the adapter for another rate), `refund_application_fee` on
+no transfer on it, a stated application fee of 2% of each seller's item subtotal after
+discounts (delivery and tax never in it; `"0"` sent when it is zero), `refund_application_fee` on
 refunds, refunds and disputes on the seller's own charge, `card_direct` fee outcomes, the
 seller's `tos_acceptance` with a terms-gated readiness and a migration that re-asks every
 existing seller, the storefront's one-sheet-after-another payment, SDK 8.2.0, the copy in

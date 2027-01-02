@@ -506,6 +506,9 @@ beforeEach(() => {
       // that omits them makes the charge NaN rather than failing on a shape.
       totalsGrandTotalPresentmentAmount: 1000,
       totalsGrandTotalPresentmentCurrency: 'USD',
+      // …and the item rows' stored columns, which the direct charge's application
+      // fee is computed from (ADR 0022 D5): one $10.00 line, no discount.
+      items: [{ lineTotalPresentmentAmount: 1000, discountTotalPresentmentAmount: null }],
     }),
   );
   findOrdersByCheckoutGroup.mockReset();

@@ -47,6 +47,7 @@ import {
 } from '@mercaria/shared-types';
 import { config } from '../../config/index.js';
 import { listOrderFeeSnapshots } from '../../db/fees/orderFeeSnapshotRepository.js';
+import { directChargeFeeMinor } from '../fees/direct-charge-fee.js';
 import { getDb } from '../../db/postgres.js';
 import {
   attachPaymentCheckoutSession,
@@ -345,6 +346,9 @@ export async function openCheckoutPayment(input: {
             ...(guestCheckoutId !== undefined ? { guestCheckoutId } : {}),
           }),
           expiresAt: sessionExpiresAt(payment.createdAt),
+          ...(plan.applicationFeeMinor !== undefined
+            ? { applicationFeeMinor: plan.applicationFeeMinor }
+            : {}),
           // A fiat group priced for FairCoin (the buyer asked for it, ADR 0021 D4:
           // `faircoin_exempt`) is a FairCoin-only session; every other fiat
           // seller's session offers the card AND FairCoin (ADR 0021).
@@ -382,11 +386,34 @@ interface PaymentPlan {
   readonly orders: readonly OrderRecord[];
   readonly amount: Money;
   readonly lines: CheckoutSessionLine[];
+  /**
+   * The application fee a direct card charge states to Peable, minor units (ADR 0022 D5):
+   * 2% of the seller's item subtotal after discounts. `0` is a value (sent as `"0"`);
+   * absent only where no fee exists — the FairCoin-only payment.
+   */
+  readonly applicationFeeMinor?: number;
 }
 
 /** The seller key (`store:<id>` / `user:<id>`) an order is sold by. */
 function orderSellerKey(order: OrderRecord): string {
   return order.sellerType === 'store' ? `store:${order.storeId}` : `user:${order.sellerOxyUserId}`;
+}
+
+/**
+ * The application fee on ONE seller's direct charge (ADR 0022 D5): 2% of that seller's
+ * item subtotal after discounts — each line's total less its item-level discount,
+ * across the seller's orders in the charge — half-up once, and never more than that
+ * subtotal (`directChargeFeeMinor`), nor than the charge. Delivery and tax are not in
+ * it, because the orders' shipping and tax are not read here.
+ */
+function directChargeFee(orders: readonly OrderRecord[], charge: Money): number {
+  const lines = orders.flatMap((order) =>
+    order.items.map((item) => ({
+      lineTotalMinor: item.lineTotalPresentmentAmount,
+      discountMinor: item.discountTotalPresentmentAmount ?? 0,
+    })),
+  );
+  return Math.min(directChargeFeeMinor(lines, charge.currency), charge.amount);
 }
 
 /**
@@ -397,11 +424,11 @@ function orderSellerKey(order: OrderRecord): string {
  * order is what the payment funds, and its presentment grand total — shipping,
  * tax and discount included — is what the seller is charged.
  *
- * The session states NO application fee: the owners chose Peable's own rate, 2% of
- * the charge, which Peable applies when none is sent (ADR 0022 D5). The provider
- * adapter still carries one (`applicationFeeMinor`) for the day a different rate is
- * chosen; nothing here computes it, so a fee schedule's snapshot — v1's 5% + $0.30
- * before v2 is activated — can never be passed on top of the provider's fee.
+ * Each session states its seller's application fee EXPLICITLY (`directChargeFee`): 2% of
+ * that seller's item subtotal after discounts, never of delivery or tax. Left unstated,
+ * Peable would apply its own default — 2% of the whole charge — so even a zero fee is
+ * sent. It is computed from the order lines, not read from a schedule snapshot, so v1's
+ * 5% + $0.30 (until v2 is active) can never be passed on top of the provider's fee.
  */
 async function directChargePlans(
   orders: readonly OrderRecord[],
@@ -429,6 +456,7 @@ async function directChargePlans(
       orders: sellerOrders,
       amount,
       lines: await checkoutSessionLines(sellerOrders, amount, 'card'),
+      applicationFeeMinor: directChargeFee(sellerOrders, amount),
     });
   }
   return plans;

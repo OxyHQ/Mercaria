@@ -5,7 +5,7 @@
 > is what every `peable` payment opened before ADR 0022 was. For a direct charge on
 > the seller's own account the provider bills its processing fee to the **seller**,
 > so "processing included" is no longer true of a new card sale, and the fee Oxy takes
-> is Peable's own 2% of the charge, chosen by the owners (ADR 0022 D5) — not this ADR's
+> is 2% of the item subtotal after discounts, chosen by the owners (ADR 0022 D5) — not this ADR's
 > 5% + $0.30 — and returned in proportion on a refund. The seller terms
 > (`marketplace-card` v1) are therefore replaced by a v2 at 200 bps with no fixed part,
 > which an operator activates once sellers have accepted it. The arithmetic is in
