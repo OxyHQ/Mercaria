@@ -3,6 +3,7 @@ import { Pressable, View } from 'react-native';
 import { Button } from '@oxy.so/bloom/button';
 import { CatalogImage } from './CatalogImage';
 import { ShopDetailIcon } from './ShopDetailIcon';
+import { SoldOutLabel } from './SoldOutLabel';
 import { Text } from '../ui/text';
 import { useSharedUiLocale, useSharedUiTranslation } from '../../i18n/ui-translation';
 import { PRODUCT_CARD_DISCOUNT_KEY, PRODUCT_CARD_SAVE_KEY } from '../../lib/marketplace-labels';
@@ -219,11 +220,7 @@ export function ProductCard({
                   </Text>
                 ) : null}
               </View>
-              {product.soldOut === true ? (
-                <Text className="text-xs font-semibold text-muted-foreground">
-                  {t('ui.purchase.soldOut')}
-                </Text>
-              ) : null}
+              <SoldOutLabel soldOut={product.soldOut} />
             </Pressable>,
             product,
           )

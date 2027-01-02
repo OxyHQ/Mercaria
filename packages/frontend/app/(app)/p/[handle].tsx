@@ -487,6 +487,7 @@ export default function CanonicalProductPageScreen() {
             canonicalProductId={page.product.id}
             segment={historySegment(page)}
             currency={page.offers.available === true ? page.offers.comparisonCurrency : undefined}
+            conditionNotStated={historyConditionNotStated(page)}
           />
 
           <BrandChannels
@@ -717,6 +718,21 @@ function historySegment(page: CanonicalProductPage) {
     if (row.offer.condition.group !== undefined) return row.offer.condition.group;
   }
   return undefined;
+}
+
+/**
+ * Whether the page has current offers but not one that states its condition.
+ *
+ * Such a product has no price-history segment to ask for (an observation of
+ * unknown condition belongs to none), and the panel says that instead of
+ * rendering nothing.
+ */
+function historyConditionNotStated(page: CanonicalProductPage): boolean {
+  return (
+    page.offers.available === true &&
+    page.offers.rows.length > 0 &&
+    historySegment(page) === undefined
+  );
 }
 
 /**

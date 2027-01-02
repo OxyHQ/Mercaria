@@ -10,7 +10,6 @@
 
 import {
   ALL_CURRENCY_CODES,
-  CURRENCY_PRECISION,
   PRICE_HISTORY_DISPLAY_NOTICE,
   PRICE_HISTORY_POLICY_VERSION,
   PRICE_MEASURE_INCLUDES_DELIVERY,
@@ -47,6 +46,7 @@ import { eq } from 'drizzle-orm';
 import { convert, getRates, pairRate } from '../fx.service.js';
 import { resolveSourceFreshnessPolicy } from '../offer-freshness/policy.js';
 import { derivePointsForScope, rebuildWindow } from './rebuild.service.js';
+import { formatSummaryAmount, formatSummaryDate } from './summary-text.js';
 import type { DerivedPricePoint } from './derive.js';
 
 /** Everything a point needs, whether it came from a row or from a live derivation. */
@@ -518,7 +518,7 @@ function summarize(
 
   if (points.length === 0) {
     sentences.push(
-      `No ${query.segment} price was observed for this ${query.scope.kind === 'canonical_product' ? 'product' : 'variant'} between ${query.from} and ${query.to}.`,
+      `No ${query.segment} price was observed for this ${query.scope.kind === 'canonical_product' ? 'product' : 'variant'} between ${formatSummaryDate(query.from)} and ${formatSummaryDate(query.to)}.`,
     );
     return { sentences, pointCount: 0, gapCount: gaps.length };
   }
@@ -531,16 +531,16 @@ function summarize(
   }
 
   sentences.push(
-    `${points.length} ${query.segment} price observation${points.length === 1 ? '' : 's'} between ${query.from} and ${query.to}, shown in ${query.scope.displayCurrency}.`,
+    `${points.length} ${query.segment} price observation${points.length === 1 ? '' : 's'} between ${formatSummaryDate(query.from)} and ${formatSummaryDate(query.to)}, shown in ${query.scope.displayCurrency}.`,
   );
   if (lowest) {
     sentences.push(
-      `The lowest ${query.segment} price in this range was ${formatMinorUnits(lowest.value.money)} on ${lowest.observedAt}.`,
+      `The lowest ${query.segment} price in this range was ${formatSummaryAmount(lowest.value.money)} on ${formatSummaryDate(lowest.observedAt)}.`,
     );
   }
   if (latest) {
     sentences.push(
-      `The most recent was ${formatMinorUnits(latest.value.money)} on ${latest.observedAt}.`,
+      `The most recent was ${formatSummaryAmount(latest.value.money)} on ${formatSummaryDate(latest.observedAt)}.`,
     );
   }
   if (gaps.length > 0) {
@@ -585,22 +585,6 @@ function summarize(
     ...(first ? { first } : {}),
     ...(latest ? { latest } : {}),
   };
-}
-
-/**
- * Minor units rendered in the currency's OWN precision (#78 currency rule 7).
- *
- * `CURRENCY_PRECISION` and never a hard-coded two. A zero-decimal currency's
- * minor unit IS its major unit, so dividing by a hundred would report one
- * hundredth of the price; an eight-decimal one would be off by six orders of
- * magnitude in the other direction. The map is the only thing that knows, and
- * naming a particular currency here would be the hard-coded assumption #78
- * currency rules 7 and 9 exist to keep out.
- */
-function formatMinorUnits(money: Money): string {
-  const precision = CURRENCY_PRECISION[money.currency];
-  const major = money.amount / 10 ** precision;
-  return `${major.toFixed(precision)} ${money.currency}`;
 }
 
 /**

@@ -175,12 +175,21 @@ test('browser tabs fence rotation/revocation, scrub fragments and preserve refer
     expect(await b.evaluate(() => localStorage.getItem('browser-guest'))).toBeNull();
     expect(await b.evaluate(() => window.probe.credential.current().token)).toBeNull();
     // Successful exchange persists the SAME signed carrier before ACK deletes the cookie.
+    // Chromium reports a request whose body was cancelled as `net::ERR_ABORTED` even after
+    // its 204 arrived (Playwright's own `requestfailed` hides that), so watch the protocol.
+    const protocol = await context.newCDPSession(a);
+    await protocol.send('Network.enable');
+    const failedLoads: string[] = [];
+    protocol.on('Network.loadingFailed', (event) => failedLoads.push(event.errorText));
     await a.evaluate(async (apiOrigin) => {
       const p = window.probe;
       await p.migrateLegacyReferral(apiOrigin, p.referral);
     }, apiOrigin);
     expect(exchanges).toBe(1);
     expect(acks).toBe(1);
+    await a.waitForTimeout(250);
+    expect(failedLoads).toEqual([]);
+    await protocol.detach();
     expect(
       await a.evaluate(() => JSON.parse(localStorage.getItem('browser-referral') ?? 'null').token),
     ).toBe(carrier);

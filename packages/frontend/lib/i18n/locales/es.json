@@ -302,7 +302,17 @@
         "many": "No se observó ninguna oferta durante %{count} de periodos de este intervalo."
       },
       "notFullyBuilt": "Parte de este periodo aún no se ha calculado.",
-      "conversionDisplayOnly": "Las cifras convertidas son solo informativas."
+      "conversionDisplayOnly": "Las cifras convertidas son solo informativas.",
+      "title": "Historial de precios",
+      "conditionNotStated": "No se muestra el historial de precios porque los vendedores no indican el estado de este artículo, y los precios de nuevo, reacondicionado y usado nunca se mezclan.",
+      "observations": {
+        "one": "%{count} observación de precio entre %{from} y %{to}.",
+        "other": "%{count} observaciones de precio entre %{from} y %{to}.",
+        "many": "%{count} observaciones de precio entre %{from} y %{to}."
+      },
+      "noneObserved": "No se observó ningún precio en este periodo.",
+      "lowestOn": "El precio más bajo de este periodo fue %{amount} el %{date}.",
+      "latestOn": "El más reciente fue %{amount} el %{date}."
     },
     "reviews": "Reseñas",
     "purchasePreview": {

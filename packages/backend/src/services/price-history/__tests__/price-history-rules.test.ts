@@ -27,6 +27,7 @@ import {
   type ObservedTerms,
 } from '../observation.js';
 import { derivePriceSeries } from '../derive.js';
+import { formatSummaryAmount, formatSummaryDate } from '../summary-text.js';
 import type { PriceObservationRow } from '../../../db/priceHistory/priceSnapshotRepository.js';
 
 const DAY_MS = 24 * 60 * 60 * 1_000;
@@ -502,5 +503,25 @@ describe('the derivation', () => {
     // explain why a "lowest price" jumped when one seller delisted.
     expect(points[0]?.contributingObservationCount).toBe(3);
     expect(points[0]?.native.amount).toBe(11_000);
+  });
+});
+
+describe('the accessible summary writes amounts and dates for a person', () => {
+  it('rounds FAIR to the two decimals every price is shown with, not its eight-decimal storage', () => {
+    // 79.97777778 FAIR was what the sentence printed for this amount.
+    expect(formatSummaryAmount({ amount: 7_997_777_778, currency: 'FAIR' })).toBe('79.98 FAIR');
+    expect(formatSummaryAmount({ amount: 14_800_000_000, currency: 'FAIR' })).toBe('148.00 FAIR');
+  });
+
+  it('keeps the divisor per currency, and gives a zero-decimal currency no fractional part', () => {
+    expect(formatSummaryAmount({ amount: 12_345, currency: 'EUR' })).toBe('123.45 EUR');
+    expect(formatSummaryAmount({ amount: 1_299, currency: 'JPY' })).toBe('1299 JPY');
+  });
+
+  it('names the UTC calendar day instead of printing an ISO instant', () => {
+    expect(formatSummaryDate('2026-10-04T03:08:38.435Z')).toBe('4 October 2026');
+    // 23:30 UTC is still the 4th, whatever zone the process runs in.
+    expect(formatSummaryDate('2026-10-04T23:30:00.000Z')).toBe('4 October 2026');
+    expect(formatSummaryDate('not a date')).toBe('not a date');
   });
 });

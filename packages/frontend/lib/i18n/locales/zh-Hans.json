@@ -298,7 +298,15 @@
         "other": "该时间段内有 %{count} 个区间未观察到任何报价。"
       },
       "notFullyBuilt": "该时间段的一部分尚未生成。",
-      "conversionDisplayOnly": "换算金额仅供显示参考。"
+      "conversionDisplayOnly": "换算金额仅供显示参考。",
+      "title": "价格记录",
+      "conditionNotStated": "由于卖家未注明此商品的成色，因此不显示价格记录；全新、翻新和二手商品的价格绝不会混在一起。",
+      "observations": {
+        "other": "在 %{from} 至 %{to} 期间共有 %{count} 条价格记录。"
+      },
+      "noneObserved": "该时间段内没有记录到任何价格。",
+      "lowestOn": "该时间段内的最低价为 %{amount}（%{date}）。",
+      "latestOn": "最近一次价格为 %{amount}（%{date}）。"
     },
     "reviews": "评价",
     "purchasePreview": {

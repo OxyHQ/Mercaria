@@ -1,8 +1,10 @@
 import { Pressable, View } from 'react-native';
 import { Link, type Href } from 'expo-router';
-import { Text } from '@mercaria/ui';
-import type { SearchResult, SearchResultKind } from '@mercaria/shared-types';
+import { CanonicalOfferSummary, Text } from '@mercaria/ui';
+import type { SearchProductResult, SearchResult, SearchResultKind } from '@mercaria/shared-types';
 import { useTranslation } from '@/lib/i18n';
+import { OFFER_AVAILABILITY_TEXT_KEYS } from '@/lib/offer-availability';
+import { searchResultOffers } from '@/lib/search-offers';
 
 /**
  * What each result KIND is called on screen.
@@ -52,6 +54,30 @@ function resultHref(result: SearchResult): Href | undefined {
   }
 }
 
+/**
+ * What a shopper can pay for this product: the lowest price, how many offers
+ * stand behind it and whether they can be had — all from the search's own
+ * `offerSummary`, through the same block the catalogue grid uses.
+ *
+ * Availability is printed only when a source PUBLISHED one. `unknown` is the
+ * default for feeds that say nothing, and stating "in stock" for silence is how
+ * a shopper gets sent to a page that cannot sell them anything.
+ */
+function ProductOffers({ result }: { result: SearchProductResult }) {
+  const { t } = useTranslation();
+  const availability = result.offerSummary?.availability;
+  const availabilityKey =
+    availability === undefined ? undefined : OFFER_AVAILABILITY_TEXT_KEYS[availability];
+  return (
+    <View className="mt-2 gap-0.5">
+      <CanonicalOfferSummary offers={searchResultOffers(result)} />
+      {availabilityKey === undefined ? null : (
+        <Text className="text-xs text-muted-foreground">{t(availabilityKey)}</Text>
+      )}
+    </View>
+  );
+}
+
 export function SearchResultRow({ result }: { result: SearchResult }) {
   const { t } = useTranslation();
   const href = resultHref(result);
@@ -61,6 +87,7 @@ export function SearchResultRow({ result }: { result: SearchResult }) {
       <Text className="mt-1 text-xs text-muted-foreground">
         {t(SEARCH_RESULT_KIND_KEYS[result.kind])}
       </Text>
+      {result.kind === 'product' ? <ProductOffers result={result} /> : null}
     </View>
   );
   return href ? (

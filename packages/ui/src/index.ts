@@ -345,6 +345,7 @@ export {
 // ---------------------------------------------------------------------------
 export { CatalogImage } from './components/marketplace/CatalogImage';
 export { NoPhotoPlaceholder } from './components/marketplace/NoPhotoPlaceholder';
+export { SoldOutLabel } from './components/marketplace/SoldOutLabel';
 export {
   ProductCard,
   type ProductCardProps,
@@ -568,6 +569,7 @@ export {
 // price and a save affordance.
 // ---------------------------------------------------------------------------
 export {
+  CanonicalOfferSummary,
   CanonicalProductCard,
   type CanonicalProductCardProps,
 } from './components/marketplace/CanonicalProductCard';

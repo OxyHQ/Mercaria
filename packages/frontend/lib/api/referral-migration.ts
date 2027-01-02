@@ -26,6 +26,20 @@ function markLegacyChecked(): void {
   }
 }
 
+/**
+ * Read a migration response to its end.
+ *
+ * These answers carry no body of interest (204 or an error status), but the
+ * request is only FINISHED once its body has been read. `response.body.cancel()`
+ * — what this used to call — tells the browser to abandon the transfer, and
+ * Chromium then records the request that already received its 204 as
+ * `net::ERR_ABORTED` (`canceled: true`) on every page load. Draining it closes
+ * the request normally; the bodies here are empty, so this costs nothing.
+ */
+async function drain(response: Response): Promise<void> {
+  await response.arrayBuffer();
+}
+
 /** Temporary, attribution-only cookie read. Never receives an Oxy, guest or portal credential. */
 export async function migrateLegacyReferral(
   baseURL: string,
@@ -78,14 +92,14 @@ export async function migrateLegacyReferral(
         ...init,
         headers: ackHeaders,
       });
-      await ack.body?.cancel();
+      await drain(ack);
     }
     return;
   }
   const response = await fetcher(`${url.origin}/referrals/legacy-cookie-exchange`, init);
   const token = response.headers.get('X-Mercaria-Referral-State');
   const expiry = response.headers.get('X-Mercaria-Referral-Expires-At');
-  await response.body?.cancel();
+  await drain(response);
   // A definitive "nothing to exchange" — only then is the question settled; a
   // failure or an abort leaves it open for the next load.
   if (response.ok && !token) markLegacyChecked();
@@ -102,5 +116,5 @@ export async function migrateLegacyReferral(
     ...init,
     headers: ackHeaders,
   });
-  await ack.body?.cancel();
+  await drain(ack);
 }
