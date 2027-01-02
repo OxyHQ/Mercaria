@@ -16,7 +16,7 @@ const point = (amount: number, observedAt: string): PriceHistoryPoint =>
 
 const deps = {
   t: (key: string, options?: Record<string, unknown>) => `${key}${JSON.stringify(options ?? {})}`,
-  formatMoney: (money: { amount: number }) => `money(${money.amount})`,
+  formatMoney: (money: { amount: number }) => ['money(', String(money.amount), ')'].join(''),
   formatDate: (instant: string) => `date(${instant.slice(0, 10)})`,
 };
 
