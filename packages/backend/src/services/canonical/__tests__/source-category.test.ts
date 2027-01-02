@@ -101,6 +101,40 @@ describe('a Shopify storefront productType', () => {
   });
 });
 
+describe('a productType in another script', () => {
+  const shop = (type: string): SourceCategorySignals => ({
+    provider: 'shopify_storefront',
+    category: `shopify:${type}`,
+  });
+
+  // The fold keeps ASCII words only, so a productType written in another script
+  // folds to nothing and files NOTHING — never a shelf chosen from mangled text —
+  // while a Latin keyword beside it still maps. One fixture per shipped script.
+  const SCRIPTS: readonly [string, string][] = [
+    ['Arabic', 'قهوة'],
+    ['Bengali', 'কফি'],
+    ['Cyrillic', 'кофе'],
+    ['Devanagari', 'कॉफ़ी'],
+    ['Han', '咖啡'],
+    ['Hiragana', 'こーひー'],
+    ['Katakana', 'コーヒー'],
+  ];
+
+  it.each(SCRIPTS)(
+    'files nothing for %s text alone, and keeps a Latin keyword beside it',
+    (_name, word) => {
+      expect(slugOf(shop(word))).toBeUndefined();
+      expect(slugOf(shop(`${word} Coffee`))).toBe('coffee');
+    },
+  );
+
+  it('folds Latin accents before matching', () => {
+    expect(slugOf(shop('CAFÉ'))).toBe('coffee');
+    expect(slugOf(shop('Infusión'))).toBe('tea');
+    expect(slugOf(shop('Infusiones'))).toBe('tea');
+  });
+});
+
 describe('what has no shelf', () => {
   it('leaves trading cards, games and fuel unfiled', () => {
     for (const provider of [
