@@ -1065,7 +1065,7 @@
       "taxInclusive": "Tax is included in this fee.",
       "version": "Terms version %{version}",
       "effectiveFrom": "In force since %{date}",
-      "directCharge": "Card sales are charged directly on your own payment account. The payment provider bills its card processing fee to you, separately from the fee above.",
+      "directCharge": "Card sales are charged directly on your own payment account. Payment processing fees charged by the payment provider are deducted from your payment account separately and are not included in this commission.",
       "cardSalesOnly": "Applies to card sales in %{currency}.",
       "faircoinNoFee": "Sales paid in FairCoin carry no fee."
     },

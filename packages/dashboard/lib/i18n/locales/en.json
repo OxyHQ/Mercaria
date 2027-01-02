@@ -2156,7 +2156,7 @@
         "title": "Marketplace fee",
         "summary": "%{percent} of the item subtotal plus %{fixed} per order on card sales.",
         "summaryPercentOnly": "%{percent} of the item subtotal on card sales.",
-        "directCharge": "Card sales are paid directly to your own payment account. The payment provider bills its processing fee to you.",
+        "directCharge": "Card sales are paid directly to your own payment account. Payment processing fees charged by the payment provider are deducted from your payment account separately and are not included in this commission.",
         "faircoin": "Sales paid in FairCoin carry no fee.",
         "pending": "Accept the fee terms before your store can take card orders.",
         "none": "No marketplace fee applies to your sales today.",

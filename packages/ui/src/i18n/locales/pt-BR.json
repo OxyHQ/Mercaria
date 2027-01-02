@@ -1072,7 +1072,7 @@
       "taxInclusive": "O imposto está incluído nesta comissão.",
       "version": "Termos versão %{version}",
       "effectiveFrom": "Em vigor desde %{date}",
-      "directCharge": "As vendas com cartão são cobradas diretamente na sua própria conta de pagamento. O provedor de pagamentos cobra de você a taxa de processamento de cartão, separada da taxa acima.",
+      "directCharge": "As vendas com cartão são cobradas diretamente na sua própria conta de pagamento. As taxas de processamento de pagamento cobradas pelo provedor de pagamentos são deduzidas da sua conta de pagamento separadamente e não estão incluídas nesta comissão.",
       "cardSalesOnly": "Aplica-se a vendas com cartão em %{currency}.",
       "faircoinNoFee": "Vendas pagas em FairCoin não têm taxa."
     },

@@ -1,12 +1,12 @@
 /**
  * Mercaria Buyer Terms, English — the authoritative version ("The English version
- * prevails"). Drafted by Oxy Legal; the text is reproduced verbatim, including its
- * own draft notice. A change here is a legal change: route it through Oxy Legal and
+ * prevails"). Approved by Oxy Legal (version 1.0, effective 2 January 2027); the text is
+ * reproduced verbatim. A change here is a legal change: route it through Oxy Legal and
  * bump `LEGAL_DOCUMENT_VERSIONS` in `documents.ts`.
  */
 export const BUYER_TERMS_EN = `# Mercaria Buyer Terms
 
-**DRAFT, version 0.1, 1 January 2027. Not published. Not legal advice; review before use.**
+**Version 1.0. Effective 2 January 2027.**
 
 These Mercaria Buyer Terms (the "Buyer Terms") explain how buying on Mercaria (mercaria.co) works. Mercaria is operated by Oxy Platforms, Inc., a Delaware corporation, 2810 N Church St, STE 91894, Wilmington, DE 19802, USA ("Oxy", "we" or "us"). They form part of the Oxy Terms & Conditions (the "Oxy Terms"). If you are a consumer, nothing here limits your mandatory rights.
 

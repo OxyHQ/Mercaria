@@ -2156,7 +2156,7 @@
         "title": "Marktplatzgebühr",
         "summary": "%{percent} der Artikelzwischensumme plus %{fixed} pro Bestellung bei Kartenverkäufen.",
         "summaryPercentOnly": "%{percent} der Artikelzwischensumme bei Kartenverkäufen.",
-        "directCharge": "Kartenverkäufe werden direkt auf dein eigenes Zahlungskonto ausgezahlt. Der Zahlungsanbieter stellt dir seine Abwicklungsgebühr in Rechnung.",
+        "directCharge": "Kartenverkäufe werden direkt auf dein eigenes Zahlungskonto ausgezahlt. Die vom Zahlungsanbieter berechneten Zahlungsabwicklungsgebühren werden separat von deinem Zahlungskonto abgezogen und sind in dieser Provision nicht enthalten.",
         "faircoin": "Verkäufe, die in FairCoin bezahlt werden, sind gebührenfrei.",
         "pending": "Akzeptiere die Gebührenbedingungen, damit dein Shop Kartenbestellungen annehmen kann.",
         "none": "Für deine Verkäufe fällt derzeit keine Marktplatzgebühr an.",

@@ -135,13 +135,19 @@ describe('the published marketplace commission (ADR 0018)', () => {
       expect(draft.fixedFee).toBeUndefined();
       expect(draft.eligibleCurrency).toBe('USD');
       expect(draft.merchantSummary).toMatch(/charged directly on your own payment account/);
-      expect(draft.merchantSummary).toMatch(
-        /2% application fee on each card charge, on the item subtotal after discounts/,
-      );
-      expect(draft.merchantSummary).toMatch(/Delivery and tax are never included/);
+      // The Seller Terms' words (clause 8.2): 2% of the item subtotal after discounts, capped at
+      // that subtotal, no fixed part, Stripe's processing fees deducted from the seller separately.
+      expect(draft.merchantSummary).toMatch(/2% of the item subtotal after discounts/);
+      expect(draft.merchantSummary).toMatch(/delivery and tax are never included/i);
       expect(draft.merchantSummary).not.toMatch(/whole charge/);
+      expect(draft.merchantSummary).toMatch(/never exceeds that subtotal/);
+      expect(draft.merchantSummary).toMatch(/returned in proportion/);
+      expect(draft.merchantSummary).toContain(
+        'Payment processing fees charged by Stripe are deducted from your Stripe account separately and are not included in this commission.',
+      );
+      expect(draft.merchantSummary).toMatch(/fee schedule you accept prevails/);
+      expect(draft.merchantSummary).not.toMatch(/0\.30|\$0/);
       expect(draft.merchantSummary).not.toMatch(/processing is included/i);
-      expect(draft.merchantSummary).not.toMatch(/stripe/i);
       const v1 = FEE_SCHEDULE_CATALOG.find(
         (entry) => entry.version === 1 && entry.scheduleKey === draft.scheduleKey,
       );
