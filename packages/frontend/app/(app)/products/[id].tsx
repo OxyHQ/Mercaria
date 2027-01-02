@@ -52,7 +52,7 @@ import {
 import * as Skeleton from '@oxy.so/bloom/skeleton';
 import { isOxyFileId, type Listing, type StoreSummary, type Seller } from '@mercaria/shared-types';
 import { ScreenShell } from '@/components/shell/ScreenShell';
-import { STOREFRONT_NAV_FROM } from '@/lib/layout';
+import { PRODUCT_BUY_COLUMN_WIDTH, STOREFRONT_NAV_FROM } from '@/lib/layout';
 import { ProductDescription } from '@/components/product/ProductDescription';
 import { ProductReturnPolicy } from '@/components/product/ProductReturnPolicy';
 import { ProductRelatedGrid } from '@/components/product/ProductRelatedGrid';
@@ -517,7 +517,7 @@ function ProductBody({ listing }: ProductBodyProps) {
 
           {/* Buy column. */}
           <View
-            className="min-w-0 gap-space-24 px-space-16 md:px-0 md:pt-2 md:w-[29em]"
+            className={`min-w-0 gap-space-24 px-space-16 md:px-0 md:pt-2 ${PRODUCT_BUY_COLUMN_WIDTH}`}
             testID="product-buy-column"
           >
             {/* Desktop buy-column merchant header. */}
@@ -1072,7 +1072,7 @@ function ProductSkeleton() {
         <View className="aspect-square flex-1">
           <Skeleton.Box width="100%" height="100%" borderRadius={28} />
         </View>
-        <View className="gap-space-16 md:w-[29em]">
+        <View className={`gap-space-16 ${PRODUCT_BUY_COLUMN_WIDTH}`}>
           <Skeleton.Box width={160} height={32} borderRadius={4} />
           <Skeleton.Box width="75%" height={28} borderRadius={4} />
           <Skeleton.Box width={112} height={24} borderRadius={4} />

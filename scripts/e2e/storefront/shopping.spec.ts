@@ -11,20 +11,21 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
-// The composer asks Alia in her one sheet; there is no shopping-thread page.
-// Signed out the SDK opens Oxy's sign-in instead, the page stays where it is
-// and the words stay in the field, to send again once signed in.
-test('composer asks Alia from text and catalog suggestions, and never leaves the page', async ({
-  page,
-}) => {
+/** The `q` of the current URL, decoded. */
+const searchTerm = (url: string) => new URL(url).searchParams.get('q');
+
+// Browsing and searching never need an account. Signed in, the composer asks
+// Alia in her one sheet; signed OUT, asking her would open Oxy's sign-in, so the
+// composer runs the catalogue search instead, at `/search?q=…`.
+test('signed out, the composer searches from text and catalog suggestions', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto('/');
   const input = page.locator('[data-testid="shopping-composer"]:visible').getByRole('textbox');
   await input.fill('linen');
   await input.press('Enter');
-  await expect(page).toHaveURL(/\/$/);
-  await expect(input).toHaveValue('linen');
+  await expect(page).toHaveURL(/\/search\?q=linen$/);
+  await expect(page.getByRole('heading', { name: 'linen' })).toBeVisible();
 
   await page.goto('/');
   await input.click();
@@ -32,8 +33,8 @@ test('composer asks Alia from text and catalog suggestions, and never leaves the
   await expect(suggestion).toBeVisible();
   const label = await suggestion.innerText();
   await suggestion.click();
-  await expect(page).toHaveURL(/\/$/);
-  await expect(input).toHaveValue(label);
+  await expect(page).toHaveURL(/\/search\?q=/);
+  expect(searchTerm(page.url())).toBe(label);
 
   await page.goto('/');
   await input.click();
@@ -41,9 +42,22 @@ test('composer asks Alia from text and catalog suggestions, and never leaves the
   await input.press('ArrowDown');
   const keyboardChoice = await page.getByRole('option', { selected: true }).innerText();
   await input.press('Enter');
-  await expect(page).toHaveURL(/\/$/);
-  await expect(input).toHaveValue(keyboardChoice);
+  await expect(page).toHaveURL(/\/search\?q=/);
+  expect(searchTerm(page.url())).toBe(keyboardChoice);
   expect(errors).toEqual([]);
+});
+
+test('the search arrow button searches too, and a direct /search link renders the same term', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const composer = page.locator('[data-testid="shopping-composer"]:visible');
+  await composer.getByRole('textbox').fill('iphone');
+  await composer.getByRole('button').last().click();
+  await expect(page).toHaveURL(/\/search\?q=iphone$/);
+  await expect(page.getByRole('heading', { name: 'iphone' })).toBeVisible();
+  await page.goto('/search?q=iphone');
+  await expect(page.getByRole('heading', { name: 'iphone' })).toBeVisible();
 });
 
 test('Bloom rail navigates and composer dismisses suggestions outside its bounds', async ({
@@ -64,6 +78,72 @@ test('Bloom rail navigates and composer dismisses suggestions outside its bounds
   await expect(page.getByText('Your cart is empty', { exact: true })).toBeVisible();
 });
 
+test('Sell is in the desktop rail and the phone bar, and opens /sell', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Sell', exact: true }).click();
+  await expect(page).toHaveURL(/\/sell$/);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  const bar = page.getByTestId('storefront-bottom-bar');
+  await expect(bar.getByRole('tab')).toHaveCount(6);
+  await bar.getByRole('tab', { name: 'Sell', exact: true }).click();
+  await expect(page).toHaveURL(/\/sell$/);
+});
+
+for (const viewport of [
+  { width: 360, height: 740 },
+  { width: 768, height: 1024 },
+  { width: 1024, height: 768 },
+  { width: 1440, height: 1000 },
+  { width: 1920, height: 1080 },
+]) {
+  test(`the end of the home page clears the floating composer at ${viewport.width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport);
+    await page.goto('/');
+    const copyright = page.getByText(/^© \d{4} Mercaria/);
+    await expect(copyright).toBeVisible();
+    // The floating composer appears once the hero's own field has scrolled away,
+    // and only then does the page reserve room for it: scroll until it settles.
+    const composer = page.getByTestId('shopping-composer-footer').getByTestId('shopping-composer');
+    for (let attempt = 0; attempt < 3; attempt++) {
+      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+      await page.waitForTimeout(300);
+    }
+    await expect(composer).toBeVisible();
+    const last = (await copyright.boundingBox())!;
+    const bar = (await composer.boundingBox())!;
+    expect(last.y + last.height).toBeLessThanOrEqual(bar.y);
+  });
+}
+
+for (const viewport of [
+  { width: 390, height: 844 },
+  { width: 1440, height: 1000 },
+]) {
+  test(`scrolling a link into view stops above the floating composer and bar at ${viewport.width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport);
+    await page.goto('/');
+    await expect(page.getByText(/^© \d{4} Mercaria/)).toBeVisible();
+    await page.evaluate(() => window.scrollTo(0, 700));
+    const composer = page.getByTestId('shopping-composer-footer').getByTestId('shopping-composer');
+    await expect(composer).toBeVisible();
+    // Anchors, find-in-page and focus all park their target at the window's
+    // edge, which is where the floating surfaces are drawn; the document's
+    // `scroll-padding-bottom` moves that edge above them.
+    const link = page.getByRole('link', { name: 'Source code', exact: true });
+    await link.evaluate((element) => element.scrollIntoView({ block: 'nearest' }));
+    await page.waitForTimeout(500);
+    const box = (await link.boundingBox())!;
+    const bar = (await composer.boundingBox())!;
+    expect(box.y + box.height).toBeLessThanOrEqual(bar.y);
+  });
+}
+
 test('mobile composer remains inside viewport above navigation', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
@@ -77,8 +157,18 @@ test('mobile composer remains inside viewport above navigation', async ({ page }
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
   await composer.getByRole('textbox').fill('beauty');
   await composer.getByRole('textbox').press('Enter');
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(/\/search\?q=beauty$/);
   await expect(composer.getByRole('textbox')).toHaveValue('beauty');
+});
+
+test('at 360px the prompt stays on one line and the bar keeps its height', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto('/');
+  const field = page.locator('[data-testid="shopping-composer"]:visible').getByRole('textbox');
+  await expect(field).toBeVisible();
+  // One 24px line; a wrapped prompt would make the field 48px.
+  expect((await field.boundingBox())!.height).toBe(24);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
 });
 
 test('dark Arabic layout and reduced motion retain a usable composer', async ({ page }) => {
@@ -97,7 +187,8 @@ test('dark Arabic layout and reduced motion retain a usable composer', async ({ 
   await expect(page.locator('html')).toHaveClass(/dark/);
   await composer.getByRole('textbox').fill('قميص');
   await composer.getByRole('textbox').press('Enter');
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(/\/search\?q=/);
+  expect(searchTerm(page.url())).toBe('قميص');
   await expect(composer.getByRole('textbox')).toHaveValue('قميص');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(1440);
 });

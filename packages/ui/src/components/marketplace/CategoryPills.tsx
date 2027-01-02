@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { View, Pressable, ScrollView } from 'react-native';
+import { Platform, View, Pressable, ScrollView, useWindowDimensions } from 'react-native';
 import { Image } from '../ui/image';
 import { Text } from '../ui/text';
 import type { CategoryPill } from '@mercaria/shared-types';
@@ -12,6 +12,13 @@ import { resolveCatalogImage } from '../../lib/stored-image-url';
 const CHIP_GAP = 8;
 /** Horizontal padding (px) of the scroll content. */
 const CONTENT_PADDING = 16;
+/**
+ * From this window width (px) on the web the chips wrap onto as many centred
+ * rows as they need instead of scrolling. A scrolling row that is wider than its
+ * column always ends in a half-drawn chip, which reads as a clipped one; a
+ * phone's swipe makes that the obvious cue, a wide window's pointer does not.
+ */
+const WRAP_FROM = 768;
 
 export interface CategoryPillsProps {
   pills: CategoryPill[];
@@ -20,15 +27,32 @@ export interface CategoryPillsProps {
 }
 
 /**
- * A single horizontal, scrollable row of category "chip" pills (a small round
- * image + the category name, in a rounded-full bordered chip), shown at the very
- * top of the home feed. Chips size to their content, so a plain horizontal
- * `ScrollView` is used rather than Bloom's snapping `Carousel`. Fully theme/token
- * based. Returns `null` when there are no pills or they are unavailable, so the
- * row leaves no gap behind — safe to render always.
+ * A row of category "chip" pills (a small round image + the category name, in a
+ * rounded-full bordered chip), shown at the very top of the home feed. On a
+ * phone it is one horizontally scrollable row; chips size to their content, so a
+ * plain horizontal `ScrollView` is used rather than Bloom's snapping `Carousel`.
+ * From {@link WRAP_FROM} on the web the chips wrap and centre, so none is ever
+ * cut off at the column's edge. Fully theme/token based. Returns `null` when there
+ * are no pills or they are unavailable, so the row leaves no gap behind — safe to
+ * render always.
  */
 export function CategoryPills({ pills, onPressPill }: CategoryPillsProps) {
+  const { width } = useWindowDimensions();
   if (!pills || pills.length === 0) return null;
+
+  if (Platform.OS === 'web' && width >= WRAP_FROM) {
+    return (
+      <View
+        className="mb-6 flex-row flex-wrap justify-center"
+        style={{ paddingHorizontal: CONTENT_PADDING, gap: CHIP_GAP }}
+        testID="category-pills"
+      >
+        {pills.map((pill) => (
+          <CategoryPillChip key={pill.id} pill={pill} onPressPill={onPressPill} />
+        ))}
+      </View>
+    );
+  }
 
   return (
     <View className="mb-6" testID="category-pills">

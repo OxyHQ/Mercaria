@@ -140,3 +140,11 @@ body {
     border-radius: 20%;
   }
 }
+
+/* The shopping composer's field is a multiline textarea (Bloom's ChatComposer),
+   and a textarea wraps its placeholder. The prompt is ONE line of invitation, so
+   at a phone's width a locale whose sentence is a little long clips at the edge
+   instead of growing a second line and pushing the bar's height around. */
+[data-testid="shopping-composer-input"]::placeholder {
+  white-space: nowrap;
+}

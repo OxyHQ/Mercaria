@@ -46,6 +46,7 @@ import { OFFER_INTENT_LABEL_KEYS, useProductPage } from '@/lib/hooks/use-product
 import { useProductScopeReviews, REVIEW_SCOPE_HEADING_KEYS } from '@/lib/hooks/use-reviews';
 import { useAddCartItem } from '@/lib/hooks/use-cart';
 import { useProductSave, useToggleProductSave } from '@/lib/hooks/use-saves';
+import { PRODUCT_BUY_COLUMN_WIDTH } from '@/lib/layout';
 import { useTranslation } from '@/lib/i18n';
 
 /**
@@ -285,7 +286,9 @@ export default function CanonicalProductPageScreen() {
               />
             ) : null}
           </View>
-          <View className="min-w-0 gap-space-24 px-space-16 md:px-0 md:pt-2 md:w-[29em]">
+          <View
+            className={`min-w-0 gap-space-24 px-space-16 md:px-0 md:pt-2 ${PRODUCT_BUY_COLUMN_WIDTH}`}
+          >
             <ProductIdentity
               product={page.product}
               {...(reviews.data?.aggregate === undefined

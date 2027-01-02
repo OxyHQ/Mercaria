@@ -18,8 +18,9 @@ import { RankingLink } from '@/components/legal/LegalLinks';
 /**
  * `/search` — natural-language shopping search (#95 "Client experience").
  *
- * The floating composer asks Alia in her sheet; this route retains ordinary search,
- * filters and shareable catalogue results.
+ * The floating composer asks Alia in her sheet when someone is signed in and opens
+ * this route when they are not (`ShoppingComposer`); this route is ordinary search,
+ * filters and shareable catalogue results, and needs no account.
  *
  * ## The URL carries the QUERY and nothing else (#95 client rule 6)
  *

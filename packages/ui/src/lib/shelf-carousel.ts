@@ -13,6 +13,13 @@ const NARROW_GAP = 8;
 const WIDE_GAP = 16;
 /** The page gutter the shelves have always sat inside. */
 const SHELF_GUTTER = 16;
+/**
+ * The gutter when the arrows are drawn. The overlay arrows rest 8px inside the
+ * track (Bloom's default `arrowsInset`) and are 40px wide, so they occupy 8–48px.
+ * A gutter narrower than that puts an arrow on top of the first card's label;
+ * 48px ends exactly where the content starts.
+ */
+const ARROW_GUTTER = 48;
 
 type ArrowButtonProps = NonNullable<CarouselProps['arrowButtonProps']>;
 
@@ -104,21 +111,24 @@ export function useShelfCarouselProps(): ShelfCarouselProps {
   const { width } = useWindowDimensions();
   const isWeb = Platform.OS === 'web';
   const arrowButtonProps = useShopCarouselArrowButtonProps('shelf');
-  const gap = isWeb && width >= WIDE_GAP_BREAKPOINT ? WIDE_GAP : NARROW_GAP;
+  const showArrows = isWeb && width >= WIDE_GAP_BREAKPOINT;
+  const gap = showArrows ? WIDE_GAP : NARROW_GAP;
   return useMemo(
     () => ({
       gap,
-      showArrows: isWeb && width >= WIDE_GAP_BREAKPOINT,
+      showArrows,
       showDots: false,
       arrowsPlacement: 'overlay',
       hideUnavailableArrows: true,
       arrowButtonProps,
-      inset: isWeb && width >= 1024 ? 48 : SHELF_GUTTER,
+      // The arrows live in the gutter, so wherever they are drawn it is wide
+      // enough to hold them (it was 16px below 1024px, under the arrows).
+      inset: showArrows ? ARROW_GUTTER : SHELF_GUTTER,
       previousLabel: t(CAROUSEL_PREVIOUS_KEY),
       nextLabel: t(CAROUSEL_NEXT_KEY),
       dotLabel: (slide: number) => t(CAROUSEL_GO_TO_KEY, { position: slide }),
     }),
-    [arrowButtonProps, gap, isWeb, width, t],
+    [arrowButtonProps, gap, showArrows, t],
   );
 }
 

@@ -87,6 +87,15 @@ export const NAV_ITEMS: readonly NavItem[] = [
     href: '/deals',
     available: true,
   },
+  // Selling is a first-class destination, not something reached only from the
+  // FAQ. `/sell` itself explains signing in, so the entry is there signed out too.
+  {
+    key: 'sell',
+    labelKey: 'nav.sell',
+    icon: 'sell',
+    href: '/sell',
+    available: true,
+  },
   {
     key: 'orders',
     labelKey: 'settings.sections.orders',

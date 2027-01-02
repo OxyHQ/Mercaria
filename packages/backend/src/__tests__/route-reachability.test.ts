@@ -206,11 +206,11 @@ describe('THE GATE: every route is reachable, or says why it is not', () => {
 
     expect(
       awaiting.length,
-      `${awaiting.length} routes are unreachable and awaiting a product decision, not 4. If a ` +
+      `${awaiting.length} routes are unreachable and awaiting a product decision, not 2. If a ` +
         'screen was wired, delete its entry and lower this number — that is the direction this ' +
         'list is meant to move. If a new one landed unreachable, wiring it is usually cheaper ' +
         'than justifying it.',
-    ).toBe(4);
+    ).toBe(2);
   });
 
   it('dashboard and POS are fully reachable, and stay that way', () => {

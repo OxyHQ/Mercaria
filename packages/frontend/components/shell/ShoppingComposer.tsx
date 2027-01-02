@@ -9,10 +9,10 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import type { TextInput } from 'react-native';
+import { useWindowDimensions, type TextInput } from 'react-native';
 import { useAskGemie } from '@gemies/sdk/ask';
 import { useOxy } from '@oxy.so/services/ui/client';
-import { useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ChatComposer } from '@oxy.so/bloom/chat-composer';
 import { PageFooter } from '@oxy.so/bloom/page-footer';
 import Animated, {
@@ -27,6 +27,11 @@ import { toBloomIcon } from '@mercaria/ui';
 import { useTranslation } from '@/lib/i18n';
 import { useFeed } from '@/lib/hooks/use-feed';
 import { usePrefersReducedMotion } from '@oxy.so/bloom/hooks';
+
+/** The space (px) between the floating composer and the bottom edge it rests above. */
+const FOOTER_GAP = 28;
+/** Below this window width (px) the bar gives up padding and type size to the prompt. */
+const COMPACT_BELOW = 420;
 
 const ARRIVAL = FadeInDown.duration(200)
   .easing(Easing.bezier(0.2, 0, 0, 1))
@@ -52,13 +57,19 @@ export function ShoppingComposerProvider({ children }: { children: ReactNode }) 
 /**
  * Bloom owns the input, autosizing, keyboard suggestions, focus and send transitions.
  *
- * Sending asks Alia in her one sheet (`components/alia/MercariaAskProvider.tsx`)
- * with the words as the first turn. Signed out, the SDK opens Oxy's sign-in and
- * the words stay in the field, to send again once signed in.
+ * What sending does depends on who is sending:
+ *
+ * - Signed in, it asks Alia in her one sheet (`components/alia/MercariaAskProvider.tsx`)
+ *   with the words as the first turn. That is a paid, per-person conversation, so it
+ *   needs an account (Alia ADR 0020).
+ * - Signed out, it runs the catalogue search: `/search?q=…`. Browsing and searching
+ *   never require an account, and `ask` would answer a signed-out send by opening
+ *   Oxy's sign-in, which is the wrong answer to "find me a jacket".
  */
 export function ShoppingComposer({ inline = false }: { inline?: boolean }) {
   const { t } = useTranslation();
   const { ask } = useAskGemie();
+  const router = useRouter();
   const { canUsePrivateApi } = useOxy();
   const draft = useContext(DraftContext);
   if (!draft) throw new Error('ShoppingComposer requires ShoppingComposerProvider');
@@ -68,6 +79,9 @@ export function ShoppingComposer({ inline = false }: { inline?: boolean }) {
   const inputRef = useRef<ComponentRef<typeof TextInput>>(null);
   const feed = useFeed();
   const reducedMotion = usePrefersReducedMotion();
+  // At 360px the prompt ("What are you shopping for today?") is a few pixels
+  // wider than the field, so it wrapped onto a second line and doubled the bar.
+  const compact = useWindowDimensions().width < COMPACT_BELOW;
   const expansion = useAnimatedStyle(
     () => ({
       maxWidth: reducedMotion
@@ -103,10 +117,16 @@ export function ShoppingComposer({ inline = false }: { inline?: boolean }) {
       }
       setFocused(false);
       inputRef.current?.blur();
+      if (!canUsePrivateApi) {
+        // The route, not the field, carries the query from here: the draft
+        // provider re-reads `q` when the search screen mounts.
+        router.push({ pathname: '/search', params: { q: term } });
+        return;
+      }
       ask(undefined, { text: term });
-      if (canUsePrivateApi) setQuery('');
+      setQuery('');
     },
-    [ask, canUsePrivateApi, setQuery],
+    [ask, canUsePrivateApi, router, setQuery],
   );
 
   const composer = (
@@ -137,12 +157,12 @@ export function ShoppingComposer({ inline = false }: { inline?: boolean }) {
         onActiveIndexChange={setActiveIndex}
         onSelectSuggestion={(suggestion) => submit(suggestion.label)}
         sendIcon={toBloomIcon(ArrowRight)}
-        inputStyle={{ fontSize: 16, lineHeight: 24 }}
+        inputStyle={{ fontSize: compact ? 15 : 16, lineHeight: 24 }}
         barStyle={{
           minHeight: 64,
           borderRadius: 32,
-          paddingLeft: 20,
-          paddingRight: 12,
+          paddingLeft: compact ? 16 : 20,
+          paddingRight: compact ? 8 : 12,
           paddingTop: 12,
           paddingBottom: 12,
           boxShadow: '0 8px 40px rgba(0, 0, 0, 0.12)',
@@ -158,7 +178,12 @@ export function ShoppingComposer({ inline = false }: { inline?: boolean }) {
       scrim="none"
       safeArea
       testID="shopping-composer-footer"
-      style={{ paddingBottom: 28 }}
+      // The gap under the bar is the ROW's padding, not the footer's own:
+      // Bloom publishes the row's measured height as the clearance the page
+      // reserves at its end (`ComposerClearance`). Padding set on the outer
+      // `style` is not in that measurement, so the page reserved less room than
+      // the bar occupies and the bar sat over the end of it.
+      contentContainerStyle={{ paddingBottom: FOOTER_GAP }}
     >
       {composer}
     </PageFooter>
