@@ -23,7 +23,9 @@ import { insertListing, type NewListing } from '../../../db/catalog/listingRepos
 import { insertStore } from '../../../db/stores/storeRepository.js';
 import { deleteTestCanonicalRows } from '../../../db/__tests__/canonical-teardown.js';
 import { deleteTestStores } from '../../../db/__tests__/store-teardown.js';
+import { seoReadCache } from '../../../lib/swr-cache.js';
 import { resolveSeoUrl } from '../seo.service.js';
+import { readSitemapPage } from '../sitemap.service.js';
 
 let db: Database;
 const RUN = uuidv7().slice(-12);
@@ -296,29 +298,42 @@ describe('a category hub', () => {
     expect(JSON.stringify(collection)).not.toContain('"price"');
   });
 
-  it('is indexable as a grouping level: three subcategory links are real content with no products', async () => {
-    const parent = await mintCategory('group');
+  it('does not count links to empty subcategories: a hub of empty shelves stays noindex', async () => {
+    const parent = await mintCategory('empty-group');
     const children = [];
-    for (const label of ['g1', 'g2', 'g3']) children.push(await mintCategory(label, parent.id));
+    for (const label of ['e1', 'e2', 'e3']) children.push(await mintCategory(label, parent.id));
+
+    const document = await documentFor(`/categories/${parent.slug}`);
+    expect(document.robots).toBe('noindex,follow');
+    // The empty shelves are not advertised either.
+    for (const child of children)
+      expect(document.bodyHtml).not.toContain(`/categories/${child.slug}`);
+    expect(document.description).toBe(`Browse Hub empty-group ${RUN} on Mercaria.`);
+  });
+
+  it('lists and names only the subcategories that hold real products, and is a sitemap URL', async () => {
+    const parent = await mintCategory('stocked');
+    const stocked = await mintCategory('s1', parent.id);
+    const empty = await mintCategory('s2', parent.id);
+    const seller = await mintSeller('stocked');
+    for (const label of ['sp1', 'sp2', 'sp3']) {
+      await mintProductWithOffer({ label, seller, categoryId: stocked.id });
+    }
 
     const document = await documentFor(`/categories/${parent.slug}`);
     expect(document.robots).toMatch(/^index,follow/u);
-    expect(document.canonicalUrl).toBe(`https://mercaria.co/categories/${parent.slug}`);
-    // Crawlable subcategory links, and a description that names them — unique to this hub.
-    for (const child of children) {
-      expect(document.bodyHtml).toContain(`<a href="/categories/${child.slug}">`);
-      expect(document.description).toContain(`Hub ${child.slug.split('-')[1]} ${RUN}`);
-    }
-    expect(document.description).toMatch(/^Browse Hub group /u);
-    // A subcategory that leads nowhere is an empty shelf and stays noindex.
-    expect((await documentFor(`/categories/${children[0]?.slug}`)).robots).toBe('noindex,follow');
-  });
+    expect(document.bodyHtml).toContain(`<a href="/categories/${stocked.slug}">`);
+    expect(document.bodyHtml).not.toContain(`/categories/${empty.slug}`);
+    expect(document.description).toContain(`Hub s1 ${RUN}`);
+    expect(document.description).not.toContain(`Hub s2 ${RUN}`);
 
-  it('stays noindex with two subcategories and nothing filed under it', async () => {
-    const parent = await mintCategory('pair');
-    await mintCategory('p1', parent.id);
-    await mintCategory('p2', parent.id);
-    expect((await documentFor(`/categories/${parent.slug}`)).robots).toBe('noindex,follow');
+    seoReadCache.clear();
+    const urls = ((await readSitemapPage('categories', 1, 'https://mercaria.co')) ?? []).map(
+      (entry) => entry.loc,
+    );
+    expect(urls).toContain(`https://mercaria.co/categories/${parent.slug}`);
+    expect(urls).toContain(`https://mercaria.co/categories/${stocked.slug}`);
+    expect(urls).not.toContain(`https://mercaria.co/categories/${empty.slug}`);
   });
 
   it('is noindex with fewer than three entries', async () => {

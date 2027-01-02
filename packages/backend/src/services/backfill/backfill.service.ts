@@ -71,6 +71,7 @@ import { runConsistencyPage } from './stages/consistency.js';
 import { runReferenceProductsPage } from './stages/reference-products.js';
 import { runSourceReadvancePage } from './stages/source-readvance.js';
 import { runReferencePromotionPage } from './stages/reference-promotion.js';
+import { runProductCategoriesPage } from './stages/product-categories.js';
 
 /**
  * Every stage's page function, as a TABLE.
@@ -92,6 +93,7 @@ const STAGE_RUNNERS: Readonly<Record<CatalogBackfillStage, StageRunner>> = {
   reference_products: runReferenceProductsPage,
   source_readvance: runSourceReadvancePage,
   reference_promotion: runReferencePromotionPage,
+  product_categories: runProductCategoriesPage,
 };
 
 /**
@@ -118,6 +120,8 @@ const WHOLE_CATALOGUE_STAGES: ReadonlySet<CatalogBackfillStage> = new Set([
   'reference_products',
   'source_readvance',
   'reference_promotion',
+  // Pages over canonical products, like the projection stages.
+  'product_categories',
 ]);
 
 /** How long one page's lease is held. */

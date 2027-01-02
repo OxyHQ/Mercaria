@@ -50,7 +50,6 @@ import {
   MIN_CATALOGUE_ENTRIES,
   MIN_SHOP_ENTRIES,
   assessCatalogueContent,
-  assessCategoryContent,
   assessListingContent,
   assessVisibleContent,
   decideIndexability,
@@ -176,10 +175,6 @@ export function classifySitemapRows(
         imageCount: row.imageCount,
         priced: row.priced !== false,
       });
-    } else if (collection === 'categories') {
-      // A category is judged by what it lists AND by the subcategories it leads
-      // to — the same `assessCategoryContent` its own page decides `robots` with.
-      content = assessCategoryContent(row.name, row.catalogueEntryCount, row.subcategoryCount ?? 0);
     } else if (pageIsCatalogue) {
       content = assessCatalogueContent(
         row.name,

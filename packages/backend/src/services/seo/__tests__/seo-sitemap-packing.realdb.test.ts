@@ -26,7 +26,6 @@ import {
   canonicalProducts,
   canonicalProductSourceLinks,
 } from '../../../db/schema/canonicalCatalog.js';
-import { categories } from '../../../db/schema/catalog.js';
 import { catalogSourceConfigs, catalogSourcePolicies } from '../../../db/schema/ingestion.js';
 import { catalogSources, sourceRecords } from '../../../db/schema/provenance.js';
 import {
@@ -60,7 +59,6 @@ let db: Database;
 const productIds: string[] = [];
 const recordIds: string[] = [];
 const sourceIds: string[] = [];
-const categoryIds: string[] = [];
 
 const CRITERIA: IndexableProductCriteria = {
   scope: { kind: 'all' },
@@ -81,9 +79,6 @@ afterAll(async () => {
   }
   if (recordIds.length > 0) {
     await db.delete(sourceRecords).where(inArray(sourceRecords.id, recordIds));
-  }
-  if (categoryIds.length > 0) {
-    await db.delete(categories).where(inArray(categories.id, categoryIds));
   }
   // Governed sources are undeletable once a policy is active (see `seo.realdb`'s
   // teardown): left behind, scoped by the per-run id.
@@ -399,40 +394,5 @@ describe('the sitemap index lists only children that exist and hold URLs', () =>
     expect(urls).not.toContain(`${ORIGIN}/p/packing-page-thin-${RUN}`);
     expect(new Set(urls).size, 'a product is listed once').toBe(urls.length);
     expect([good, thin]).toHaveLength(2);
-  });
-});
-
-describe('the categories sitemap', () => {
-  async function makeCategory(label: string, parentId?: string) {
-    const slug = `packing-${label}-${RUN}`;
-    const [row] = await db
-      .insert(categories)
-      .values({
-        key: slug,
-        name: `Packing ${label} ${RUN}`,
-        slug,
-        ...(parentId === undefined ? {} : { parentId, ancestorIds: [parentId] }),
-      })
-      .returning({ id: categories.id });
-    if (!row) throw new Error('category not written');
-    categoryIds.push(row.id);
-    return { id: row.id, slug };
-  }
-
-  it('lists a hub that leads to three subcategories, and not one that leads to one', async () => {
-    const hub = await makeCategory('hub');
-    for (const label of ['h1', 'h2', 'h3']) await makeCategory(label, hub.id);
-    const thin = await makeCategory('thin');
-    await makeCategory('t1', thin.id);
-    const empty = await makeCategory('empty');
-    seoReadCache.clear();
-
-    const entries = (await readSitemapPage('categories', 1, ORIGIN)) ?? [];
-    const urls = entries.map((entry) => entry.loc);
-    expect(urls).toContain(`${ORIGIN}/categories/${hub.slug}`);
-    expect(urls).not.toContain(`${ORIGIN}/categories/${thin.slug}`);
-    expect(urls).not.toContain(`${ORIGIN}/categories/${empty.slug}`);
-    // A subcategory with nothing in it is thin and stays out.
-    expect(urls.filter((url) => url.includes(`-h1-${RUN}`))).toEqual([]);
   });
 });

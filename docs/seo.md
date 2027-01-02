@@ -389,7 +389,7 @@ includes price comparison ("Mercaria — compare prices, buy new and secondhand"
 | Collection | Holds | `lastmod` |
 |---|---|---|
 | `/sitemaps/static/1.xml` | home, `/explore`, `/brands`, `/stores`, `/second-hand`, `/price-tracker` — each only while its own page is indexable | omitted |
-| `/sitemaps/categories/N.xml` | published categories with ≥3 real entries OR ≥3 published subcategory links (a grouping hub) | category `updated_at` |
+| `/sitemaps/categories/N.xml` | published categories with ≥3 real entries beneath them (products with an active offer, and unattached listings, descendants included) | category `updated_at` |
 | `/sitemaps/brands/N.xml` | active brands with ≥3 real products | reviewed/updated |
 | `/sitemaps/products/N.xml` | the INDEXABLE canonical products, packed into consecutive chunks | see below |
 | `/sitemaps/shops/N.xml` | ONE URL per business: a native shop at `/stores/:handle` (≥2 real listings), an external merchant at `/merchants/:slug` only when it is not a native shop | newest live listing / reviewed |
@@ -400,6 +400,19 @@ the SAME counts (grouped SQL in `seoRepository.ts`), so a sitemap never names a
 page whose own head says `noindex`. `/deals` is not listed (whether it has a real
 deal is a discovery-feed read this collection does not make); it is linked from
 the home page.
+
+**Category hubs are judged on what is really under them, and only that.** A hub is
+indexable from three real entries; links to subcategories do NOT count (a parent of
+four empty shelves is four links to empty pages), and only the subcategories that
+hold a real product are linked and named in the description. Products reach a
+category because `reference_products` shelves them when it mints and the
+`product_categories` backfill stage shelves the ones minted before
+(`docs/backfill.md` rule 12; the mint sites used to write `categoryId: null`, so no
+hub had a product). The app's category shelf reads the same `canonical_products.
+category_id`, so the page a crawler gets and the one a shopper sees list the same
+products. Sources whose products have no shelf in the taxonomy (trading cards,
+games, fuel) stay unfiled; a new shelf for them is a taxonomy decision, not a
+mapping one.
 
 **Chunks are packed from the FILTERED set.** Chunk N of a collection is the Nth
 slice of what the policy keeps, never a slice of the candidates with the policy

@@ -116,7 +116,6 @@ import {
 } from './descriptions.js';
 import {
   assessCatalogueContent,
-  assessCategoryContent,
   MIN_SECOND_HAND_ENTRIES,
   assessListingContent,
   assessVisibleContent,
@@ -1470,7 +1469,24 @@ async function resolveCategoryPage(
     countCategoryListings(db, category.slug),
   ]);
   const entryTotal = productTotal + listingTotal;
-  const hub = categoryHub({ children, products: shelfProducts, listings: shelfListings });
+  // Only a subcategory with something real in it is advertised — as a link or in
+  // the description. A link to an empty shelf is a dead end for a shopper and a
+  // thin page for a crawler, and it must not make its parent look fuller than it is.
+  const childEntryTotals = await Promise.all(
+    children.map(async (child) => {
+      const [childProducts, childListings] = await Promise.all([
+        countCategoryProducts(db, child.id),
+        countCategoryListings(db, child.slug),
+      ]);
+      return childProducts + childListings;
+    }),
+  );
+  const stockedChildren = children.filter((_, index) => (childEntryTotals[index] ?? 0) > 0);
+  const hub = categoryHub({
+    children: stockedChildren,
+    products: shelfProducts,
+    listings: shelfListings,
+  });
   const facts = withFallbackDescription(
     {
       ...categoryPageFacts({
@@ -1484,7 +1500,7 @@ async function resolveCategoryPage(
     categoryDescription(
       category.name,
       entryTotal,
-      children.map((child) => child.name),
+      stockedChildren.map((child) => child.name),
     ),
   );
 
@@ -1495,7 +1511,7 @@ async function resolveCategoryPage(
     moderation: 'clear',
     inventory: 'real',
     sourceIndexRight: 'granted',
-    content: assessCategoryContent(category.name, entryTotal, children.length),
+    content: assessCatalogueContent(category.name, entryTotal),
     offerInformation: 'not_applicable',
     locale: 'complete',
     // A bare `/categories/:handle` is the shelf itself. #75's filter-uniqueness

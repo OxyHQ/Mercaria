@@ -31,6 +31,7 @@ export const AUTOPILOT_STAGE_SEQUENCE: readonly CatalogBackfillStage[] = [
   'reference_products',
   'source_readvance',
   'reference_promotion',
+  'product_categories',
   'rebuild_projections',
   'consistency',
 ];

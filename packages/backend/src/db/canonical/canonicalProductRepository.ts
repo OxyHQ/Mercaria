@@ -5,7 +5,7 @@
  * stamp is a one-statement CAS.
  */
 
-import { and, asc, eq, inArray, ne, sql } from 'drizzle-orm';
+import { and, asc, eq, inArray, isNull, ne, sql } from 'drizzle-orm';
 import type {
   CanonicalAliasKind,
   CanonicalRedirectReason,
@@ -620,4 +620,25 @@ export async function replaceCanonicalProductDescription(
     .where(and(eq(canonicalProducts.id, id), eq(canonicalProducts.description, previous)))
     .returning({ id: canonicalProducts.id });
   return rows.length === 1;
+}
+
+/**
+ * File a product under a category — ONLY while it has none.
+ *
+ * `WHERE category_id IS NULL` makes the write idempotent and race-safe: a second
+ * run, or an operator who set the category a moment earlier, changes nothing
+ * (and this never pins the field or stamps a review, which are an operator's
+ * marks). Returns whether the row was changed.
+ */
+export async function fileProductUnderCategoryIfUnset(
+  db: DatabaseOrTransaction,
+  productId: string,
+  categoryId: string,
+): Promise<boolean> {
+  const rows = await db
+    .update(canonicalProducts)
+    .set({ categoryId })
+    .where(and(eq(canonicalProducts.id, productId), isNull(canonicalProducts.categoryId)))
+    .returning({ id: canonicalProducts.id });
+  return rows.length > 0;
 }

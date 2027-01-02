@@ -111,8 +111,6 @@ export interface SeoSitemapCandidateRow {
   readonly identifierCount: number;
   /** Products beneath a brand or merchant. Zero for a product row. */
   readonly catalogueEntryCount: number;
-  /** Published, active child categories a category hub links to. Absent outside categories. */
-  readonly subcategoryCount?: number;
   /** The route this row's URL is built from, when it is not its collection's own. */
   readonly routeId?: import('@mercaria/shared-types').PublicRouteId;
   /**
@@ -963,27 +961,6 @@ export async function listCategorySitemapPage(
     entryCounts.set(row.id, products + unattached);
   }
 
-  // Published, active children per parent in this page's range: the links a hub
-  // renders, counted the way `listChildCategories` lists them.
-  const childCounts = new Map<string, number>();
-  if (rows.length > 0) {
-    const children = await db
-      .select({ parentId: categories.parentId, total: count() })
-      .from(categories)
-      .where(
-        and(
-          inArray(
-            categories.parentId,
-            rows.map((row) => row.id),
-          ),
-          eq(categories.lifecycle, 'published'),
-          eq(categories.isActive, true),
-        ),
-      )
-      .groupBy(categories.parentId);
-    for (const child of children) childCounts.set(child.parentId ?? '', Number(child.total));
-  }
-
   return rows.map((row) => ({
     id: row.id,
     slug: row.slug,
@@ -1005,7 +982,6 @@ export async function listCategorySitemapPage(
     imageCount: 0,
     identifierCount: 0,
     catalogueEntryCount: entryCounts.get(row.id) ?? 0,
-    subcategoryCount: childCounts.get(row.id) ?? 0,
   }));
 }
 
