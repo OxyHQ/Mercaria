@@ -12,27 +12,49 @@ import type {
   SeoBodySection,
   SeoVisibleFacts,
 } from '@mercaria/shared-types';
-import { getDb } from '../../db/postgres.js';
 import { listPriceDrops, listTrackedProducts } from '../../db/seo/priceTrackerRepository.js';
 import { listTopLevelCategories } from '../../db/seo/seoRepository.js';
+import { withStatementTimeout } from '../../db/seo/statementTimeout.js';
+import { SEO_STALE_MS, seoReadCache } from '../../lib/swr-cache.js';
 import { buildRoutePath } from './routes.js';
 import { formatSchemaPrice } from './structured-data.js';
 
 /** How far back a drop or a tracked product is looked for. */
 export const PRICE_TRACKER_WINDOW_DAYS = 30;
 const DAY_MS = 24 * 60 * 60 * 1_000;
+/** The longest one tracker read may run; the edge waits for a sitemap up to 25 s. */
+const PRICE_TRACKER_QUERY_BUDGET_MS = 20_000;
 const DROP_LIMIT = 12;
 const TRACKED_LIMIT = 48;
 
+/** How long a tracker read is reused: prices move by the hour, not by the request. */
+const PRICE_TRACKER_TTL_MS = 10 * 60 * 1_000;
+
+/**
+ * The tracker's data, cached and single-flight (`read-cache.ts`).
+ *
+ * It scans snapshot history per active offer, so it is shared by the page, its
+ * API, the static sitemap's probe and every crawler's render — and none of them
+ * should pay for it more than once per window.
+ */
 export async function readPriceTracker(now: Date = new Date()): Promise<PriceTrackerRead> {
-  const since = new Date(now.getTime() - PRICE_TRACKER_WINDOW_DAYS * DAY_MS);
-  const db = getDb();
-  const [drops, tracked, categories] = await Promise.all([
-    listPriceDrops(db, { since, limit: DROP_LIMIT }),
-    listTrackedProducts(db, { since, limit: TRACKED_LIMIT }),
-    listTopLevelCategories(db),
-  ]);
-  return { windowDays: PRICE_TRACKER_WINDOW_DAYS, drops, tracked, categories };
+  return seoReadCache.get(
+    'price-tracker',
+    { ttlMs: PRICE_TRACKER_TTL_MS, staleMs: SEO_STALE_MS },
+    async () => {
+      const since = new Date(now.getTime() - PRICE_TRACKER_WINDOW_DAYS * DAY_MS);
+      // Bounded: a tracker read that cannot finish must fail and free its
+      // connection, not run on while every other request queues for the pool.
+      return withStatementTimeout(PRICE_TRACKER_QUERY_BUDGET_MS, async (db) => {
+        const [drops, tracked, categories] = await Promise.all([
+          listPriceDrops(db, { since, limit: DROP_LIMIT }),
+          listTrackedProducts(db, { since, limit: TRACKED_LIMIT }),
+          listTopLevelCategories(db),
+        ]);
+        return { windowDays: PRICE_TRACKER_WINDOW_DAYS, drops, tracked, categories };
+      });
+    },
+  );
 }
 
 function dropNote(drop: PriceTrackerDrop): string {

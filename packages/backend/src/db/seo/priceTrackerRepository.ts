@@ -28,7 +28,16 @@ function isoDay(value: Date | string): string {
   return (value instanceof Date ? value : new Date(value)).toISOString().slice(0, 10);
 }
 
-/** Products with at least two recorded observations in the window, newest activity first. */
+/**
+ * Products with at least two recorded observations in the window, newest
+ * activity first.
+ *
+ * Driven from the ACTIVE offers (the partial indexes on `offers` cover exactly
+ * that predicate) and probing each offer's snapshots through the
+ * `(offer_id, observed_at)` index. The first version grouped every snapshot in
+ * the window — a sequential scan of the largest table in the system, on every
+ * render of the page and every sitemap fetch, with nothing to bound it.
+ */
 export async function listTrackedProducts(
   db: DatabaseOrTransaction,
   input: { readonly since: Date; readonly limit: number },
@@ -40,19 +49,20 @@ export async function listTrackedProducts(
     first_at: Date | string;
     last_at: Date | string;
   }>(sql`
-    select p.slug as slug, p.name as name, count(*)::int as observations,
-           min(s.observed_at) as first_at, max(s.observed_at) as last_at
-    from offer_price_snapshots s
-    join offers o on o.id = s.offer_id
+    select p.slug as slug, p.name as name, sum(w.observations)::int as observations,
+           min(w.first_at) as first_at, max(w.last_at) as last_at
+    from offers o
     join canonical_variants v on v.id = o.canonical_variant_id
     join canonical_products p on p.id = v.product_id
-    where s.observed_at >= ${input.since}
-      and cardinality(s.anomalies) = 0
-      and p.status = 'active' and p.is_demo = false
-      and o.status = 'active'
+    cross join lateral (
+      select count(*) as observations, min(s.observed_at) as first_at, max(s.observed_at) as last_at
+      from offer_price_snapshots s
+      where s.offer_id = o.id and s.observed_at >= ${input.since} and cardinality(s.anomalies) = 0
+    ) w
+    where o.status = 'active' and p.status = 'active' and p.is_demo = false and w.observations > 0
     group by p.id, p.slug, p.name
-    having count(*) >= 2
-    order by max(s.observed_at) desc, p.id
+    having sum(w.observations) >= 2
+    order by max(w.last_at) desc, p.id
     limit ${input.limit}
   `);
   return [...rows].map((row) => ({
@@ -64,7 +74,13 @@ export async function listTrackedProducts(
   }));
 }
 
-/** The biggest real drops in the window, by percentage. */
+/**
+ * The biggest real drops in the window, by percentage.
+ *
+ * For each ACTIVE offer the earliest and the latest observation in the window are
+ * two `LIMIT 1` probes of the `(offer_id, observed_at)` index — a lateral join —
+ * rather than a window function over every snapshot in the window.
+ */
 export async function listPriceDrops(
   db: DatabaseOrTransaction,
   input: { readonly since: Date; readonly limit: number },
@@ -78,27 +94,31 @@ export async function listPriceDrops(
     first_at: Date | string;
     last_at: Date | string;
   }>(sql`
-    with observed as (
-      select s.offer_id, s.id, s.item_price_amount as amount, s.item_price_currency as currency,
-             s.observed_at, s.availability,
-             row_number() over (partition by s.offer_id order by s.observed_at asc, s.id asc) as rn_first,
-             row_number() over (partition by s.offer_id order by s.observed_at desc, s.id desc) as rn_last
-      from offer_price_snapshots s
-      where s.observed_at >= ${input.since} and cardinality(s.anomalies) = 0
-    )
     select p.slug as slug, p.name as name, f.currency as currency,
            f.amount as from_amount, l.amount as to_amount,
            f.observed_at as first_at, l.observed_at as last_at
-    from observed f
-    join observed l on l.offer_id = f.offer_id and l.rn_last = 1 and f.rn_first = 1
-    join offers o on o.id = f.offer_id
+    from offers o
     join canonical_variants v on v.id = o.canonical_variant_id
     join canonical_products p on p.id = v.product_id
-    where l.currency = f.currency
+    cross join lateral (
+      select s.item_price_amount as amount, s.item_price_currency as currency, s.observed_at
+      from offer_price_snapshots s
+      where s.offer_id = o.id and s.observed_at >= ${input.since} and cardinality(s.anomalies) = 0
+      order by s.observed_at asc, s.id asc
+      limit 1
+    ) f
+    cross join lateral (
+      select s.item_price_amount as amount, s.item_price_currency as currency,
+             s.observed_at, s.availability
+      from offer_price_snapshots s
+      where s.offer_id = o.id and s.observed_at >= ${input.since} and cardinality(s.anomalies) = 0
+      order by s.observed_at desc, s.id desc
+      limit 1
+    ) l
+    where o.status = 'active' and p.status = 'active' and p.is_demo = false
+      and l.currency = f.currency
       and l.amount < f.amount
       and l.availability = 'in_stock'
-      and o.status = 'active'
-      and p.status = 'active' and p.is_demo = false
     order by (f.amount - l.amount)::float8 / f.amount desc, p.id
     limit ${input.limit}
   `);

@@ -268,10 +268,55 @@ describe('sitemaps', () => {
     expect(await fallback.text()).toBe(xml);
   });
 
-  it('answers 404 for a sitemap page it never had', async () => {
+  it('answers 503 with Retry-After, not 404, when the API fails and no copy exists', async () => {
     stubGlobal('fetch', async () => new Response('boom', { status: 500 }));
     const response = await runWorker(new Request(`${ORIGIN}/sitemaps/products/3.xml`));
+    expect(response.status).toBe(503);
+    expect(response.headers.get('retry-after')).not.toBeNull();
+    expect(response.headers.get('cache-control')).toBe('no-store');
+  });
+
+  it('answers 503, not 404, when the API does not answer at all', async () => {
+    stubGlobal('fetch', async () => {
+      throw new Error('timed out');
+    });
+    const response = await runWorker(new Request(`${ORIGIN}/sitemaps/products/3.xml`));
+    expect(response.status).toBe(503);
+  });
+
+  it('answers 404 for a sitemap page the API says does not exist', async () => {
+    stubGlobal('fetch', async () => new Response('Not found', { status: 404 }));
+    const response = await runWorker(new Request(`${ORIGIN}/sitemaps/products/99.xml`));
     expect(response.status).toBe(404);
+  });
+
+  it('waits for a sitemap page longer than it waits for page metadata', async () => {
+    const xml = '<?xml version="1.0"?><urlset></urlset>';
+    stubGlobal('fetch', async () => {
+      await new Promise((resolve) => setTimeout(resolve, 1700));
+      return new Response(xml, { status: 200, headers: { 'content-type': 'application/xml' } });
+    });
+    const response = await runWorker(new Request(`${ORIGIN}/sitemaps/products/1.xml`));
+    expect(response.status).toBe(200);
+    expect(await response.text()).toBe(xml);
+  });
+
+  it('serves the last known good page when a sitemap page fetch fails later', async () => {
+    const cache = memoryCache();
+    stubGlobal('caches', cache);
+    const ctx = makeCtx();
+    const xml = '<?xml version="1.0"?><urlset></urlset>';
+    stubGlobal(
+      'fetch',
+      async () =>
+        new Response(xml, { status: 200, headers: { 'content-type': 'application/xml' } }),
+    );
+    await runWorker(new Request(`${ORIGIN}/sitemaps/products/1.xml`), ctx);
+    await Promise.all(ctx.pending);
+    stubGlobal('fetch', async () => new Response('boom', { status: 502 }));
+    const fallback = await runWorker(new Request(`${ORIGIN}/sitemaps/products/1.xml`));
+    expect(fallback.status).toBe(200);
+    expect(await fallback.text()).toBe(xml);
   });
 });
 

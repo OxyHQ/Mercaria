@@ -271,49 +271,76 @@ export async function listStoreCategories(
  * Brands worth a directory entry: active, with at least `min` REAL products —
  * active, non-demo and with something to buy, the count the brand page is
  * judged by (not the `product_count` rollup).
+ *
+ * ONE grouped statement over the products, joined to the brands that clear the
+ * bar — not a subquery per brand, which cost a scan of the products per brand.
  */
 export async function listDirectoryBrands(
   db: DatabaseOrTransaction,
   input: { readonly min: number; readonly limit: number },
 ): Promise<(HubEntry & { readonly productCount: number })[]> {
-  const realCount = sql<number>`(
-    select count(*)::int from ${canonicalProducts}
-    where ${qualified(canonicalProducts.brandId)} = ${qualified(brands.id)}
-      and ${qualified(canonicalProducts.status)} = 'active'
-      and ${qualified(canonicalProducts.isDemo)} = false
-      and ${hasActiveOffer()}
-  )`;
+  const counts = await db
+    .select({ brandId: canonicalProducts.brandId, total: sql<number>`count(*)::int` })
+    .from(canonicalProducts)
+    .where(
+      and(
+        sql`${canonicalProducts.brandId} is not null`,
+        eq(canonicalProducts.status, 'active'),
+        eq(canonicalProducts.isDemo, false),
+        hasActiveOffer(),
+      ),
+    )
+    .groupBy(canonicalProducts.brandId)
+    .having(sql`count(*) >= ${input.min}`);
+  if (counts.length === 0) return [];
+  const totals = new Map(counts.map((row) => [row.brandId ?? '', Number(row.total)]));
   const rows = await db
-    .select({ slug: brands.slug, name: brands.name, productCount: realCount })
+    .select({ id: brands.id, slug: brands.slug, name: brands.name })
     .from(brands)
-    .where(and(eq(brands.status, 'active'), sql`${realCount} >= ${input.min}`))
+    .where(and(eq(brands.status, 'active'), inArray(brands.id, [...totals.keys()])))
     .orderBy(asc(brands.name), asc(brands.slug))
     .limit(input.limit);
-  return rows.map((row) => ({ ...row, productCount: Number(row.productCount) }));
+  return rows.map((row) => ({
+    slug: row.slug,
+    name: row.name,
+    productCount: totals.get(row.id) ?? 0,
+  }));
 }
 
-/** Shops worth a directory entry: active, real, with at least `min` real listings. */
+/**
+ * Shops worth a directory entry: active, real, with at least `min` real
+ * listings. One grouped statement over the listings, joined to the stores that
+ * clear the bar.
+ */
 export async function listDirectoryStores(
   db: DatabaseOrTransaction,
   input: { readonly min: number; readonly limit: number },
 ): Promise<(HubEntry & { readonly listingCount: number })[]> {
+  const counts = await db
+    .select({ storeId: listings.storeId, total: sql<number>`count(*)::int` })
+    .from(listings)
+    .where(and(sql`${listings.storeId} is not null`, listingIsPubliclyLive()))
+    .groupBy(listings.storeId)
+    .having(sql`count(*) >= ${input.min}`);
+  if (counts.length === 0) return [];
+  const totals = new Map(counts.map((row) => [row.storeId ?? '', Number(row.total)]));
   const rows = await db
-    .select({
-      slug: stores.handle,
-      name: stores.name,
-      listingCount: sql<number>`(
-        select count(*)::int from ${listings}
-        where ${qualified(listings.storeId)} = ${qualified(stores.id)}
-          and ${listingIsPubliclyLive()}
-      )`,
-    })
+    .select({ id: stores.id, slug: stores.handle, name: stores.name })
     .from(stores)
-    .where(and(eq(stores.status, 'active'), eq(stores.isDemo, false)))
-    .orderBy(asc(stores.handle));
-  return rows
-    .filter((row) => Number(row.listingCount) >= input.min)
-    .map((row) => ({ ...row, listingCount: Number(row.listingCount) }))
-    .slice(0, input.limit);
+    .where(
+      and(
+        eq(stores.status, 'active'),
+        eq(stores.isDemo, false),
+        inArray(stores.id, [...totals.keys()]),
+      ),
+    )
+    .orderBy(asc(stores.handle))
+    .limit(input.limit);
+  return rows.map((row) => ({
+    slug: row.slug,
+    name: row.name,
+    listingCount: totals.get(row.id) ?? 0,
+  }));
 }
 
 /**

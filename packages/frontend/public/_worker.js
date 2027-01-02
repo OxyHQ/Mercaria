@@ -69,6 +69,16 @@ const STATIC_EXTENSIONS = new Set([
 const SEO_TIMEOUT_MS = 1500;
 
 /**
+ * How long the worker waits for a sitemap. A sitemap is not a page view: a
+ * crawler fetches it rarely and waits for it, Cloudflare then holds the answer
+ * for an hour, and it has no static fallback, so giving up at the page-metadata
+ * budget turned every slow answer into a missing file. The API answers a sitemap
+ * page well inside this (it is generated set-based and cached in memory); the
+ * budget only has to outlast a cold start.
+ */
+const SITEMAP_TIMEOUT_MS = 25000;
+
+/**
  * The crawl artefacts the API serves, mapped to the path it serves them at.
  *
  * `/sitemaps/<collection>/<page>.xml` is handled by prefix below. These are
@@ -306,16 +316,25 @@ async function fetchResolution(apiOrigin, url) {
   }
 }
 
-/** Proxy one crawl artefact, or `null` when the API cannot answer. */
-async function fetchCrawlArtefact(apiOrigin, apiPath) {
+/**
+ * Proxy one crawl artefact. The answer says WHY there is none, because the two
+ * reasons are not the same thing to a crawler:
+ *  - `{ kind: 'ok', response }`
+ *  - `{ kind: 'missing' }` — the API answered 404: the page does not exist (or
+ *    `SEO_ROUTES_ENABLED` is off). A 404 is true.
+ *  - `{ kind: 'failed' }` — a timeout, a network error, a 5xx. The API did not
+ *    answer; the file may well exist. That is a 503, never a 404.
+ */
+async function fetchCrawlArtefact(apiOrigin, apiPath, timeoutMs) {
   try {
     const response = await fetch(new URL(apiPath, apiOrigin), {
-      signal: AbortSignal.timeout(SEO_TIMEOUT_MS),
+      signal: AbortSignal.timeout(timeoutMs),
       cf: { cacheEverything: true },
     });
-    return response.ok ? response : null;
+    if (response.ok) return { kind: 'ok', response };
+    return response.status === 404 ? { kind: 'missing' } : { kind: 'failed' };
   } catch {
-    return null;
+    return { kind: 'failed' };
   }
 }
 
@@ -363,7 +382,13 @@ const assetWorker = {
       const artefact = CRAWL_ARTEFACTS.get(pathname);
       const isSitemapPage = artefact === undefined && pathname.startsWith(SITEMAP_PREFIX);
       if (artefact !== undefined || isSitemapPage) {
-        const proxied = await fetchCrawlArtefact(apiOrigin, artefact ?? `/seo${pathname}`);
+        const isRobots = pathname === '/robots.txt';
+        const result = await fetchCrawlArtefact(
+          apiOrigin,
+          artefact ?? `/seo${pathname}`,
+          isRobots ? SEO_TIMEOUT_MS : SITEMAP_TIMEOUT_MS,
+        );
+        const proxied = result.kind === 'ok' ? result.response : null;
         if (proxied) {
           // Keep the last good copy: a sitemap fetch that fails later is then
           // answered with the previous sitemap instead of an error or a
@@ -375,9 +400,21 @@ const assetWorker = {
         }
         const stale = await readLastKnownGood(url, 'crawl');
         if (stale) return stale;
-        // A sitemap page has no static fallback. Answering 404 is honest: the
-        // index that named it came from the same API.
-        if (isSitemapPage) return new Response('Not Found', { status: 404 });
+        if (isSitemapPage) {
+          // A sitemap page has no static fallback. 404 only when the API said
+          // the page does not exist; when it merely did not answer, the file is
+          // there and a crawler must come back, so 503 and never a 404 that
+          // would read as "this sitemap is gone".
+          if (result.kind === 'missing') return new Response('Not Found', { status: 404 });
+          return new Response('Service Unavailable', {
+            status: 503,
+            headers: {
+              'retry-after': String(RETRY_AFTER_SECONDS),
+              'cache-control': 'no-store',
+              'content-type': 'text/plain; charset=utf-8',
+            },
+          });
+        }
       }
     }
 

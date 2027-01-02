@@ -355,7 +355,7 @@ not listed separately: its address is the product's).
 | `/` | every top-level category, the hubs, a selection of real products | always |
 
 The counts a page is judged by are the counts its sitemap row carries (a
-correlated SQL count in `seoRepository.ts`), so a brand is never in a sitemap
+grouped SQL count in `seoRepository.ts`), so a brand is never in a sitemap
 while its page says `noindex`. **Hysteresis is not implemented**: the spec's
 "index at 3, withdraw below 2" needs the previous verdict persisted, and this
 domain owns no table; the threshold is a single number until that is decided
@@ -395,7 +395,7 @@ includes price comparison ("Mercaria — compare prices, buy new and secondhand"
 | `/sitemaps/listings/N.xml` | live, self-canonical listings (second-hand, or attached to no product) with a photo, ≥60 chars and a price; 5,000 per page, cached 300 s | `updated_at` |
 
 Membership is the SAME `decideIndexability` call the page's `robots` uses, over
-the SAME counts (correlated SQL in `seoRepository.ts`), so a sitemap never names a
+the SAME counts (grouped SQL in `seoRepository.ts`), so a sitemap never names a
 page whose own head says `noindex`. `/deals` is not listed (whether it has a real
 deal is a discovery-feed read this collection does not make); it is linked from
 the home page.
@@ -405,6 +405,31 @@ actually changed, an active image change, an offer first seen or retired, and a
 price-history observation whose change reasons include `initial`, `price`,
 `availability` or `condition`. An unchanged re-observation and the daily anchor
 move nothing.
+
+**Generation is set-based and bounded.** A page is `ORDER BY id OFFSET/LIMIT`, so
+the rows it holds are exactly the ids between its first and its last row. Every
+per-row aggregate (image count, identifier count, withheld source, offer
+first-seen/retired, price-history observations, shop listing counts) is therefore
+ONE grouped statement over that id range, folded into the rows in TypeScript
+(`aggregatesForProductRange`). Do NOT put a per-row correlated subquery back into
+a page query: the M5 `lastmod` subqueries did, every index on
+`offers.canonical_variant_id` is partial (`WHERE status = 'active'`) and cannot
+serve a component that also wants retired offers, and the planner scanned `offers`
+once per product. A 25,000-row page took minutes and the runaway statements held
+pooled connections, so even cheap sitemaps timed out behind them (`/sitemaps/
+products/N.xml` answered 404 through the edge Worker). Measured on 190,000
+products: a full page is under a second.
+
+Three guards keep a slow read from becoming an outage again: each read runs inside
+`withStatementTimeout` (`SET LOCAL statement_timeout`, 20 s) so it fails and frees
+its connection; a per-process single-flight stale-while-revalidate cache
+(`lib/swr-cache.ts`) shares one computation between concurrent crawlers and serves
+the last good page while it refreshes; and the static sitemap decides its six hubs
+with cheap count probes that use the hubs' own thresholds instead of rendering
+each page. The edge Worker waits up to 25 s for a sitemap (page metadata keeps its
+1.5 s) and answers **503 with `Retry-After`, never 404, when the API merely did not
+answer**; it answers 404 only when the API said the page does not exist, and
+serves the last known good copy first when it has one.
 
 **Clean URLs.** The Worker 301s a trailing slash to the bare path in one hop,
 carrying the query string (`utm_*` survives the redirect and never reaches a

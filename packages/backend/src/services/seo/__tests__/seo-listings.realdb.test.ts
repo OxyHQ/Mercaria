@@ -21,6 +21,7 @@ import { insertListing, type NewListing } from '../../../db/catalog/listingRepos
 import { insertStore } from '../../../db/stores/storeRepository.js';
 import { deleteTestCanonicalRows } from '../../../db/__tests__/canonical-teardown.js';
 import { deleteTestStores } from '../../../db/__tests__/store-teardown.js';
+import { seoReadCache } from '../../../lib/swr-cache.js';
 import { readSitemapPage } from '../sitemap.service.js';
 import { resolveSeoUrl } from '../seo.service.js';
 
@@ -179,6 +180,8 @@ async function documentFor(pathname: string) {
 
 /** Every URL a sitemap collection lists, by paging it. */
 async function sitemapLocs(collection: 'listings' | 'shops' | 'static'): Promise<Set<string>> {
+  // A sitemap page is cached in memory; this test just changed the data.
+  seoReadCache.clear();
   const locs = new Set<string>();
   for (let page = 1; ; page += 1) {
     const entries = await readSitemapPage(collection, page, ORIGIN);
