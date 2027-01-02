@@ -574,6 +574,14 @@ describe('a direct-charge account becomes ready on what a direct charge needs (A
     expect(await isSellerPaymentReady(stated.key, 'card')).toBe(false);
   });
 
+  it('fails closed when the gateway does not report direct_charges_ready at all', async () => {
+    const { owner, accountId, key } = await openDirect();
+    gateway.updateAccount(accountId, { omitDirectChargesReady: true });
+    await deliverAccountUpdated(renderAccount(gateway.account(accountId)));
+    expect((await rowFor(owner))?.onboardingState).not.toBe('ready');
+    expect(await isSellerPaymentReady(key, 'card')).toBe(false);
+  });
+
   it('is not ready on an older terms version, however healthy the account is', async () => {
     const { owner, accountId, key } = await openDirect();
     gateway.updateAccount(accountId, { termsVersion: '2020-01-01.0' });

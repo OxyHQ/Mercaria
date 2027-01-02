@@ -158,28 +158,31 @@ checkout turns it into the same message.
    ready until they do; Peable refuses a session for one that has not
    (`account_not_ready`), which checkout turns into "A seller in this checkout cannot be
    paid yet. Nothing has been charged."
-3. **Readiness for a direct charge** is D8. Peable creates direct-charge accounts with card
-   payments only, so the platform-charge model's transfers conjuncts had made every such
-   seller permanently unready; D8 removes them. Once Peable publishes `direct_charges_ready`
-   Mercaria consumes it (it already does when present); until then the published card
-   capability, `charges_enabled` and the terms decide.
+3. **Readiness for a direct charge** is D8: Peable's own `direct_charges_ready` (published in
+   `@peable.to/contracts` 6.9.0 / `@peable.to/sdk` 8.3.0) must be `true`, consumed typed and
+   failing closed when missing, with the card capability, charges and the current terms beside
+   it. A seller is ready only once Peable says a direct charge can be made on their account,
+   which includes how the account was configured at the provider — what Mercaria cannot see.
 4. The Connect webhook endpoint delivers the direct-charge event types to Mercaria's
    Peable endpoint, in both modes, before the first live charge (Peable ADR 0015 §3).
 
-### D8. Readiness for a direct charge is card payments, charges and the current terms — never transfers
+### D8. Readiness for a direct charge is Peable's `direct_charges_ready`, the card capability and the current terms — never transfers
 
 Amended 2027-01-02. `isPaymentReady` is the ONE place the conjunction is written, and for
-a direct charge it is: the account's **card-payments capability active**, **charges
-enabled**, Peable's own `direct_charges_ready` where the account states one (authoritative
-when present; `false` is not ready), the seller's **current terms version** (D6), payouts
-enabled, nothing due or past due, and no disabling reason. The platform-charge model's
-**transfers capability and `payable`** are no longer conjuncts: an account opened for
-direct charges carries card payments only, so requiring them had made every such seller
-permanently unready. Every conjunct **fails closed** — a report that omits one is not a
-report that it holds — and `under_review` now means card payments `pending` rather than
-transfers `pending`. The inputs are Peable's published `card_payments_capability`,
-`charges_enabled` and, when present, `direct_charges_ready`; nothing in Mercaria names the
-provider behind Peable.
+a direct charge it is: Peable's own **`direct_charges_ready === true`** (the same check a
+payment or Checkout Session makes when it is created, including how the account was
+configured at the provider), the account's **card-payments capability active**, **charges
+enabled**, the seller's **current terms version** (D6), payouts enabled, nothing due or past
+due, and no disabling reason. The platform-charge model's **transfers capability and
+`payable`** are no longer conjuncts: an account opened for direct charges carries card
+payments only, so requiring them had made every such seller permanently unready.
+
+`direct_charges_ready` is **not optional**. It is the one input that covers what Mercaria
+cannot see, and Peable's published contract (6.9.0) makes it a required boolean on the
+connected account, so Mercaria reads it typed and **fails closed**: a gateway answer without
+it, or with `false`, is not ready however the other parts look, and so is a report that omits
+any other conjunct. `under_review` means card payments `pending`. Nothing in Mercaria names
+the provider behind Peable.
 
 **Payments opened before this ADR still work.** Their transfers need the transfers
 capability a seller may not have, so `settleOneOrder` withholds the transfer (for an

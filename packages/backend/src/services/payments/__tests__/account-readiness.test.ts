@@ -28,6 +28,8 @@ function readySnapshot(overrides: Partial<AccountSnapshot> = {}): AccountSnapsho
     // A DIRECT-charge account (ADR 0022 D8): it can take cards, and carries NO transfers
     // capability at all — which must not make it unready.
     cardPaymentsCapability: 'active',
+    // Peable's own verdict that a direct charge can be made here (required to be true).
+    directChargesReady: true,
     payable: false,
     // The seller accepted the CURRENT payment terms (ADR 0022 D6).
     termsVersion: PEABLE_MERCHANT_TERMS_VERSION,
@@ -62,6 +64,10 @@ describe('isPaymentReady — ADR 0001 D9', () => {
     ['the card-payments capability is inactive', { cardPaymentsCapability: 'inactive' as const }],
     ['the card-payments capability was never reported', { cardPaymentsCapability: undefined }],
     ['the gateway says direct charges are not ready', { directChargesReady: false }],
+    [
+      'the gateway did not report direct_charges_ready at all',
+      { directChargesReady: undefined as unknown as boolean },
+    ],
     ['the seller never accepted the payment terms', { termsVersion: undefined }],
     ['the seller accepted an OLDER version of the payment terms', { termsVersion: '2020-01-01.0' }],
     ['a requirement is currently due', { currentlyDue: 1 }],
@@ -87,10 +93,14 @@ describe('isPaymentReady — ADR 0001 D9', () => {
     }
   });
 
-  it('takes the gateway’s own direct-charge verdict as authoritative when it states one', () => {
+  it('requires the gateway’s own direct-charge verdict to be true, whatever the parts say', () => {
     expect(isPaymentReady(readySnapshot({ directChargesReady: true }))).toBe(true);
-    // Present and false beats every part that looks fine; absent leaves the parts to decide.
+    // False, or absent, beats every part that looks fine: it is the input that also covers
+    // what Mercaria cannot see, so it fails closed.
     expect(isPaymentReady(readySnapshot({ directChargesReady: false }))).toBe(false);
+    expect(
+      isPaymentReady(readySnapshot({ directChargesReady: undefined as unknown as boolean })),
+    ).toBe(false);
   });
 
   it('ignores eventually-due requirements, which are collected but not blocking', () => {
@@ -142,6 +152,7 @@ describe('deriveOnboardingState', () => {
         chargesEnabled: false,
         payoutsEnabled: false,
         cardPaymentsCapability: 'inactive',
+        directChargesReady: false,
         payable: false,
         currentlyDue: 3,
         eventuallyDue: 3,

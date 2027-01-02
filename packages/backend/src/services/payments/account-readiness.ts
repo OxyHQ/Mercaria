@@ -26,12 +26,13 @@ export interface AccountSnapshot {
    */
   cardPaymentsCapability?: ProviderCapabilityStatus;
   /**
-   * The rail's own verdict that a direct charge can be made on this account, when it
-   * states one (`direct_charges_ready`). Authoritative when present: `false` is not
-   * ready whatever the parts say, because it also covers what Mercaria cannot see
-   * (how the account was configured). Absent, the parts above decide.
+   * The rail's own verdict that a direct charge can be made on this account
+   * (`direct_charges_ready`): the same check a payment makes when it is created.
+   * REQUIRED to be `true` — it is the one input that also covers what Mercaria cannot
+   * see (how the account was configured at the provider), so a report that omits it, or
+   * says `false`, is not ready however the parts below look.
    */
-  directChargesReady?: boolean;
+  directChargesReady: boolean;
   /**
    * The TRANSFERS capability — what a seller needs to be paid a transfer under the
    * platform-charge model, and nothing a direct charge uses. Kept for the payments
@@ -114,7 +115,7 @@ function isTerminallyDisabled(codes: readonly string[]): boolean {
  * charge, and the ONLY place it is written.
  *
  * The account can charge cards (`charges_enabled`, the card-payments capability
- * active, and the rail's `direct_charges_ready` where it says so), the seller
+ * active, and the rail's own `direct_charges_ready` verdict, which must be `true`), the seller
  * accepted the CURRENT payment terms, payouts are enabled, nothing is due or past
  * due, and there is no disabling reason. The transfers capability and `payable`
  * were the platform-charge model's conjuncts — an account opened for direct
@@ -131,7 +132,7 @@ export function isPaymentReady(snapshot: AccountSnapshot): boolean {
   return (
     snapshot.chargesEnabled &&
     snapshot.cardPaymentsCapability === 'active' &&
-    snapshot.directChargesReady !== false &&
+    snapshot.directChargesReady === true &&
     snapshot.payoutsEnabled &&
     snapshot.termsVersion === PEABLE_MERCHANT_TERMS_VERSION &&
     snapshot.pastDue === 0 &&

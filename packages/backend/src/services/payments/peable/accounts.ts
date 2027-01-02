@@ -112,20 +112,6 @@ function capability(value: string | null): ProviderCapabilityStatus | undefined 
 }
 
 /**
- * Peable's own "a direct charge can be made on this account" verdict
- * (`direct_charges_ready`), when the account states one.
- *
- * Read structurally, because the published `ConnectedAccount` (contracts 6.8.0)
- * does not declare it yet: the field is Peable's to add, and until it does the
- * capability, `charges_enabled` and the terms decide. A present boolean is
- * authoritative; anything else is absent, never `true`.
- */
-function directChargesReadyOf(account: ConnectedAccount): boolean | undefined {
-  const stated = (account as { direct_charges_ready?: unknown }).direct_charges_ready;
-  return typeof stated === 'boolean' ? stated : undefined;
-}
-
-/**
  * Reduce a Peable connected account to what Mercaria stores.
  *
  * The requirement ARRAYS are counted and thrown away — a count says "three
@@ -135,7 +121,6 @@ function directChargesReadyOf(account: ConnectedAccount): boolean | undefined {
 export function snapshotPeableAccount(account: ConnectedAccount): AccountSnapshot {
   const transfers = capability(account.transfers_capability);
   const cardPayments = capability(account.card_payments_capability);
-  const directChargesReady = directChargesReadyOf(account);
   const faircoin = account.faircoin;
   return {
     cardOpened: account.rails.includes('card'),
@@ -155,7 +140,9 @@ export function snapshotPeableAccount(account: ConnectedAccount): AccountSnapsho
     chargesEnabled: account.charges_enabled,
     payoutsEnabled: account.payouts_enabled,
     ...(cardPayments ? { cardPaymentsCapability: cardPayments } : {}),
-    ...(directChargesReady === undefined ? {} : { directChargesReady }),
+    // Peable's own verdict, consumed typed. Strictly `true`: a gateway answer without the
+    // field (an older deployment) reads as not ready rather than as ready.
+    directChargesReady: account.direct_charges_ready === true,
     ...(transfers ? { transfersCapability: transfers } : {}),
     payable: account.payable,
     currentlyDue: account.requirements.currently_due.length,
