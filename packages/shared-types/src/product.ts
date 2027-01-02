@@ -50,6 +50,12 @@ export interface ProductSummary {
   compareAtPrice?: Money;
   /** Whether the current viewer has saved/favorited this product. */
   saved?: boolean;
+  /**
+   * True when the listing has variants and none of them can be bought — the same
+   * `inStock` the product page reads. Present only when true: a card that shows a
+   * price for something the page calls sold out says two different things.
+   */
+  soldOut?: boolean;
 }
 
 /** A compact product reference shown as a thumbnail inside a merchant card. */

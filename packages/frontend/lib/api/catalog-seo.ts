@@ -44,7 +44,11 @@ export async function resolveSeoPath(path: string): Promise<SeoResolution> {
  * name the same products.
  */
 export async function fetchPriceTracker(): Promise<PriceTrackerRead> {
-  const { data } = await apiClient.get<ApiResponse<PriceTrackerRead>>('/seo/price-tracker');
+  const { data } = await apiClient.get<ApiResponse<PriceTrackerRead>>('/seo/price-tracker', {
+    // The hub is a 30-day scan the server caches; a cold computation outlasts the
+    // client's default 10s budget, and giving up there left the page on "Loading".
+    timeout: 30_000,
+  });
   if (!data.success || !data.data) {
     throw new Error(data.error ?? data.message ?? 'Failed to load the price tracker');
   }

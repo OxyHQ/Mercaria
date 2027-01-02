@@ -128,6 +128,97 @@ function retentionDeadline(now: Date): Date {
   return new Date(now.getTime() + config.affiliateOutbound.clickRetentionDays * 86_400_000);
 }
 
+/** Where one offer may be sent — the decision, before any click is recorded. */
+export type OutboundDestinationDecision =
+  | {
+      readonly outcome: 'admitted';
+      readonly url: string;
+      readonly host: string;
+      readonly kind: OutboundDestinationKind;
+    }
+  | { readonly outcome: 'refused'; readonly reason: OutboundRedirectRefusalReason };
+
+/**
+ * Every check that decides WHERE an offer may send somebody, in the order the
+ * module docblock gives, with no click row and no traffic classification.
+ *
+ * It is the single answer to "will `/out` follow this offer": the redirect calls
+ * it to decide, and the product page calls it through
+ * {@link listOutboundFollowableOfferIds} to decide whether to draw a buy link at
+ * all. Two answers to one question can disagree, and the disagreement is a shopper
+ * clicking "Buy" on a button that was always going to 404.
+ */
+async function decideOutboundDestination(
+  offer: OfferRow,
+  sourceId: string | null,
+  now: Date,
+  db: DatabaseOrTransaction,
+): Promise<OutboundDestinationDecision> {
+  // Requirement 6. See the module docblock for why this is named rather than
+  // left to the gate's `no_destination`.
+  if (offer.kind === 'native') {
+    return { outcome: 'refused', reason: 'native_offer' };
+  }
+
+  const eligibility = await assertOfferOutboundEligible(offer.id, now, db);
+  if (eligibility.outcome === 'refused') {
+    return { outcome: 'refused', reason: eligibility.reason };
+  }
+
+  const url = selectOutboundUrl(offer);
+  if (url === undefined) {
+    // Unreachable while the gate answers `no_destination` first; kept because
+    // `selectOutboundUrl` returning nothing and the gate's own check are two
+    // different questions, and a future gate change must not turn this into an
+    // `undefined` handed to `new URL`.
+    return { outcome: 'refused', reason: 'no_destination' };
+  }
+
+  const approvedHosts =
+    sourceId === null
+      ? []
+      : [
+          ...(await listApprovedOutboundHosts(sourceId, db)),
+          ...(await readImplicitHosts(sourceId, db)),
+        ];
+  const admission = admitOutboundDestination({
+    url,
+    affiliateNetwork: offer.affiliateNetwork,
+    approvedHosts,
+  });
+  if (admission.outcome === 'refused') {
+    return { outcome: 'refused', reason: admission.reason };
+  }
+  return { outcome: 'admitted', url: admission.url, host: admission.host, kind: admission.kind };
+}
+
+/**
+ * Which of these offers `/out` would follow RIGHT NOW.
+ *
+ * A read for the product page, which must not draw a buy link the redirect is
+ * going to refuse: the page said "In stock" and linked to a 404 for every offer
+ * whose source had no approved host. It writes NO click row (nothing was
+ * clicked) and reads nothing from a request; it runs the same
+ * {@link decideOutboundDestination} the redirect runs, so the two cannot drift.
+ */
+export async function listOutboundFollowableOfferIds(
+  offerIds: readonly string[],
+  now: Date = new Date(),
+  db: DatabaseOrTransaction = getDb(),
+): Promise<ReadonlySet<string>> {
+  const followable = new Set<string>();
+  await Promise.all(
+    [...new Set(offerIds)].map(async (offerId) => {
+      const offer = await findOfferById(db, offerId);
+      if (offer === undefined) return;
+      const sourceId = await resolveSourceId(offer, db);
+      const decision = await decideOutboundDestination(offer, sourceId, now, db);
+      if (decision.outcome === 'admitted') followable.add(offerId);
+    }),
+  );
+  return followable;
+}
+
 /**
  * Resolve one outbound click.
  *
@@ -212,46 +303,14 @@ export async function resolveOutboundRedirect(
     };
   };
 
-  // Requirement 6. See the module docblock for why this is named rather than
-  // left to the gate's `no_destination`.
-  if (offer.kind === 'native') {
-    return record({ kind: 'refused', reason: 'native_offer' });
+  const decision = await decideOutboundDestination(offer, sourceId, now, db);
+  if (decision.outcome === 'refused') {
+    return record({ kind: 'refused', reason: decision.reason });
   }
-
-  const eligibility = await assertOfferOutboundEligible(offer.id, now, db);
-  if (eligibility.outcome === 'refused') {
-    return record({ kind: 'refused', reason: eligibility.reason });
-  }
-
-  const url = selectOutboundUrl(offer);
-  if (url === undefined) {
-    // Unreachable while the gate answers `no_destination` first; kept because
-    // `selectOutboundUrl` returning nothing and the gate's own check are two
-    // different questions, and a future gate change must not turn this into an
-    // `undefined` handed to `new URL`.
-    return record({ kind: 'refused', reason: 'no_destination' });
-  }
-
-  const approvedHosts =
-    sourceId === null
-      ? []
-      : [
-          ...(await listApprovedOutboundHosts(sourceId, db)),
-          ...(await readImplicitHosts(sourceId, db)),
-        ];
-  const admission = admitOutboundDestination({
-    url,
-    affiliateNetwork: offer.affiliateNetwork,
-    approvedHosts,
-  });
-  if (admission.outcome === 'refused') {
-    return record({ kind: 'refused', reason: admission.reason });
-  }
-
   return record({
     kind: 'redirect',
-    url: admission.url,
-    host: admission.host,
-    destinationKind: admission.kind,
+    url: decision.url,
+    host: decision.host,
+    destinationKind: decision.kind,
   });
 }

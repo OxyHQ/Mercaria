@@ -2098,7 +2098,12 @@ export interface SearchIntentConfig {
  * FairCoin-specific assumption and a default of any single code would be one.
  */
 export interface PriceHistoryConfig {
-  /** `PRICE_HISTORY_ENABLED` — does the rebuild dispatcher run. Gates the LOOP only. */
+  /**
+   * `PRICE_HISTORY_ENABLED` — does the rebuild dispatcher run. Gates the LOOP only.
+   * Default TRUE: series are requested by readers and by offer writes, and with the
+   * loop off nothing ever built them, so every product page showed no history
+   * however many observations were stored. `false` stops the loop.
+   */
   readonly enabled: boolean;
   /**
    * `PRICE_HISTORY_PUBLIC_READS_ENABLED` — is `/price-history` mounted at all.
@@ -3933,7 +3938,7 @@ export const config: AppConfig = Object.freeze({
     expirySweepIntervalMs: intEnv('OFFER_EXPIRY_SWEEP_INTERVAL_MS', 60_000),
   }),
   priceHistory: Object.freeze({
-    enabled: boolEnv('PRICE_HISTORY_ENABLED', false),
+    enabled: boolEnv('PRICE_HISTORY_ENABLED', true),
     publicReadsEnabled: boolEnv('PRICE_HISTORY_PUBLIC_READS_ENABLED', true),
     seriesCurrencies: Object.freeze(resolvePriceHistorySeriesCurrencies()),
     anchorIntervalSeconds: intEnv('PRICE_HISTORY_ANCHOR_INTERVAL_SECONDS', 24 * 60 * 60),

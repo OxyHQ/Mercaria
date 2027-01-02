@@ -29,6 +29,8 @@ import {
 import { merchants } from '../../db/schema/merchants.js';
 import { storefronts } from '../../db/schema/merchants.js';
 import { catalogSources, sourceRecords } from '../../db/schema/provenance.js';
+import { affiliateOutboundHosts } from '../../db/schema/affiliateOutbound.js';
+import { approveOutboundHost } from '../../db/affiliateOutbound/hostRepository.js';
 import { nativeListingLinks, offers } from '../../db/schema/offers.js';
 import { listings, productVariants } from '../../db/schema/catalog.js';
 import { readListingBundleContents } from '../catalog-bundle-contents.service.js';
@@ -82,6 +84,9 @@ afterAll(async () => {
     .where(inArray(canonicalImages.variantId, safeIds(createdVariantIds)));
   await db.delete(offers).where(inArray(offers.canonicalVariantId, safeIds(createdVariantIds)));
   await db.delete(offers).where(inArray(offers.listingId, safeIds(createdListingIds)));
+  await db
+    .delete(affiliateOutboundHosts)
+    .where(inArray(affiliateOutboundHosts.catalogSourceId, safeIds(createdSourceIds)));
   await db.delete(sourceRecords).where(inArray(sourceRecords.sourceId, safeIds(createdSourceIds)));
   await db.delete(catalogSources).where(inArray(catalogSources.id, safeIds(createdSourceIds)));
   await db.delete(listings).where(inArray(listings.id, safeIds(createdListingIds)));
@@ -201,8 +206,24 @@ async function seedExternalOffer(input: {
   condition: 'new' | 'used_good' | 'refurbished_seller' | 'unknown';
   priceMinor: number;
   deliveryMinor?: number;
+  /**
+   * Whether the source's destination host is on the outbound allow-list. ON by
+   * default: the page draws a buy link only where `/out` will follow it, so a
+   * fixture that wants a working link needs the host a real source would have
+   * (or be implicit for).
+   */
+  approveHost?: boolean;
 }): Promise<string> {
-  const { recordId } = await mintObservation(input.label);
+  const { sourceId, recordId } = await mintObservation(input.label);
+  if (input.approveHost !== false) {
+    await approveOutboundHost({
+      catalogSourceId: sourceId,
+      host: `${input.label}-${RUN}.example.test`,
+      kind: 'merchant_site',
+      reason: 'product-page fixture',
+      approvedByOxyUserId: `operator-${RUN}`,
+    });
+  }
   const now = new Date();
   const row = await insertOffer(db, {
     kind: 'external',
@@ -884,6 +905,46 @@ describe('the composed read (#71 route rules 3 and 5)', () => {
         pageRequest(product.slug, { canonicalVariantId: other.variantIds[0] }),
       ),
     ).rejects.toThrow(/configuration does not belong/iu);
+  });
+
+  it('draws no buy link for an offer whose destination host /out would refuse', async () => {
+    const product = await mintProduct('deadlink', 1);
+    const okSeller = await mintMerchant('deadlink-ok');
+    const refusedSeller = await mintMerchant('deadlink-refused');
+    const followableId = await seedExternalOffer({
+      label: 'deadlink-ok',
+      variantId: product.variantIds[0] ?? '',
+      merchantId: okSeller.merchantId,
+      storefrontId: okSeller.storefrontId,
+      condition: 'new',
+      priceMinor: 10_000,
+    });
+    // The same shape as a GOG offer before its host was implicit: active,
+    // current and "In stock", whose source has no approved host. The redirect
+    // answers 404 to it, so the page must not offer it as a link.
+    const refusedId = await seedExternalOffer({
+      label: 'deadlink-refused',
+      variantId: product.variantIds[0] ?? '',
+      merchantId: refusedSeller.merchantId,
+      storefrontId: refusedSeller.storefrontId,
+      condition: 'new',
+      priceMinor: 20_000,
+      approveHost: false,
+    });
+
+    const result = await readCanonicalProductPage(pageRequest(product.slug));
+    const offers = result?.page.offers;
+    if (offers === undefined || offers.available !== true) {
+      throw new Error('the page did not serve the offers half');
+    }
+    const actionOf = (offerId: string) => offers.rows.find((row) => row.offer.id === offerId);
+    expect(actionOf(followableId)?.outbound.kind).toBe('outbound');
+    const refusedRow = actionOf(refusedId);
+    expect(refusedRow, 'the offer is still listed, with its price and availability').toBeDefined();
+    expect(refusedRow?.outbound.kind).toBe('unavailable');
+    if (refusedRow?.outbound.kind !== 'unavailable') throw new Error('unreachable');
+    expect(refusedRow.outbound.reason).toBe('redirect_unavailable');
+    expect(JSON.stringify(refusedRow.outbound)).not.toContain('/out/');
   });
 
   it('serves an honest page for a product with no eligible offer', async () => {

@@ -92,6 +92,15 @@ export function useReferralBinding(): void {
   const carrier = useQuery({
     queryKey: [...queryKeys.referrals.state, carrierRevision],
     queryFn: async () => {
+      // The server reads the state from the carrier header and from nothing else
+      // (`referralStateHandler`), so a browser holding no carrier can only be
+      // told "none". Asking anyway cost a request on every page load — a 404 in
+      // the console wherever the referral edge is not mounted, and an ordinary
+      // round trip where it is. A carrier that arrives later (a followed link, or
+      // the legacy exchange) changes the credential revision, which is part of
+      // this query's key, so it is asked then.
+      await referralCredential.ready;
+      if (!referralCredential.current().token) return NO_REFERRAL_STATE;
       const view = await fetchReferralState();
       // A held carrier is proof a link was followed, so the disclosure is owed
       // before any bind. Nothing held says nothing about what a bind said.

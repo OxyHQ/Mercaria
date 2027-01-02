@@ -279,12 +279,12 @@ export async function readPriceHistory(
     });
 
     if (!series) {
-      // Ensure the question exists so the loop can answer it, and report
-      // honestly that nothing has been built. Creating the series is a write on
-      // a GET, which is deliberate and bounded: the series set is a function of
-      // the catalogue and the configured currencies, not of traffic, and the
+      // Ensure the question exists so the loop can keep answering it, and
+      // answer THIS request from the same derivation the rebuild would run.
+      // Creating the series is a write on a GET, which is deliberate and
+      // bounded: the series set is a function of what shoppers read, and the
       // alternative is a chart that stays empty until somebody happens to
-      // observe an offer.
+      // observe an offer — which is what every product page showed.
       await requestPriceSeriesRebuild(
         {
           scopeKind: query.scope.kind,
@@ -298,7 +298,25 @@ export async function readPriceHistory(
         getDb(),
         now,
       );
-      points = [];
+      // One derivation, two callers (`derivePointsForScope`): this first read
+      // and the rebuild cannot disagree. It examined exactly the window it was
+      // asked for, so its coverage is the request, as in the filtered branch.
+      const derived = await derivePointsForScope(
+        {
+          canonicalProductId: query.scope.canonicalProductId,
+          canonicalVariantId: query.scope.canonicalVariantId,
+          market: query.scope.market,
+          displayCurrency,
+          granularity: query.scope.granularity,
+        },
+        { from, to },
+        now,
+      );
+      points = derived.points
+        .filter((point) => point.measure === query.measure && point.segment === query.segment)
+        .map((point) => fromDerived(point, displayCurrency));
+      coveredFrom = from;
+      coveredThrough = to;
     } else {
       const rows = await listPricePoints({
         seriesId: series.id,

@@ -2,6 +2,30 @@ import { isLoopbackOrigin } from '@oxy.so/contracts/client';
 import type { createCommerceCredential } from '../stores/commerce-credential';
 import { referralMetadata } from '../stores/referral-credential-store';
 
+/**
+ * Set once the server has answered "no legacy cookie here". The cookie is
+ * HttpOnly, so the page cannot look for it; without this marker every page load
+ * of every visitor re-asked a question whose answer (nothing, for anyone who
+ * never held the old cookie) cannot change.
+ */
+const LEGACY_CHECKED_KEY = 'mercaria.referral.legacy-checked';
+
+function legacyAlreadyChecked(): boolean {
+  try {
+    return globalThis.localStorage?.getItem(LEGACY_CHECKED_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function markLegacyChecked(): void {
+  try {
+    globalThis.localStorage?.setItem(LEGACY_CHECKED_KEY, '1');
+  } catch {
+    /* Unavailable storage only means the question is asked again next load. */
+  }
+}
+
 /** Temporary, attribution-only cookie read. Never receives an Oxy, guest or portal credential. */
 export async function migrateLegacyReferral(
   baseURL: string,
@@ -24,6 +48,7 @@ export async function migrateLegacyReferral(
   if (Date.now() >= Date.parse('2027-01-23T15:00:46Z')) return;
   await credential.ready;
   await credential.settled();
+  if (!credential.current().token && legacyAlreadyChecked()) return;
   if (credential.current().cleared || !credential.current().storageAvailable) return;
   const initial = credential.snapshot();
   const headers = new Headers({
@@ -61,6 +86,9 @@ export async function migrateLegacyReferral(
   const token = response.headers.get('X-Mercaria-Referral-State');
   const expiry = response.headers.get('X-Mercaria-Referral-Expires-At');
   await response.body?.cancel();
+  // A definitive "nothing to exchange" — only then is the question settled; a
+  // failure or an abort leaves it open for the next load.
+  if (response.ok && !token) markLegacyChecked();
   if (!response.ok || !token || !expiry) return;
   const metadata = referralMetadata(token);
   if (!metadata || Date.parse(metadata.expiry) !== Date.parse(expiry)) return;

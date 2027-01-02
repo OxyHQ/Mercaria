@@ -60,7 +60,11 @@ import {
   priceMetricsBucketDay,
   recordPriceWriteOutcome,
 } from '../../db/priceHistory/priceWriteMetricsRepository.js';
-import { requestPriceSeriesRebuild } from '../../db/priceHistory/priceSeriesRepository.js';
+import {
+  listPriceSeriesForScopeIds,
+  requestPriceSeriesRebuild,
+  requestPriceSeriesRebuildByIds,
+} from '../../db/priceHistory/priceSeriesRepository.js';
 import { findActiveSourcePolicy } from '../../db/ingestion/catalogSourcePolicyRepository.js';
 import { findCanonicalVariantById } from '../../db/canonical/canonicalVariantRepository.js';
 import { narrowStoredCondition } from '../condition/condition-projection.js';
@@ -263,10 +267,10 @@ async function resolveRetentionDeadline(
  * The variant is the offer's own; the product is one join away and is read
  * rather than copied onto the observation, for the reason the schema docblock
  * states. Enqueued per configured display currency and per rollup granularity —
- * with `PRICE_HISTORY_SERIES_CURRENCIES` empty, which is the default, NOTHING
- * is enqueued and the domain records observations while building no charts at
- * all. That is the rollout position: the durable record is never gated, and the
- * derived answer is.
+ * with `PRICE_HISTORY_SERIES_CURRENCIES` empty, which is the default, nothing is
+ * built AHEAD of need: only series a reader has already asked for are re-armed,
+ * so the set follows what is read and names no currency. The durable record is
+ * never gated.
  */
 async function enqueueSeriesForOffer(
   db: DatabaseOrTransaction,
@@ -274,9 +278,28 @@ async function enqueueSeriesForOffer(
   now: Date,
 ): Promise<void> {
   const currencies = config.priceHistory.seriesCurrencies;
-  if (currencies.length === 0) return;
-
   const variant = await findCanonicalVariantById(db, offer.canonicalVariantId);
+
+  if (currencies.length === 0) {
+    // No deployment-wide currency list, so none is BUILT ahead of need — but a
+    // series a reader already asked for (`readPriceHistory` creates it on first
+    // read, in whatever currency that page shows) must not freeze at the moment
+    // it was built. Re-arm exactly those: the set is a function of what is read,
+    // not of what is written, and it names no currency here.
+    const existing = await listPriceSeriesForScopeIds(
+      {
+        canonicalVariantIds: [offer.canonicalVariantId],
+        ...(variant?.productId ? { canonicalProductIds: [variant.productId] } : {}),
+      },
+      db,
+    );
+    await requestPriceSeriesRebuildByIds(
+      existing.map((series) => series.id),
+      db,
+      now,
+    );
+    return;
+  }
 
   for (const displayCurrency of currencies) {
     for (const granularity of ENQUEUED_GRANULARITIES) {

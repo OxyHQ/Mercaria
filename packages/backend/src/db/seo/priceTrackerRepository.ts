@@ -75,7 +75,7 @@ export async function listTrackedProducts(
 }
 
 /**
- * The biggest real drops in the window, by percentage.
+ * The biggest real drops in the window, by percentage — one per product.
  *
  * For each ACTIVE offer the earliest and the latest observation in the window are
  * two `LIMIT 1` probes of the `(offer_id, observed_at)` index — a lateral join —
@@ -94,32 +94,40 @@ export async function listPriceDrops(
     first_at: Date | string;
     last_at: Date | string;
   }>(sql`
-    select p.slug as slug, p.name as name, f.currency as currency,
-           f.amount as from_amount, l.amount as to_amount,
-           f.observed_at as first_at, l.observed_at as last_at
-    from offers o
-    join canonical_variants v on v.id = o.canonical_variant_id
-    join canonical_products p on p.id = v.product_id
-    cross join lateral (
-      select s.item_price_amount as amount, s.item_price_currency as currency, s.observed_at
-      from offer_price_snapshots s
-      where s.offer_id = o.id and s.observed_at >= ${input.since} and cardinality(s.anomalies) = 0
-      order by s.observed_at asc, s.id asc
-      limit 1
-    ) f
-    cross join lateral (
-      select s.item_price_amount as amount, s.item_price_currency as currency,
-             s.observed_at, s.availability
-      from offer_price_snapshots s
-      where s.offer_id = o.id and s.observed_at >= ${input.since} and cardinality(s.anomalies) = 0
-      order by s.observed_at desc, s.id desc
-      limit 1
-    ) l
-    where o.status = 'active' and p.status = 'active' and p.is_demo = false
-      and l.currency = f.currency
-      and l.amount < f.amount
-      and l.availability = 'in_stock'
-    order by (f.amount - l.amount)::float8 / f.amount desc, p.id
+    select drops.slug, drops.name, drops.currency, drops.from_amount, drops.to_amount,
+           drops.first_at, drops.last_at
+    from (
+      -- ONE row per product: the deepest drop among its offers. A product sold by
+      -- several sellers would otherwise list the same page once per offer.
+      select distinct on (p.id)
+             p.id as product_id, p.slug as slug, p.name as name, f.currency as currency,
+             f.amount as from_amount, l.amount as to_amount,
+             f.observed_at as first_at, l.observed_at as last_at
+      from offers o
+      join canonical_variants v on v.id = o.canonical_variant_id
+      join canonical_products p on p.id = v.product_id
+      cross join lateral (
+        select s.item_price_amount as amount, s.item_price_currency as currency, s.observed_at
+        from offer_price_snapshots s
+        where s.offer_id = o.id and s.observed_at >= ${input.since} and cardinality(s.anomalies) = 0
+        order by s.observed_at asc, s.id asc
+        limit 1
+      ) f
+      cross join lateral (
+        select s.item_price_amount as amount, s.item_price_currency as currency,
+               s.observed_at, s.availability
+        from offer_price_snapshots s
+        where s.offer_id = o.id and s.observed_at >= ${input.since} and cardinality(s.anomalies) = 0
+        order by s.observed_at desc, s.id desc
+        limit 1
+      ) l
+      where o.status = 'active' and p.status = 'active' and p.is_demo = false
+        and l.currency = f.currency
+        and l.amount < f.amount
+        and l.availability = 'in_stock'
+      order by p.id, (f.amount - l.amount)::float8 / f.amount desc, o.id
+    ) drops
+    order by (drops.from_amount - drops.to_amount)::float8 / drops.from_amount desc, drops.product_id
     limit ${input.limit}
   `);
   return [...rows].map((row) => {

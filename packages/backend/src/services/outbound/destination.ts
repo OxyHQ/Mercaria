@@ -64,6 +64,7 @@
 import type { OfferRow } from '../../db/offers/offerRepository.js';
 import { AWIN_TRACKING_HOSTS, type OutboundDestinationKind } from '@mercaria/shared-types';
 import { ALLOWED_ORIGINS } from '../../lib/allowed-origins.js';
+import { findOpenDataProvider } from '../open-data/catalogue.js';
 
 /**
  * The affiliate networks' OWN redirector hosts, per network id, as a code
@@ -128,34 +129,54 @@ export type OutboundDestinationAdmission =
         | 'destination_is_mercaria';
     };
 
-/** One approved host, as the repository reads it. */
 /**
  * The hosts a source IS, by its own definition, with no operator row.
  *
- * A `shopify_storefront` source is declared per store and its account reference
- * IS that store's domain (`pompeiibrand.com`); the offers it writes link back to
- * that one domain and nowhere else. Requiring a separate approval row for the
- * very host the source was declared for meant nobody ever wrote one, so every
- * such offer's redirect was refused `destination_host_not_allowlisted` and
- * answered 404 — the link back to the store, which is the one thing Mercaria
- * keeps from a scraped storefront, could never be followed.
+ * Two kinds of source are one merchant's own storefront, and the link their
+ * offers carry goes back to that merchant and nowhere else:
+ *
+ *  - A `shopify_storefront` source is declared per store and its account
+ *    reference IS that store's domain (`pompeiibrand.com`).
+ *  - An open-data provider that sells as itself — GOG, Steam, CheapShark — names
+ *    its own site in the registry (`OpenDataProvider.homepage`), which is a value
+ *    in code reviewed with the provider and not a feed row.
+ *
+ * Requiring a separate approval row for the very host the source was declared
+ * for meant nobody ever wrote one, so every such offer's redirect was refused
+ * `destination_host_not_allowlisted` and answered 404 — while the product page
+ * showed the same offer as "In stock" with a buy link. The link back to the
+ * merchant is the one thing Mercaria keeps from these sources, and it could
+ * never be followed.
  *
  * EXACT equality still decides, on the parsed hostname, in the caller's
  * comparison: this only contributes the host, it never widens to a subdomain or
- * a suffix (`notexample.com` is not `example.com`). Any other provider returns
- * nothing, so a feed row a stranger writes still needs an operator's approval.
+ * a suffix (`notexample.com` is not `example.com`). A provider's homepage is an
+ * exact host too, so `www.gog.com` admits `www.gog.com` and not `gog.com` or
+ * `cdn.gog.com`. Any other provider returns nothing, so a feed row a stranger
+ * writes still needs an operator's approval.
  */
 export function implicitOutboundHosts(input: {
   readonly provider: string | null;
   readonly sourceAccountRef: string | null;
 }): readonly ApprovedOutboundHost[] {
-  if (input.provider !== 'shopify_storefront') return [];
-  const raw = (input.sourceAccountRef ?? '').trim().toLowerCase();
-  const domain = raw.replace(/^https?:\/\//u, '').replace(/\/.*$/u, '');
-  if (!/^[a-z0-9-]+(\.[a-z0-9-]+)+$/u.test(domain)) return [];
-  return [{ host: domain, kind: 'merchant_site' }];
+  if (input.provider === null) return [];
+  if (input.provider === 'shopify_storefront') {
+    const raw = (input.sourceAccountRef ?? '').trim().toLowerCase();
+    const domain = raw.replace(/^https?:\/\//u, '').replace(/\/.*$/u, '');
+    if (!/^[a-z0-9-]+(\.[a-z0-9-]+)+$/u.test(domain)) return [];
+    return [{ host: domain, kind: 'merchant_site' }];
+  }
+  const provider = findOpenDataProvider(input.provider);
+  if (provider === undefined) return [];
+  try {
+    const host = new URL(provider.homepage).hostname.toLowerCase();
+    return host === '' ? [] : [{ host, kind: 'merchant_site' }];
+  } catch {
+    return [];
+  }
 }
 
+/** One approved host, as the repository reads it. */
 export interface ApprovedOutboundHost {
   readonly host: string;
   readonly kind: OutboundDestinationKind;

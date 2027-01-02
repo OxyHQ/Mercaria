@@ -1937,3 +1937,51 @@ describe('a shopify_storefront source links back to ITS OWN store with no operat
     expect(refused(await drive({ offerId })).reason).toBe('destination_host_not_allowlisted');
   });
 });
+
+describe('an open-data provider that sells as itself links back to its own site with no operator row', () => {
+  // The same fault as the Shopify case above, for the providers the registry
+  // names: GOG's offers link to www.gog.com, and with no approval row every one
+  // of them answered 404 while the product page showed "In stock" and a buy link.
+  it("admits the provider's own host exactly, and nothing next to it", async () => {
+    const source = await bringUpSource('gog-own', {
+      provider: 'gog_catalog',
+      sourceAccountRef: `gog-own-${RUN}`,
+    });
+
+    const own = await seedOffer(source, {
+      label: 'gog-own',
+      destinationUrl: 'https://www.gog.com/es/game/warhammer_chaosbane',
+    });
+    const admitted = redirected(await drive({ offerId: own }));
+    expect(admitted.url).toBe('https://www.gog.com/es/game/warhammer_chaosbane');
+    expect(admitted.destinationHost).toBe('www.gog.com');
+    expect(admitted.destinationKind).toBe('merchant_site');
+
+    for (const [label, host] of [
+      ['gog-apex', 'gog.com'],
+      ['gog-sub', 'cdn.gog.com'],
+      ['gog-appended', 'www.gog.com.evil.test'],
+      ['gog-prepended', 'notwww.gog.com'],
+    ] as const) {
+      const neighbour = await seedOffer(source, {
+        label,
+        destinationUrl: `https://${host}/es/game/warhammer_chaosbane`,
+      });
+      expect(refused(await drive({ offerId: neighbour })).reason).toBe(
+        'destination_host_not_allowlisted',
+      );
+    }
+  });
+
+  it('never admits a host the provider does not name, whatever the registry says about another', async () => {
+    const source = await bringUpSource('gog-elsewhere', {
+      provider: 'gog_catalog',
+      sourceAccountRef: `gog-elsewhere-${RUN}`,
+    });
+    const offerId = await seedOffer(source, {
+      label: 'gog-elsewhere',
+      destinationUrl: 'https://store.steampowered.com/app/1',
+    });
+    expect(refused(await drive({ offerId })).reason).toBe('destination_host_not_allowlisted');
+  });
+});

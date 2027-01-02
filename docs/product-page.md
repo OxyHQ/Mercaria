@@ -125,7 +125,10 @@ seller's customers.
 ## The outbound handoff, through #67
 
 **#37's outbound redirect (`/out/:token`) is built** (#67, `services/outbound/`),
-and `resolveProductPageOutbound` hands off to it: the `outbound` branch carries
+and `resolveProductPageOutbound` hands off to it — for a row the redirect would
+follow right now: the composer asks `listOutboundFollowableOfferIds` and turns
+every other link into `redirect_unavailable`, so the page never draws a button
+that dead-ends: the `outbound` branch carries
 a MERCARIA path (`redirectPath`) by TYPE, never a merchant URL. Two
 alternatives stay refused, for the reasons that shaped the redirect itself:
 
