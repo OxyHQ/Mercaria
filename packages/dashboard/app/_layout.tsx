@@ -18,6 +18,7 @@ import AppSplashScreen from '@/components/AppSplashScreen';
 import { DashboardSettingsProvider } from '@/components/settings/DashboardSettingsProvider';
 import { SharedUiTranslationProvider, useColorScheme } from '@mercaria/ui';
 import { AppFxProvider } from '@/lib/fx';
+import { DashboardQueryProvider } from '@/lib/query-client';
 import { bindApiClient, releaseApiClient } from '@/lib/api/client';
 import { OXY_CLIENT_ID, OXY_API_URL } from '@/lib/config';
 import {
@@ -69,7 +70,9 @@ function AuthSetup({ children }: { children: React.ReactNode }) {
 
   return (
     <ImageResolverProvider value={resolveImageSource}>
-      <AppFxProvider>{children}</AppFxProvider>
+      <DashboardQueryProvider>
+        <AppFxProvider>{children}</AppFxProvider>
+      </DashboardQueryProvider>
     </ImageResolverProvider>
   );
 }
