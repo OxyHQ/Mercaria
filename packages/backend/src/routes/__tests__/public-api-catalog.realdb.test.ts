@@ -36,6 +36,8 @@ import type { Database } from '../../db/postgres.js';
 import { canonicalProducts, canonicalVariants } from '../../db/schema/canonicalCatalog.js';
 import { merchants, storefronts } from '../../db/schema/merchants.js';
 import { catalogSources, sourceRecords } from '../../db/schema/provenance.js';
+import { affiliateOutboundHosts } from '../../db/schema/affiliateOutbound.js';
+import { approveOutboundHost } from '../../db/affiliateOutbound/hostRepository.js';
 import { offers } from '../../db/schema/offers.js';
 import { insertOffer } from '../../db/offers/offerRepository.js';
 import { insertIdentifierAssertion } from '../../db/canonical/productIdentifierRepository.js';
@@ -198,6 +200,15 @@ async function seedExternalOffer(input: {
     .returning({ id: catalogSources.id });
   if (!source) throw new Error('the catalog source was not written');
   sourceIds.push(source.id);
+  // The page offers a redirect only where `/out` would follow it, and a source's
+  // own merchant host needs approval (or to be implicit for its provider).
+  await approveOutboundHost({
+    catalogSourceId: source.id,
+    host: `${input.label}-${RUN}.example.test`,
+    kind: 'merchant_site',
+    reason: 'public api catalog fixture',
+    approvedByOxyUserId: `operator-${RUN}`,
+  });
   const now = new Date();
   const [record] = await db
     .insert(sourceRecords)
@@ -316,6 +327,9 @@ afterAll(async () => {
   if (db) {
     const some = (list: readonly string[]) => (list.length === 0 ? ['__none__'] : [...list]);
     await db.delete(offers).where(inArray(offers.canonicalVariantId, some(variantIds)));
+    await db
+      .delete(affiliateOutboundHosts)
+      .where(inArray(affiliateOutboundHosts.catalogSourceId, some(sourceIds)));
     await db.delete(sourceRecords).where(inArray(sourceRecords.sourceId, some(sourceIds)));
     await db.delete(catalogSources).where(inArray(catalogSources.id, some(sourceIds)));
     await db.delete(storefronts).where(inArray(storefronts.id, some(storefrontIds)));

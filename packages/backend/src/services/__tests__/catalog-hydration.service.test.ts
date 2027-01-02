@@ -389,6 +389,39 @@ describe('catalog-hydration.service — an absent image is an absent field, neve
     expect(summary).not.toHaveProperty('imageFileId');
   });
 
+  describe('ProductSummary.soldOut', () => {
+    /** Only the columns `toProductSummary` reads. */
+    const variant = (inventoryTracked: boolean, inventoryAvailable: number) =>
+      ({
+        id: uuidv7(),
+        priceAmount: 5_000,
+        priceCurrency: 'EUR',
+        compareAtPriceAmount: null,
+        compareAtPriceCurrency: null,
+        inventoryTracked,
+        inventoryAvailable,
+      }) as unknown as Parameters<typeof toProductSummary>[1][number];
+
+    it('is set, beside the price, when every variant is tracked and empty', () => {
+      const summary = toProductSummary(listingRow(), [variant(true, 0)], 'Acme', []);
+      expect(summary.price).toEqual({ amount: 5_000, currency: 'EUR' });
+      expect(summary.soldOut).toBe(true);
+    });
+
+    it('is absent while any variant can be bought, and for untracked stock', () => {
+      expect(
+        toProductSummary(listingRow(), [variant(true, 0), variant(true, 3)], 'Acme', []),
+      ).not.toHaveProperty('soldOut');
+      expect(toProductSummary(listingRow(), [variant(false, 0)], 'Acme', [])).not.toHaveProperty(
+        'soldOut',
+      );
+    });
+
+    it('is absent for a listing with no variants — nothing says it is sold out', () => {
+      expect(toProductSummary(listingRow(), [], 'Acme', [])).not.toHaveProperty('soldOut');
+    });
+  });
+
   it('emits ProductSummary.imageUrl when the listing HAS one', () => {
     const listing = listingRow();
     const summary = toProductSummary(listing, [], 'Acme', [imageRow(listing.id, 'file-1')]);

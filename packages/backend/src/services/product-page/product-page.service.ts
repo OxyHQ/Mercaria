@@ -39,6 +39,7 @@ import type {
   OfferComparisonIntent,
   ProductPageBrandChannel,
   ProductPageOfferRow,
+  ProductPageOutbound,
   ProductPageOffers,
   ProductPageVariant,
 } from '@mercaria/shared-types';
@@ -56,6 +57,7 @@ import { findProductPageMerchants } from '../../db/productPage/productPageReposi
 import { findStorefrontsByIds } from '../../db/commerce-graph/storefrontRepository.js';
 import { rankOfferComparison } from '../ranking/comparison.service.js';
 import { assignOfferGroups, collectHighlights, type GroupableOffer } from './groups.js';
+import { listOutboundFollowableOfferIds } from '../outbound/redirect.service.js';
 import { resolveProductPageOutbound } from './outbound.js';
 import { resolveOfferSellers } from './sellers.js';
 import { resolveOfferSources } from './sources.js';
@@ -224,6 +226,36 @@ function withOfferCounts(
   return variants.map((variant) => ({ ...variant, offerCount: counts.get(variant.id) ?? 0 }));
 }
 
+/**
+ * What each served row's primary action does — with an external link drawn ONLY
+ * where `/out` will follow it.
+ *
+ * `resolveProductPageOutbound` is a pure function of the offer and cannot see the
+ * destination allow-list, so on its own it offered a buy link for every offer
+ * with a destination, and the redirect refused (404) the ones whose source had no
+ * approved host. The redirect's own decision is consulted once for the served
+ * set; a link it would refuse becomes the page's existing "not available" branch
+ * rather than a button that dead-ends.
+ */
+async function resolveServedOutbound(
+  served: readonly Offer[],
+): Promise<Map<string, ProductPageOutbound>> {
+  const resolved = new Map(served.map((offer) => [offer.id, resolveProductPageOutbound(offer)]));
+  const linked = [...resolved].flatMap(([id, action]) => (action.kind === 'outbound' ? [id] : []));
+  if (linked.length === 0) return resolved;
+  const followable = await listOutboundFollowableOfferIds(linked);
+  for (const [id, action] of resolved) {
+    if (action.kind === 'outbound' && !followable.has(id)) {
+      resolved.set(id, {
+        kind: 'unavailable',
+        reason: 'redirect_unavailable',
+        destinationHost: action.destinationHost,
+      });
+    }
+  }
+  return resolved;
+}
+
 /** The offers half, or the honest statement that it is not being served. */
 async function readOffers(
   request: ProductPageRequest,
@@ -260,6 +292,7 @@ async function readOffers(
 
   const sellers = await resolveOfferSellers(served, getDb());
   const sources = await resolveOfferSources(served, getDb());
+  const outbound = await resolveServedOutbound(served);
   const variantNames = new Map(variants.map((variant) => [variant.id, variant.name]));
 
   const rows: ProductPageOfferRow[] = [];
@@ -275,7 +308,7 @@ async function readOffers(
       offer,
       ranked,
       seller: sellers.get(offer.id) ?? { kind: 'unknown' },
-      outbound: resolveProductPageOutbound(offer),
+      outbound: outbound.get(offer.id) ?? resolveProductPageOutbound(offer),
       ...(sources.has(offer.id) ? { source: sources.get(offer.id) } : {}),
       ...(variantName === undefined ? {} : { variantName }),
     });

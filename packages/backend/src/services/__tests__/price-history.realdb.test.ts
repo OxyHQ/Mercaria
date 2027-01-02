@@ -828,13 +828,77 @@ describe('the derived series', () => {
       from: new Date(observedAt.getTime() - DAY_MS).toISOString(),
       to: new Date().toISOString(),
     });
-    // Nothing has been built for this product, so the whole range reads as
-    // UNCOVERED and not as a gap — the distinction the coverage window exists
-    // to make, and the one a renderer must not draw a line through.
+    // No series had been built for this product, so the FIRST read answers from
+    // the live derivation the rebuild would run. That derivation admits no point
+    // for a retired offer, and it examined the whole window, so the range is a
+    // GAP (nobody was offering it) — not "not yet built".
     expect(response.points).toHaveLength(0);
-    expect(response.gaps).toHaveLength(0);
-    expect(response.uncovered.length).toBeGreaterThan(0);
+    expect(response.gaps.length).toBeGreaterThan(0);
+    expect(response.uncovered).toHaveLength(0);
+    // …while the offer itself is no longer a CURRENT price to click through to.
     expect(response.currentOffer).toBeUndefined();
+  }, 60_000);
+
+  it('answers the FIRST read from the observations, then keeps the series it created fresh', async () => {
+    const source = await bringUpSource('first-read');
+    const { variantId, productId } = await mintCanonicalVariant('first-read');
+    const base = new Date(Date.now() - 3 * DAY_MS);
+    const offerId = await observe({
+      source,
+      canonicalVariantId: variantId,
+      externalOfferId: `fr-${RUN}`,
+      amount: 2_500,
+      currency: 'EUR',
+      observedAt: base,
+    });
+    await seedObservation({
+      offerId,
+      amount: 2_500,
+      currency: 'EUR',
+      observedAt: base,
+      conditionKey: 'new',
+    });
+    const key = {
+      scopeKind: 'canonical_product' as const,
+      canonicalProductId: productId,
+      displayCurrency: 'EUR' as const,
+      granularity: 'day' as const,
+    };
+    expect(await findPriceSeries(key)).toBeUndefined();
+
+    const query = {
+      scope: {
+        kind: 'canonical_product' as const,
+        canonicalProductId: productId,
+        displayCurrency: 'EUR' as const,
+        granularity: 'day' as const,
+      },
+      measure: 'lowest_item_price' as const,
+      segment: 'new' as const,
+      from: new Date(base.getTime() - DAY_MS).toISOString(),
+      to: new Date().toISOString(),
+    };
+    // Before any series exists nothing has built one and no loop has run, yet the
+    // page has real observations to show.
+    const first = await readPriceHistory(query);
+    expect(first.points.map((point) => point.offerId)).toEqual([offerId]);
+    expect(first.uncovered).toHaveLength(0);
+
+    const created = await findPriceSeries(key);
+    expect(created, 'the read creates the series the loop will maintain').toBeDefined();
+
+    // A later offer write re-arms exactly the series a reader already asked for,
+    // with no currency list configured.
+    await observe({
+      source,
+      canonicalVariantId: variantId,
+      externalOfferId: `fr-${RUN}`,
+      amount: 2_000,
+      currency: 'EUR',
+      observedAt: new Date(base.getTime() + DAY_MS),
+    });
+    const rearmed = await findPriceSeries(key);
+    expect(rearmed?.requestedRevision).toBeGreaterThan(created?.requestedRevision ?? Infinity);
   }, 60_000);
 
   it("never shows one variant's low as another's — acceptance 3", async () => {

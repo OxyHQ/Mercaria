@@ -373,9 +373,9 @@ measured:
 ## Environment
 
 ```
-PRICE_HISTORY_ENABLED=false                 # gates the rebuild LOOP, never the record
+PRICE_HISTORY_ENABLED=true                  # gates the rebuild LOOP, never the record; ON by default, `false` stops it
 PRICE_HISTORY_PUBLIC_READS_ENABLED=true     # gates the /price-history MOUNT; ON by default, `false` unmounts it
-PRICE_HISTORY_SERIES_CURRENCIES=            # EMPTY by default — no series are built
+PRICE_HISTORY_SERIES_CURRENCIES=            # EMPTY by default — no series is built ahead of a reader
 PRICE_HISTORY_ANCHOR_INTERVAL_SECONDS=86400
 PRICE_HISTORY_RETENTION_WINDOW_DAYS=400
 PRICE_HISTORY_MAX_QUERY_SPAN_DAYS=400
@@ -388,8 +388,12 @@ PRICE_HISTORY_TRACE_LIMIT=500
 ```
 
 With every default in place a deployment records observations on every offer
-write, enqueues NO series, builds NO charts and serves no public route. The
-durable record is never gated; the derived answer is.
+write and serves `/price-history`. No series is built AHEAD of need: the first
+read of a product in a currency answers from a live derivation (the same
+`derivePointsForScope` the rebuild runs), creates that series, and the
+dispatcher (ON by default) builds it; every later offer write re-arms the series
+that already exist for its variant and product, so a chart does not freeze at
+the moment it was built. The durable record is never gated.
 
 ---
 
@@ -440,15 +444,16 @@ Each is a NAMED contract, never a stub that lies.
 ## Production-readiness checklist
 
 1. `catalog.operate` seeded on Mercaria and held by the operators (owners or admins of the `oxy` organization, `docs/auth.md`), or nobody can read the metrics or trace an offer.
-2. Decide `PRICE_HISTORY_SERIES_CURRENCIES`. Empty is a working configuration
-   and means no chart is ever built; every code listed multiplies the series
-   count by one.
-3. `PRICE_HISTORY_ENABLED=true` only after the series set is decided — the
-   dispatcher's work is a function of it.
+2. `PRICE_HISTORY_SERIES_CURRENCIES` may stay empty: series are then created by
+   reads, in the currency the page shows. List codes only to build them ahead of
+   the first reader; every code listed multiplies the series count by one.
+3. `PRICE_HISTORY_ENABLED` is ON by default. With it off nothing builds a
+   series, and every product page shows no history however many observations are
+   stored; `false` stops the loop only.
 4. `PRICE_HISTORY_PUBLIC_READS_ENABLED` is ON by default (it defaulted OFF and
    was never set, so `GET /price-history` answered 404 in production). Until at
    least one series has a non-empty coverage window every read is honest and
-   empty, which is correct and unhelpful; `false` unmounts the route.
+   empty; `false` unmounts the route.
 5. Alerting on a climbing `seriesDeadLettered`, on `oldestPendingRebuildAgeSeconds`
    exceeding a rebuild interval, and on a `deduplicationRate` that falls to zero
    — the last is what a broken dedup looks like from outside.

@@ -277,7 +277,16 @@ per-source allow-list no operator had written. Now:
 3. A `shopify_storefront` source implicitly admits ITS OWN store domain (its
    account ref) as a `merchant_site`. The comparison is still exact on the parsed
    hostname — a neighbour (`notexample.com`, `example.com.evil.test`,
-   `evil.example.com`) is refused — and no other provider gets the privilege.
+   `evil.example.com`) is refused. An open-data provider that sells as itself
+   (GOG, Steam, CheapShark) likewise admits the exact host of its registry
+   `homepage` (`www.gog.com` admits `www.gog.com`, not `gog.com` or
+   `cdn.gog.com`). Without it every GOG offer answered 404 while its page said
+   "In stock". No other provider gets the privilege.
+4. The product page draws a buy link ONLY where `/out` would follow it:
+   `listOutboundFollowableOfferIds` runs the redirect's own decision
+   (`decideOutboundDestination`, no click row) for the served rows, and a link it
+   would refuse becomes the row's `redirect_unavailable` branch. One decision,
+   two callers, so the page and the redirect cannot drift.
 
 The product page's "Go to <shop>" control is a real anchor with the server-sent
 `rel="sponsored nofollow noopener"` and `target="_blank"`, and the sentence

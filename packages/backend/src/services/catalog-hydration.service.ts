@@ -140,6 +140,11 @@ function variantCompareAtPrice(variant: VariantRecord): Money | null {
 /** The zero price a listing with no priced variant renders as. */
 const NO_PRICE: Money = { amount: 0, currency: 'FAIR' };
 
+/** Whether a variant can be bought: untracked stock always can, tracked stock while any is left. */
+function variantInStock(variant: VariantRecord): boolean {
+  return !variant.inventoryTracked || variant.inventoryAvailable > 0;
+}
+
 /**
  * Map a variant row to the wire `ProductVariantDTO` (never exposes `committed`).
  *
@@ -157,7 +162,7 @@ function toVariantDTO(
   commercial?: CommercialPresentation,
 ): ProductVariantDTO {
   const available = variant.inventoryAvailable;
-  const inStock = !variant.inventoryTracked || available > 0;
+  const inStock = variantInStock(variant);
   const dto: ProductVariantDTO = {
     id: variant.id,
     title: variant.title,
@@ -375,6 +380,11 @@ export function toProductSummary(
   const compareAt = cheapest ? variantCompareAtPrice(cheapest) : null;
   if (compareAt) {
     summary.compareAtPrice = compareAt;
+  }
+  // The SAME stock rule the product page applies to each variant (`toVariantDTO`),
+  // so a card and the page it opens cannot disagree about whether it can be bought.
+  if (variants.length > 0 && variants.every((variant) => !variantInStock(variant))) {
+    summary.soldOut = true;
   }
   return summary;
 }

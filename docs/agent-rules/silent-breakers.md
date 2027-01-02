@@ -56,6 +56,11 @@ Moved from the root `AGENTS.md`. Backend and catalog invariants whose violation 
 - **`/search` offer counts and `/product-page` offers are one answer.** Search applies the
   same shopper-visible SQL and the same `evaluateOfferEligibility` as the page
   (`docs/search.md`); a new offer filter added to one reader must be added to the other.
+- **A buy link is drawn only where `/out` follows it, and a card agrees with its page.**
+  `listOutboundFollowableOfferIds` is the redirect's own decision
+  (`docs/affiliate-outbound.md`); `ProductSummary.soldOut` is the product page's
+  `inStock` rule; price history is on by default (`PRICE_HISTORY_ENABLED`) and the
+  first read of a series is a live derivation (`docs/price-history.md`).
 - **`/out/:token` and `/price-history` are mounted by default** (`false` unmounts them).
   The outbound token key is derived from `DATABASE_URL` when `OUTBOUND_TOKEN_SECRET` is
   unset, so a bare deployment works; do not re-gate either mount behind a new variable.

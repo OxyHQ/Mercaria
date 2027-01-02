@@ -219,6 +219,11 @@ export function ProductCard({
                   </Text>
                 ) : null}
               </View>
+              {product.soldOut === true ? (
+                <Text className="text-xs font-semibold text-muted-foreground">
+                  {t('ui.purchase.soldOut')}
+                </Text>
+              ) : null}
             </Pressable>,
             product,
           )
