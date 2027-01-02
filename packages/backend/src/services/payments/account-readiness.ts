@@ -17,17 +17,30 @@ import type { ProviderAccountState } from '../../db/payments/providerAccountRepo
 
 /** A rail's account reduced to what Mercaria stores. */
 export interface AccountSnapshot {
+  /** Whether the account may itself charge cards — a conjunct of direct-charge readiness (ADR 0022 D8). */
   chargesEnabled: boolean;
   payoutsEnabled: boolean;
-  transfersCapability?: ProviderCapabilityStatus;
   /**
-   * The rail's own answer to "will a transfer to this account settle now".
-   *
-   * A conjunct, not a replacement: Peable refuses a transfer to an account it
-   * does not consider payable (`AccountNotPayableError`), so a seller Mercaria
-   * called ready while the gateway did not would have orders whose settlement
-   * can never execute.
+   * The account's CARD-PAYMENTS capability: what a direct charge needs (ADR 0022 D8).
+   * Absent is not active — readiness fails closed on a report that does not say.
    */
+  cardPaymentsCapability?: ProviderCapabilityStatus;
+  /**
+   * The rail's own verdict that a direct charge can be made on this account
+   * (`direct_charges_ready`): the same check a payment makes when it is created.
+   * REQUIRED to be `true` — it is the one input that also covers what Mercaria cannot
+   * see (how the account was configured at the provider), so a report that omits it, or
+   * says `false`, is not ready however the parts below look.
+   */
+  directChargesReady: boolean;
+  /**
+   * The TRANSFERS capability — what a seller needs to be paid a transfer under the
+   * platform-charge model, and nothing a direct charge uses. Kept for the payments
+   * opened before ADR 0022, whose transfers still settle only to an account that has
+   * it (`settleOneOrder`); it is NOT a readiness conjunct.
+   */
+  transfersCapability?: ProviderCapabilityStatus;
+  /** The rail's "will a transfer settle now" — likewise the legacy model's, not readiness's. */
   payable: boolean;
   currentlyDue: number;
   eventuallyDue: number;
@@ -98,12 +111,17 @@ function isTerminallyDisabled(codes: readonly string[]): boolean {
 }
 
 /**
- * ADR 0001 D9's readiness conjunction, and the ONLY place it is written.
+ * ADR 0001 D9's readiness conjunction, as ADR 0022 D8 restated it for a direct
+ * charge, and the ONLY place it is written.
  *
- * Payouts enabled, the transfers capability active, the rail calling the
- * account payable, nothing due and nothing past due, and no disabling reason.
- * `charges_enabled` is deliberately not a conjunct — under separate charges and
- * transfers (D3) the connected account never charges anything.
+ * The account can charge cards (`charges_enabled`, the card-payments capability
+ * active, and the rail's own `direct_charges_ready` verdict, which must be `true`), the seller
+ * accepted the CURRENT payment terms, payouts are enabled, nothing is due or past
+ * due, and there is no disabling reason. The transfers capability and `payable`
+ * were the platform-charge model's conjuncts — an account opened for direct
+ * charges carries card payments only, so requiring them made every such seller
+ * permanently unready — and are gone from it. Every conjunct fails closed: a
+ * report that omits one is not a report that it holds.
  *
  * `currentlyDue === 0` is stricter than the ADR's own summary line, which names
  * only `past_due`. It is deliberate: a requirement that is merely `currently_due`
@@ -112,9 +130,10 @@ function isTerminallyDisabled(codes: readonly string[]): boolean {
  */
 export function isPaymentReady(snapshot: AccountSnapshot): boolean {
   return (
+    snapshot.chargesEnabled &&
+    snapshot.cardPaymentsCapability === 'active' &&
+    snapshot.directChargesReady === true &&
     snapshot.payoutsEnabled &&
-    snapshot.transfersCapability === 'active' &&
-    snapshot.payable &&
     snapshot.termsVersion === PEABLE_MERCHANT_TERMS_VERSION &&
     snapshot.pastDue === 0 &&
     snapshot.currentlyDue === 0 &&
@@ -145,9 +164,9 @@ export function deriveOnboardingState(snapshot: AccountSnapshot): ProviderOnboar
   }
   // Nothing asked of the seller, and the provider still working: review, not a
   // call to action. The capability check matters on its own because a
-  // submitted account clears its requirements before `transfers` goes active.
+  // submitted account clears its requirements before `card_payments` goes active.
   if (snapshot.currentlyDue === 0 && snapshot.pastDue === 0) {
-    if (snapshot.pendingVerification > 0 || snapshot.transfersCapability === 'pending') {
+    if (snapshot.pendingVerification > 0 || snapshot.cardPaymentsCapability === 'pending') {
       return 'under_review';
     }
   }

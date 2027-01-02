@@ -1719,8 +1719,8 @@ all twelve locales. Still owed (operators):
 - **Activate the v2 fee schedules** (200 bps): dispatch `publish-fee-schedules.yml` with
   `--activate` once every payment-ready store and private seller has accepted v2;
 - sellers re-accept the payment terms (card payments are paused per seller until they do);
-- verify in test mode that a direct-charge account reaches `ready` (`isPaymentReady` still
-  requires the transfers capability) and that Peable accepts the seller for direct charges;
+- verify in test mode that a direct-charge account reaches `ready` (ADR 0022 D8: Peable's
+  `direct_charges_ready`, card payments active, charges enabled, current terms — no transfers);
 - the direct-charge event types on Peable's Connect endpoint;
 - `/terms/buyers` and `/terms/sellers` stay offline until direct charges are verified live;
 - a supervised (child) cart of several sellers is refused; a guardian approval per seller is

@@ -120,6 +120,7 @@ function capability(value: string | null): ProviderCapabilityStatus | undefined 
  */
 export function snapshotPeableAccount(account: ConnectedAccount): AccountSnapshot {
   const transfers = capability(account.transfers_capability);
+  const cardPayments = capability(account.card_payments_capability);
   const faircoin = account.faircoin;
   return {
     cardOpened: account.rails.includes('card'),
@@ -138,6 +139,10 @@ export function snapshotPeableAccount(account: ConnectedAccount): AccountSnapsho
       : {}),
     chargesEnabled: account.charges_enabled,
     payoutsEnabled: account.payouts_enabled,
+    ...(cardPayments ? { cardPaymentsCapability: cardPayments } : {}),
+    // Peable's own verdict, consumed typed. Strictly `true`: a gateway answer without the
+    // field (an older deployment) reads as not ready rather than as ready.
+    directChargesReady: account.direct_charges_ready === true,
     ...(transfers ? { transfersCapability: transfers } : {}),
     payable: account.payable,
     currentlyDue: account.requirements.currently_due.length,
@@ -431,11 +436,58 @@ function termsRequired() {
   return validationError('Accept the payment terms to set up card payments.');
 }
 
+/**
+ * How old a not-ready account's last read may be before the settings screen asks the
+ * gateway again. A seller who just finished something and reloads is not left looking at
+ * a verdict a change of rules made stale — and a screen left open is not a request loop.
+ */
+const STALE_ACCOUNT_MS = 60_000;
+
+/**
+ * A card account that is not `ready` is re-read from the gateway when its stored
+ * verdict is old (ADR 0022 D8), and the re-derived verdict is stored.
+ *
+ * Why here. Readiness is the verdict of the LAST read of an account, and a change to
+ * how it is derived leaves every account's stored verdict as the old rule made it until
+ * something reads the account again. The gateway's `connected_account.updated` does it
+ * for an account that changes; this does it for the seller who opens their payments
+ * settings — the only person who can act on a verdict, and the one who needs to see the
+ * current one. It can only ever apply what the gateway reports: an account whose terms
+ * are not the current version derives `action_required` however often it is read, so a
+ * re-read can make no seller ready who has not accepted.
+ *
+ * Best effort: a gateway failure leaves the stored row as it was and is logged, because
+ * the settings screen must load when the gateway does not.
+ */
+async function healStaleCardAccount(
+  row: ProviderAccountRow | undefined,
+): Promise<ProviderAccountRow | undefined> {
+  if (!row?.country || row.onboardingState === 'ready' || row.onboardingState === 'disabled') {
+    return row;
+  }
+  if (!onboardingAvailable()) return row;
+  if (row.lastSyncedAt && Date.now() - row.lastSyncedAt.getTime() < STALE_ACCOUNT_MS) return row;
+  try {
+    const account = await peableGateway().connectedAccounts.retrieve(row.providerAccountId);
+    return await applyAccount({ row, account, syncedAt: new Date(), reason: 'synced' });
+  } catch (error) {
+    log.general.warn(
+      {
+        err: error,
+        accountRowId: row.id,
+        providerAccountId: redactAccountId(row.providerAccountId),
+      },
+      '[Peable] could not re-read a seller account for the settings screen; showing the stored verdict',
+    );
+    return row;
+  }
+}
+
 /** The seller-facing payments settings: their standing plus what this deployment can do. */
 export async function readSellerPaymentSettings(
   owner: SellerAccountOwner,
 ): Promise<SellerPaymentSettings> {
-  const row = await findSellerAccount(owner);
+  const row = await healStaleCardAccount(await findSellerAccount(owner));
   return {
     account: row ? toProviderAccountStatus(row) : notConnectedStatus(owner),
     terms: termsStatusOf(row),
