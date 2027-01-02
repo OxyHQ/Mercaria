@@ -18,6 +18,7 @@ import AppSplashScreen from '@/components/AppSplashScreen';
 import { PosSettingsProvider } from '@/components/settings/PosSettingsProvider';
 import { SharedUiTranslationProvider, useColorScheme } from '@mercaria/ui';
 import { AppFxProvider } from '@/lib/fx';
+import { PosQueryProvider } from '@/lib/query-client';
 import { bindApiClient, releaseApiClient } from '@/lib/api/client';
 import { OXY_CLIENT_ID, OXY_API_URL } from '@/lib/config';
 import { BLOOM_THEME_PERSIST_KEY, BLOOM_THEME_STORAGE } from '@/lib/themePersistence';
@@ -70,7 +71,9 @@ function AuthSetup({ children }: { children: React.ReactNode }) {
 
   return (
     <ImageResolverProvider value={resolveImageSource}>
-      <AppFxProvider>{children}</AppFxProvider>
+      <PosQueryProvider>
+        <AppFxProvider>{children}</AppFxProvider>
+      </PosQueryProvider>
     </ImageResolverProvider>
   );
 }
