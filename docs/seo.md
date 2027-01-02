@@ -420,6 +420,16 @@ pooled connections, so even cheap sitemaps timed out behind them (`/sitemaps/
 products/N.xml` answered 404 through the edge Worker). Measured on 190,000
 products: a full page is under a second.
 
+**Measure on production-shaped data.** The first set-based version still failed in
+production: its "withheld source" aggregate joined every product source link to
+its record — `canonical_product_source_links` (~23M rows, ~130 per product) and
+`source_records` (~25M rows) — to learn that no source withholds indexing, and was
+cancelled at 45 s, while the five other aggregates took 4 ms to 1.4 s each. The
+sources that withhold come from the registry (tens of rows) and are resolved FIRST
+(`withheldProductIds`); links are read only when there is one, and only through
+records of those sources. Anything that touches links or records per page must be
+checked against those row counts, not against a fixture.
+
 Three guards keep a slow read from becoming an outage again: each read runs inside
 `withStatementTimeout` (`SET LOCAL statement_timeout`, 20 s) so it fails and frees
 its connection; a per-process single-flight stale-while-revalidate cache
